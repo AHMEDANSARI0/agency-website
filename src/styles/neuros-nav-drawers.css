@@ -1,0 +1,97 @@
+/* Layout inspired by the reference recording; uses existing admin navbar tokens.
+   Width/padding are provisional; transition timings were not measured. */
+.neuros-drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+}
+.neuros-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--nav-dark-background) var(--nav-dark-background-opacity), transparent);
+  cursor: default;
+}
+.neuros-drawer {
+  position: absolute;
+  inset-block: 0;
+  width: min(88vw, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--nav-mobile-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.neuros-drawer-mobile {
+  right: 0;
+  background: var(--nav-light-panel);
+  color: var(--nav-light-text);
+  --drawer-text: var(--nav-light-text);
+  --drawer-muted: var(--nav-light-muted-text);
+  --drawer-border: var(--nav-light-border);
+  --drawer-hover: var(--nav-light-hover-background);
+}
+.neuros-drawer-contact-panel {
+  left: 0;
+  background: var(--nav-dark-panel);
+  color: var(--nav-dark-text);
+  --drawer-text: var(--nav-dark-text);
+  --drawer-muted: var(--nav-dark-muted-text);
+  --drawer-border: var(--nav-dark-border);
+  --drawer-hover: var(--nav-dark-hover-background);
+}
+.neuros-drawer-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.neuros-drawer-title { color: var(--drawer-text); font-size: 1rem; font-weight: 600; }
+.neuros-drawer-close, .neuros-submenu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--drawer-text);
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--drawer-border);
+  border-radius: var(--nav-button-radius);
+}
+.neuros-drawer-close:hover, .neuros-submenu-toggle:hover { background: var(--drawer-hover); }
+.neuros-drawer-label { color: var(--drawer-muted); font-size: .75rem; }
+.neuros-drawer-search { background: transparent; color: var(--drawer-text); border: 1px solid var(--drawer-border); border-radius: var(--nav-link-radius); padding: .75rem; width: 100%; }
+.neuros-drawer-search::placeholder { color: var(--drawer-muted); }
+.neuros-drawer-mobile .of-mobile-link { color: var(--drawer-text); }
+.neuros-drawer-mobile .of-mobile-link:hover { background: var(--drawer-hover); color: var(--drawer-text); }
+.neuros-drawer-mobile .of-mobile-link[aria-current="page"] { color: var(--nav-accent-start); }
+.neuros-drawer-item + .neuros-drawer-item { border-top: 1px solid var(--drawer-border); }
+.neuros-drawer-submenu { margin-left: 1rem; border-left: 1px solid var(--drawer-border); padding-left: .75rem; }
+.neuros-drawer-contact { margin-top: auto; border-top: 1px solid var(--drawer-border); padding-top: 1rem; display: grid; gap: .75rem; color: var(--drawer-text); }
+.neuros-drawer-contact a:not(.neuros-drawer-cta) { overflow-wrap: anywhere; }
+.neuros-contact-positioning, .neuros-drawer-empty { color: var(--drawer-muted); }
+.neuros-drawer-cta { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .75rem; color: var(--drawer-text); border: 1px solid var(--drawer-border); border-radius: var(--nav-button-radius); }
+.neuros-drawer-cta:hover { background: var(--drawer-hover); }
+.neuros-drawer :focus-visible { outline: 2px solid var(--nav-accent-start); outline-offset: 2px; }
+
+/* Higher specificity than the legacy control's unlayered display declaration. */
+.of-nav-control.neuros-contact-open { display: none; }
+.of-nav-control.neuros-mobile-open { display: inline-flex; }
+@media (min-width: 1280px) {
+  .of-nav-control.neuros-contact-open { display: inline-flex; }
+  .of-nav-control.neuros-mobile-open { display: none; }
+}
+
+/* Homepage header uses the admin-configured light navbar palette regardless of
+   page theme, as in the reference. Other routes retain their existing mode. */
+.of-floating-header.of-floating-header-home {
+  --nav-bg: color-mix(in srgb, var(--nav-light-background) var(--nav-light-background-opacity), transparent);
+  --nav-panel: var(--nav-light-panel);
+  --nav-text: var(--nav-light-text);
+  --nav-muted: var(--nav-light-muted-text);
+  --nav-border: color-mix(in srgb, var(--nav-light-border) var(--nav-light-border-opacity), transparent);
+  --nav-hover-bg: var(--nav-light-hover-background);
+  --nav-hover-text: var(--nav-light-hover-text);
+  --nav-button-bg: color-mix(in srgb, var(--nav-light-button-background) var(--nav-light-button-background-opacity), transparent);
+  --nav-button-text: var(--nav-light-button-text);
+  --nav-button-border: color-mix(in srgb, var(--nav-light-button-border) var(--nav-light-button-border-opacity), transparent);
+  --nav-button-hover-bg: var(--nav-light-button-hover-background);
+  --nav-button-hover-text: var(--nav-light-button-hover-text);
+}

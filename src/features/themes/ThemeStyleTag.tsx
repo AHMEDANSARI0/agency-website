@@ -7,7 +7,7 @@ interface ThemeStyleTagProps {
 
 export function ThemeStyleTag({ themeConfig }: ThemeStyleTagProps) {
   const cssVariables = buildThemeCssVariables(themeConfig);
-  const defaultMode = themeConfig.defaultMode ?? "light";
+  const defaultMode = themeConfig.publishedRender?.defaultMode ?? themeConfig.defaultMode ?? "light";
 
   // Zero-FOUC inline initializer: resolves light-first default, saved visitor preference, or OS preference before first paint
   const initScript = `(function(){try{var k='omniflow-theme-mode';var s=localStorage.getItem(k);var d=${JSON.stringify(

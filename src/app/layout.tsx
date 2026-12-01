@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Sora, Manrope } from "next/font/google";
 import "@/styles/globals.css";
 import {
   getCachedBrandAssets,
@@ -24,6 +24,23 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
   preload: true,
   variable: "--font-display",
+});
+
+// Reference font choices are opt-in. No preload: visitors fetch them only if used.
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+  variable: "--font-neuros-sora",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+  variable: "--font-neuros-manrope",
 });
 
 export const viewport: Viewport = {
@@ -99,14 +116,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const themeConfig = await getCachedThemeConfig();
+  const publicDefaultMode = themeConfig.publishedRender?.defaultMode ?? themeConfig.defaultMode;
   const initialDataTheme =
-    themeConfig.defaultMode === "dark" ? "dark" : "light";
+    publicDefaultMode === "dark" ? "dark" : "light";
 
   return (
     <html
       lang="en"
       data-theme={initialDataTheme}
-      className={`${inter.variable} ${plusJakarta.variable} ${
+      className={`${inter.variable} ${plusJakarta.variable} ${sora.variable} ${manrope.variable} ${
         initialDataTheme === "dark" ? "dark" : ""
       }`}
       suppressHydrationWarning
@@ -120,14 +138,14 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans antialiased">
+      <body className="of-theme-body font-sans antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium text-primary-foreground focus:shadow-elevated"
         >
           Skip to main content
         </a>
-        <ThemeProvider defaultMode={themeConfig.defaultMode}>
+        <ThemeProvider defaultMode={publicDefaultMode}>
           {children}
         </ThemeProvider>
       </body>

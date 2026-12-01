@@ -1,0 +1,53 @@
+/* Home 3-inspired hero structure. Sizes marked below are reference declarations;
+   spacing/placeholder visuals are provisional, not reference measurements. */
+.neuros-home-hero .neuros-hero-copy {
+  display: grid;
+  grid-template-areas: "title" "media" "description" "actions" "eyebrow" "proof";
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  text-align: left;
+}
+
+.neuros-home-hero .neuros-hero-title {
+  grid-area: title;
+  margin-top: 0;
+  font-size: 40px;
+  line-height: 1.125;
+  letter-spacing: -0.03em;
+  font-weight: var(--of-heading-weight, 400);
+}
+.neuros-home-hero .neuros-hero-description { grid-area: description; margin-left: 0; margin-right: 0; }
+.neuros-home-hero .neuros-hero-actions { grid-area: actions; align-items: flex-start; justify-content: flex-start; }
+.neuros-home-hero .neuros-hero-eyebrow { grid-area: eyebrow; justify-self: start; margin-top: 1.5rem; }
+.neuros-home-hero .neuros-hero-proof { grid-area: proof; justify-content: flex-start; }
+.neuros-home-hero .neuros-hero-media { grid-area: media; display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+.neuros-home-hero .neuros-hero-media-wide,
+.neuros-home-hero .neuros-hero-media-small {
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--of-gradient-brand, var(--of-color-primary));
+}
+.neuros-home-hero .neuros-hero-media-wide { aspect-ratio: 4 / 1; }
+.neuros-home-hero .neuros-hero-media-small { aspect-ratio: 3 / 1; width: 42%; justify-self: end; }
+.neuros-home-hero .neuros-hero-media span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, var(--of-color-accent-subtle), transparent 70%);
+}
+
+@media (min-width: 768px) {
+  .neuros-home-hero .neuros-hero-title { font-size: 60px; }
+}
+@media (min-width: 992px) {
+  .neuros-home-hero .neuros-hero-title { font-size: 80px; }
+}
+@media (min-width: 1280px) {
+  /* Content order approximates the recording; exact reference grid was not measured. */
+  .neuros-home-hero:not([data-neuros-split="true"]) .neuros-hero-copy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title description" "media actions" "eyebrow proof";
+    column-gap: var(--of-section-gap, 2rem);
+    align-items: start;
+  }
+}

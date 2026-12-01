@@ -1,0 +1,10 @@
+/* The 25px upper corners are declared in the reference CSS; colors remain
+   the site's published/admin-managed dark footer tokens. */
+.neuros-footer { border-radius: 25px 25px 0 0; overflow: hidden; }
+.neuros-footer-statement {
+  color: var(--of-color-heading);
+  font-family: var(--of-font-heading);
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}

@@ -1,0 +1,32 @@
+/* Recorded reference-inspired numbered services. Colors and radii use the
+   published light theme; exact reference spacing and animation are unmeasured. */
+.neuros-services-area {
+  background: var(--of-color-surface-muted);
+  color: var(--of-color-body);
+  border-radius: var(--of-radius-feature);
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+.neuros-services-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-block:2rem; }
+.neuros-services-filters { display:flex; flex-wrap:wrap; gap:.5rem; }
+.neuros-services-filters button, .neuros-services-pagination button {
+  min-height:44px; padding:.5rem 1rem; border:1px solid var(--of-color-border-strong); border-radius:var(--of-radius-button); color:var(--of-color-heading);
+}
+.neuros-services-filters button[aria-pressed="true"] { background:var(--of-color-heading); color:var(--of-color-bg); }
+.neuros-services-pagination { display:flex; align-items:center; gap:.5rem; color:var(--of-color-muted); }
+.neuros-services-pagination button { display:grid; place-items:center; min-width:44px; padding:.5rem; }
+.neuros-services-pagination button:disabled { opacity:.4; }
+.neuros-services-pagination svg, .neuros-service-arrow svg { width:1.125rem; height:1.125rem; }
+.neuros-service-card { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(.75rem,2.5vw,2rem); align-items:start; border-top:1px solid var(--of-color-border); padding-block:clamp(1.5rem,3vw,2.5rem); }
+.neuros-service-number, .neuros-service-category { color:var(--of-color-muted); font-size:.75rem; }
+.neuros-service-number { padding-top:.35rem; }
+.neuros-service-main h3 { font-family:var(--of-font-heading); color:var(--of-color-heading); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.15; letter-spacing:-.03em; margin-top:.5rem; }
+.neuros-service-main h3 a:hover { color:var(--of-color-link-hover); }
+.neuros-service-summary { color:var(--of-color-body); max-width:55ch; margin-top:1rem; }
+.neuros-service-arrow { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--of-color-border-strong); border-radius:50%; color:var(--of-color-heading); }
+.neuros-service-details { color:var(--of-color-body); margin-top:1rem; }
+.neuros-service-details summary { cursor:pointer; color:var(--of-color-link); font-weight:600; width:fit-content; }
+.neuros-service-details ul { list-style:disc; margin:1rem 0 0 1.25rem; }
+.neuros-service-details ol { list-style:decimal; margin:1rem 0 0 1.25rem; }
+.neuros-service-details li + li { margin-top:.5rem; }
+.neuros-service-details li span { display:block; }
+.neuros-services-area :focus-visible { outline:2px solid var(--of-ring-focus); outline-offset:3px; }

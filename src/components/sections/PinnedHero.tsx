@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import "@/styles/neuros-home-hero.css";
 import { Move } from "lucide-react";
 import { InteractiveGlobeCanvas } from "@/components/animations/InteractiveGlobeCanvas";
 import { SoaleArrowButton } from "@/components/ui/soale";
@@ -331,12 +332,13 @@ export function PinnedHero({
       aria-label="OmniFlow AI workflow automation hero"
       data-hero-repeat={repeatVisit ? "true" : "false"}
       data-hero-visual={canvasCfg.visualMode}
+      data-neuros-split={isSplitLeft && showQuantumGlobe ? "true" : "false"}
       style={
         {
           "--of-hero-glow-intensity": canvasCfg.glowIntensity,
         } as React.CSSProperties
       }
-      className="of-hero-shell relative overflow-hidden pb-14 pt-20 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
+      className="of-hero-shell neuros-home-hero relative overflow-hidden pb-14 pt-20 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
     >
       {/* Soale Orbital Halo Light Ring + Corner Ambient Orbs + Starfield (Dark & Light Mode) */}
       {showSoaleHalo && (
@@ -430,15 +432,15 @@ export function PinnedHero({
           <div
             className={
               isSplitLeft && showQuantumGlobe
-                ? "text-left lg:col-span-7"
-                : "mx-auto max-w-5xl text-center"
+                ? "neuros-hero-copy text-left lg:col-span-7"
+                : "neuros-hero-copy mx-auto max-w-5xl text-center"
             }
           >
             {/* Dual-Mode Soale Star Pill Eyebrow */}
             <div
               data-reveal="fade"
               style={{ "--d": 0 } as React.CSSProperties}
-              className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong/80 bg-surface-glass px-4 py-2 text-[0.74rem] font-medium text-ink-heading shadow-card backdrop-blur-md sm:text-xs"
+              className="neuros-hero-eyebrow inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong/80 bg-surface-glass px-4 py-2 text-[0.74rem] font-medium text-ink-heading shadow-card backdrop-blur-md sm:text-xs"
             >
               <svg
                 aria-hidden="true"
@@ -465,7 +467,7 @@ export function PinnedHero({
             <h1
               data-reveal=""
               style={{ "--d": 1 } as React.CSSProperties}
-              className={`mt-6 text-balance font-display font-bold leading-[1.07] tracking-[-0.036em] text-ink-heading sm:mt-7 ${
+              className={`neuros-hero-title mt-6 text-balance font-display font-bold leading-[1.07] tracking-[-0.036em] text-ink-heading sm:mt-7 ${
                 isSplitLeft && showQuantumGlobe
                   ? "text-[2.15rem] sm:text-[3.1rem] lg:text-[3.6rem]"
                   : "text-[2.2rem] sm:text-[3.45rem] lg:text-[4.4rem]"
@@ -483,11 +485,17 @@ export function PinnedHero({
               )}
             </h1>
 
+            {/* Decorative placeholders only: no demo artwork or implied video functionality. */}
+            <div className="neuros-hero-media" aria-hidden="true">
+              <div className="neuros-hero-media-wide"><span /></div>
+              <div className="neuros-hero-media-small"><span /></div>
+            </div>
+
             {/* 2-Line Plain-English Subcopy (<= 60ch) */}
             <p
               data-reveal=""
               style={{ "--d": 2 } as React.CSSProperties}
-              className={`mt-5 max-w-[56ch] text-[0.96rem] leading-relaxed text-ink-body sm:mt-6 sm:text-[1.125rem] ${
+              className={`neuros-hero-description mt-5 max-w-[56ch] text-[0.96rem] leading-relaxed text-ink-body sm:mt-6 sm:text-[1.125rem] ${
                 isSplitLeft && showQuantumGlobe ? "" : "mx-auto"
               }`}
             >
@@ -499,7 +507,7 @@ export function PinnedHero({
             <div
               data-reveal=""
               style={{ "--d": 3 } as React.CSSProperties}
-              className={`mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-3.5 ${
+              className={`neuros-hero-actions mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-3.5 ${
                 isSplitLeft && showQuantumGlobe
                   ? "items-start justify-start"
                   : "items-center justify-center"
@@ -518,7 +526,7 @@ export function PinnedHero({
 
             {/* Architectural Executive Assurance Strip */}
             <div
-              className={`mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted ${
+              className={`neuros-hero-proof mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted ${
                 isSplitLeft && showQuantumGlobe
                   ? "justify-start"
                   : "justify-center"

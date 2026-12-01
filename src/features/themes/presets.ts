@@ -1152,7 +1152,7 @@ export function normalizeStoredThemeConfig(
 
   const hasAdminCustomization = Boolean(
     !isSystemUpdatedBy ||
-      (raw.previousPublished && !isSystemUpdatedBy) ||
+      raw.previousPublished ||
       (Array.isArray(raw.customPresets) && raw.customPresets.length > 0)
   );
 

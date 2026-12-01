@@ -40,6 +40,20 @@ export function sanitizeDesignSystemTokens(
         : DEFAULT_DESIGN_SYSTEM_TOKENS.animationIntensity,
   };
 
+  if (input?.bodyFont === "sans" || input?.bodyFont === "system" || input?.bodyFont === "manrope") {
+    base.bodyFont = input.bodyFont;
+  }
+
+  if (
+    input?.headingFont === "preset" ||
+    input?.headingFont === "display" ||
+    input?.headingFont === "sans" ||
+    input?.headingFont === "system" ||
+    input?.headingFont === "sora"
+  ) {
+    base.headingFont = input.headingFont;
+  }
+
   if (
     input?.headingWeight === "400" ||
     input?.headingWeight === "500" ||
@@ -563,10 +577,27 @@ function tokenSetToCssDeclarations(
         ? "1.74"
         : "1.65";
 
-  const fontHeading =
+  const presetHeadingFont =
     ds.typography === "editorial" || ds.typography === "technical"
       ? "var(--font-sans), Inter, system-ui, -apple-system, sans-serif"
       : "var(--font-display), var(--font-sans), system-ui, sans-serif";
+  const fontHeading =
+    ds.headingFont === "sora"
+      ? "var(--font-neuros-sora), var(--font-sans), system-ui, sans-serif"
+      : ds.headingFont === "display"
+        ? "var(--font-display), var(--font-sans), system-ui, sans-serif"
+        : ds.headingFont === "sans"
+          ? "var(--font-sans), Inter, system-ui, -apple-system, sans-serif"
+          : ds.headingFont === "system"
+            ? "system-ui, -apple-system, sans-serif"
+            : presetHeadingFont;
+
+  const fontBody =
+    ds.bodyFont === "manrope"
+      ? "var(--font-neuros-manrope), var(--font-sans), Inter, system-ui, sans-serif"
+      : ds.bodyFont === "system"
+        ? "system-ui, -apple-system, sans-serif"
+        : "var(--font-sans), Inter, system-ui, -apple-system, sans-serif";
 
   const motionScale =
     ds.animationIntensity === "minimal"
@@ -577,6 +608,7 @@ function tokenSetToCssDeclarations(
 
   lines.push(
     ["--of-font-heading", fontHeading],
+    ["--of-font-body", fontBody],
     ["--of-heading-weight", headingWeight],
     ["--of-body-leading", bodyLeading],
     ["--of-radius-sm", radiusScale.sm],
@@ -600,14 +632,18 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
     ...BUILT_IN_THEME_PRESETS,
     ...(Array.isArray(config?.customPresets) ? config.customPresets : []),
   ];
-  const activePreset = allPresets.find((p) => p.id === config?.activePresetId);
+  const activePreset = config?.publishedRender
+    ? config.publishedRender.activePreset
+    : allPresets.find((p) => p.id === config?.activePresetId);
   const lightFallback = activePreset?.light ?? OMNIFLOW_LIGHT_TOKENS;
   const darkFallback = activePreset?.dark ?? OMNIFLOW_DARK_TOKENS;
 
   const safeLight = sanitizeTokenSet(config?.published?.light, lightFallback);
   const safeDark = sanitizeTokenSet(config?.published?.dark, darkFallback);
   const safeDesign = sanitizeDesignSystemTokens(
-    config?.designSystem ?? activePreset?.designSystem
+    config?.publishedRender
+      ? config.publishedRender.designSystem
+      : config?.designSystem ?? activePreset?.designSystem
   );
 
   const lightCss = tokenSetToCssDeclarations(
@@ -625,5 +661,5 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
     safeDark
   );
 
-  return `:root, [data-theme="light"] {\n${lightCss}\n}\n\n[data-theme="dark"], .dark {\n${darkCss}\n}`;
+  return `:root, [data-theme="light"] {\n${lightCss}\n}\n\n[data-theme="dark"], .dark {\n${darkCss}\n}\n\n.neuros-light-surface {\n${lightCss}\n}\n\n.neuros-dark-surface {\n${darkCss}\n}`;
 }

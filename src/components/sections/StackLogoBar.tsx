@@ -118,7 +118,7 @@ export function StackLogoBar() {
   return (
     <section
       aria-label="Supported business tools"
-      className="pb-14 pt-2 sm:pb-16"
+      className="neuros-stack-area neuros-light-surface pb-14 pt-2 sm:pb-16"
     >
       <Container>
         <p className="text-center text-xs font-medium tracking-wide text-ink-muted">

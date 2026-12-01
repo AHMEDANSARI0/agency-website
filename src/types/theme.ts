@@ -97,6 +97,8 @@ export interface ThemePreset {
 }
 
 export type TypographyScalePreset = "architectural" | "editorial" | "technical";
+export type BodyFontChoice = "sans" | "system" | "manrope";
+export type HeadingFontChoice = "preset" | "display" | "sans" | "system" | "sora";
 export type HeadingWeightPreset = "400" | "500" | "600";
 export type BodyLineHeightPreset = "compact" | "relaxed" | "editorial";
 export type LetterSpacingPreset = "tight" | "normal" | "editorial";
@@ -111,6 +113,8 @@ export interface ThemeDesignTokens {
   borderRadius: RadiusDensityPreset;
   spacing: SpacingDensityPreset;
   animationIntensity: MotionIntensityPreset;
+  bodyFont?: BodyFontChoice;
+  headingFont?: HeadingFontChoice;
   headingWeight?: HeadingWeightPreset;
   bodyLineHeight?: BodyLineHeightPreset;
   letterSpacing?: LetterSpacingPreset;
@@ -155,7 +159,15 @@ export interface ThemeVersionEntry {
   snapshot: ThemeBundleState;
 }
 
+/** Frozen public rendering metadata; absent on legacy records until the first theme save. */
+export interface PublishedThemeRender {
+  defaultMode: ThemeMode;
+  designSystem?: ThemeDesignTokens;
+  activePreset?: ThemePreset;
+}
+
 export interface ThemeConfiguration {
+  publishedRender?: PublishedThemeRender;
   activePresetId: string;
   defaultMode: ThemeMode;
   designSystem?: ThemeDesignTokens;

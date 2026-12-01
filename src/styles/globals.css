@@ -228,6 +228,11 @@ html.lenis body {
     overflow-x: hidden;
   }
 
+  /* The root body utility is intentionally overridden; explicit component fonts remain unchanged. */
+  body.of-theme-body {
+    font-family: var(--of-font-body, var(--font-sans), Inter, system-ui, -apple-system, sans-serif);
+  }
+
   ::selection {
     background-color: var(--of-color-primary);
     color: var(--of-color-primary-fg);

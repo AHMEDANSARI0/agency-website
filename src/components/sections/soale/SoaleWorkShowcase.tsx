@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import "@/styles/neuros-home-work.css";
 import { ArrowUpRight, Layers, ShieldCheck, Workflow } from "lucide-react";
 import type { CaseStudyItem } from "@/types/content";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
@@ -14,6 +15,8 @@ import {
 
 interface SoaleWorkShowcaseProps {
   caseStudies: CaseStudyItem[];
+  title?: string;
+  description?: string;
 }
 
 type WorkCategoryFilter = "all" | "lead" | "support" | "workflow";
@@ -58,7 +61,7 @@ function matchesWorkFilter(
   );
 }
 
-export function SoaleWorkShowcase({ caseStudies }: SoaleWorkShowcaseProps) {
+export function SoaleWorkShowcase({ caseStudies, title, description }: SoaleWorkShowcaseProps) {
   const [activeTab, setActiveTab] = useState<WorkCategoryFilter>("all");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -82,12 +85,12 @@ export function SoaleWorkShowcase({ caseStudies }: SoaleWorkShowcaseProps) {
   };
 
   return (
-    <div>
+    <div className="neuros-work-area neuros-dark-surface">
       <SoaleSectionHeader
         align="split"
         eyebrow="Selected Blueprints & Work"
-        title="Engineered workflow architectures with transparent verification."
-        description="Every engagement and reference blueprint is badged honestly — inspect the exact manual bottleneck, deterministic pipeline, and verified operational outcome."
+        title={title?.trim() || "Engineered workflow architectures with transparent verification."}
+        description={description?.trim() || "Explore the published workflow blueprints and their verification status."}
         action={
           <SoaleArrowButton href="/case-studies" variant="surface">
             Explore All Case Studies

@@ -1,0 +1,16 @@
+/* Editorial projects treatment, using published dark theme tokens rather than
+   copied demo imagery or an unverified project count. */
+.neuros-work-area {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--of-radius-feature);
+  background: var(--of-color-bg);
+  color: var(--of-color-body);
+}
+.neuros-work-area .soale-card {
+  border: 1px solid var(--of-color-border);
+  background: var(--of-color-surface);
+  border-radius: var(--of-radius-card);
+  box-shadow: none;
+}
+.neuros-work-area .soale-work-tab:focus-visible,
+.neuros-work-area a:focus-visible { outline: 2px solid var(--of-ring-focus); outline-offset: 3px; }

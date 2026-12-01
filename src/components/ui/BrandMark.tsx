@@ -5,7 +5,7 @@ import type { BrandAssetConfig } from "@/types/brand";
 interface BrandMarkProps {
   brand: BrandAssetConfig;
   href?: string;
-  tone?: "auto" | "inverse";
+  tone?: "auto" | "inverse" | "light";
   size?: "sm" | "md" | "lg";
 }
 
@@ -40,13 +40,13 @@ export function BrandMark({
   );
 
   const textColorClass =
-    tone === "inverse" ? "text-[#F8FAFC]" : "text-ink-heading";
+    tone === "inverse" ? "text-[#F8FAFC]" : tone === "light" ? "text-[var(--nav-text)]" : "text-ink-heading";
 
   let content: React.ReactNode;
 
   if (hasUploadedLogos) {
-    if (tone === "inverse") {
-      const inverseLogo = brand.darkLogoUrl || brand.lightLogoUrl;
+    if (tone === "inverse" || tone === "light") {
+      const inverseLogo = tone === "light" ? brand.lightLogoUrl || brand.darkLogoUrl : brand.darkLogoUrl || brand.lightLogoUrl;
       content = (
         <span className="inline-flex items-center gap-2.5">
           {inverseLogo ? (

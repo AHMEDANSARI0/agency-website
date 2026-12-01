@@ -1,0 +1,21 @@
+/* Editorial intro and supported tools: published light tokens, preserving
+   editable text, existing outcomes and interactive workflow comparison. */
+.neuros-intro-area, .neuros-stack-area {
+  background: var(--of-color-bg);
+  color: var(--of-color-body);
+}
+.neuros-intro-heading h2 { max-width: 20ch; letter-spacing: -.03em; }
+.neuros-intro-cards .neuros-intro-card {
+  border-radius: var(--of-radius-card);
+  background: var(--of-color-surface-muted);
+  border-color: var(--of-color-border);
+  box-shadow: none;
+}
+.neuros-intro-cards .soale-media-frame {
+  background: var(--of-color-surface);
+  border-color: var(--of-color-border);
+}
+.neuros-intro-area :focus-visible, .neuros-stack-area :focus-visible {
+  outline: 2px solid var(--of-ring-focus);
+  outline-offset: 3px;
+}

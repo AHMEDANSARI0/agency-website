@@ -17,9 +17,11 @@ import {
   X,
 } from "lucide-react";
 import type {
+  BodyFontChoice,
   BodyLineHeightPreset,
   ButtonShapeStyle,
   ComponentTokenOverrides,
+  HeadingFontChoice,
   HeadingWeightPreset,
   LetterSpacingPreset,
   MotionIntensityPreset,
@@ -818,7 +820,7 @@ export function ThemeManagerClient({
               Inter Typography &amp; Architecture Tokens
             </h2>
             <p className="text-xs text-ink-muted">
-              Fine-tune Inter heading weight, letter-spacing, body line-height, button geometry, card radius density, section rhythm, and motion intensity.
+              Choose heading and body fonts, and adjust typography, geometry, spacing, and motion presets.
             </p>
           </div>
         </div>
@@ -841,6 +843,44 @@ export function ThemeManagerClient({
               <option value="editorial">Soale Inter Editorial (Recommended)</option>
               <option value="architectural">Architectural Display</option>
               <option value="technical">Technical Tight</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-muted" htmlFor="heading-font-choice">
+              Heading Font
+            </label>
+            <select
+              id="heading-font-choice"
+              value={designSystem.headingFont ?? "preset"}
+              onChange={(e) =>
+                updateDesignSystem({ headingFont: e.target.value as HeadingFontChoice })
+              }
+              className="mt-1.5 w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs font-medium text-ink-heading"
+            >
+              <option value="preset">Use typography preset</option>
+              <option value="display">Plus Jakarta Sans (display)</option>
+              <option value="sora">Sora (reference heading font)</option>
+              <option value="sans">Inter (sans)</option>
+              <option value="system">System sans-serif</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-muted" htmlFor="body-font-choice">
+              Body Font
+            </label>
+            <select
+              id="body-font-choice"
+              value={designSystem.bodyFont ?? "sans"}
+              onChange={(e) =>
+                updateDesignSystem({ bodyFont: e.target.value as BodyFontChoice })
+              }
+              className="mt-1.5 w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs font-medium text-ink-heading"
+            >
+              <option value="sans">Inter (existing default)</option>
+              <option value="manrope">Manrope (reference body font)</option>
+              <option value="system">System sans-serif</option>
             </select>
           </div>
 

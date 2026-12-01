@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import "@/styles/neuros-footer.css";
 import { Globe2, Mail, ShieldCheck } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
 import type { SiteSettings } from "@/types/content";
@@ -21,7 +22,7 @@ export function Footer({ brand, settings }: FooterProps) {
   return (
     <footer
       data-ve-global-element="footer"
-      className="border-t border-[var(--of-color-border)] bg-[var(--of-surface-footer)] text-[var(--of-text-footer)]"
+      className="neuros-footer neuros-dark-surface border-t border-[var(--of-color-border)] bg-[var(--of-surface-footer)] text-[var(--of-text-footer)]"
     >
       <div className="border-b border-[var(--of-color-border)] bg-[var(--of-color-surface)]">
         <Container className="flex flex-col items-start justify-between gap-4 py-5 sm:flex-row sm:items-center">
@@ -58,8 +59,8 @@ export function Footer({ brand, settings }: FooterProps) {
       <Container className="py-10 sm:py-12">
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 sm:gap-y-9 lg:grid-cols-12 lg:items-start">
           <div data-reveal="" className="lg:col-span-4 lg:pr-6">
-            <BrandMark brand={brand} tone="auto" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--of-color-body)]">
+            <BrandMark brand={brand} tone="inverse" />
+            <p className="neuros-footer-statement mt-4 max-w-sm text-sm leading-relaxed text-[var(--of-color-body)]">
               {settings.positioning} — {settings.tagline}
             </p>
             <div className="mt-5 space-y-2 text-xs text-[var(--of-color-muted)]">
@@ -95,6 +96,7 @@ export function Footer({ brand, settings }: FooterProps) {
               <ul className="space-y-2.5 text-sm leading-5">
                 {settings.footerLinks.services
                   .filter((i) => i.isVisible)
+                  .sort((a, b) => a.order - b.order)
                   .map((item) => (
                     <li key={item.id}>
                       <Link
@@ -175,6 +177,7 @@ export function Footer({ brand, settings }: FooterProps) {
               <ul className="space-y-2.5 text-sm leading-5">
                 {settings.footerLinks.company
                   .filter((i) => i.isVisible)
+                  .sort((a, b) => a.order - b.order)
                   .map((item) => (
                     <li key={item.id}>
                       <Link
@@ -196,6 +199,7 @@ export function Footer({ brand, settings }: FooterProps) {
               <ul className="space-y-2.5 text-sm leading-5">
                 {settings.footerLinks.legal
                   .filter((i) => i.isVisible)
+                  .sort((a, b) => a.order - b.order)
                   .map((item) => (
                     <li key={item.id}>
                       <Link

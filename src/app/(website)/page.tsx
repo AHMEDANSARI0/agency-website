@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import "@/styles/neuros-home-intro.css";
 import {
   ArrowUpRight,
   BookOpen,
@@ -330,26 +331,27 @@ export default async function HomePage() {
               <section
                 key={section.id}
                 id="outcomes"
-                className="py-20 sm:py-24 lg:py-28"
+                className="neuros-intro-area neuros-light-surface py-20 sm:py-24 lg:py-28"
               >
                 <Container>
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="Practical Outcomes"
-                    title="Fix missed leads and repetitive admin without hiring extra staff."
-                    description="Most small teams lose hours to slow follow-ups, repeat policy questions, and manual copy-pasting. We replace those bottlenecks with clear, reliable workflows."
+                    className="neuros-intro-heading"
+                    title={section.title?.trim() && section.title !== "problems_outcomes" ? section.title : "Fix missed leads and repetitive admin without hiring extra staff."}
+                    description={section.subtitle?.trim() || "Most small teams lose hours to slow follow-ups, repeat policy questions, and manual copy-pasting. We replace those bottlenecks with clear, reliable workflows."}
                     action={
                       <SoaleArrowButton
-                        href="/contact?intent=call"
+                        href={settings.primaryCtaHref}
                         variant="outline"
                       >
-                        Book a free workflow review
+                        {settings.primaryCtaLabel}
                       </SoaleArrowButton>
                     }
                   />
 
                   {/* 3-Card Outcome Grid (<= 3 cards per row) */}
-                  <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-7 lg:grid-cols-3">
+                  <div className="neuros-intro-cards mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-7 lg:grid-cols-3">
                     {OUTCOME_BENTO_CARDS.map((card, idx) => (
                       <div
                         key={card.code}
@@ -359,7 +361,7 @@ export default async function HomePage() {
                         <SoaleCard motionId={"app-(website)-page.tsx:1" + ":" + String(card.code)}
                           as="article"
                           interactive
-                          className="group flex h-full flex-col justify-between p-5 sm:p-7"
+                          className="neuros-intro-card group flex h-full flex-col justify-between p-5 sm:p-7"
                         >
                           <div>
                             <div className="soale-media-frame mb-6 border border-line p-5">
@@ -426,7 +428,7 @@ export default async function HomePage() {
                 className="bg-canvas-tertiary/45 py-20 sm:py-24 lg:py-28"
               >
                 <Container>
-                  <SoaleWorkShowcase caseStudies={caseStudies} />
+                  <SoaleWorkShowcase caseStudies={caseStudies} title={section.title === "case_studies_highlight" ? undefined : section.title} description={section.subtitle} />
                   {!hasFounderIntroVisible && (
                     <div className="mt-16 pt-16">
                       <SoaleEditorialProof
@@ -450,7 +452,7 @@ export default async function HomePage() {
                   className="py-16 sm:py-24 lg:py-28"
                 >
                   <Container>
-                    <SoaleServicesShowcase services={services} />
+                    <SoaleServicesShowcase services={services} title={section.title === "flagship_systems" ? undefined : section.title} description={section.subtitle} />
                   </Container>
                 </section>
               </div>

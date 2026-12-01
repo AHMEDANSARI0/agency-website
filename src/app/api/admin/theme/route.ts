@@ -2,7 +2,7 @@ import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { ComponentTokenOverrides, ThemeMode, ThemePreset } from "@/types/theme";
+import type { ComponentTokenOverrides, PublishedThemeRender, ThemeConfiguration, ThemeMode, ThemePreset } from "@/types/theme";
 import {
   evaluateThemeContrast,
   isValidCssColor,
@@ -53,6 +53,8 @@ const designSystemSchema = z
     borderRadius: z.enum(["compact", "balanced", "generous"]).optional(),
     spacing: z.enum(["compact", "comfortable", "spacious"]).optional(),
     animationIntensity: z.enum(["full", "subtle", "minimal"]).optional(),
+    bodyFont: z.enum(["sans", "system", "manrope"]).optional(),
+    headingFont: z.enum(["preset", "display", "sans", "system", "sora"]).optional(),
     headingWeight: z.enum(["400", "500", "600"]).optional(),
     bodyLineHeight: z.enum(["compact", "relaxed", "editorial"]).optional(),
     letterSpacing: z.enum(["tight", "normal", "editorial"]).optional(),
@@ -73,6 +75,43 @@ const putThemeSchema = z.object({
     .optional(),
   publish: z.boolean().optional(),
 });
+
+function capturePublicRender(config: ThemeConfiguration): PublishedThemeRender {
+  const activePreset = [...BUILT_IN_THEME_PRESETS, ...config.customPresets]
+    .find((preset) => preset.id === config.activePresetId);
+  return {
+    defaultMode: config.defaultMode,
+    designSystem: sanitizeDesignSystemTokens(config.designSystem ?? activePreset?.designSystem),
+    activePreset: activePreset ? structuredClone(activePreset) : undefined,
+  };
+}
+
+/** Persist draft metadata separately from frozen public rendering metadata. */
+function themeSaver(current: ThemeConfiguration) {
+  const frozen = current.publishedRender ?? capturePublicRender(current);
+  return (next: ThemeConfiguration) => {
+    const publishing = next.published !== current.published;
+    let publishedRender = frozen;
+    if (publishing) {
+      const candidate = capturePublicRender(next);
+      publishedRender = {
+        ...candidate,
+        // Old snapshots may not contain these fields; keep the last known public values.
+        designSystem: next.published.designSystem
+          ? sanitizeDesignSystemTokens(next.published.designSystem)
+          : frozen.designSystem,
+        defaultMode: next.published.defaultMode ?? frozen.defaultMode,
+      };
+    }
+    const previousPublished = publishing && next.previousPublished
+      && next.previousPublished !== current.previousPublished
+      ? { ...next.previousPublished,
+          designSystem: frozen.designSystem,
+          defaultMode: frozen.defaultMode }
+      : next.previousPublished;
+    return db.saveThemeConfig({ ...next, previousPublished, publishedRender });
+  };
+}
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rollback") }),
@@ -153,6 +192,7 @@ export async function PUT(request: Request) {
   }
 
   const current = await db.getThemeConfig();
+  const saveWithFrozenPublic = themeSaver(current);
   const cleanActivePresetId = sanitizePlainText(parsed.data.activePresetId, 80);
   const allPresets: ThemePreset[] = [
     ...BUILT_IN_THEME_PRESETS,
@@ -266,7 +306,7 @@ export async function PUT(request: Request) {
       ].slice(0, 15)
     : current.versionHistory;
 
-  const nextConfig = await db.saveThemeConfig({
+  const nextConfig = await saveWithFrozenPublic({
     ...current,
     defaultMode: nextDefaultMode,
     activePresetId: effectivePresetId,
@@ -325,6 +365,7 @@ export async function POST(request: Request) {
   }
 
   const current = await db.getThemeConfig();
+  const saveWithFrozenPublic = themeSaver(current);
   const data = parsed.data;
 
   if (data.action === "rollback") {
@@ -334,10 +375,12 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const restored = await db.saveThemeConfig({
+    const restored = await saveWithFrozenPublic({
       ...current,
       published: structuredClone(current.previousPublished),
       draft: structuredClone(current.previousPublished),
+      defaultMode: current.previousPublished.defaultMode ?? current.publishedRender?.defaultMode ?? current.defaultMode,
+      designSystem: current.previousPublished.designSystem ?? current.publishedRender?.designSystem ?? current.designSystem,
       previousPublished: null,
       updatedBy: auth.user.email,
     });
@@ -383,7 +426,7 @@ export async function POST(request: Request) {
     };
 
     const publishNow = Boolean(data.publish);
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
       defaultMode: archived.defaultMode,
@@ -478,7 +521,7 @@ export async function POST(request: Request) {
           };
 
     const publishNow = Boolean(data.publish);
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: preset.id,
       defaultMode: resolvedDefaultMode,
@@ -537,7 +580,7 @@ export async function POST(request: Request) {
     delete nextSavedPresetStates[preset.id];
 
     const publishNow = Boolean(data.publish);
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: preset.id,
       defaultMode: factoryDefaultMode,
@@ -655,7 +698,7 @@ export async function POST(request: Request) {
         }
       : current.draft;
 
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: activateNow ? duplicatedPreset.id : current.activePresetId,
       defaultMode: activateNow ? clonedMode : current.defaultMode,
@@ -725,7 +768,7 @@ export async function POST(request: Request) {
       description: cleanDesc || target.description,
     };
 
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       customPresets: nextCustomPresets,
       updatedBy: auth.user.email,
@@ -792,7 +835,7 @@ export async function POST(request: Request) {
       };
     }
 
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: nextActivePresetId,
       defaultMode: nextDefaultMode,
@@ -845,7 +888,7 @@ export async function POST(request: Request) {
     };
 
     const publishNow = Boolean(data.publish);
-    const updated = await db.saveThemeConfig({
+    const updated = await saveWithFrozenPublic({
       ...current,
       activePresetId: entry.presetId || current.activePresetId,
       defaultMode: restoredMode,
@@ -892,7 +935,7 @@ export async function POST(request: Request) {
     overrides: structuredClone(current.draft.overrides ?? {}),
   };
 
-  const saved = await db.saveThemeConfig({
+  const saved = await saveWithFrozenPublic({
     ...current,
     activePresetId: newPreset.id,
     customPresets: [...current.customPresets, newPreset],
