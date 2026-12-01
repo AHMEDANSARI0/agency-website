@@ -95,13 +95,13 @@ export function LazyIntegrationEcosystemVisualizer({
 }
 
 export function LazySoaleProcessSection({
-  className = "",
+  className = "", title, description,
 }: {
-  className?: string;
+  className?: string; title?: string; description?: string;
 }) {
   return (
     <div className={className}>
-      <SoaleProcessSection />
+      <SoaleProcessSection title={title} description={description} />
     </div>
   );
 }
@@ -118,13 +118,13 @@ export function LazySoalePricingSection({
 
 export function LazySoaleFaqAccordion({
   faqs,
-  contactEmail,
+  contactEmail, title, description,
 }: {
   faqs: FaqItem[];
-  contactEmail: string;
+  contactEmail: string; title?: string; description?: string;
 }) {
   return (
-    <SoaleFaqAccordion faqs={faqs} contactEmail={contactEmail} />
+    <SoaleFaqAccordion faqs={faqs} contactEmail={contactEmail} title={title} description={description} />
   );
 }
 

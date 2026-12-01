@@ -1,0 +1,12 @@
+/* Published team data only; neutral initials replace missing profile photos. */
+.neuros-team-grid { display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:1.5rem; margin-top:2.5rem; }
+@media (min-width:640px) { .neuros-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { .neuros-team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.neuros-team-card { min-width:0; }
+.neuros-team-portrait { aspect-ratio:4/3; border-radius:var(--of-radius-card); overflow:hidden; display:grid; place-items:center; background:var(--of-color-surface-muted); color:var(--of-color-muted); font-size:clamp(3rem,7vw,6rem); }
+.neuros-team-portrait img { width:100%; height:100%; object-fit:cover; }
+.neuros-team-copy { display:flex; justify-content:space-between; align-items:start; gap:1rem; padding-block:1rem; }
+.neuros-team-copy h3 { color:var(--of-color-heading); font-family:var(--of-font-heading); font-size:1.25rem; }
+.neuros-team-copy p { color:var(--of-color-muted); margin-top:.25rem; }
+.neuros-team-copy a { display:grid; place-items:center; width:44px; height:44px; flex:none; border:1px solid var(--of-color-border-strong); border-radius:50%; }
+.neuros-team-copy a:focus-visible { outline:2px solid var(--of-ring-focus); outline-offset:3px; }

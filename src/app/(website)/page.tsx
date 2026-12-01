@@ -35,6 +35,7 @@ import {
   SoaleSectionHeader,
 } from "@/components/ui/soale";
 import { PinnedHero } from "@/components/sections/PinnedHero";
+import { HomeTeamPreview } from "@/components/sections/HomeTeamPreview";
 import { StackLogoBar } from "@/components/sections/StackLogoBar";
 import {
   LazyBeforeAfterWorkflowCompare,
@@ -275,7 +276,8 @@ export default async function HomePage() {
       : Promise.resolve([]),
     visibleTypes.has("case_studies_highlight") ||
     visibleTypes.has("founder_intro") ||
-    visibleTypes.has("testimonials")
+    visibleTypes.has("testimonials") ||
+    visibleTypes.has("team_preview")
       ? getCachedPublishedTeamMembers()
       : Promise.resolve([]),
   ]);
@@ -470,8 +472,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="5 Architectural Pillars"
-                    title="Modular capabilities designed to compound as your operations grow."
-                    description="Adopt a single workflow first or connect sales intelligence, customer experience, operations, analytics, and custom AI systems over time."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "Modular capabilities designed to compound as your operations grow."}
+                    description={section.subtitle?.trim() || "Adopt a single workflow first or connect sales intelligence, customer experience, operations, analytics, and custom AI systems over time."}
                     action={
                       <SoaleArrowButton href="/services#pillars" variant="surface">
                         Full Capabilities Matrix
@@ -531,8 +533,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="Try It Live"
-                    title="Test our lead scorer & FAQ triage right in your browser."
-                    description="See how OmniFlow checks enquiries, assigns priority, and flags edge cases for human review before you book a call."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "Test our lead scorer & FAQ triage right in your browser."}
+                    description={section.subtitle?.trim() || "See how OmniFlow checks enquiries, assigns priority, and flags edge cases for human review before you book a call."}
                     action={
                       <SoaleArrowButton href="/demos" variant="primary">
                         See all 5 live demos
@@ -556,8 +558,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="Connected Orchestration"
-                    title="One reliable operational core across your CRM, inbox, and databases."
-                    description="Click any operational domain below to inspect how OmniFlow synchronizes events with signed webhooks, duplicate locks, and audit logs."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "One reliable operational core across your CRM, inbox, and databases."}
+                    description={section.subtitle?.trim() || "Click any operational domain below to inspect how OmniFlow synchronizes events with signed webhooks, duplicate locks, and audit logs."}
                     action={
                       <SoaleArrowButton href="/solutions" variant="surface">
                         Industry Playbooks
@@ -578,7 +580,7 @@ export default async function HomePage() {
                 className="py-16 sm:py-24 lg:py-28"
               >
                 <Container>
-                  <LazySoaleProcessSection />
+                  <LazySoaleProcessSection title={section.title === section.type ? undefined : section.title} description={section.subtitle} />
 
                   {!visibleTypes.has("roi_framing") && (
                     <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line-subtle bg-surface-card/75 px-6 py-5 backdrop-blur-md sm:flex-row sm:items-center">
@@ -611,8 +613,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="Who We Partner With"
-                    title="Tailored for high-touch teams where responsiveness drives revenue."
-                    description="Whether you run a multi-location service business, an advisory practice, or a boutique agency, we design around your exact daily workflow."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "Tailored for high-touch teams where responsiveness drives revenue."}
+                    description={section.subtitle?.trim() || "Whether you run a multi-location service business, an advisory practice, or a boutique agency, we design around your exact daily workflow."}
                     action={
                       <SoaleArrowButton href="/solutions" variant="outline">
                         Explore Solutions
@@ -690,8 +692,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="center"
                     eyebrow="Safety, Governance & Ownership"
-                    title="Reliability engineered in — never bolted on after launch."
-                    description="Fragile no-code chains and unconstrained prompts create risk. Every OmniFlow system enforces deterministic schemas, human approval gates, and complete client ownership."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "Reliability engineered in — never bolted on after launch."}
+                    description={section.subtitle?.trim() || "Fragile no-code chains and unconstrained prompts create risk. Every OmniFlow system enforces deterministic schemas, human approval gates, and complete client ownership."}
                   />
 
                   <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
@@ -785,6 +787,13 @@ export default async function HomePage() {
               </section>
             );
 
+          case "team_preview":
+            return team.length > 0 ? (
+              <section key={section.id} id="team-preview" className="neuros-light-surface bg-canvas py-20 sm:py-28">
+                <Container><HomeTeamPreview members={team} title={section.title === section.type ? undefined : section.title} description={section.subtitle} /></Container>
+              </section>
+            ) : null;
+
           /* 14. EDITORIAL INSIGHTS & ENGINEERING GUIDES */
           case "insights_preview":
             return (
@@ -797,8 +806,8 @@ export default async function HomePage() {
                   <SoaleSectionHeader
                     align="split"
                     eyebrow="Engineering Insights & Guides"
-                    title="Practical playbooks on deterministic workflows, CRM hygiene, and AI safety."
-                    description="Actionable architecture notes written for founders, operations leads, and technical decision-makers."
+                    title={section.title?.trim() && section.title !== section.type ? section.title : "Practical playbooks on deterministic workflows, CRM hygiene, and AI safety."}
+                    description={section.subtitle?.trim() || "Actionable architecture notes written for founders, operations leads, and technical decision-makers."}
                     action={
                       <SoaleArrowButton href="/blog" variant="surface">
                         Read All Articles
@@ -889,6 +898,8 @@ export default async function HomePage() {
                   <LazySoaleFaqAccordion
                     faqs={faqs.slice(0, 5)}
                     contactEmail={settings.contactEmail}
+                    title={section.title === section.type ? undefined : section.title}
+                    description={section.subtitle}
                   />
 
                   {!hasStandaloneCtaVisible && (

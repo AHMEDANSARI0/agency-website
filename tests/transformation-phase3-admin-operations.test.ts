@@ -217,7 +217,8 @@ describe("Transformation Phase 3 — Admin Panel & Business Operations", () => {
   });
 
   it("5. validates Page Builder section catalog and Theme Studio designSystem tokens + CSS generation", async () => {
-    expect(SECTION_CATALOG.length).toBe(18);
+    expect(SECTION_CATALOG.length).toBe(19);
+    expect(SECTION_CATALOG.some((s) => s.type === "team_preview")).toBe(true);
     expect(SECTION_CATALOG.some((s) => s.type === "hero")).toBe(true);
 
     const sanitized = sanitizeDesignSystemTokens({

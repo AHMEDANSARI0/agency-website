@@ -25,6 +25,7 @@ const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "case_studies_highlight",
   "founder_intro",
   "insights_preview",
+  "team_preview",
   "testimonials",
   "faq_section",
   "cta_banner",

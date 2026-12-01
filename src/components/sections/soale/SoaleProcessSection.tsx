@@ -79,7 +79,7 @@ export const PROCESS_PHASES_4: ProcessPhaseItem[] = [
   },
 ];
 
-export function SoaleProcessSection() {
+export function SoaleProcessSection({ title, description }: { title?: string; description?: string } = {}) {
   const motionPreferenceVersion = useReducedMotionChange();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const pillRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -139,8 +139,8 @@ export function SoaleProcessSection() {
       <SoaleSectionHeader
         align="split"
         eyebrow="How We Work"
-        title="Four clear phases from workflow review to handover."
-        description="No open-ended retainers or black-box setups. Every project follows four predictable steps with your team in control."
+        title={title?.trim() || "Four clear phases from workflow review to handover."}
+        description={description?.trim() || "No open-ended retainers or black-box setups. Every project follows four predictable steps with your team in control."}
         action={
           <SoaleArrowButton href="/how-it-works" variant="surface">
             See how it works

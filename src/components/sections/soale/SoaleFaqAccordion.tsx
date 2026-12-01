@@ -14,11 +14,15 @@ import {
 interface SoaleFaqAccordionProps {
   faqs: FaqItem[];
   contactEmail: string;
+  title?: string;
+  description?: string;
 }
 
 export function SoaleFaqAccordion({
   faqs,
   contactEmail,
+  title,
+  description,
 }: SoaleFaqAccordionProps) {
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
@@ -26,11 +30,10 @@ export function SoaleFaqAccordion({
       <div className="lg:sticky lg:top-28 lg:col-span-5">
         <SoaleEyebrow className="mb-4">Common Questions</SoaleEyebrow>
         <h2 className="soale-h2 text-ink-heading">
-          Frequently Asked Questions
+          {title?.trim() || "Frequently Asked Questions"}
         </h2>
         <p className="soale-lead mt-4">
-          Straightforward answers on safety guardrails, CRM compatibility,
-          system ownership, and how workflow reviews work.
+          {description?.trim() || "Straightforward answers on safety guardrails, CRM compatibility, system ownership, and how workflow reviews work."}
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-3">

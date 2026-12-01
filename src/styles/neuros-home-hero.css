@@ -51,3 +51,20 @@
     align-items: start;
   }
 }
+
+/* Original artwork is decorative, not a video. Preserve the admin-selected
+   globe and its interactions. Colors continue to come from published tokens. */
+.neuros-home-hero { background: var(--of-color-bg); }
+.neuros-home-hero .neuros-hero-media-wide,
+.neuros-home-hero .neuros-hero-media-small {
+  background-image: url('/images/omniflow-automation-abstract.jpg');
+  background-position: center;
+  background-size: cover;
+}
+.neuros-home-hero .neuros-hero-media-small { background-position: 75% center; }
+.neuros-home-hero .neuros-hero-media span { background: none; }
+.neuros-home-hero .of-hero-gradient-text {
+  color: var(--of-color-heading);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}

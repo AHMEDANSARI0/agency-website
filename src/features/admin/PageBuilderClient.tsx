@@ -149,6 +149,11 @@ export const SECTION_CATALOG: {
     description: "Recent published articles from /blog.",
   },
   {
+    type: "team_preview",
+    label: "Published Team Preview (Optional)",
+    description: "Show published team members using their own profiles and photos.",
+  },
+  {
     type: "testimonials",
     label: "Verified Partner Feedback (Optional)",
     description: "Authorized client quotes only.",

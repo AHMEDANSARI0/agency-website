@@ -308,16 +308,8 @@ export function PinnedHero({
     "/contact?intent=call";
   const effectiveSecondaryHref = secondaryCtaHref?.trim() || "/demos";
   const resolvedPrimaryLabel = veOverride?.ctaLabel?.trim() || primaryCtaLabel;
-  const effectivePrimaryText =
-    resolvedPrimaryLabel &&
-    !resolvedPrimaryLabel.toLowerCase().includes("discovery")
-      ? resolvedPrimaryLabel
-      : "Book a free workflow review";
-  const effectiveSecondaryText =
-    secondaryCtaLabel &&
-    !secondaryCtaLabel.toLowerCase().includes("explore")
-      ? secondaryCtaLabel
-      : "See live demo";
+  const effectivePrimaryText = resolvedPrimaryLabel?.trim() || "Book a free workflow review";
+  const effectiveSecondaryText = secondaryCtaLabel?.trim() || "See live demo";
 
   const customTitleTrimmed =
     (veOverride?.headline ?? headlineOverride)?.trim() || "";
@@ -338,7 +330,7 @@ export function PinnedHero({
           "--of-hero-glow-intensity": canvasCfg.glowIntensity,
         } as React.CSSProperties
       }
-      className="of-hero-shell neuros-home-hero relative overflow-hidden pb-14 pt-20 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
+      className="of-hero-shell neuros-home-hero neuros-light-surface relative overflow-hidden pb-14 pt-20 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
     >
       {/* Soale Orbital Halo Light Ring + Corner Ambient Orbs + Starfield (Dark & Light Mode) */}
       {showSoaleHalo && (
@@ -485,7 +477,7 @@ export function PinnedHero({
               )}
             </h1>
 
-            {/* Decorative placeholders only: no demo artwork or implied video functionality. */}
+            {/* Original decorative imagery, not a video or an interactive control. */}
             <div className="neuros-hero-media" aria-hidden="true">
               <div className="neuros-hero-media-wide"><span /></div>
               <div className="neuros-hero-media-small"><span /></div>
