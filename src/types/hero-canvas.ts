@@ -24,6 +24,13 @@ export interface HeroCanvasConfig {
   interactiveDrag: boolean;
   showCommandCenter: boolean;
   eyebrowOverride?: string;
+  showHeroMedia?: boolean;
+  heroMediaUrl?: string;
+  videoPillImageUrl?: string;
+  videoPillLabel?: string;
+  videoPillHref?: string;
+  heroVideoUrl?: string;
+  showWaveLines?: boolean;
 }
 
 /**
@@ -150,6 +157,19 @@ export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
   },
 ];
 
+/** Decorative image URLs may be local paths or HTTPS assets; no scripts or CSS are accepted. */
+export function normalizeHeroMediaUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text) return "";
+  if (text.length > 512 || /[\\\u0000-\u0020\u007f]/.test(text)) return null;
+  if (text.startsWith("/") && !text.startsWith("//")) return text;
+  try {
+    const url = new URL(text);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
 function clampNum(val: unknown, min: number, max: number, fallback: number): number {
   const n = typeof val === "number" ? val : Number(val);
   if (!Number.isFinite(n)) return fallback;
@@ -231,6 +251,17 @@ export function normalizeHeroCanvasConfig(raw: unknown): HeroCanvasConfig {
       typeof obj.showCommandCenter === "boolean"
         ? obj.showCommandCenter
         : DEFAULT_HERO_CANVAS_CONFIG.showCommandCenter,
+    showHeroMedia: typeof obj.showHeroMedia === "boolean" ? obj.showHeroMedia : true,
+    heroMediaUrl: normalizeHeroMediaUrl(obj.heroMediaUrl) ?? "",
+    videoPillImageUrl: normalizeHeroMediaUrl(obj.videoPillImageUrl) ?? "",
+    videoPillLabel:
+      typeof obj.videoPillLabel === "string"
+        ? obj.videoPillLabel.trim().slice(0, 48)
+        : "",
+    videoPillHref: normalizeHeroMediaUrl(obj.videoPillHref) ?? "",
+    heroVideoUrl: normalizeHeroMediaUrl(obj.heroVideoUrl) ?? "",
+    showWaveLines:
+      typeof obj.showWaveLines === "boolean" ? obj.showWaveLines : true,
     eyebrowOverride:
       typeof obj.eyebrowOverride === "string"
         ? obj.eyebrowOverride.slice(0, 90)

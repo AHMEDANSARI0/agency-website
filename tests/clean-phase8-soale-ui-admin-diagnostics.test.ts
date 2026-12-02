@@ -104,7 +104,7 @@ describe("Phase 8 — Soale Dual-Mode UI, Collapsible Admin Sidebar & Live Site 
     expect(updatedTheme.published.light.colors.background).toBe("#FAF8F6");
   });
 
-  it("implements dual-mode Soale Orbital Halo light ring, scroll card choreography, and mobile-safe sticky deck rules while keeping OmniFlow content & Navbar", () => {
+  it("removes the old orbital halo while retaining scroll choreography, mobile-safe deck rules, content and Navbar", () => {
     const css = readSrc("src/styles/globals.css");
     expect(css).toContain(".soale-hero-circle-wrapper");
     expect(css).toContain(".soale-gradient-circle");
@@ -117,8 +117,8 @@ describe("Phase 8 — Soale Dual-Mode UI, Collapsible Admin Sidebar & Live Site 
     expect(css).toContain(".soale-horizon-beam");
 
     const hero = readSrc("src/components/sections/PinnedHero.tsx");
-    expect(hero).toContain("soale-hero-circle-wrapper");
-    expect(hero).toContain("soale-core-circle");
+    expect(hero).not.toContain("soale-hero-circle-wrapper");
+    expect(hero).not.toContain("soale-core-circle");
     expect(hero).toContain("Automate the work.");
     expect(hero).toContain("Workflow command center");
     expect(hero).not.toContain("bg-[#0B0615]");

@@ -5,10 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Lock } from "lucide-react";
 
-export function LoginForm() {
+export function LoginForm({
+  localDevEmail,
+  localDevDefaultPassword,
+}: {
+  localDevEmail?: string;
+  localDevDefaultPassword?: string;
+}) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(localDevEmail ?? "");
+  const [password, setPassword] = useState(localDevDefaultPassword ?? "");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,6 +26,7 @@ export function LoginForm() {
     try {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
@@ -111,6 +118,35 @@ export function LoginForm() {
           className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
         />
       </div>
+
+      {localDevEmail && (
+        <div className="rounded-control border border-primary/30 bg-primary/10 p-3 text-xs text-ink-body">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold text-ink-heading">
+                Local Dev Admin Account
+              </p>
+              <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                {localDevEmail}
+                {localDevDefaultPassword ? ` · ${localDevDefaultPassword}` : ""}
+              </p>
+            </div>
+            {localDevDefaultPassword && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(localDevEmail);
+                  setPassword(localDevDefaultPassword);
+                  setError(null);
+                }}
+                className="rounded border border-line bg-surface-card px-2.5 py-1 text-[11px] font-semibold text-ink-heading hover:border-primary/50"
+              >
+                Auto-fill
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <button
         type="submit"

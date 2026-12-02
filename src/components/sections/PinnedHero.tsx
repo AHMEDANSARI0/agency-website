@@ -3,9 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import "@/styles/neuros-home-hero.css";
-import { Move } from "lucide-react";
-import { InteractiveGlobeCanvas } from "@/components/animations/InteractiveGlobeCanvas";
-import { SoaleArrowButton } from "@/components/ui/soale";
 import {
   DEFAULT_HERO_CANVAS_CONFIG,
   normalizeHeroCanvasConfig,
@@ -154,13 +151,6 @@ const COMMAND_VIEWS: CommandViewData[] = [
   },
 ];
 
-const HERO_ARCHITECTURAL_FACTS = [
-  { metric: "5 Demos", label: "Interactive workflow sandboxes" },
-  { metric: "US · UK · CA", label: "Working-hours overlap" },
-  { metric: "Fixed Scope", label: "Written quote before kickoff" },
-  { metric: "100% Yours", label: "Code, prompts & runbooks" },
-];
-
 export function PinnedHero({
   primaryCtaLabel,
   primaryCtaHref,
@@ -169,8 +159,6 @@ export function PinnedHero({
   headlineOverride,
   subtitleOverride,
   heroCanvas: rawHeroCanvas,
-  canvasPositionDragMode = false,
-  onGlobePositionChange,
 }: PinnedHeroProps) {
   const [activeTab, setActiveTab] = useState<CommandTabId>("overview");
   const [repeatVisit, setRepeatVisit] = useState(false);
@@ -222,63 +210,9 @@ export function PinnedHero({
       window.removeEventListener("omniflow:ve-hero-update", onHeroSync);
   }, []);
 
-  const effectiveDragMode = veOverride?.dragMode ?? canvasPositionDragMode;
   const canvasCfg = normalizeHeroCanvasConfig(
     veOverride?.heroCanvas ?? rawHeroCanvas ?? DEFAULT_HERO_CANVAS_CONFIG
   );
-  const showSoaleHalo =
-    canvasCfg.visualMode === "orbital_halo" ||
-    canvasCfg.visualMode === "halo_plus_globe";
-  const showQuantumGlobe =
-    canvasCfg.visualMode === "quantum_sphere" ||
-    canvasCfg.visualMode === "halo_plus_globe";
-  const showHorizonGlobe = canvasCfg.visualMode === "horizon_arc";
-  const isSplitLeft = canvasCfg.layoutAlign === "split_left";
-
-  const handleCanvasDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!effectiveDragMode) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const origX = canvasCfg.globeOffsetX;
-    const origY = canvasCfg.globeOffsetY;
-
-    const onMove = (ev: PointerEvent) => {
-      const nextX = Math.max(
-        -260,
-        Math.min(260, Math.round(origX + (ev.clientX - startX)))
-      );
-      const nextY = Math.max(
-        -180,
-        Math.min(180, Math.round(origY + (ev.clientY - startY)))
-      );
-      onGlobePositionChange?.(nextX, nextY);
-      setVeOverride((prev) => ({
-        ...(prev ?? {}),
-        heroCanvas: {
-          ...(prev?.heroCanvas ??
-            (rawHeroCanvas as Record<string, unknown>) ??
-            {}),
-          globeOffsetX: nextX,
-          globeOffsetY: nextY,
-        },
-      }));
-      if (typeof window !== "undefined" && window.parent !== window) {
-        window.parent.postMessage(
-          { type: "OMNIFLOW_VE_GLOBE_DRAGGED", offsetX: nextX, offsetY: nextY },
-          window.location.origin
-        );
-      }
-    };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  };
-
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -306,103 +240,47 @@ export function PinnedHero({
     veOverride?.ctaHref?.trim() ||
     primaryCtaHref?.trim() ||
     "/contact?intent=call";
-  const effectiveSecondaryHref = secondaryCtaHref?.trim() || "/demos";
+  const effectiveSecondaryHref =
+    canvasCfg.videoPillHref?.trim() ||
+    secondaryCtaHref?.trim() ||
+    "/demos";
   const resolvedPrimaryLabel = veOverride?.ctaLabel?.trim() || primaryCtaLabel;
-  const effectivePrimaryText = resolvedPrimaryLabel?.trim() || "Book a free workflow review";
-  const effectiveSecondaryText = secondaryCtaLabel?.trim() || "See live demo";
+  const effectivePrimaryText =
+    resolvedPrimaryLabel?.trim() || "Book a free workflow review";
+  const effectiveSecondaryText =
+    canvasCfg.videoPillLabel?.trim() ||
+    secondaryCtaLabel?.trim() ||
+    "See live demo";
 
   const customTitleTrimmed =
     (veOverride?.headline ?? headlineOverride)?.trim() || "";
   const resolvedSubtitle =
     (veOverride?.subtitle ?? subtitleOverride)?.trim() || "";
+  const legacyDefaultTitle = "Automate the work. Accelerate the business.";
   const useCustomTitle =
-    Boolean(customTitleTrimmed) &&
-    customTitleTrimmed !== "Automate the work. Accelerate the business.";
+    Boolean(customTitleTrimmed) && customTitleTrimmed !== legacyDefaultTitle;
+
+  const inlinePillArt =
+    canvasCfg.heroMediaUrl?.trim() || "/images/neuros-crimson-ribbon.jpg";
+  const widePillArt =
+    canvasCfg.videoPillImageUrl?.trim() ||
+    canvasCfg.heroMediaUrl?.trim() ||
+    "/images/neuros-crimson-ribbon.jpg";
+  const hasExplicitEyebrow = Boolean(canvasCfg.eyebrowOverride?.trim());
+
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   return (
     <section
       aria-label="OmniFlow AI workflow automation hero"
       data-hero-repeat={repeatVisit ? "true" : "false"}
-      data-hero-visual={canvasCfg.visualMode}
-      data-neuros-split={isSplitLeft && showQuantumGlobe ? "true" : "false"}
       style={
         {
           "--of-hero-glow-intensity": canvasCfg.glowIntensity,
         } as React.CSSProperties
       }
-      className="of-hero-shell neuros-home-hero neuros-light-surface relative overflow-hidden pb-14 pt-20 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
+      className="of-hero-shell neuros-home-hero neuros-light-surface relative overflow-hidden"
     >
-      {/* Soale Orbital Halo Light Ring + Corner Ambient Orbs + Starfield (Dark & Light Mode) */}
-      {showSoaleHalo && (
-        <div aria-hidden="true" className="soale-hero-circle-wrapper">
-          <div className="soale-gradient-circle" />
-          <div className="soale-core-circle" />
-        </div>
-      )}
-      <div aria-hidden="true" className="soale-ambient-orb-left" />
-      <div aria-hidden="true" className="soale-ambient-orb-right" />
-      <div aria-hidden="true" className="soale-starfield" />
-
-      {/* BlueOrbit / Unfold Rising Horizon 3D Globe Backdrop */}
-      {showHorizonGlobe && (
-        <div
-          onPointerDown={handleCanvasDragStart}
-          className={`absolute inset-x-0 bottom-0 top-10 z-[1] ${
-            effectiveDragMode
-              ? "cursor-move ring-2 ring-inset ring-primary/60"
-              : "pointer-events-auto"
-          }`}
-        >
-          <InteractiveGlobeCanvas
-            variant="horizon_arc"
-            scale={canvasCfg.globeScale}
-            offsetX={canvasCfg.globeOffsetX}
-            offsetY={canvasCfg.globeOffsetY}
-            rotationSpeed={canvasCfg.rotationSpeed}
-            particleDensity={canvasCfg.particleDensity}
-            primaryGlowColor={canvasCfg.primaryGlowColor}
-            secondaryGlowColor={canvasCfg.secondaryGlowColor}
-            showOrbitalRing={canvasCfg.showOrbitalRing}
-            showSignalArcs={canvasCfg.showSignalArcs}
-            interactiveDrag={canvasCfg.interactiveDrag && !effectiveDragMode}
-          />
-          {effectiveDragMode && (
-            <span className="pointer-events-none absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-mono text-[11px] font-semibold text-primary-foreground shadow-card">
-              <Move className="h-3.5 w-3.5" />
-              Drag Horizon Globe ({canvasCfg.globeOffsetX}px,{" "}
-              {canvasCfg.globeOffsetY}px)
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Centered Backdrop Quantum Globe when Quantum Sphere is set to Centered layout */}
-      {showQuantumGlobe && !isSplitLeft && (
-        <div
-          onPointerDown={handleCanvasDragStart}
-          className={`absolute inset-x-0 top-12 z-[1] mx-auto h-[460px] max-w-[680px] opacity-85 sm:h-[560px] ${
-            effectiveDragMode
-              ? "cursor-move rounded-3xl ring-2 ring-primary/60"
-              : ""
-          }`}
-        >
-          <InteractiveGlobeCanvas
-            variant="quantum_sphere"
-            scale={canvasCfg.globeScale}
-            offsetX={canvasCfg.globeOffsetX}
-            offsetY={canvasCfg.globeOffsetY}
-            rotationSpeed={canvasCfg.rotationSpeed}
-            particleDensity={canvasCfg.particleDensity}
-            primaryGlowColor={canvasCfg.primaryGlowColor}
-            secondaryGlowColor={canvasCfg.secondaryGlowColor}
-            showOrbitalRing={canvasCfg.showOrbitalRing}
-            showSignalArcs={canvasCfg.showSignalArcs}
-            interactiveDrag={canvasCfg.interactiveDrag && !effectiveDragMode}
-          />
-        </div>
-      )}
-
-      {/* Subtle Radial Wash + Perspective Horizon Grid */}
       <div
         aria-hidden="true"
         className="of-hero-glow pointer-events-none absolute inset-0"
@@ -412,188 +290,186 @@ export function PinnedHero({
         className="of-hero-grid pointer-events-none absolute inset-x-0 bottom-0 h-[56%]"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-        <div
-          className={
-            isSplitLeft && showQuantumGlobe
-              ? "grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
-              : ""
-          }
+      {/* Topographic Neural Wave Contour Lines (matching image-14.png left wave mesh) */}
+      {canvasCfg.showWaveLines !== false && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 620 680"
+          fill="none"
+          className="neuros-hero-waves pointer-events-none"
         >
-          {/* Hero Copy Column (Centered or Left-Split when 3D Globe sits on Right) */}
-          <div
-            className={
-              isSplitLeft && showQuantumGlobe
-                ? "neuros-hero-copy text-left lg:col-span-7"
-                : "neuros-hero-copy mx-auto max-w-5xl text-center"
-            }
-          >
-            {/* Dual-Mode Soale Star Pill Eyebrow */}
+          {[0, 14, 28, 42, 56, 70, 84, 98, 112, 126].map((offset) => (
+            <path
+              key={offset}
+              d={`M ${-90 + offset * 0.4} ${30 + offset * 1.1} C ${190 - offset * 0.5} ${70 + offset * 0.9}, ${280 - offset * 0.7} ${290 + offset * 0.5}, ${-60 + offset * 0.3} ${460 + offset * 1.15}`}
+              stroke="currentColor"
+              strokeWidth="1"
+            />
+          ))}
+        </svg>
+      )}
+
+      <div className="neuros-hero-inner relative z-10 mx-auto max-w-[1230px] px-4 sm:px-6 lg:px-8">
+        <div className="neuros-hero-copy">
+          {hasExplicitEyebrow && (
             <div
               data-reveal="fade"
               style={{ "--d": 0 } as React.CSSProperties}
-              className="neuros-hero-eyebrow inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong/80 bg-surface-glass px-4 py-2 text-[0.74rem] font-medium text-ink-heading shadow-card backdrop-blur-md sm:text-xs"
+              className="neuros-hero-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-[#222]"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                className="h-3.5 w-3.5 shrink-0 text-[#FF7023]"
-                fill="currentColor"
-              >
-                <path d="M8 0.5L9.85 6.15L15.5 8L9.85 9.85L8 15.5L6.15 9.85L0.5 8L6.15 6.15L8 0.5Z" />
-              </svg>
               <span className="truncate">
-                {canvasCfg.eyebrowOverride?.trim() || (
-                  <>
-                    AI automation for service businesses
-                    <span className="hidden text-ink-muted sm:inline">
-                      {" "}
-                      | US · UK · Canada
-                    </span>
-                  </>
-                )}
+                {canvasCfg.eyebrowOverride?.trim() ||
+                  "AI automation for service businesses"}
               </span>
             </div>
+          )}
 
-            {/* Display Headline */}
+          <div
+            className={`neuros-hero-headline-stage ${
+              canvasCfg.showHeroMedia !== false ? "has-inline-pill" : ""
+            }`}
+          >
             <h1
-              data-reveal=""
+              data-reveal="heading"
               style={{ "--d": 1 } as React.CSSProperties}
-              className={`neuros-hero-title mt-6 text-balance font-display font-bold leading-[1.07] tracking-[-0.036em] text-ink-heading sm:mt-7 ${
-                isSplitLeft && showQuantumGlobe
-                  ? "text-[2.15rem] sm:text-[3.1rem] lg:text-[3.6rem]"
-                  : "text-[2.2rem] sm:text-[3.45rem] lg:text-[4.4rem]"
-              }`}
+              className="neuros-hero-title font-display text-[#111111]"
             >
+              {canvasCfg.showHeroMedia !== false && (
+                <span className="neuros-hero-line1-spacer" aria-hidden="true" />
+              )}
               {useCustomTitle ? (
                 <span>{customTitleTrimmed}</span>
               ) : (
                 <>
-                  <span className="block">Automate the work.</span>
-                  <span className="of-hero-gradient-text mt-1 block">
+                  <span>Automate the work. </span>
+                  <span className="of-hero-gradient-text">
                     Accelerate the business.
                   </span>
                 </>
               )}
             </h1>
 
-            {/* Original decorative imagery, not a video or an interactive control. */}
-            <div className="neuros-hero-media" aria-hidden="true">
-              <div className="neuros-hero-media-wide"><span /></div>
-              <div className="neuros-hero-media-small"><span /></div>
-            </div>
-
-            {/* 2-Line Plain-English Subcopy (<= 60ch) */}
-            <p
-              data-reveal=""
-              style={{ "--d": 2 } as React.CSSProperties}
-              className={`neuros-hero-description mt-5 max-w-[56ch] text-[0.96rem] leading-relaxed text-ink-body sm:mt-6 sm:text-[1.125rem] ${
-                isSplitLeft && showQuantumGlobe ? "" : "mx-auto"
-              }`}
-            >
-              {resolvedSubtitle ||
-                "AI workflows that answer every lead, update your CRM and alert your team, with a person approving the important steps."}
-            </p>
-
-            {/* Soale Dual-Capsule Sliding-Arrow CTA + Secondary Demo Pill */}
-            <div
-              data-reveal=""
-              style={{ "--d": 3 } as React.CSSProperties}
-              className={`neuros-hero-actions mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-3.5 ${
-                isSplitLeft && showQuantumGlobe
-                  ? "items-start justify-start"
-                  : "items-center justify-center"
-              }`}
-            >
-              <SoaleArrowButton href={effectivePrimaryHref} variant="secondary">
-                {effectivePrimaryText}
-              </SoaleArrowButton>
-              <Link
-                href={effectiveSecondaryHref}
-                className="inline-flex min-h-[45px] items-center justify-center rounded-[17px] border border-line-strong bg-surface-glass px-4 py-2.5 text-[0.84rem] font-medium text-ink-heading backdrop-blur-md transition-colors duration-200 hover:border-primary/60 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:px-6 sm:py-3 sm:text-[0.92rem]"
-              >
-                {effectiveSecondaryText}
-              </Link>
-            </div>
-
-            {/* Architectural Executive Assurance Strip */}
-            <div
-              className={`neuros-hero-proof mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-muted ${
-                isSplitLeft && showQuantumGlobe
-                  ? "justify-start"
-                  : "justify-center"
-              }`}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Human-Approved Gates
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                100% Client IP Ownership
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FB923C]" />
-                Free 25-Min Scope Review
-              </span>
-            </div>
+            {canvasCfg.showHeroMedia !== false && (
+              <div className="neuros-hero-media" aria-hidden="true">
+                <div className="neuros-hero-media-small">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={inlinePillArt} alt="" />
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Right-Column Interactive 3D Quantum Holographic Globe (Shot #26367677 / Quip Style) */}
-          {isSplitLeft && showQuantumGlobe && (
-            <div
-              onPointerDown={handleCanvasDragStart}
-              className={`relative h-[340px] w-full sm:h-[430px] lg:col-span-5 lg:h-[510px] ${
-                effectiveDragMode
-                  ? "cursor-move rounded-3xl ring-2 ring-dashed ring-primary/70"
-                  : ""
-              }`}
-            >
-              <InteractiveGlobeCanvas
-                variant="quantum_sphere"
-                scale={canvasCfg.globeScale}
-                offsetX={canvasCfg.globeOffsetX}
-                offsetY={canvasCfg.globeOffsetY}
-                rotationSpeed={canvasCfg.rotationSpeed}
-                particleDensity={canvasCfg.particleDensity}
-                primaryGlowColor={canvasCfg.primaryGlowColor}
-                secondaryGlowColor={canvasCfg.secondaryGlowColor}
-                showOrbitalRing={canvasCfg.showOrbitalRing}
-                showSignalArcs={canvasCfg.showSignalArcs}
-                interactiveDrag={canvasCfg.interactiveDrag && !effectiveDragMode}
-              />
-              {effectiveDragMode && (
-                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-mono text-[11px] font-semibold text-primary-foreground shadow-card">
-                  <Move className="h-3.5 w-3.5" />
-                  Drag 3D Globe ({canvasCfg.globeOffsetX}px,{" "}
-                  {canvasCfg.globeOffsetY}px)
-                </span>
-              )}
+          <div className="neuros-hero-bottom-grid">
+            <div className="neuros-hero-right-col">
+              <p
+                data-reveal=""
+                style={{ "--d": 2 } as React.CSSProperties}
+                className="neuros-hero-description"
+              >
+                {resolvedSubtitle ||
+                  "AI workflows that answer every lead, update your CRM and alert your team, with a person approving the important steps."}
+              </p>
+
+              <div
+                data-reveal=""
+                style={{ "--d": 3 } as React.CSSProperties}
+                className="neuros-hero-actions"
+              >
+                <Link
+                  href={effectivePrimaryHref}
+                  className="neuros-hero-discover-btn"
+                >
+                  <span className="neuros-hero-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                  <span>{effectivePrimaryText}</span>
+                </Link>
+
+                {canvasCfg.showHeroMedia === false && (
+                  <Link
+                    href={effectiveSecondaryHref}
+                    className="neuros-hero-secondary-pill"
+                  >
+                    {effectiveSecondaryText}
+                  </Link>
+                )}
+              </div>
             </div>
-          )}
+
+            {canvasCfg.showHeroMedia !== false && (
+              <div className="neuros-hero-left-col">
+                {canvasCfg.heroVideoUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setVideoModalOpen(true)}
+                    className="neuros-hero-media-wide group"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={widePillArt} alt="" aria-hidden="true" />
+                    <span className="neuros-hero-video-scrim" aria-hidden="true" />
+                    <span className="neuros-hero-video-content">
+                      <span className="neuros-hero-play-ring" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" className="h-3 w-3 translate-x-[1px]" fill="currentColor">
+                          <path d="M4.5 3.2L12.5 8L4.5 12.8V3.2Z" />
+                        </svg>
+                      </span>
+                      <span>{effectiveSecondaryText}</span>
+                    </span>
+                  </button>
+                ) : (
+                  <Link
+                    href={effectiveSecondaryHref}
+                    className="neuros-hero-media-wide group"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={widePillArt} alt="" aria-hidden="true" />
+                    <span className="neuros-hero-video-scrim" aria-hidden="true" />
+                    <span className="neuros-hero-video-content">
+                      <span className="neuros-hero-play-ring" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" className="h-3 w-3 translate-x-[1px]" fill="currentColor">
+                          <path d="M4.5 3.2L12.5 8L4.5 12.8V3.2Z" />
+                        </svg>
+                      </span>
+                      <span>{effectiveSecondaryText}</span>
+                    </span>
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Soale 4-Column Monospace Architectural Strip (2x2 on Mobile, 4-col on Tablet/Desktop) */}
-        <div
-          data-reveal=""
-          style={{ "--d": 2 } as React.CSSProperties}
-          className="mx-auto mt-10 grid max-w-[920px] grid-cols-2 gap-x-5 gap-y-6 sm:mt-14 sm:grid-cols-4 sm:gap-x-8"
-        >
-          {HERO_ARCHITECTURAL_FACTS.map((item) => (
-            <div key={item.metric} className="text-left">
-              <div
-                aria-hidden="true"
-                className="mb-2.5 h-[1.5px] w-11 bg-gradient-to-r from-[#FF7023] via-[#BF4A91] to-[#C823FF]"
+        {videoModalOpen && canvasCfg.heroVideoUrl && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Showcase video"
+            className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm"
+            onClick={() => setVideoModalOpen(false)}
+          >
+            <div
+              className="relative w-full max-w-4xl overflow-hidden rounded-[24px] bg-[#141414] p-2 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-2 flex justify-end px-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setVideoModalOpen(false)}
+                  className="rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white hover:bg-white/10"
+                >
+                  Close
+                </button>
+              </div>
+              <video
+                src={canvasCfg.heroVideoUrl}
+                controls
+                autoPlay
+                playsInline
+                className="aspect-video w-full rounded-[18px] bg-black"
               />
-              <p className="font-mono text-lg font-semibold tracking-tight text-ink-heading sm:text-xl">
-                {item.metric}
-              </p>
-              <p className="mt-1 text-xs leading-snug text-ink-muted">
-                {item.label}
-              </p>
             </div>
-          ))}
-        </div>
+          </div>
+        )}
 
         {/* Dual-Mode Live HTML/CSS/SVG "Workflow command center" Bento Window */}
         {canvasCfg.showCommandCenter && (

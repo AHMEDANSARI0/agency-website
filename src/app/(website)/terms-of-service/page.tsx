@@ -17,8 +17,9 @@ export default async function TermsOfServicePage() {
   const settings = await getCachedSiteSettings();
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner bg-canvas text-ink-body">
       <PageHeader
+        variant="editorial"
         pageSlug="terms-of-service"
         breadcrumbs={[{ label: "Terms of Service" }]}
         badge="Legal & Engagement Terms"

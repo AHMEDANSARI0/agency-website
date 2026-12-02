@@ -358,23 +358,48 @@ export function SiteSettingsClient({
 
             {activeSection === "navigation" && (
               <section className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-ink-heading">
                       Header menu
                     </h3>
                     <p className="mt-1 text-xs text-ink-muted">
-                      Reorder links, change their destination, or hide them.
+                      Links split evenly left &amp; right around the center logo in Neuros Centered mode.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={addNavItem}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-heading hover:bg-surface-muted"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add link
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettings({
+                          ...settings,
+                          primaryCtaLabel: "Get in touch",
+                          primaryCtaHref: "/contact?intent=call",
+                          navigation: [
+                            { id: "nav-about", label: "Pages", href: "/about", isVisible: true, order: 1 },
+                            { id: "nav-services", label: "Services", href: "/services", isVisible: true, order: 2 },
+                            { id: "nav-solutions", label: "Solutions", href: "/solutions", isVisible: true, order: 3 },
+                            { id: "nav-blog", label: "Blog", href: "/blog", isVisible: true, order: 4 },
+                            { id: "nav-contact", label: "Contacts", href: "/contact", isVisible: true, order: 5 },
+                            { id: "nav-cases", label: "Case Studies", href: "/case-studies", isVisible: false, order: 6 },
+                            { id: "nav-pricing", label: "Pricing", href: "/pricing", isVisible: false, order: 7 },
+                            { id: "nav-demos", label: "Live Demos", href: "/demos", isVisible: false, order: 8 },
+                          ],
+                        })
+                      }
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/15"
+                    >
+                      Load Neuros Reference Menu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={addNavItem}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-heading hover:bg-surface-muted"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add link
+                    </button>
+                  </div>
                 </div>
                 {settings.navigation.map((item, index) => (
                   <article

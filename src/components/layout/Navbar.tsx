@@ -1,41 +1,48 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import "@/styles/neuros-nav-drawers.css";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Grid2X2, Menu, SunMoon, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Grid2X2, Menu, Search, SunMoon, X } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
-import type { SiteSettings } from "@/types/content";
+import type { NavItem, SiteSettings } from "@/types/content";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { useTheme } from "@/features/themes/ThemeProvider";
-import { resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
+import { buildNavbarCssVariables, resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
+import { NavbarSearchDialog, type QuickJumpEntry } from "./NavbarSearchDialog";
 import { useNavbarDrawers } from "./useNavbarDrawers";
 
 interface NavbarProps { brand: BrandAssetConfig; settings: SiteSettings }
 
-const DEFAULT_FALLBACK_LINKS = [
-  { id: "nav-services", label: "Services", href: "/services" },
-  { id: "nav-solutions", label: "Solutions", href: "/solutions" },
-  { id: "nav-cases", label: "Case Studies", href: "/case-studies" },
-  { id: "nav-pricing", label: "Pricing", href: "/pricing" },
-  { id: "nav-demos", label: "Live Demos", href: "/demos" },
-  { id: "nav-about", label: "About", href: "/about" },
+const DEFAULT_FALLBACK_LINKS: NavItem[] = [
+  { id: "nav-about", label: "Pages", href: "/about", isVisible: true, order: 1 },
+  { id: "nav-services", label: "Services", href: "/services", isVisible: true, order: 2 },
+  { id: "nav-solutions", label: "Solutions", href: "/solutions", isVisible: true, order: 3 },
+  { id: "nav-blog", label: "Blog", href: "/blog", isVisible: true, order: 4 },
+  { id: "nav-contact", label: "Contacts", href: "/contact", isVisible: true, order: 5 },
 ];
+
+const CornerMark = () => (
+  <svg viewBox="0 0 6 6" className="neuros-corner-mark" aria-hidden="true">
+    <path d="M6 0.6V6H0.6L6 0.6Z" fill="currentColor" />
+  </svg>
+);
 
 export function Navbar({ brand, settings }: NavbarProps) {
   const pathname = usePathname();
+  const referenceHeader = pathname === "/" || ["/about", "/contact", "/services", "/pricing", "/how-it-works", "/team", "/faq", "/solutions", "/blog", "/case-studies", "/demos", "/privacy-policy", "/terms-of-service", "/cookie-policy"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
   const { resolvedMode, setMode } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   const [collapsedSearchMenus, setCollapsedSearchMenus] = useState<string[]>([]);
   const drawerRef = useRef<HTMLElement>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [previewSettings, setPreviewSettings] =
-    useState<Partial<SiteSettings> | null>(null);
+  const [previewSettings, setPreviewSettings] = useState<Partial<SiteSettings> | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -44,16 +51,15 @@ export function Navbar({ brand, settings }: NavbarProps) {
       if (detail && typeof detail === "object") setPreviewSettings(detail);
     };
     window.addEventListener("omniflow:ve-navbar-update", onPreviewUpdate);
-    return () =>
-      window.removeEventListener("omniflow:ve-navbar-update", onPreviewUpdate);
+    return () => window.removeEventListener("omniflow:ve-navbar-update", onPreviewUpdate);
   }, []);
 
   const liveSettings = previewSettings ? { ...settings, ...previewSettings } : settings;
   const configuredNavigation = previewSettings?.navigation ?? settings.navigation;
-  useEffect(() => { setMobileOpen(false); setContactOpen(false); setOpenMenu(null); setMenuSearch(""); }, [pathname]);
+  useEffect(() => { setMobileOpen(false); setContactOpen(false); setSearchOpen(false); setOpenMenu(null); setMenuSearch(""); }, [pathname]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setOpenMenu(null); setMobileOpen(false); setContactOpen(false); }
+      if (event.key === "Escape") { setOpenMenu(null); setMobileOpen(false); setContactOpen(false); setSearchOpen(false); }
     };
     const onOutsideClick = (event: PointerEvent) => {
       const target = event.target as Node;
@@ -66,149 +72,115 @@ export function Navbar({ brand, settings }: NavbarProps) {
     return () => { document.removeEventListener("keydown", onKeyDown); document.removeEventListener("pointerdown", onOutsideClick); };
   }, []);
 
-  useNavbarDrawers({ mobileOpen, contactOpen, drawerRef, setMobileOpen, setContactOpen, setOpenMenu });
-
-  // Top-level links remain completely controlled by Admin Settings > Navigation.
-  const configuredLinks = configuredNavigation.filter((item) =>
-    item.isVisible && item.href.trim() !== "/" && item.href.trim() !== "/work" &&
-    item.href.trim() !== liveSettings.primaryCtaHref.split("?")[0]
-  ).sort((a, b) => a.order - b.order);
-  const visibleLinks = configuredLinks.length ? configuredLinks : DEFAULT_FALLBACK_LINKS;
-  const primaryCtaHref = liveSettings.primaryCtaHref?.trim() || "/contact?intent=call";
-  const primaryCtaLabel = liveSettings.primaryCtaLabel?.trim() || "Book a Free Review";
+  const { scrolled } = useNavbarDrawers({ mobileOpen, contactOpen, drawerRef, setMobileOpen, setContactOpen, setOpenMenu });
   const navbarStyle = resolveNavbarStyleSettings(liveSettings.navbarStyle);
+  const centeredMode = referenceHeader && navbarStyle.headerLayout !== "classic";
+
+  const configuredLinks = configuredNavigation.filter((item) =>
+    item.isVisible && item.href.trim() !== "/" && item.href.trim() !== "/work" && item.href.trim() !== liveSettings.primaryCtaHref.trim()
+  ).sort((a, b) => a.order - b.order);
+  const baseLinks = configuredLinks.length ? configuredLinks : DEFAULT_FALLBACK_LINKS;
+  const homeNavItem: NavItem | null = centeredMode && navbarStyle.showHomePill !== false
+    ? { id: "nav-home-pill", label: navbarStyle.homeLinkLabel?.trim() || "Home", href: "/", isVisible: true, order: 0 }
+    : null;
+  const allDesktopLinks = homeNavItem ? [homeNavItem, ...baseLinks] : baseLinks;
+  const splitPoint = Math.ceil(allDesktopLinks.length / 2);
+  const leftLinks = allDesktopLinks.slice(0, splitPoint);
+  const rightLinks = allDesktopLinks.slice(splitPoint);
+
+  const primaryCtaHref = liveSettings.primaryCtaHref?.trim() || "/contact?intent=call";
+  const primaryCtaLabel = liveSettings.primaryCtaLabel?.trim() || "Get in touch";
+
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--of-home-nav-height", `${navbarStyle.barHeight}px`);
-    return () => {
-      root.style.removeProperty("--of-home-nav-height");
-    };
-  }, [navbarStyle.barHeight]);
+    root.style.setProperty("--of-home-nav-height", `${centeredMode ? Math.max(navbarStyle.barHeight, 84) : navbarStyle.barHeight}px`);
+    return () => { root.style.removeProperty("--of-home-nav-height"); };
+  }, [centeredMode, navbarStyle.barHeight]);
 
-  const navbarCssVariables = {
-    top: "0px",
-    width: `calc(100% - ${navbarStyle.sideInset * 2}px)`,
-    maxWidth: `${navbarStyle.maxWidth}px`,
-    "--nav-bar-height": `${navbarStyle.barHeight}px`,
-    "--nav-bar-padding-x": `${navbarStyle.barPaddingX}px`,
-    "--nav-bar-radius": `${navbarStyle.barRadius}px`,
-    "--nav-border-width": `${navbarStyle.borderWidth}px`,
-    "--nav-blur": `${navbarStyle.backdropBlur}px`,
-    "--nav-bar-shadow-blur": `${navbarStyle.barShadowBlur}px`,
-    "--nav-bar-shadow-opacity": `${navbarStyle.barShadowOpacity}%`,
-    "--nav-group-gap": `${navbarStyle.groupGap}px`,
-    "--nav-gap": `${navbarStyle.navGap}px`,
-    "--nav-link-font-size": `${navbarStyle.linkFontSize}px`,
-    "--nav-link-font-weight": navbarStyle.linkFontWeight,
-    "--nav-link-padding-x": `${navbarStyle.linkPaddingX}px`,
-    "--nav-link-padding-y": `${navbarStyle.linkPaddingY}px`,
-    "--nav-link-radius": `${navbarStyle.linkRadius}px`,
-    "--nav-button-font-size": `${navbarStyle.buttonFontSize}px`,
-    "--nav-button-font-weight": navbarStyle.buttonFontWeight,
-    "--nav-button-padding-x": `${navbarStyle.buttonPaddingX}px`,
-    "--nav-button-padding-y": `${navbarStyle.buttonPaddingY}px`,
-    "--nav-button-radius": `${navbarStyle.buttonRadius}px`,
-    "--nav-button-icon-gap": `${navbarStyle.buttonIconGap}px`,
-    "--nav-control-size": `${navbarStyle.controlSize}px`,
-    "--nav-dropdown-width": `${navbarStyle.dropdownWidth}px`,
-    "--nav-dropdown-radius": `${navbarStyle.dropdownRadius}px`,
-    "--nav-dropdown-padding": `${navbarStyle.dropdownPadding}px`,
-    "--nav-mobile-padding": `${navbarStyle.mobileDrawerPadding}px`,
-    "--nav-hover-lift": `-${navbarStyle.hoverLift}px`,
-    "--nav-transition-duration": `${navbarStyle.transitionDuration}ms`,
-    "--nav-shadow-opacity": `${navbarStyle.shadowOpacity}%`,
-    "--nav-accent-start": navbarStyle.accentStart,
-    "--nav-accent-end": navbarStyle.accentEnd,
-    "--nav-dark-background": navbarStyle.darkBackground,
-    "--nav-dark-background-opacity": `${navbarStyle.darkBackgroundOpacity}%`,
-    "--nav-dark-panel": navbarStyle.darkPanel,
-    "--nav-dark-text": navbarStyle.darkText,
-    "--nav-dark-muted-text": navbarStyle.darkMutedText,
-    "--nav-dark-border": navbarStyle.darkBorder,
-    "--nav-dark-border-opacity": `${navbarStyle.darkBorderOpacity}%`,
-    "--nav-dark-hover-background": navbarStyle.darkHoverBackground,
-    "--nav-dark-hover-text": navbarStyle.darkHoverText,
-    "--nav-dark-button-background": navbarStyle.darkButtonBackground,
-    "--nav-dark-button-background-opacity": `${navbarStyle.darkButtonBackgroundOpacity}%`,
-    "--nav-dark-button-text": navbarStyle.darkButtonText,
-    "--nav-dark-button-border": navbarStyle.darkButtonBorder,
-    "--nav-dark-button-border-opacity": `${navbarStyle.darkButtonBorderOpacity}%`,
-    "--nav-dark-button-hover-background": navbarStyle.darkButtonHoverBackground,
-    "--nav-dark-button-hover-text": navbarStyle.darkButtonHoverText,
-    "--nav-light-background": navbarStyle.lightBackground,
-    "--nav-light-background-opacity": `${navbarStyle.lightBackgroundOpacity}%`,
-    "--nav-light-panel": navbarStyle.lightPanel,
-    "--nav-light-text": navbarStyle.lightText,
-    "--nav-light-muted-text": navbarStyle.lightMutedText,
-    "--nav-light-border": navbarStyle.lightBorder,
-    "--nav-light-border-opacity": `${navbarStyle.lightBorderOpacity}%`,
-    "--nav-light-hover-background": navbarStyle.lightHoverBackground,
-    "--nav-light-hover-text": navbarStyle.lightHoverText,
-    "--nav-light-button-background": navbarStyle.lightButtonBackground,
-    "--nav-light-button-background-opacity": `${navbarStyle.lightButtonBackgroundOpacity}%`,
-    "--nav-light-button-text": navbarStyle.lightButtonText,
-    "--nav-light-button-border": navbarStyle.lightButtonBorder,
-    "--nav-light-button-border-opacity": `${navbarStyle.lightButtonBorderOpacity}%`,
-    "--nav-light-button-hover-background": navbarStyle.lightButtonHoverBackground,
-    "--nav-light-button-hover-text": navbarStyle.lightButtonHoverText,
-  } as React.CSSProperties;
+  const navbarCssVariables = buildNavbarCssVariables(navbarStyle, centeredMode);
   const isLinkActive = (href: string) => {
     const clean = href.split("?")[0]?.split("#")[0] || "/";
     return clean === "/" ? pathname === "/" : pathname === clean || pathname.startsWith(`${clean}/`);
   };
-  // Dropdown contents are existing, admin-managed footer links rather than
-  // hardcoded destinations. Only show a chevron when a group has visible items.
   const getChildren = (href: string) => {
     const base = href.split(/[?#]/)[0]?.replace(/\/$/, "");
     const entries = base === "/services" ? liveSettings.footerLinks.services : base === "/about" ? liveSettings.footerLinks.company : [];
-    return [...entries].filter((entry) => entry.isVisible && entry.href.trim() && entry.href !== href)
-      .sort((a, b) => a.order - b.order);
+    return [...entries].filter((entry) => entry.isVisible && entry.href.trim() && entry.href !== href).sort((a, b) => a.order - b.order);
+  };
+
+  const quickJumpEntries = useMemo<QuickJumpEntry[]>(() => [
+    { id: "home", label: navbarStyle.homeLinkLabel?.trim() || "Home", href: "/", group: "Navigation" },
+    ...baseLinks.map((i) => ({ id: i.id, label: i.label, href: i.href, group: "Navigation" })),
+    ...liveSettings.footerLinks.services.filter((i) => i.isVisible).map((i) => ({ id: i.id, label: i.label, href: i.href, group: "Services" })),
+    ...liveSettings.footerLinks.company.filter((i) => i.isVisible).map((i) => ({ id: i.id, label: i.label, href: i.href, group: "Company" })),
+  ], [baseLinks, liveSettings.footerLinks.company, liveSettings.footerLinks.services, navbarStyle.homeLinkLabel]);
+
+  const renderDesktopNavItem = (item: NavItem) => {
+    const children = getChildren(item.href);
+    const expanded = openMenu === item.id;
+    const directActive = isLinkActive(item.href);
+    const groupActive = directActive || children.some((child) => isLinkActive(child.href));
+    const showCorner = children.length > 0 || item.id === "nav-home-pill";
+    return (
+      <div key={item.id} className="of-nav-group relative" onMouseEnter={() => children.length && setOpenMenu(item.id)} onMouseLeave={() => setOpenMenu(null)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenMenu(null); }}>
+        <div data-active={groupActive ? "true" : undefined} className="of-nav-item flex items-center">
+          <Link href={item.href} aria-current={directActive ? "page" : undefined} className="of-nav-label">
+            <span>{item.label}</span>
+            {centeredMode && showCorner && children.length === 0 && <CornerMark />}
+          </Link>
+          {children.length > 0 && (
+            <button type="button" className="of-nav-chevron" aria-label={`${item.label} submenu`} aria-expanded={expanded} aria-controls={`dropdown-${item.id}`} onClick={() => setOpenMenu(expanded ? null : item.id)}>
+              {centeredMode ? <CornerMark /> : <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />}
+            </button>
+          )}
+        </div>
+        {children.length > 0 && expanded && <div className="of-dropdown-wrap" id={`dropdown-${item.id}`}><div className="of-dropdown">{children.map((child) => <Link key={child.id} href={child.href} className="of-dropdown-link" onClick={() => setOpenMenu(null)}>{child.label}</Link>)}</div></div>}
+      </div>
+    );
   };
 
   const query = menuSearch.trim().toLocaleLowerCase();
-  const mobileLinks = visibleLinks.filter((item) =>
-    !query || item.label.toLocaleLowerCase().includes(query) || getChildren(item.href).some((child) => child.label.toLocaleLowerCase().includes(query))
-  );
+  const mobileSourceLinks = homeNavItem ? [homeNavItem, ...baseLinks] : baseLinks;
+  const mobileLinks = mobileSourceLinks.filter((item) => !query || item.label.toLocaleLowerCase().includes(query) || getChildren(item.href).some((child) => child.label.toLocaleLowerCase().includes(query)));
   const closeDrawer = () => { setMobileOpen(false); setContactOpen(false); setOpenMenu(null); setMenuSearch(""); };
   const portalStyle = { ...navbarCssVariables, width: "100%", maxWidth: "none" } as React.CSSProperties;
 
   return (
     <>
-    <header ref={headerRef} data-ve-global-element="header" style={navbarCssVariables} className={`of-floating-header ${pathname === "/" ? "of-floating-header-home" : ""} sticky z-40 mx-auto`}>
-      <div className="of-floating-bar flex items-center justify-between">
-        <button type="button" className="of-nav-control neuros-contact-open" aria-label="Open contact panel" aria-expanded={contactOpen} aria-controls="desktop-contact-drawer" onClick={() => { setMobileOpen(false); setOpenMenu(null); setContactOpen(true); }}><Grid2X2 className="h-4 w-4" aria-hidden="true" /></button>
-        <div className="shrink-0"><BrandMark brand={brand} size={navbarStyle.brandMarkSize} tone={pathname === "/" ? "light" : "auto"} /></div>
-        <nav aria-label="Primary navigation" className="hidden min-w-0 items-center justify-center gap-0.5 xl:flex">
-          {visibleLinks.map((item) => {
-            const children = getChildren(item.href);
-            const expanded = openMenu === item.id;
-            return (
-              <div key={item.id} className="of-nav-group relative" onMouseEnter={() => children.length && setOpenMenu(item.id)} onMouseLeave={() => setOpenMenu(null)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenMenu(null); }}>
-                <div className="of-nav-item flex items-center">
-                  <Link href={item.href} aria-current={isLinkActive(item.href) ? "page" : undefined} className="of-nav-label">{item.label}</Link>
-                  {children.length > 0 && <button type="button" className="of-nav-chevron" aria-label={`${item.label} submenu`} aria-expanded={expanded} aria-controls={`dropdown-${item.id}`} onClick={() => setOpenMenu(expanded ? null : item.id)}><ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></button>}
-                </div>
-                {children.length > 0 && expanded && <div className="of-dropdown-wrap" id={`dropdown-${item.id}`}><div className="of-dropdown">{children.map((child) => <Link key={child.id} href={child.href} className="of-dropdown-link" onClick={() => setOpenMenu(null)}>{child.label}</Link>)}</div></div>}
-              </div>
-            );
-          })}
+    <header ref={headerRef} data-ve-global-element="header" data-scrolled={scrolled ? "true" : "false"} style={navbarCssVariables} className={`of-floating-header ${referenceHeader ? "neuros-reference-header" : ""} ${centeredMode ? "neuros-centered-bar" : ""} ${pathname === "/" ? "of-floating-header-home" : ""} sticky z-40 mx-auto`}>
+      <div className="of-floating-bar">
+        <div className="neuros-header-left flex items-center gap-3">
+          <button type="button" className="of-nav-control neuros-contact-open" aria-label="Open contact panel" aria-expanded={contactOpen} aria-controls="desktop-contact-drawer" onClick={() => { setMobileOpen(false); setOpenMenu(null); setContactOpen(true); }}><Grid2X2 className="h-[19px] w-[19px]" aria-hidden="true" /></button>
+          {navbarStyle.showSearchButton !== false && (
+            <button type="button" className="of-nav-control neuros-search-open" aria-label="Quick navigation search" onClick={() => { setOpenMenu(null); setSearchOpen(true); }}><Search className="h-[18px] w-[18px]" aria-hidden="true" /></button>
+          )}
+          <div className={centeredMode ? "xl:hidden" : "shrink-0"}>
+            <BrandMark brand={brand} size={navbarStyle.brandMarkSize} tone={referenceHeader ? "light" : "auto"} variant={centeredMode && navbarStyle.logoMode !== "full" ? "symbol" : "default"} />
+          </div>
+        </div>
+        <nav aria-label="Primary navigation" className="neuros-center-nav hidden min-w-0 items-center justify-center lg:flex">
+          {centeredMode ? (
+            <>
+              <div className="neuros-nav-wing neuros-nav-wing-left">{leftLinks.map(renderDesktopNavItem)}</div>
+              <div className="neuros-center-logo shrink-0 px-4 xl:px-5"><BrandMark brand={brand} size={navbarStyle.brandMarkSize} tone="light" variant={navbarStyle.logoMode === "full" ? "default" : "symbol"} /></div>
+              <div className="neuros-nav-wing neuros-nav-wing-right">{rightLinks.map(renderDesktopNavItem)}</div>
+            </>
+          ) : baseLinks.map(renderDesktopNavItem)}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
-          <Link href={primaryCtaHref} className="of-nav-cta hidden sm:inline-flex"><span>{primaryCtaLabel}</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
-          <button type="button" className="of-nav-control" aria-label="Switch color theme" title="Switch light or dark theme" onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}><SunMoon className="h-4 w-4" aria-hidden="true" /></button>
-          <button type="button" className="of-nav-control neuros-mobile-open xl:hidden" aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation-drawer" onClick={() => { setMobileOpen(!mobileOpen); setOpenMenu(null); }}>{mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        <div className="neuros-header-right flex shrink-0 items-center justify-end gap-2">
+          <Link href={primaryCtaHref} className="of-nav-cta hidden sm:inline-flex"><span>{centeredMode && primaryCtaLabel === "Book a free workflow review" ? "Get in touch" : primaryCtaLabel}</span>{!centeredMode && <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}</Link>
+          {!centeredMode && <button type="button" className="of-nav-control" aria-label="Switch color theme" onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}><SunMoon className="h-4 w-4" aria-hidden="true" /></button>}
+          <button type="button" className="of-nav-control neuros-mobile-open lg:hidden" aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation-drawer" onClick={() => { setMobileOpen(!mobileOpen); setOpenMenu(null); }}>{mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
       </div>
     </header>
+    <NavbarSearchDialog open={searchOpen} entries={quickJumpEntries} onClose={() => setSearchOpen(false)} />
     {(mobileOpen || contactOpen) && typeof document !== "undefined" && createPortal(
       <div className="of-floating-header neuros-drawer-root" style={portalStyle}>
         <button type="button" className="neuros-drawer-backdrop" aria-label={mobileOpen ? "Close navigation" : "Close contact panel"} tabIndex={-1} onClick={closeDrawer} />
         {mobileOpen ? (
           <aside ref={drawerRef} id="mobile-navigation-drawer" role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title" tabIndex={-1} data-lenis-prevent className="neuros-drawer neuros-drawer-mobile">
-            <div className="neuros-drawer-top">
-              <h2 id="mobile-drawer-title" className="neuros-drawer-title">Navigation</h2>
-              <button type="button" data-drawer-close className="neuros-drawer-close" aria-label="Close navigation" onClick={closeDrawer}><X aria-hidden="true" /></button>
-            </div>
+            <div className="neuros-drawer-top"><h2 id="mobile-drawer-title" className="neuros-drawer-title">Navigation</h2><button type="button" data-drawer-close className="neuros-drawer-close" aria-label="Close navigation" onClick={closeDrawer}><X aria-hidden="true" /></button></div>
             <label htmlFor="neuros-menu-search" className="neuros-drawer-label">Filter navigation</label>
             <input id="neuros-menu-search" type="search" value={menuSearch} onChange={(event) => { setMenuSearch(event.target.value); setCollapsedSearchMenus([]); setOpenMenu(null); }} placeholder="Find a menu item" className="neuros-drawer-search" />
             <nav aria-label="Mobile navigation">
@@ -237,7 +209,10 @@ export function Navbar({ brand, settings }: NavbarProps) {
           <aside ref={drawerRef} id="desktop-contact-drawer" role="dialog" aria-modal="true" aria-labelledby="contact-drawer-title" tabIndex={-1} data-lenis-prevent className="neuros-drawer neuros-drawer-contact-panel">
             <div className="neuros-drawer-top">
               <h2 id="contact-drawer-title" className="neuros-drawer-title">Contact</h2>
-              <button type="button" data-drawer-close className="neuros-drawer-close" aria-label="Close contact panel" onClick={closeDrawer}><X aria-hidden="true" /></button>
+              <div className="flex items-center gap-2">
+                <button type="button" className="neuros-drawer-close" aria-label="Switch color theme" onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}><SunMoon className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" data-drawer-close className="neuros-drawer-close" aria-label="Close contact panel" onClick={closeDrawer}><X aria-hidden="true" /></button>
+              </div>
             </div>
             <BrandMark brand={brand} tone="inverse" size={navbarStyle.brandMarkSize} />
             <p className="neuros-contact-positioning">{liveSettings.positioning}</p>

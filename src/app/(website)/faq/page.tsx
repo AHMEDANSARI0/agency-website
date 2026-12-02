@@ -43,16 +43,17 @@ export default async function FaqPage() {
   ];
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-faq-page neuros-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
+        variant="image"
         pageSlug="faq"
         breadcrumbs={[{ label: "FAQ" }]}
         badge="Answers & Transparency"
         title="Frequently Asked Questions"
         description="Straightforward answers on how we scope, secure, price, and hand over business automation systems."
         actions={
-          <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+          <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
             Ask a Direct Question
           </SoaleArrowButton>
         }

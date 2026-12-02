@@ -17,8 +17,9 @@ export default async function PrivacyPolicyPage() {
   const settings = await getCachedSiteSettings();
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner bg-canvas text-ink-body">
       <PageHeader
+        variant="editorial"
         pageSlug="privacy-policy"
         breadcrumbs={[{ label: "Privacy Policy" }]}
         badge="Legal & Data Governance"

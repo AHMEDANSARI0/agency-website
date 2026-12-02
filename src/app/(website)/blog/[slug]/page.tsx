@@ -121,9 +121,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   ];
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
+        variant="editorial"
         breadcrumbs={[{ label: "Insights", href: "/blog" }, { label: post.title }]}
         badge={post.category}
         title={post.title}

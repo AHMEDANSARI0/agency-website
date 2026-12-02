@@ -110,6 +110,11 @@ const navbarStyleSchema = z.object({
   lightButtonBorderOpacity: z.number().int().min(0).max(100),
   lightButtonHoverBackground: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   lightButtonHoverText: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  headerLayout: z.enum(["neuros_centered", "classic"]).optional(),
+  logoMode: z.enum(["symbol", "full"]).optional(),
+  showHomePill: z.boolean().optional(),
+  homeLinkLabel: z.string().trim().max(24).optional(),
+  showSearchButton: z.boolean().optional(),
 });
 
 const siteSettingsSchema = z.object({

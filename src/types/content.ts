@@ -103,6 +103,11 @@ export interface NavbarStyleSettings {
   lightButtonBorderOpacity: number;
   lightButtonHoverBackground: string;
   lightButtonHoverText: string;
+  headerLayout?: "neuros_centered" | "classic";
+  logoMode?: "symbol" | "full";
+  showHomePill?: boolean;
+  homeLinkLabel?: string;
+  showSearchButton?: boolean;
 }
 
 export interface PricingPackageItem {

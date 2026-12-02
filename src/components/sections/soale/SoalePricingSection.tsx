@@ -39,7 +39,7 @@ export function SoalePricingSection({ pricing }: SoalePricingSectionProps) {
             onClick={() => setBillingScope("project")}
             className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
               billingScope === "project"
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
                 : "text-ink-body hover:text-ink-heading"
             }`}
           >
@@ -51,7 +51,7 @@ export function SoalePricingSection({ pricing }: SoalePricingSectionProps) {
             onClick={() => setBillingScope("retainer")}
             className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
               billingScope === "retainer"
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
                 : "text-ink-body hover:text-ink-heading"
             }`}
           >
@@ -97,7 +97,7 @@ export function SoalePricingSection({ pricing }: SoalePricingSectionProps) {
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[0.65rem] font-semibold uppercase tracking-wider ${
                         pkg.isPopular
-                          ? "bg-primary text-primary-foreground"
+                          ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground"
                           : "bg-surface-muted text-ink-muted"
                       }`}
                     >

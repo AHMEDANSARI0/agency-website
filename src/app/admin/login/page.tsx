@@ -7,6 +7,7 @@ import { LoginForm } from "@/features/admin/LoginForm";
 import { ThemeToggle } from "@/features/themes/ThemeToggle";
 import { getCurrentAdminUser } from "@/lib/auth/server";
 import { db } from "@/lib/database";
+import { isProductionEnvironment } from "@/lib/env";
 
 export default async function AdminLoginPage() {
   const existingUser = await getCurrentAdminUser();
@@ -17,15 +18,26 @@ export default async function AdminLoginPage() {
     redirect("/admin");
   }
 
-  const [userCount, brand, settings] = await Promise.all([
+  const [userCount, brand, settings, users] = await Promise.all([
     db.countUsers(),
     db.getBrandAssets(),
     db.getSiteSettings(),
+    isProductionEnvironment() ? Promise.resolve([]) : db.listUsers(),
   ]);
 
   if (userCount === 0) {
     redirect("/admin/setup");
   }
+
+  const localDevAdmin = !isProductionEnvironment()
+    ? users.find((u) => u.isActive && u.role === "SUPER_ADMIN") ?? users[0]
+    : undefined;
+  const localDevEmail = localDevAdmin?.email;
+  const localDevDefaultPass =
+    localDevEmail === "admin@omniflow.example" &&
+    !localDevAdmin?.passwordChangedAt
+      ? "ChangeMe_StrongPass_2026!"
+      : undefined;
 
   return (
     <div className="bg-tech-grid-subtle flex min-h-screen flex-col justify-between bg-canvas px-4 py-8 sm:px-6">
@@ -52,7 +64,10 @@ export default async function AdminLoginPage() {
             </p>
           </div>
 
-          <LoginForm />
+          <LoginForm
+            localDevEmail={localDevEmail}
+            localDevDefaultPassword={localDevDefaultPass}
+          />
         </div>
       </main>
     </div>

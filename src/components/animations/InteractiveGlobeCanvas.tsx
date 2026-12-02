@@ -691,16 +691,22 @@ export function InteractiveGlobeCanvas({
       if (document.hidden) stopAnimation();
       else startAnimation();
     };
-    const visibilityObserver =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(([entry]) => {
-            isInViewport = entry.isIntersecting;
-            if (isInViewport) startAnimation();
-            else stopAnimation();
-          }, { rootMargin: "160px" })
-        : null;
+    let visibilityObserver: IntersectionObserver | null = null;
+    try {
+      if (typeof IntersectionObserver !== "undefined") {
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          isInViewport = entry.isIntersecting;
+          if (isInViewport) startAnimation();
+          else stopAnimation();
+        }, { rootMargin: "160px" });
+        visibilityObserver.observe(canvas);
+      }
+    } catch {
+      visibilityObserver?.disconnect();
+      visibilityObserver = null;
+      isInViewport = true;
+    }
 
-    visibilityObserver?.observe(canvas);
     document.addEventListener("visibilitychange", onVisibilityChange);
     startAnimation();
 

@@ -1,0 +1,353 @@
+/* ==========================================================================
+   Neuros Inner Pages System:
+   - Floating 25px rounded dark artwork & light editorial banners
+   - Vertical outlined Sora watermark along right edge
+   - Bottom-right flush-docked white breadcrumb pill tab (Home / Page)
+   - #1F1F1F rounded dark portfolio cards, dated blog entries, 2-col contact
+   ========================================================================== */
+
+/* Out-of-the-box Neuros light editorial canvas + #1F1F1F charcoal CTAs.
+   Automatically yields to owner-published custom palettes (data-neuros-palette="custom"). */
+.neuros-site-shell[data-neuros-palette="default"].neuros-light-surface,
+.neuros-site-shell[data-neuros-palette="default"] .neuros-light-surface {
+  --of-color-bg: #f8fafc;
+  --of-color-bg-secondary: #f1f5f9;
+  --of-color-bg-tertiary: #eef2f6;
+  --of-color-surface: #ffffff;
+  --of-color-surface-card: #ffffff;
+  --of-color-surface-muted: #f3f4f6;
+  --of-color-heading: #0f172a;
+  --of-color-body: #334155;
+  --of-color-muted: #475569;
+  --of-color-border: #e2e8f0;
+  --of-color-border-subtle: #edf2f7;
+  --of-color-border-strong: #cbd5e1;
+  --of-border-input: #cbd5e1;
+  --of-color-primary: #1f1f1f;
+  --of-color-primary-hover: #334155;
+  --of-color-primary-fg: #ffffff;
+  --of-btn-primary-bg: #1f1f1f;
+  --of-color-accent-subtle: #f1f5f9;
+  --of-surface-badge: #f3f4f6;
+  --of-text-badge: #0f172a;
+  --of-gradient-brand: linear-gradient(262deg, #e24c4a 0%, #386bb7 100%);
+}
+
+.neuros-site-shell[data-neuros-palette="default"] .neuros-dark-surface {
+  --of-color-primary: #ffffff;
+  --of-color-primary-hover: #f1f5f9;
+  --of-color-primary-fg: #111111;
+  --of-btn-primary-bg: #ffffff;
+  --of-surface-badge: rgba(255, 255, 255, 0.08);
+  --of-text-badge: #f8fafc;
+  --of-gradient-brand: linear-gradient(262deg, #e24c4a 0%, #386bb7 100%);
+}
+
+.neuros-inner-header {
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px;
+  border: 1px solid var(--of-color-border);
+  padding-top: clamp(2.5rem, 5.5vw, 4.75rem);
+  padding-bottom: 0;
+}
+
+.neuros-inner-header-editorial {
+  background: linear-gradient(
+      135deg,
+      var(--of-color-surface-muted) 0%,
+      var(--of-color-surface) 60%,
+      color-mix(in srgb, var(--of-color-surface-muted) 88%, #386BB7) 100%
+    );
+}
+
+.neuros-inner-header-image {
+  background-color: #191820;
+  background-image: radial-gradient(
+      48% 85% at 88% 24%,
+      rgba(226, 76, 74, 0.34) 0%,
+      rgba(56, 107, 183, 0.22) 48%,
+      transparent 78%
+    ),
+    linear-gradient(
+      105deg,
+      rgba(17, 17, 23, 0.94) 0%,
+      rgba(22, 20, 29, 0.86) 54%,
+      rgba(28, 22, 33, 0.8) 100%
+    ),
+    url('/images/omniflow-automation-abstract.jpg');
+  background-position: center;
+  background-size: cover;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.neuros-inner-header-container {
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.neuros-inner-header-content {
+  max-width: 54rem;
+}
+
+.neuros-inner-title {
+  font-family: var(--of-font-heading);
+  font-weight: var(--of-heading-weight, 400);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.neuros-inner-header-image .neuros-inner-title {
+  color: #ffffff;
+}
+
+.neuros-inner-header-image .neuros-inner-subtitle {
+  color: #e2e8f0;
+}
+
+/* Vertical stroked Sora watermark along right edge (recorded Contacts frame 66-68s) */
+.neuros-inner-watermark {
+  position: absolute;
+  right: clamp(0.65rem, 2vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-family: var(--of-font-heading);
+  font-size: clamp(2.75rem, 5.5vw, 4.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  max-height: 86%;
+  overflow: hidden;
+}
+
+.neuros-inner-header-editorial .neuros-inner-watermark {
+  -webkit-text-stroke: 1px rgba(15, 23, 42, 0.13);
+}
+
+@media (max-width: 767px) {
+  .neuros-inner-watermark {
+    display: none;
+  }
+}
+
+/* Bottom-right flush-docked white breadcrumb pill tab */
+.neuros-breadcrumb-row {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+
+.neuros-breadcrumb-dock {
+  background: var(--of-color-bg, #ffffff);
+  color: var(--of-color-heading, #0f172a);
+  border-radius: 20px 20px 0 0;
+  padding: 0.78rem 1.5rem 0.72rem;
+  border-top: 1px solid var(--of-color-border);
+  border-left: 1px solid var(--of-color-border);
+  border-right: 1px solid var(--of-color-border);
+  box-shadow: 0 -6px 24px -14px rgba(15, 23, 42, 0.18);
+}
+
+.neuros-breadcrumb-slash {
+  opacity: 0.68;
+}
+
+/* Shared #1F1F1F rounded dark conversion island */
+.neuros-closing-banner.soale-horizon-card,
+[data-theme="dark"] .neuros-closing-banner.soale-horizon-card,
+[data-theme="light"] .neuros-closing-banner.soale-horizon-card,
+.dark .neuros-closing-banner.soale-horizon-card {
+  background: radial-gradient(
+      64% 56% at 50% 100%,
+      rgba(226, 76, 74, 0.2) 0%,
+      rgba(56, 107, 183, 0.18) 42%,
+      rgba(31, 31, 31, 0.98) 78%
+    ),
+    #1F1F1F !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.neuros-closing-banner .soale-horizon-beam {
+  background: linear-gradient(
+    262deg,
+    transparent 0%,
+    #E24C4A 30%,
+    #386BB7 70%,
+    transparent 100%
+  );
+}
+
+/* Editorial 262-degree gradient text phrase utility (with solid fallback for axe-core) */
+.neuros-gradient-phrase {
+  color: var(--of-color-heading);
+  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Inner-page shared 25px card & section surfaces */
+.neuros-about-page .soale-card,
+.neuros-services-page .soale-card,
+.neuros-contact-page .soale-card,
+.neuros-secondary-inner .soale-card {
+  border-color: var(--of-color-border);
+  border-radius: 25px;
+}
+
+.neuros-about-page .neuros-about-main {
+  background: var(--of-color-surface-muted);
+  box-shadow: none;
+}
+
+/* Contact 2-column reference layout & pale-gray form panel (68-70s) */
+.neuros-contact-form-shell {
+  border-radius: 25px;
+  background: var(--of-color-surface-muted);
+  border: 1px solid var(--of-color-border);
+}
+
+.neuros-contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 1.5rem 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--of-color-border);
+}
+
+/* Services index numbered row hover highlight */
+.neuros-service-index-card {
+  transition: border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.neuros-service-index-card:hover .neuros-service-index-title,
+.neuros-service-index-card:focus-within .neuros-service-index-title {
+  color: var(--of-color-heading);
+  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Portfolio / Case Studies filter tabs & dark #1F1F1F cards on /case-studies */
+.neuros-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.neuros-filter-pills .soale-work-tab {
+  min-height: 44px;
+  padding: 0.55rem 1.15rem !important;
+  border: 1px solid var(--of-color-border-strong) !important;
+  border-radius: 9999px !important;
+  background: var(--of-color-surface);
+  color: var(--of-color-heading);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.neuros-filter-pills .soale-work-tab::before {
+  display: none !important;
+}
+
+.neuros-filter-pills .soale-work-tab[aria-selected="true"],
+.neuros-filter-pills .soale-work-tab[data-active="true"] {
+  background: #1F1F1F;
+  border-color: #1F1F1F !important;
+  color: #ffffff;
+}
+
+.neuros-portfolio-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px !important;
+  background: #1F1F1F !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.neuros-portfolio-card:hover,
+.neuros-portfolio-card:focus-within {
+  transform: translate3d(0, -4px, 0);
+  border-color: rgba(226, 76, 74, 0.5) !important;
+  box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.32);
+}
+
+.neuros-portfolio-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      180deg,
+      rgba(20, 19, 26, 0.84) 0%,
+      rgba(17, 16, 24, 0.89) 55%,
+      rgba(15, 14, 21, 0.95) 100%
+    ),
+    var(--neuros-card-bg);
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.neuros-portfolio-card:hover .neuros-portfolio-backdrop,
+.neuros-portfolio-card:focus-within .neuros-portfolio-backdrop {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.neuros-portfolio-pipeline.soale-frosted-overlay {
+  position: relative;
+  inset: auto;
+  display: block;
+  opacity: 1;
+  padding: 1rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 14, 20, 0.72) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* Blog / Insights index dated editorial cards */
+.neuros-blog-index-card:hover .neuros-blog-index-title,
+.neuros-blog-index-card:focus-within .neuros-blog-index-title {
+  color: var(--of-color-heading);
+  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.neuros-blog-index-card:hover .neuros-blog-index-circle,
+.neuros-blog-index-circle:focus-visible {
+  background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.neuros-secondary-inner section {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neuros-portfolio-card,
+  .neuros-portfolio-backdrop {
+    transition: none !important;
+    transform: none !important;
+  }
+}

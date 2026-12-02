@@ -44,6 +44,9 @@ const sectionSchema = z.object({
       markdown: z.string().max(8000).optional(),
       ctaLabel: z.string().max(80).optional(),
       ctaHref: z.string().max(200).optional(),
+      bannerVariant: z.enum(["default", "image", "editorial"]).optional(),
+      badgeLabel: z.string().max(120).optional(),
+      watermarkLabel: z.string().max(40).optional(),
     })
     .passthrough()
     .optional(),
@@ -125,31 +128,134 @@ export async function PUT(request: Request) {
 
   const existing = await db.getPageBySlug(cleanSlug);
 
-  const sanitizedBlocks: PageSectionBlock[] = data.sections.map((sec, idx) => ({
-    id: sanitizePlainText(sec.id, 80) || `sec_${randomBytes(4).toString("hex")}`,
-    type: sec.type,
-    title: sanitizePlainText(sec.title, 160),
-    subtitle: sec.subtitle ? sanitizePlainText(sec.subtitle, 300) : undefined,
-    isVisible: sec.isVisible,
-    order: idx + 1,
-    config: {
-      markdown:
-        typeof sec.config?.markdown === "string"
-          ? sec.config.markdown.slice(0, 8000)
-          : undefined,
-      ctaLabel:
-        typeof sec.config?.ctaLabel === "string"
-          ? sanitizePlainText(sec.config.ctaLabel, 80)
-          : undefined,
-      ctaHref:
-        typeof sec.config?.ctaHref === "string"
-          ? sanitizePlainText(sec.config.ctaHref, 200)
-          : undefined,
-      ...(sec.type === "hero" && sec.config?.heroCanvas
-        ? { heroCanvas: normalizeHeroCanvasConfig(sec.config.heroCanvas) }
-        : {}),
-    },
-  }));
+  const safeAssetOrHref = (val: unknown, maxLen = 300): string | undefined => {
+    if (typeof val !== "string") return undefined;
+    const t = val.trim().slice(0, maxLen);
+    if (!t) return "";
+    if (t.startsWith("/") && !t.startsWith("//") && !/[\\\u0000-\u0020]/.test(t)) {
+      return t;
+    }
+    if (/^https?:\/\//i.test(t) && !/[\\\u0000-\u0020]/.test(t)) {
+      return t;
+    }
+    return undefined;
+  };
+
+  const sanitizedBlocks: PageSectionBlock[] = data.sections.map((sec, idx) => {
+    const rawCfg = (sec.config ?? {}) as Record<string, unknown>;
+    const partnerItems = Array.isArray(rawCfg.partnerItems)
+      ? rawCfg.partnerItems.slice(0, 12).map((item, pIdx) => {
+          const obj = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+          return {
+            id: sanitizePlainText(String(obj.id || `pt_${pIdx + 1}`), 40),
+            name: sanitizePlainText(String(obj.name || ""), 48),
+            subtext: sanitizePlainText(String(obj.subtext || ""), 48),
+            badge: sanitizePlainText(String(obj.badge || ""), 12),
+            logoUrl: safeAssetOrHref(obj.logoUrl, 300) || "",
+          };
+        }).filter((p) => p.name.length > 0)
+      : undefined;
+
+    const capabilities = Array.isArray(rawCfg.capabilities)
+      ? rawCfg.capabilities.slice(0, 8).map((item, cIdx) => {
+          const obj = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+          return {
+            id: sanitizePlainText(String(obj.id || `cap_${cIdx + 1}`), 40),
+            tag: sanitizePlainText(String(obj.tag || ""), 36),
+            title: sanitizePlainText(String(obj.title || ""), 80),
+            description: sanitizePlainText(String(obj.description || ""), 220),
+          };
+        }).filter((c) => c.title.length > 0)
+      : undefined;
+
+    return {
+      id: sanitizePlainText(sec.id, 80) || `sec_${randomBytes(4).toString("hex")}`,
+      type: sec.type,
+      title: sanitizePlainText(sec.title, 160),
+      subtitle: sec.subtitle ? sanitizePlainText(sec.subtitle, 300) : undefined,
+      isVisible: sec.isVisible,
+      order: idx + 1,
+      config: {
+        markdown:
+          typeof rawCfg.markdown === "string"
+            ? rawCfg.markdown.slice(0, 8000)
+            : undefined,
+        ctaLabel:
+          typeof rawCfg.ctaLabel === "string"
+            ? sanitizePlainText(rawCfg.ctaLabel, 80)
+            : undefined,
+        ctaHref:
+          typeof rawCfg.ctaHref === "string"
+            ? sanitizePlainText(rawCfg.ctaHref, 200)
+            : undefined,
+        ...(typeof rawCfg.badgeLabel === "string"
+          ? { badgeLabel: sanitizePlainText(rawCfg.badgeLabel, 120) }
+          : {}),
+        ...(typeof rawCfg.watermarkLabel === "string"
+          ? { watermarkLabel: sanitizePlainText(rawCfg.watermarkLabel, 40) }
+          : {}),
+        ...(typeof rawCfg.secondParagraph === "string"
+          ? { secondParagraph: sanitizePlainText(rawCfg.secondParagraph, 500) }
+          : {}),
+        ...(typeof rawCfg.stat1Value === "string"
+          ? { stat1Value: sanitizePlainText(rawCfg.stat1Value, 24) }
+          : {}),
+        ...(typeof rawCfg.stat1Label === "string"
+          ? { stat1Label: sanitizePlainText(rawCfg.stat1Label, 64) }
+          : {}),
+        ...(typeof rawCfg.stat2Value === "string"
+          ? { stat2Value: sanitizePlainText(rawCfg.stat2Value, 24) }
+          : {}),
+        ...(typeof rawCfg.stat2Label === "string"
+          ? { stat2Label: sanitizePlainText(rawCfg.stat2Label, 64) }
+          : {}),
+        ...(typeof rawCfg.centerBrandLabel === "string"
+          ? { centerBrandLabel: sanitizePlainText(rawCfg.centerBrandLabel, 48) }
+          : {}),
+        ...(typeof rawCfg.videoCtaLabel === "string"
+          ? { videoCtaLabel: sanitizePlainText(rawCfg.videoCtaLabel, 48) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.videoCtaHref, 240) !== undefined
+          ? { videoCtaHref: safeAssetOrHref(rawCfg.videoCtaHref, 240) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.marqueeImageUrl, 300) !== undefined
+          ? { marqueeImageUrl: safeAssetOrHref(rawCfg.marqueeImageUrl, 300) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.bentoLeftImageUrl, 300) !== undefined
+          ? { bentoLeftImageUrl: safeAssetOrHref(rawCfg.bentoLeftImageUrl, 300) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.bentoCenterImageUrl, 300) !== undefined
+          ? { bentoCenterImageUrl: safeAssetOrHref(rawCfg.bentoCenterImageUrl, 300) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.bannerImageUrl, 300) !== undefined
+          ? { bannerImageUrl: safeAssetOrHref(rawCfg.bannerImageUrl, 300) }
+          : {}),
+        ...(safeAssetOrHref(rawCfg.hoverImageUrl, 300) !== undefined
+          ? { hoverImageUrl: safeAssetOrHref(rawCfg.hoverImageUrl, 300) }
+          : {}),
+        ...(typeof rawCfg.counterValue === "string"
+          ? { counterValue: sanitizePlainText(rawCfg.counterValue, 24) }
+          : {}),
+        ...(typeof rawCfg.counterLabel === "string"
+          ? { counterLabel: sanitizePlainText(rawCfg.counterLabel, 64) }
+          : {}),
+        ...(typeof rawCfg.showBentoGrid === "boolean"
+          ? { showBentoGrid: rawCfg.showBentoGrid }
+          : {}),
+        ...(partnerItems ? { partnerItems } : {}),
+        ...(capabilities ? { capabilities } : {}),
+        ...(sec.type === "hero" &&
+        (rawCfg.bannerVariant === "default" ||
+          rawCfg.bannerVariant === "image" ||
+          rawCfg.bannerVariant === "editorial")
+          ? { bannerVariant: rawCfg.bannerVariant }
+          : {}),
+        ...(sec.type === "hero" && rawCfg.heroCanvas
+          ? { heroCanvas: normalizeHeroCanvasConfig(rawCfg.heroCanvas) }
+          : {}),
+      },
+    };
+  });
 
   const nextStatus: PageDocument["status"] = wantsPublish
     ? data.scheduledFor

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useNavbarDrawers({ mobileOpen, contactOpen, drawerRef, setMobileOpen, setContactOpen, setOpenMenu }: {
   mobileOpen: boolean;
@@ -10,6 +10,8 @@ export function useNavbarDrawers({ mobileOpen, contactOpen, drawerRef, setMobile
   setContactOpen: Dispatch<SetStateAction<boolean>>;
   setOpenMenu: Dispatch<SetStateAction<string | null>>;
 }) {
+  const [scrolled, setScrolled] = useState(false);
+
   // Portal drawers lock background scroll and keep keyboard focus inside.
   useEffect(() => {
     if (!mobileOpen && !contactOpen) return;
@@ -51,4 +53,27 @@ export function useNavbarDrawers({ mobileOpen, contactOpen, drawerRef, setMobile
     return () => breakpoint.removeEventListener("change", syncViewport);
   }, [setMobileOpen, setContactOpen, setOpenMenu]);
 
+  useEffect(() => {
+    let rafId = 0;
+    let last = false;
+    const sync = () => {
+      rafId = 0;
+      const next = (window.scrollY || document.documentElement.scrollTop || 0) > 18;
+      if (next !== last) {
+        last = next;
+        setScrolled(next);
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return { scrolled };
 }

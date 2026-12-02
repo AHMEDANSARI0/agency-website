@@ -4,14 +4,22 @@ import { useEffect, useState } from "react";
 import type { NavbarStyleSettings } from "@/types/content";
 
 type NumericSettingKey = {
-  [K in keyof NavbarStyleSettings]: NavbarStyleSettings[K] extends number
+  [K in keyof Required<NavbarStyleSettings>]: NavbarStyleSettings[K] extends number
     ? K
     : never;
 }[keyof NavbarStyleSettings];
 
 type ColorSettingKey = Exclude<
   keyof NavbarStyleSettings,
-  NumericSettingKey | "linkFontWeight"
+  | NumericSettingKey
+  | "linkFontWeight"
+  | "buttonFontWeight"
+  | "brandMarkSize"
+  | "headerLayout"
+  | "logoMode"
+  | "showHomePill"
+  | "homeLinkLabel"
+  | "showSearchButton"
 >;
 
 interface NumberFieldConfig {
@@ -255,6 +263,90 @@ export function NavbarStyleEditor({
         <p className="mt-1 text-xs text-ink-muted">
           Tune the header, then check the live preview. Theme colors stay separate.
         </p>
+      </div>
+
+      <div className="space-y-3 rounded-control border border-line bg-surface p-4">
+        <p className="text-xs font-semibold text-ink-heading">
+          Neuros Header Architecture
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-xs font-medium text-ink-muted">
+            Header layout mode
+            <select
+              value={value.headerLayout ?? "neuros_centered"}
+              onChange={(event) =>
+                onChange({
+                  ...value,
+                  headerLayout:
+                    event.target.value === "classic"
+                      ? "classic"
+                      : "neuros_centered",
+                })
+              }
+              className={fieldClass}
+            >
+              <option value="neuros_centered">
+                Neuros Centered Split (Logo Center + Left/Right Links)
+              </option>
+              <option value="classic">Classic Left Logo Bar</option>
+            </select>
+          </label>
+          <label className="block text-xs font-medium text-ink-muted">
+            Center brand display
+            <select
+              value={value.logoMode ?? "symbol"}
+              onChange={(event) =>
+                onChange({
+                  ...value,
+                  logoMode: event.target.value === "full" ? "full" : "symbol",
+                })
+              }
+              className={fieldClass}
+            >
+              <option value="symbol">Neural Symbol / Brand Icon Only</option>
+              <option value="full">Full Brand Logo + Wordmark</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex items-center justify-between gap-2 rounded-control border border-line px-3 py-2 text-xs text-ink-body">
+            <span>Show active HOME pill</span>
+            <input
+              type="checkbox"
+              checked={value.showHomePill !== false}
+              onChange={(event) =>
+                onChange({ ...value, showHomePill: event.target.checked })
+              }
+            />
+          </label>
+          <label className="flex items-center justify-between gap-2 rounded-control border border-line px-3 py-2 text-xs text-ink-body">
+            <span>Show Search icon (Quick Jump)</span>
+            <input
+              type="checkbox"
+              checked={value.showSearchButton !== false}
+              onChange={(event) =>
+                onChange({ ...value, showSearchButton: event.target.checked })
+              }
+            />
+          </label>
+        </div>
+
+        {value.showHomePill !== false && (
+          <label className="block text-xs font-medium text-ink-muted">
+            Home pill label
+            <input
+              type="text"
+              maxLength={24}
+              value={value.homeLinkLabel ?? "Home"}
+              onChange={(event) =>
+                onChange({ ...value, homeLinkLabel: event.target.value })
+              }
+              placeholder="Home"
+              className={fieldClass}
+            />
+          </label>
+        )}
       </div>
 
       <div className="space-y-4">

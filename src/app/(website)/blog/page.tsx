@@ -23,8 +23,9 @@ export default async function BlogIndexPage() {
   ]);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-blog-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
+        variant="image"
         pageSlug="blog"
         breadcrumbs={[{ label: "Insights" }]}
         badge="Engineering Insights & Playbooks"

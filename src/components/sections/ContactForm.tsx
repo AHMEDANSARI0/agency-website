@@ -422,7 +422,7 @@ export function ContactForm({
           onClick={() => setEnquiryMode("discovery_call")}
           className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
             enquiryMode === "discovery_call"
-              ? "bg-primary text-primary-foreground shadow-sm"
+              ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
               : "text-ink-body hover:text-ink-heading"
           }`}
         >
@@ -436,7 +436,7 @@ export function ContactForm({
           onClick={() => setEnquiryMode("workflow_enquiry")}
           className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
             enquiryMode === "workflow_enquiry"
-              ? "bg-primary text-primary-foreground shadow-sm"
+              ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
               : "text-ink-body hover:text-ink-heading"
           }`}
         >

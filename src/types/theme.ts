@@ -97,6 +97,8 @@ export interface ThemePreset {
 }
 
 export type TypographyScalePreset = "architectural" | "editorial" | "technical";
+export type PageTitleSizePreset = "compact" | "referenceMobile" | "medium" | "referenceTablet" | "referenceDesktop";
+export type BodyFontSizePreset = "sm" | "md" | "lg" | "xl";
 export type BodyFontChoice = "sans" | "system" | "manrope";
 export type HeadingFontChoice = "preset" | "display" | "sans" | "system" | "sora";
 export type HeadingWeightPreset = "400" | "500" | "600";
@@ -114,6 +116,15 @@ export interface ThemeDesignTokens {
   spacing: SpacingDensityPreset;
   animationIntensity: MotionIntensityPreset;
   bodyFont?: BodyFontChoice;
+  bodySizeMobile?: BodyFontSizePreset;
+  bodySizeTablet?: BodyFontSizePreset;
+  bodySizeDesktop?: BodyFontSizePreset;
+  pageTitleSizeMobile?: PageTitleSizePreset;
+  pageTitleSizeTablet?: PageTitleSizePreset;
+  pageTitleSizeDesktop?: PageTitleSizePreset;
+  heroTitleSizeMobile?: PageTitleSizePreset;
+  heroTitleSizeTablet?: PageTitleSizePreset;
+  heroTitleSizeDesktop?: PageTitleSizePreset;
   headingFont?: HeadingFontChoice;
   headingWeight?: HeadingWeightPreset;
   bodyLineHeight?: BodyLineHeightPreset;

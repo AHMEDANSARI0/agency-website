@@ -1,5 +1,6 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
+import "@/styles/neuros-home-intro.css";
 
 const STACK_TOOLS: Array<{
   name: string;
@@ -114,27 +115,57 @@ const STACK_TOOLS: Array<{
   },
 ];
 
+const STATEMENT_TICKER_ITEMS = [
+  "Lead Qualification & Clean CRM Sync",
+  "Policy-Grounded AI Customer Replies",
+  "Human-in-the-Loop Approval Gates",
+  "100% Client-Owned Code & Runbooks",
+];
+
 export function StackLogoBar() {
   return (
     <section
       aria-label="Supported business tools"
-      className="neuros-stack-area neuros-light-surface pb-14 pt-2 sm:pb-16"
+      className="neuros-stack-area neuros-light-surface pb-12 pt-2 sm:pb-16"
     >
       <Container>
-        <p className="text-center text-xs font-medium tracking-wide text-ink-muted">
-          Works with your stack
-        </p>
-        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
-          {STACK_TOOLS.map((tool) => (
-            <li
-              key={tool.name}
-              className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink-heading"
-            >
-              <span className="opacity-80">{tool.icon}</span>
-              <span>{tool.name}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="neuros-stack-strip">
+          <p className="text-center font-mono text-[0.72rem] font-medium uppercase tracking-[0.14em] text-ink-muted">
+            Works with your stack
+          </p>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
+            {STACK_TOOLS.map((tool) => (
+              <li
+                key={tool.name}
+                className="neuros-stack-pill inline-flex items-center gap-2.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink-heading"
+              >
+                <span className="opacity-80">{tool.icon}</span>
+                <span>{tool.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Reference-inspired dark rounded statement ticker band (honest OmniFlow capabilities only) */}
+        <div className="neuros-ticker-band neuros-dark-surface mt-10 sm:mt-12">
+          <p className="sr-only">
+            {STATEMENT_TICKER_ITEMS.join(" · ")}
+          </p>
+          <div aria-hidden="true" className="neuros-ticker-viewport">
+            <div className="neuros-ticker-track animate-marquee">
+              {[0, 1].map((copyIdx) => (
+                <div key={copyIdx} className="neuros-ticker-group">
+                  {STATEMENT_TICKER_ITEMS.map((phrase) => (
+                    <span key={`${copyIdx}-${phrase}`} className="neuros-ticker-item">
+                      <span className="neuros-ticker-slash">/</span>
+                      <span>{phrase}</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </Container>
     </section>
   );

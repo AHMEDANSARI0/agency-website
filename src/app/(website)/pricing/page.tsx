@@ -32,8 +32,9 @@ export default async function PricingPage() {
   const pricing = resolvePricingConfig(settings);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-pricing-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
+        variant="image"
         pageSlug="pricing"
         breadcrumbs={[{ label: "Pricing & Scopes" }]}
         badge={pricing.sectionEyebrow}
@@ -41,12 +42,12 @@ export default async function PricingPage() {
         description="Every engagement starts with a free 25-minute workflow review and a fixed written scope — zero surprise agency retainers and 100% client ownership."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </SoaleArrowButton>
             <SoaleArrowButton
               href="/demos?tab=savings-calculator"
-              variant="surface"
+              variant="outline"
             >
               Estimate Time Saved
             </SoaleArrowButton>

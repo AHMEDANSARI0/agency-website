@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type {
   BodyFontChoice,
+  BodyFontSizePreset,
   BodyLineHeightPreset,
   ButtonShapeStyle,
   ComponentTokenOverrides,
@@ -25,6 +26,7 @@ import type {
   HeadingWeightPreset,
   LetterSpacingPreset,
   MotionIntensityPreset,
+  PageTitleSizePreset,
   RadiusDensityPreset,
   ResolvedThemeMode,
   SemanticColorTokens,
@@ -883,6 +885,62 @@ export function ThemeManagerClient({
               <option value="system">System sans-serif</option>
             </select>
           </div>
+
+          {([
+            ["bodySizeMobile", "Body size: mobile (below 768px)"],
+            ["bodySizeTablet", "Body size: tablet (768–991px)"],
+            ["bodySizeDesktop", "Body size: desktop (992px and above)"],
+          ] as const).map(([key, label]) => (
+            <div key={key}>
+              <label className="block text-xs font-semibold text-ink-muted" htmlFor={key}>
+                {label}
+              </label>
+              <select
+                id={key}
+                value={designSystem[key] ?? ""}
+                onChange={(e) => updateDesignSystem({
+                  [key]: e.target.value ? e.target.value as BodyFontSizePreset : undefined,
+                })}
+                className="mt-1.5 w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs font-medium text-ink-heading"
+              >
+                <option value="">Inherit smaller breakpoint / default</option>
+                <option value="sm">0.875 rem</option>
+                <option value="md">1 rem</option>
+                <option value="lg">1.125 rem</option>
+                <option value="xl">1.25 rem</option>
+              </select>
+            </div>
+          ))}
+
+          {([
+            ["pageTitleSizeMobile", "Page title size: mobile (below 768px)"],
+            ["pageTitleSizeTablet", "Page title size: tablet (768–991px)"],
+            ["pageTitleSizeDesktop", "Page title size: desktop (992px and above)"],
+            ["heroTitleSizeMobile", "Home hero title: mobile (below 768px)"],
+            ["heroTitleSizeTablet", "Home hero title: tablet (768–991px)"],
+            ["heroTitleSizeDesktop", "Home hero title: desktop (992px and above)"],
+          ] as const).map(([key, label]) => (
+            <div key={key}>
+              <label className="block text-xs font-semibold text-ink-muted" htmlFor={key}>
+                {label}
+              </label>
+              <select
+                id={key}
+                value={designSystem[key] ?? ""}
+                onChange={(e) => updateDesignSystem({
+                  [key]: e.target.value ? e.target.value as PageTitleSizePreset : undefined,
+                })}
+                className="mt-1.5 w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs font-medium text-ink-heading"
+              >
+                <option value="">Inherit smaller breakpoint / existing fluid size</option>
+                <option value="compact">2.25 rem</option>
+                <option value="referenceMobile">2.5 rem</option>
+                <option value="medium">3 rem</option>
+                <option value="referenceTablet">3.75 rem</option>
+                <option value="referenceDesktop">5 rem</option>
+              </select>
+            </div>
+          ))}
 
           <div>
             <label className="block text-xs font-semibold text-ink-muted">

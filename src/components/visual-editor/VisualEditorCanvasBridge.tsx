@@ -23,8 +23,91 @@ interface VeSyncPayload {
   };
 }
 
+function syncInnerPageSectionDom(node: HTMLElement, sec: PageSectionBlock) {
+  const titleEl = node.querySelector<HTMLElement>("[data-ve-title]");
+  if (titleEl && sec.title) {
+    titleEl.textContent = sec.title;
+  }
+  const subEl = node.querySelector<HTMLElement>("[data-ve-subtitle]");
+  if (subEl && typeof sec.subtitle === "string") {
+    subEl.textContent = sec.subtitle;
+  }
+
+  if (sec.type === "hero") {
+    const headerEl = node.querySelector<HTMLElement>(".neuros-inner-header");
+    if (headerEl) {
+      const cfgVariant = sec.config?.bannerVariant;
+      const defaultVariant =
+        headerEl.dataset.defaultBannerVariant === "editorial"
+          ? "editorial"
+          : "image";
+      const targetVariant =
+        cfgVariant === "editorial" || cfgVariant === "image"
+          ? cfgVariant
+          : defaultVariant;
+      headerEl.classList.toggle(
+        "neuros-inner-header-image",
+        targetVariant === "image"
+      );
+      headerEl.classList.toggle(
+        "neuros-inner-header-editorial",
+        targetVariant === "editorial"
+      );
+      headerEl.classList.toggle("neuros-dark-surface", targetVariant === "image");
+      headerEl.classList.toggle(
+        "neuros-light-surface",
+        targetVariant === "editorial"
+      );
+    }
+
+    const badgeEl = node.querySelector<HTMLElement>("[data-ve-badge]");
+    if (badgeEl) {
+      const nextBadge =
+        typeof sec.config?.badgeLabel === "string" &&
+        sec.config.badgeLabel.trim()
+          ? sec.config.badgeLabel.trim()
+          : badgeEl.dataset.defaultBadge || "";
+      if (nextBadge) badgeEl.textContent = nextBadge;
+    }
+
+    const watermarkEl = node.querySelector<HTMLElement>("[data-ve-watermark]");
+    if (watermarkEl) {
+      const nextWatermark =
+        typeof sec.config?.watermarkLabel === "string" &&
+        sec.config.watermarkLabel.trim()
+          ? sec.config.watermarkLabel.trim().slice(0, 26)
+          : watermarkEl.dataset.defaultWatermark || "";
+      watermarkEl.textContent = nextWatermark;
+    }
+  }
+
+  const ctaSlot = node.querySelector<HTMLElement>("[data-ve-cta-slot]");
+  if (ctaSlot) {
+    const primaryLink = ctaSlot.querySelector<HTMLAnchorElement>(
+      "a.soale-arrow-btn"
+    );
+    const labelSpan = primaryLink?.querySelector<HTMLElement>(
+      ".soale-arrow-label"
+    );
+    if (
+      labelSpan &&
+      typeof sec.config?.ctaLabel === "string" &&
+      sec.config.ctaLabel.trim()
+    ) {
+      labelSpan.textContent = sec.config.ctaLabel.trim();
+    }
+    if (
+      primaryLink &&
+      typeof sec.config?.ctaHref === "string" &&
+      sec.config.ctaHref.trim()
+    ) {
+      primaryLink.setAttribute("href", sec.config.ctaHref.trim());
+    }
+  }
+}
+
 /**
- * Zero-overhead Visual Customizer Bridge for the Shopify-style Right-Side Live Canvas.
+ * Zero-overhead Visual Customizer Bridge for the Right-Side Live Canvas.
  * Inactive on normal visitor traffic; activates strictly when `?ve=1` is present in the URL.
  */
 export function VisualEditorCanvasBridge() {
@@ -38,7 +121,6 @@ export function VisualEditorCanvasBridge() {
     setIsVeActive(active);
     if (!active) return;
 
-    // Notify parent Shopify Studio that the canvas route is mounted & ready
     if (window.parent !== window) {
       window.parent.postMessage(
         { type: "OMNIFLOW_VE_READY", pathname },
@@ -76,6 +158,9 @@ export function VisualEditorCanvasBridge() {
           published: data.themePreview.draft,
           designSystem: data.themePreview.designSystem,
         });
+        document
+          .querySelector<HTMLElement>(".neuros-site-shell")
+          ?.setAttribute("data-neuros-palette", "custom");
         if (data.themeMode === "dark" || data.themeMode === "light") {
           const root = document.documentElement;
           root.setAttribute("data-theme", data.themeMode);
@@ -99,7 +184,7 @@ export function VisualEditorCanvasBridge() {
       if (Array.isArray(data.sections)) {
         const rootContainer = document.getElementById("of-home-sections-root");
         const heroSec = data.sections.find((s) => s.type === "hero");
-        if (heroSec) {
+        if (heroSec && rootContainer) {
           window.dispatchEvent(
             new CustomEvent("omniflow:ve-hero-update", {
               detail: {
@@ -132,17 +217,8 @@ export function VisualEditorCanvasBridge() {
           }
           node.style.display = sec.isVisible ? "" : "none";
 
-          // Live-patch heading/subtitle inside non-home-hero sections when tagged
           if (!rootContainer || sec.type !== "hero") {
-            const titleEl = node.querySelector<HTMLElement>("[data-ve-title]");
-            if (titleEl && sec.title) {
-              titleEl.textContent = sec.title;
-            }
-            const subEl =
-              node.querySelector<HTMLElement>("[data-ve-subtitle]");
-            if (subEl && typeof sec.subtitle === "string") {
-              subEl.textContent = sec.subtitle;
-            }
+            syncInnerPageSectionDom(node, sec);
           }
         });
       }
@@ -216,11 +292,11 @@ export function VisualEditorCanvasBridge() {
         transition: outline-color 180ms ease;
       }
       [data-ve-section-id]:hover {
-        outline: 2px dashed rgba(126, 34, 206, 0.55);
+        outline: 2px dashed rgba(56, 107, 183, 0.65);
         outline-offset: -2px;
       }
       [data-ve-section-id][data-ve-selected="true"] {
-        outline: 2px solid #FF7023 !important;
+        outline: 2px solid #E24C4A !important;
         outline-offset: -2px;
       }
       [data-ve-section-id][data-ve-selected="true"]::after {
@@ -237,9 +313,9 @@ export function VisualEditorCanvasBridge() {
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        background: #FF7023;
+        background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
         color: #FFFFFF;
-        box-shadow: 0 4px 14px rgba(255, 112, 35, 0.4);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
       }
     `}</style>
   );

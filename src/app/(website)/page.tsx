@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import "@/styles/neuros-home-intro.css";
+import "@/styles/neuros-home-blog.css";
 import {
   ArrowUpRight,
   BookOpen,
@@ -36,7 +37,6 @@ import {
 } from "@/components/ui/soale";
 import { PinnedHero } from "@/components/sections/PinnedHero";
 import { HomeTeamPreview } from "@/components/sections/HomeTeamPreview";
-import { StackLogoBar } from "@/components/sections/StackLogoBar";
 import {
   LazyBeforeAfterWorkflowCompare,
   LazyHomeAutomationLabPreview,
@@ -48,6 +48,18 @@ import {
 import { SoaleEditorialProof } from "@/components/sections/soale/SoaleEditorialProof";
 import { SoaleServicesShowcase } from "@/components/sections/soale/SoaleServicesShowcase";
 import { SoaleWorkShowcase } from "@/components/sections/soale/SoaleWorkShowcase";
+import {
+  NeurosAboutSplitSection,
+  NeurosFeatureBannerSection,
+  NeurosHomeBlogSection,
+  NeurosPartnerAndShowcase,
+} from "@/components/sections/neuros/NeurosHomeSections";
+import {
+  NEUROS_HOME_SECTION_DEFAULTS,
+  resolveCapabilityColumns,
+  resolveHomeTitle,
+  resolvePartnerItems,
+} from "@/features/home/neuros-home-defaults";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
@@ -108,27 +120,18 @@ const OUTCOME_BENTO_CARDS = [
     code: "Outcome 01",
     tag: "Faster Replies",
     title: "Every new lead answered & added to your CRM in minutes",
-    description:
-      "Web forms, booking requests, and after-hours enquiries are checked, scored, saved to your CRM without duplicates, and sent to your team on WhatsApp or email.",
-    chips: ["24/7 Lead Capture", "Clean CRM Updates"],
     href: "/services/lead-management",
   },
   {
     code: "Outcome 02",
     tag: "Safe AI Replies",
     title: "Helpful answers from your own policies — human sign-off on the rest",
-    description:
-      "Common questions on pricing basics, hours, and onboarding get instant replies from your approved FAQs, while custom quotes pause for a teammate to approve.",
-    chips: ["Approved FAQs Only", "Human Approval Gates"],
     href: "/services/ai-customer-support",
   },
   {
     code: "Outcome 03",
     tag: "Less Busywork",
     title: "Stop copy-pasting the same client details across five tools",
-    description:
-      "Keep your forms, CRM pipeline, client folders, billing updates, and weekly summary reports in sync automatically — with clear alerts if anything needs attention.",
-    chips: ["Connected Tools", "100% Client Owned"],
     href: "/services/workflow-automation",
   },
 ];
@@ -243,6 +246,9 @@ export default async function HomePage() {
   ]);
 
   const orderedSections = normalizeHomeSections(homePage?.sections);
+  const allDefinedTypes = new Set(
+    (homePage?.sections ?? []).map((s) => s.type)
+  );
   const visibleTypes = new Set(orderedSections.map((s) => s.type));
 
   const [
@@ -254,30 +260,25 @@ export default async function HomePage() {
     testimonials,
     team,
   ] = await Promise.all([
-    visibleTypes.has("services_overview")
-      ? getCachedServicePillars()
-      : Promise.resolve([]),
-    visibleTypes.has("flagship_systems") || visibleTypes.has("services_overview")
-      ? getCachedPublishedServices()
-      : Promise.resolve([]),
+    getCachedServicePillars(),
+    getCachedPublishedServices(),
     visibleTypes.has("case_studies_highlight")
       ? getCachedPublishedCaseStudies()
       : Promise.resolve([]),
-    visibleTypes.has("insights_preview")
+    visibleTypes.has("insights_preview") || visibleTypes.has("faq_section")
       ? getCachedPublishedBlogPosts()
       : Promise.resolve([]),
     visibleTypes.has("faq_section")
       ? getCachedPublishedFaqs()
       : Promise.resolve([]),
-    visibleTypes.has("case_studies_highlight") ||
-    visibleTypes.has("testimonials") ||
-    visibleTypes.has("founder_intro")
+    visibleTypes.has("testimonials") || visibleTypes.has("founder_intro")
       ? getCachedPublishedTestimonials()
       : Promise.resolve([]),
     visibleTypes.has("case_studies_highlight") ||
     visibleTypes.has("founder_intro") ||
     visibleTypes.has("testimonials") ||
-    visibleTypes.has("team_preview")
+    visibleTypes.has("team_preview") ||
+    visibleTypes.has("how_it_works")
       ? getCachedPublishedTeamMembers()
       : Promise.resolve([]),
   ]);
@@ -288,32 +289,61 @@ export default async function HomePage() {
   const hasStandaloneCtaVisible = visibleTypes.has("cta_banner");
 
   return (
-    <div id="of-home-sections-root" className="bg-canvas text-ink-body">
+    <div
+      id="of-home-sections-root"
+      className="neuros-light-surface bg-canvas text-ink-body"
+    >
       {orderedSections.map((section) => {
         const rendered = (() => {
           switch (section.type) {
-            /* 1. CENTERED DARK PURPLE AI HERO + 3D GLOBE STUDIO + WORKFLOW COMMAND CENTER */
+            /* 1. NEUROS HOME 3 HERO */
             case "hero": {
+              const heroTitle = resolveHomeTitle(
+                section,
+                "hero",
+                NEUROS_HOME_SECTION_DEFAULTS.hero.title
+              );
+              const legacySub =
+                "AI workflows that answer every lead, update your CRM and alert your team, with a person approving the important steps.";
+              const heroSub =
+                !section.subtitle?.trim() ||
+                section.subtitle.trim() === legacySub
+                  ? NEUROS_HOME_SECTION_DEFAULTS.hero.subtitle
+                  : section.subtitle;
+              const rawCtaLabel =
+                typeof section.config?.ctaLabel === "string"
+                  ? section.config.ctaLabel.trim()
+                  : "";
               const secCtaLabel =
-                typeof section.config?.ctaLabel === "string" &&
-                section.config.ctaLabel.trim()
-                  ? section.config.ctaLabel
-                  : settings.primaryCtaLabel;
+                !rawCtaLabel || rawCtaLabel === "Book a free workflow review"
+                  ? NEUROS_HOME_SECTION_DEFAULTS.hero.ctaLabel
+                  : rawCtaLabel;
+              const rawCtaHref =
+                typeof section.config?.ctaHref === "string"
+                  ? section.config.ctaHref.trim()
+                  : "";
               const secCtaHref =
-                typeof section.config?.ctaHref === "string" &&
-                section.config.ctaHref.trim()
-                  ? section.config.ctaHref
-                  : settings.primaryCtaHref;
+                !rawCtaHref || rawCtaHref === "/contact?intent=call"
+                  ? NEUROS_HOME_SECTION_DEFAULTS.hero.ctaHref
+                  : rawCtaHref;
+              const rawSecLabel =
+                typeof section.config?.secondaryCtaLabel === "string" &&
+                section.config.secondaryCtaLabel.trim()
+                  ? section.config.secondaryCtaLabel.trim()
+                  : settings.secondaryCtaLabel === "See live demo"
+                    ? NEUROS_HOME_SECTION_DEFAULTS.hero.videoPillLabel
+                    : settings.secondaryCtaLabel;
+
               return (
                 <PinnedHero
                   companyName={settings.companyName}
                   tagline={settings.tagline}
                   primaryCtaLabel={secCtaLabel}
                   primaryCtaHref={secCtaHref}
-                  secondaryCtaLabel={settings.secondaryCtaLabel}
+                  secondaryCtaLabel={rawSecLabel}
                   secondaryCtaHref={settings.secondaryCtaHref}
-                  headlineOverride={section.title}
-                  subtitleOverride={section.subtitle}
+                  headlineOverride={heroTitle}
+                  subtitleOverride={heroSub}
                   heroCanvas={
                     section.config?.heroCanvas as
                       | Record<string, unknown>
@@ -323,142 +353,280 @@ export default async function HomePage() {
               );
             }
 
-          /* 2. WORKS WITH YOUR STACK BAR (6 INLINE SVG WORDMARKS) */
-          case "trust_strip":
-            return <StackLogoBar key={section.id} />;
-
-          /* 3. PLAIN-ENGLISH OUTCOMES + INTERACTIVE BEFORE/AFTER COMPARE */
-          case "problems_outcomes":
-            return (
-              <section
-                key={section.id}
-                id="outcomes"
-                className="neuros-intro-area neuros-light-surface py-20 sm:py-24 lg:py-28"
-              >
-                <Container>
-                  <SoaleSectionHeader
-                    align="split"
-                    eyebrow="Practical Outcomes"
-                    className="neuros-intro-heading"
-                    title={section.title?.trim() && section.title !== "problems_outcomes" ? section.title : "Fix missed leads and repetitive admin without hiring extra staff."}
-                    description={section.subtitle?.trim() || "Most small teams lose hours to slow follow-ups, repeat policy questions, and manual copy-pasting. We replace those bottlenecks with clear, reliable workflows."}
-                    action={
-                      <SoaleArrowButton
-                        href={settings.primaryCtaHref}
-                        variant="outline"
-                      >
-                        {settings.primaryCtaLabel}
-                      </SoaleArrowButton>
-                    }
-                  />
-
-                  {/* 3-Card Outcome Grid (<= 3 cards per row) */}
-                  <div className="neuros-intro-cards mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-7 lg:grid-cols-3">
-                    {OUTCOME_BENTO_CARDS.map((card, idx) => (
-                      <div
-                        key={card.code}
-                        data-scroll-card=""
-                        style={{ "--d": idx } as React.CSSProperties}
-                      >
-                        <SoaleCard motionId={"app-(website)-page.tsx:1" + ":" + String(card.code)}
-                          as="article"
-                          interactive
-                          className="neuros-intro-card group flex h-full flex-col justify-between p-5 sm:p-7"
-                        >
-                          <div>
-                            <div className="soale-media-frame mb-6 border border-line p-5">
-                              <div className="soale-media-zoom flex items-center justify-between gap-3">
-                                <span className="rounded-full bg-primary px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-primary-foreground">
-                                  {card.code}
-                                </span>
-                                <span className="font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-primary">
-                                  {card.tag}
-                                </span>
-                              </div>
-                              <div className="mt-4 space-y-2">
-                                {card.chips.map((chip) => (
-                                  <div
-                                    key={chip}
-                                    className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-heading"
-                                  >
-                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                                    <span>{chip}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-
-                            <h3 className="soale-h3 text-ink-heading">
-                              <Link
-                                href={card.href}
-                                className="transition-colors hover:text-primary"
-                              >
-                                {card.title}
-                              </Link>
-                            </h3>
-                            <p className="mt-3 text-sm leading-relaxed text-ink-body">
-                              {card.description}
-                            </p>
-                          </div>
-
-                          <div className="mt-6 border-t border-line pt-4">
-                            <Link
-                              href={card.href}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover"
-                            >
-                              <span>See how this works</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </Link>
-                          </div>
-                        </SoaleCard>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Interactive Before vs. After Workflow Compare */}
-                  <LazyBeforeAfterWorkflowCompare className="mt-12" />
-                </Container>
-              </section>
-            );
-
-          /* 7. PROOF: BADGED WORKFLOW BLUEPRINTS + FOUNDER ACCOUNTABILITY */
-          case "case_studies_highlight":
-            return (
-              <section
-                key={section.id}
-                id="work"
-                className="bg-canvas-tertiary/45 py-20 sm:py-24 lg:py-28"
-              >
-                <Container>
-                  <SoaleWorkShowcase caseStudies={caseStudies} title={section.title === "case_studies_highlight" ? undefined : section.title} description={section.subtitle} />
-                  {!hasFounderIntroVisible && (
-                    <div className="mt-16 pt-16">
-                      <SoaleEditorialProof
-                        testimonials={testimonials}
-                        founder={founder}
-                        companyName={settings.companyName}
-                      />
-                    </div>
-                  )}
-                </Container>
-              </section>
-            );
-
-          /* 5. 8 SPECIALIZED AUTOMATION SYSTEMS SHOWCASE */
-          case "flagship_systems":
-            return (
-              <div key={section.id}>
-                {!visibleTypes.has("trust_strip") && <StackLogoBar />}
+            /* 2. 6 MONOCHROME PARTNER MARKS + MARQUEE RIBBON + 3-COL BENTO */
+            case "trust_strip": {
+              const cfg = section.config ?? {};
+              const marqueeTitle = resolveHomeTitle(
+                section,
+                "trust_strip",
+                NEUROS_HOME_SECTION_DEFAULTS.trust_strip.title
+              );
+              return (
                 <section
-                  id="capabilities"
-                  className="py-16 sm:py-24 lg:py-28"
+                  key={section.id}
+                  className="neuros-light-surface py-6 sm:py-10"
+                >
+                  <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
+                    <NeurosPartnerAndShowcase
+                      partners={resolvePartnerItems(cfg)}
+                      marqueeText={marqueeTitle}
+                      marqueeImageUrl={
+                        typeof cfg.marqueeImageUrl === "string"
+                          ? cfg.marqueeImageUrl
+                          : undefined
+                      }
+                      showBentoGrid={cfg.showBentoGrid !== false}
+                      bentoLeftImageUrl={
+                        typeof cfg.bentoLeftImageUrl === "string"
+                          ? cfg.bentoLeftImageUrl
+                          : undefined
+                      }
+                      bentoCenterImageUrl={
+                        typeof cfg.bentoCenterImageUrl === "string"
+                          ? cfg.bentoCenterImageUrl
+                          : undefined
+                      }
+                      centerBrandLabel={
+                        typeof cfg.centerBrandLabel === "string"
+                          ? cfg.centerBrandLabel
+                          : undefined
+                      }
+                      videoCtaLabel={
+                        typeof cfg.videoCtaLabel === "string" &&
+                        cfg.videoCtaLabel.trim()
+                          ? cfg.videoCtaLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip
+                              .videoCtaLabel
+                      }
+                      videoCtaHref={
+                        typeof cfg.videoCtaHref === "string" &&
+                        cfg.videoCtaHref.trim()
+                          ? cfg.videoCtaHref
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip.videoCtaHref
+                      }
+                      stat1Value={
+                        typeof cfg.stat1Value === "string" &&
+                        cfg.stat1Value.trim()
+                          ? cfg.stat1Value
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip.stat1Value
+                      }
+                      stat1Label={
+                        typeof cfg.stat1Label === "string" &&
+                        cfg.stat1Label.trim()
+                          ? cfg.stat1Label
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip.stat1Label
+                      }
+                      stat2Value={
+                        typeof cfg.stat2Value === "string" &&
+                        cfg.stat2Value.trim()
+                          ? cfg.stat2Value
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip.stat2Value
+                      }
+                      stat2Label={
+                        typeof cfg.stat2Label === "string" &&
+                        cfg.stat2Label.trim()
+                          ? cfg.stat2Label
+                          : NEUROS_HOME_SECTION_DEFAULTS.trust_strip.stat2Label
+                      }
+                      watermarkLabel={
+                        typeof cfg.watermarkLabel === "string"
+                          ? cfg.watermarkLabel
+                          : undefined
+                      }
+                      settings={settings}
+                    />
+                  </div>
+                </section>
+              );
+            }
+
+            /* 3. / ABOUT / EDITORIAL SPLIT + 4-COL CAPABILITIES */
+            case "problems_outcomes": {
+              const cfg = section.config ?? {};
+              const rawProbTitle = section.title?.trim() || "";
+              const aboutTitle =
+                !rawProbTitle ||
+                rawProbTitle ===
+                  "Replace repetitive work with measurable outcomes"
+                  ? NEUROS_HOME_SECTION_DEFAULTS.about.title
+                  : section.title;
+              const legacyProbSub =
+                "See how everyday lead response, follow-up, and client intake bottlenecks become clear, reliable systems.";
+              const p1 =
+                !section.subtitle?.trim() ||
+                section.subtitle.trim() === legacyProbSub
+                  ? NEUROS_HOME_SECTION_DEFAULTS.about.paragraph1
+                  : section.subtitle;
+              const p2 =
+                typeof cfg.secondParagraph === "string"
+                  ? cfg.secondParagraph
+                  : NEUROS_HOME_SECTION_DEFAULTS.about.paragraph2;
+              return (
+                <section
+                  key={section.id}
+                  id="outcomes"
+                  className="neuros-intro-area neuros-light-surface py-16 sm:py-24"
                 >
                   <Container>
-                    <SoaleServicesShowcase services={services} title={section.title === "flagship_systems" ? undefined : section.title} description={section.subtitle} />
+                    <NeurosAboutSplitSection
+                      badgeLabel={
+                        typeof cfg.badgeLabel === "string" &&
+                        cfg.badgeLabel.trim()
+                          ? cfg.badgeLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.about.badgeLabel
+                      }
+                      title={aboutTitle}
+                      paragraph1={p1}
+                      paragraph2={p2}
+                      ctaLabel={
+                        typeof cfg.ctaLabel === "string" && cfg.ctaLabel.trim()
+                          ? cfg.ctaLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.about.ctaLabel ||
+                            settings.primaryCtaLabel
+                      }
+                      ctaHref={
+                        typeof cfg.ctaHref === "string" && cfg.ctaHref.trim()
+                          ? cfg.ctaHref
+                          : NEUROS_HOME_SECTION_DEFAULTS.about.ctaHref ||
+                            settings.primaryCtaHref
+                      }
+                      capabilities={resolveCapabilityColumns(
+                        cfg,
+                        pillars,
+                        services,
+                        settings
+                      )}
+                    />
+                    {cfg.showOutcomeCards === true && (
+                      <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                        {OUTCOME_BENTO_CARDS.map((card) => (
+                          <Link
+                            key={card.code}
+                            href={card.href}
+                            className="rounded-2xl border border-line bg-surface-card p-5 text-sm font-medium text-ink-heading"
+                          >
+                            {card.title}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    {cfg.showWorkflowCompare === true && (
+                      <LazyBeforeAfterWorkflowCompare className="mt-14" />
+                    )}
                   </Container>
                 </section>
-              </div>
-            );
+              );
+            }
+
+            /* 6. / PROJECTS / ROUNDED #1F1F1F DARK ISLAND */
+            case "case_studies_highlight": {
+              const cfg = section.config ?? {};
+              const workTitle = resolveHomeTitle(
+                section,
+                "case_studies_highlight",
+                NEUROS_HOME_SECTION_DEFAULTS.projects.title
+              );
+              const legacyWorkSub =
+                "Explore honest concept architectures and direct founder-led delivery standards.";
+              const workSub =
+                !section.subtitle?.trim() ||
+                section.subtitle.trim() === legacyWorkSub
+                  ? NEUROS_HOME_SECTION_DEFAULTS.projects.subtitle
+                  : section.subtitle;
+              return (
+                <section
+                  key={section.id}
+                  id="work"
+                  className="py-6 sm:py-10"
+                >
+                  <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
+                    <SoaleWorkShowcase
+                      caseStudies={caseStudies}
+                      title={workTitle}
+                      description={workSub}
+                      eyebrow={
+                        typeof cfg.badgeLabel === "string"
+                          ? cfg.badgeLabel
+                          : undefined
+                      }
+                      ctaLabel={
+                        typeof cfg.ctaLabel === "string"
+                          ? cfg.ctaLabel
+                          : undefined
+                      }
+                      ctaHref={
+                        typeof cfg.ctaHref === "string" ? cfg.ctaHref : undefined
+                      }
+                      counterValueOverride={
+                        typeof cfg.counterValue === "number"
+                          ? cfg.counterValue
+                          : undefined
+                      }
+                      counterLabelOverride={
+                        typeof cfg.counterLabel === "string"
+                          ? cfg.counterLabel
+                          : undefined
+                      }
+                      hoverImageUrl={
+                        typeof cfg.hoverImageUrl === "string"
+                          ? cfg.hoverImageUrl
+                          : undefined
+                      }
+                    />
+                  </div>
+                </section>
+              );
+            }
+
+            /* 4. / SERVICES / LIGHT ROUNDED ISLAND + 01 /TITLE/ GRADIENT SLASH LIST */
+            case "flagship_systems": {
+              const cfg = section.config ?? {};
+              const srvTitle = resolveHomeTitle(
+                section,
+                "flagship_systems",
+                NEUROS_HOME_SECTION_DEFAULTS.services.title
+              );
+              const legacySrvSub =
+                "Start with the workflow bottleneck costing your team the most time, or explore all 8 specialized systems.";
+              const srvSub =
+                !section.subtitle?.trim() ||
+                section.subtitle.trim() === legacySrvSub
+                  ? ""
+                  : section.subtitle;
+              return (
+                <section
+                  key={section.id}
+                  id="capabilities"
+                  className="py-6 sm:py-10"
+                >
+                  <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
+                    <SoaleServicesShowcase
+                      services={services}
+                      title={srvTitle}
+                      description={srvSub}
+                      eyebrow={
+                        typeof cfg.badgeLabel === "string"
+                          ? cfg.badgeLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.services.badgeLabel
+                      }
+                      ctaLabel={
+                        typeof cfg.ctaLabel === "string"
+                          ? cfg.ctaLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.services.ctaLabel
+                      }
+                      ctaHref={
+                        typeof cfg.ctaHref === "string"
+                          ? cfg.ctaHref
+                          : NEUROS_HOME_SECTION_DEFAULTS.services.ctaHref
+                      }
+                      showFeatureCallout={
+                        !visibleTypes.has("interactive_demos_preview")
+                      }
+                    />
+                  </div>
+                </section>
+              );
+            }
 
           /* 6. COMPLEMENTARY 5 PRACTICE PILLARS ARCHITECTURAL MATRIX */
           case "services_overview":
@@ -521,30 +689,56 @@ export default async function HomePage() {
               </section>
             );
 
-          /* 5. INTERACTIVE LEAD SCORER PREVIEW */
-          case "interactive_demos_preview":
+          /* 5. FULL-WIDTH 3D NEURAL BANNER (+ OPTIONAL SANDBOX WIDGET) */
+          case "interactive_demos_preview": {
+            const cfg = section.config ?? {};
+            const bannerHeading = resolveHomeTitle(
+              section,
+              "interactive_demos_preview",
+              NEUROS_HOME_SECTION_DEFAULTS.featureBanner.title
+            );
+            const legacyDemoSub =
+              "Test deterministic scoring and edge-case escalation right in your browser before booking a review.";
+            const bannerCaption =
+              !section.subtitle?.trim() ||
+              section.subtitle.trim() === legacyDemoSub
+                ? NEUROS_HOME_SECTION_DEFAULTS.featureBanner.subtitle
+                : section.subtitle;
             return (
               <section
                 key={section.id}
                 id="live-sandbox"
-                className="bg-canvas-tertiary/30 py-20 sm:py-24"
+                className="py-6 sm:py-10"
               >
-                <Container>
-                  <SoaleSectionHeader
-                    align="split"
-                    eyebrow="Try It Live"
-                    title={section.title?.trim() && section.title !== section.type ? section.title : "Test our lead scorer & FAQ triage right in your browser."}
-                    description={section.subtitle?.trim() || "See how OmniFlow checks enquiries, assigns priority, and flags edge cases for human review before you book a call."}
-                    action={
-                      <SoaleArrowButton href="/demos" variant="primary">
-                        See all 5 live demos
-                      </SoaleArrowButton>
+                <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
+                  <NeurosFeatureBannerSection
+                    title={bannerHeading}
+                    subtitle={bannerCaption}
+                    bannerImageUrl={
+                      typeof cfg.bannerImageUrl === "string"
+                        ? cfg.bannerImageUrl
+                        : undefined
+                    }
+                    ctaLabel={
+                      typeof cfg.ctaLabel === "string"
+                        ? cfg.ctaLabel
+                        : NEUROS_HOME_SECTION_DEFAULTS.featureBanner.ctaLabel
+                    }
+                    ctaHref={
+                      typeof cfg.ctaHref === "string"
+                        ? cfg.ctaHref
+                        : NEUROS_HOME_SECTION_DEFAULTS.featureBanner.ctaHref
                     }
                   />
-                  <LazyHomeAutomationLabPreview className="mt-12" />
-                </Container>
+                </div>
+                {cfg.showSandboxWidget === true && (
+                  <Container className="mt-12">
+                    <LazyHomeAutomationLabPreview />
+                  </Container>
+                )}
               </section>
             );
+          }
 
           /* 8. CONNECTED INTEGRATION ECOSYSTEM VISUALIZER */
           case "workflow_demo":
@@ -571,8 +765,40 @@ export default async function HomePage() {
               </section>
             );
 
-          /* 5. 4-PHASE DELIVERY PROCESS + WRITTEN SCOPE CLARITY */
-          case "how_it_works":
+          /* 7. TEAM SHOWCASE (OR 4-PHASE PROCESS WHEN CONFIGURED) */
+          case "how_it_works": {
+            const cfg = section.config ?? {};
+            const useTeamShowcase =
+              !allDefinedTypes.has("team_preview") &&
+              cfg.displayMode !== "process";
+            if (useTeamShowcase) {
+              if (!team.length) return null;
+              const teamHeading =
+                !section.title?.trim() ||
+                section.title === "4-Phase Delivery Process"
+                  ? NEUROS_HOME_SECTION_DEFAULTS.team.title
+                  : section.title;
+              return (
+                <section
+                  key={section.id}
+                  id="team-preview"
+                  className="neuros-light-surface bg-canvas py-16 sm:py-24"
+                >
+                  <Container>
+                    <HomeTeamPreview
+                      members={team}
+                      title={teamHeading}
+                      description={
+                        !section.subtitle?.trim() ||
+                        section.subtitle.includes("Written scope before kickoff")
+                          ? undefined
+                          : section.subtitle
+                      }
+                    />
+                  </Container>
+                </section>
+              );
+            }
             return (
               <section
                 key={section.id}
@@ -580,7 +806,10 @@ export default async function HomePage() {
                 className="py-16 sm:py-24 lg:py-28"
               >
                 <Container>
-                  <LazySoaleProcessSection title={section.title === section.type ? undefined : section.title} description={section.subtitle} />
+                  <LazySoaleProcessSection
+                    title={section.title === section.type ? undefined : section.title}
+                    description={section.subtitle}
+                  />
 
                   {!visibleTypes.has("roi_framing") && (
                     <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line-subtle bg-surface-card/75 px-6 py-5 backdrop-blur-md sm:flex-row sm:items-center">
@@ -600,6 +829,7 @@ export default async function HomePage() {
                 </Container>
               </section>
             );
+          }
 
           /* 10. WHO WE HELP — 3-COLUMN SOALE BENTO CARDS */
           case "industry_use_cases":
@@ -800,7 +1030,7 @@ export default async function HomePage() {
               <section
                 key={section.id}
                 id="insights"
-                className="py-20 sm:py-28"
+                className="neuros-blog-area neuros-light-surface py-20 sm:py-28"
               >
                 <Container>
                   <SoaleSectionHeader
@@ -809,85 +1039,145 @@ export default async function HomePage() {
                     title={section.title?.trim() && section.title !== section.type ? section.title : "Practical playbooks on deterministic workflows, CRM hygiene, and AI safety."}
                     description={section.subtitle?.trim() || "Actionable architecture notes written for founders, operations leads, and technical decision-makers."}
                     action={
-                      <SoaleArrowButton href="/blog" variant="surface">
+                      <SoaleArrowButton href="/blog" variant="outline">
                         Read All Articles
                       </SoaleArrowButton>
                     }
                   />
 
-                  <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
-                    {blogPosts.slice(0, 3).map((post, idx) => (
-                      <div
-                        key={post.id}
-                        style={{ "--d": idx } as React.CSSProperties}
-                      >
-                        <SoaleCard motionId={"app-(website)-page.tsx:5" + ":" + String(post.id)}
-                          as="article"
-                          interactive
-                          className="group flex h-full flex-col justify-between p-5 sm:p-6"
-                        >
-                          <div>
-                            <div className="soale-media-frame aspect-[16/9] border border-line">
-                              <div className="soale-media-zoom flex h-full w-full flex-col justify-between bg-gradient-to-br from-accent-subtle via-surface to-surface-muted p-5">
-                                <div className="flex items-center justify-between gap-2">
-                                  <SoaleChip>{post.category}</SoaleChip>
-                                  <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-ink-muted">
-                                    <Clock className="h-3 w-3 text-primary" />
-                                    {post.readingTimeMinutes} min read
-                                  </span>
-                                </div>
+                  <div className="neuros-blog-list">
+                    {blogPosts.slice(0, 3).map((post, idx) => {
+                      const parsedDate = post.publishedAt
+                        ? new Date(post.publishedAt)
+                        : null;
+                      const validDate =
+                        parsedDate && !Number.isNaN(parsedDate.getTime())
+                          ? parsedDate
+                          : null;
+                      const dayLabel = validDate
+                        ? String(validDate.getUTCDate()).padStart(2, "0")
+                        : `0${idx + 1}`;
+                      const monthYearLabel = validDate
+                        ? validDate.toLocaleDateString("en-US", {
+                            month: "short",
+                            year: "numeric",
+                            timeZone: "UTC",
+                          })
+                        : "Guide";
 
-                                <div className="flex items-center gap-2 text-xs font-medium text-ink-heading">
-                                  <BookOpen className="h-4 w-4 text-primary" />
-                                  <span>{post.authorName}</span>
-                                </div>
-                              </div>
+                      return (
+                        <article
+                          key={post.id}
+                          className="neuros-blog-row"
+                          data-reveal="card"
+                          data-stagger-index={idx}
+                          data-card-motion-id={
+                            "app-(website)-page.tsx:5:" + String(post.id)
+                          }
+                        >
+                          <div className="neuros-blog-date">
+                            <span className="neuros-blog-day">{dayLabel}</span>
+                            <span className="neuros-blog-month">
+                              {monthYearLabel}
+                            </span>
+                          </div>
+
+                          <div>
+                            <div className="neuros-blog-meta">
+                              <span className="neuros-blog-category">
+                                / {post.category} /
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock
+                                  aria-hidden="true"
+                                  className="h-3 w-3 text-primary"
+                                />
+                                {post.readingTimeMinutes} min read
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <BookOpen
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5 text-primary"
+                                />
+                                {post.authorName}
+                              </span>
                             </div>
 
-                            <h3 className="soale-h4 mt-5 text-ink-heading">
-                              <Link
-                                href={`/blog/${post.slug}`}
-                                className="transition-colors hover:text-primary"
-                              >
+                            <h3 className="neuros-blog-title">
+                              <Link href={`/blog/${post.slug}`}>
                                 {post.title}
                               </Link>
                             </h3>
-                            <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink-body">
+                            <p className="neuros-blog-excerpt">
                               {post.excerpt}
                             </p>
                           </div>
 
-                          <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-                            <span className="font-mono text-[0.7rem] text-ink-muted">
-                              {post.publishedAt
-                                ? new Date(post.publishedAt).toLocaleDateString(
-                                    "en-US",
-                                    {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    }
-                                  )
-                                : "Published Guide"}
-                            </span>
+                          <div>
                             <Link
                               href={`/blog/${post.slug}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:translate-x-0.5 transition-transform"
+                              className="neuros-blog-cta"
                             >
                               <span>Read guide</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" />
+                              <span
+                                className="neuros-blog-cta-circle"
+                                aria-hidden="true"
+                              >
+                                <ArrowUpRight />
+                              </span>
                             </Link>
                           </div>
-                        </SoaleCard>
-                      </div>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 </Container>
               </section>
             );
 
           /* 9. 5 PLAIN-ENGLISH FAQS + FINAL REVIEW CTA */
-          case "faq_section":
+          /* 8. / BLOG / DATED EDITORIAL ROWS (OR FAQ ACCORDION WHEN CONFIGURED) */
+          case "faq_section": {
+            const cfg = section.config ?? {};
+            const useBlogShowcase =
+              !allDefinedTypes.has("insights_preview") &&
+              cfg.displayMode !== "faq";
+            if (useBlogShowcase) {
+              const blogHeading =
+                !section.title?.trim() || section.title === "Common Questions"
+                  ? NEUROS_HOME_SECTION_DEFAULTS.blog.title
+                  : section.title;
+              return (
+                <section
+                  key={section.id}
+                  id="insights"
+                  className="neuros-light-surface py-14 sm:py-22"
+                >
+                  <Container>
+                    <NeurosHomeBlogSection
+                      posts={blogPosts}
+                      badgeLabel={
+                        typeof cfg.badgeLabel === "string" &&
+                        cfg.badgeLabel.trim()
+                          ? cfg.badgeLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.blog.badgeLabel
+                      }
+                      title={blogHeading}
+                      ctaLabel={
+                        typeof cfg.ctaLabel === "string" && cfg.ctaLabel.trim()
+                          ? cfg.ctaLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.blog.ctaLabel
+                      }
+                      ctaHref={
+                        typeof cfg.ctaHref === "string" && cfg.ctaHref.trim()
+                          ? cfg.ctaHref
+                          : NEUROS_HOME_SECTION_DEFAULTS.blog.ctaHref
+                      }
+                    />
+                  </Container>
+                </section>
+              );
+            }
             return (
               <section
                 key={section.id}
@@ -906,7 +1196,7 @@ export default async function HomePage() {
                     <div
                       data-card-motion-id="home-faq-cta"
                       data-scroll-card=""
-                      className="soale-horizon-card mt-14 rounded-[26px] px-5 py-12 text-center sm:mt-16 sm:px-12 sm:py-18"
+                      className="soale-horizon-card neuros-closing-banner neuros-dark-surface mt-14 rounded-[25px] px-5 py-12 text-center sm:mt-16 sm:px-12 sm:py-18"
                     >
                       <div className="relative z-10 mx-auto max-w-2xl">
                         <SoaleEyebrow className="mb-4">
@@ -947,9 +1237,13 @@ export default async function HomePage() {
                 </Container>
               </section>
             );
+          }
 
-          /* 16. SIGNATURE SOALE CLOSING CONVERSION BANNER (Dual-Mode Horizon Glow) */
+          /* 9. OPTIONAL STANDALONE CLOSING BANNER (toggleable in Admin; Neuros Home 3 uses Footer CTA) */
           case "cta_banner": {
+            if (section.config?.showStandaloneCta !== true) {
+              return null;
+            }
             const bannerTitle =
               section.title?.trim() ||
               "Start with one bottleneck. Leave with a clear, written automation plan.";
@@ -977,7 +1271,7 @@ export default async function HomePage() {
                   <div
                     data-card-motion-id="home-standalone-cta"
                     data-scroll-card=""
-                    className="soale-horizon-card rounded-[28px] px-5 py-12 text-center sm:px-12 sm:py-20"
+                    className="soale-horizon-card neuros-closing-banner neuros-dark-surface rounded-[25px] px-5 py-12 text-center sm:px-12 sm:py-20"
                   >
                     <div className="relative z-10 mx-auto max-w-3xl">
                       <SoaleEyebrow className="mb-5">

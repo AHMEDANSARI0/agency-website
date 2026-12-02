@@ -28,9 +28,10 @@ export default async function DemosPage() {
   ]);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-demos-page neuros-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={[demosSchema, breadcrumbSchema]} />
       <PageHeader
+        variant="image"
         pageSlug="demos"
         breadcrumbs={[{ label: "Interactive Demos" }]}
         badge="5 Live Interactive Sandboxes"
@@ -38,10 +39,10 @@ export default async function DemosPage() {
         description="Try sample enquiries inside our live lead scorer, approved-FAQ support responder, workflow simulator, time-saved calculator, and readiness check."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </SoaleArrowButton>
-            <SoaleArrowButton href="/services" variant="surface">
+            <SoaleArrowButton href="/services" variant="outline">
               View Services
             </SoaleArrowButton>
           </>

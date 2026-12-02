@@ -1,0 +1,609 @@
+/* Neuros Home 3 Editorial Sections — Partner Row, Ribbon Marquee, 3-Col Bento, About Split, Feature Banner, Blog Rows */
+
+.neuros-grad-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 50px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(90deg, #2947a9 0%, #8b3a8e 52%, #e04848 100%) border-box;
+  color: #141416;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.neuros-grad-pill:hover,
+.neuros-grad-pill:focus-visible {
+  background:
+    linear-gradient(#1f1f1f, #1f1f1f) padding-box,
+    linear-gradient(90deg, #2947a9 0%, #8b3a8e 52%, #e04848 100%) border-box;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.neuros-grad-pill-chevron {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.neuros-slash-eyebrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: #4b4f58;
+  margin-bottom: 0.9rem;
+}
+
+.neuros-editorial-h2 {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  color: #111111;
+}
+
+/* Section 2A: 6 Monochrome Partner Marks */
+.neuros-showcase-wrap {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.25rem);
+}
+
+.neuros-partner-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2rem;
+  align-items: center;
+  justify-items: center;
+  max-width: 1180px;
+  margin-inline: auto;
+  width: 100%;
+  padding-block: 0.75rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .neuros-partner-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .neuros-partner-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.neuros-partner-item {
+  color: #636873;
+  opacity: 1;
+  transition: color 200ms ease;
+  user-select: none;
+}
+
+.neuros-partner-item:hover {
+  color: #262930;
+}
+
+.neuros-partner-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.neuros-partner-name-lg {
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.neuros-partner-sub-track {
+  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.neuros-partner-badged {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.neuros-partner-badge-box {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 36px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  background: #636873;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.neuros-partner-badged-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.neuros-partner-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.neuros-partner-sub {
+  font-size: 0.68rem;
+}
+
+/* Section 2B: Rounded 3D Crimson-Cobalt Marquee Ribbon */
+@keyframes neuros-ribbon-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+.neuros-ribbon-marquee {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  min-height: 98px;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+  background-color: #17151c;
+}
+
+.neuros-ribbon-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(16, 14, 22, 0.46), rgba(16, 14, 22, 0.28), rgba(16, 14, 22, 0.46));
+}
+
+.neuros-ribbon-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: neuros-ribbon-scroll 28s linear infinite;
+}
+
+.neuros-ribbon-phrase {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  padding-inline: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neuros-ribbon-track {
+    animation: none !important;
+  }
+}
+
+/* Section 2C: 3-Column Asymmetric Bento Grid */
+.neuros-bento-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .neuros-bento-grid {
+    grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.65fr) minmax(180px, 0.62fr);
+    min-height: 450px;
+  }
+}
+
+.neuros-bento-left-stack {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.25rem;
+}
+
+.neuros-bento-architect-card {
+  position: relative;
+  min-height: 205px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #c81d25 0%, #901119 60%, #1a1116 100%);
+}
+
+.neuros-bento-architect-art {
+  position: absolute;
+  inset: 0;
+}
+
+.neuros-bento-stripes {
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    -32deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 2px,
+    transparent 2px,
+    transparent 16px
+  );
+}
+
+.neuros-bento-monolith {
+  position: absolute;
+  right: 18%;
+  bottom: -8%;
+  width: 44%;
+  height: 82%;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, #1b1b20 0%, #0d0d10 100%);
+  box-shadow: -18px 0 36px rgba(0, 0, 0, 0.35);
+}
+
+.neuros-bento-stats-card {
+  border-radius: 24px;
+  background: #eceeef;
+  padding: 1.65rem 1.75rem;
+}
+
+.neuros-coral-stroke-num .neuros-stroke-counter {
+  color: #d95b5b;
+}
+
+.neuros-coral-stroke-num .neuros-stroke-counter-label {
+  color: #26282e;
+}
+
+.neuros-bento-center-card {
+  position: relative;
+  min-height: 360px;
+  border-radius: 24px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-color: #141418;
+  display: grid;
+  place-items: center;
+}
+
+.neuros-bento-center-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(14, 14, 20, 0.25), rgba(14, 14, 20, 0.55));
+}
+
+.neuros-bento-center-brand {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1.4rem;
+  color: #ffffff;
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.neuros-bento-cutout-cta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #ffffff;
+  color: #141416;
+  padding: 1.05rem 1.85rem;
+  border-top-left-radius: 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.neuros-bento-cutout-cta:hover {
+  color: #e04848;
+}
+
+.neuros-bento-right-dark {
+  position: relative;
+  min-height: 240px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #141416;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.neuros-bento-right-waves {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 78%;
+}
+
+.neuros-bento-vertical-word {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(3.2rem, 5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.34);
+  padding-block: 1.5rem;
+  margin-right: 0.35rem;
+}
+
+/* Section 3: / about / Split + 4-Column Capability Strip */
+.neuros-about-section {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.neuros-about-top-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .neuros-about-top-grid {
+    grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr);
+    gap: 4rem;
+  }
+}
+
+.neuros-about-symbol-col {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  color: #e2e4e9;
+}
+
+.neuros-about-giant-nodes {
+  width: min(100%, 290px);
+  height: auto;
+}
+
+.neuros-about-paragraphs {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 1.15rem;
+  max-width: 58ch;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: #32363f;
+}
+
+.neuros-capabilities-row {
+  margin-top: clamp(3rem, 6vw, 4.75rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .neuros-capabilities-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .neuros-capabilities-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.neuros-capability-tag {
+  display: inline-block;
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #2446a8 0%, #8b3a8e 55%, #e04848 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.neuros-capability-title {
+  margin-top: 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #141416;
+}
+
+.neuros-capability-desc {
+  margin-top: 0.55rem;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #4b4f58;
+}
+
+/* Section 5: Full-Width 3D Neural Feature Banner (matching f-013.jpg) */
+.neuros-feature-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  min-height: clamp(320px, 42vw, 460px);
+  background-size: cover;
+  background-position: center;
+  background-color: #16141c;
+  display: flex;
+  align-items: stretch;
+}
+
+.neuros-feature-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(14, 14, 22, 0.56) 0%, rgba(14, 14, 22, 0.3) 55%, rgba(14, 14, 22, 0.64) 100%);
+}
+
+.neuros-feature-banner-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(2.25rem, 5vw, 4.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+}
+
+.neuros-feature-banner-title {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(2.2rem, 4.8vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  max-width: 16ch;
+}
+
+.neuros-feature-banner-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.neuros-feature-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(20, 20, 26, 0.45);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 180ms ease;
+}
+
+.neuros-feature-banner-cta:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.neuros-feature-banner-caption {
+  max-width: 38ch;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Section 8: / blog / Editorial Dated Rows (matching f-019.jpg) */
+.neuros-blog-home-wrap {
+  padding-block: 1rem;
+}
+
+.neuros-blog-left-waves {
+  position: absolute;
+  left: -2rem;
+  top: 0;
+  width: min(36vw, 340px);
+  height: auto;
+}
+
+.neuros-blog-home-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.neuros-blog-rows {
+  display: grid;
+}
+
+.neuros-blog-row-item {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2rem;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.14);
+}
+
+@media (min-width: 640px) {
+  .neuros-blog-row-item {
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+.neuros-blog-date-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.neuros-blog-day {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+  color: #141416;
+}
+
+.neuros-blog-month {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: #686d78;
+}
+
+.neuros-blog-row-title {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #141416;
+}
+
+.neuros-blog-row-title a:hover {
+  color: #2947a9;
+}
+
+.neuros-blog-row-excerpt {
+  margin-top: 0.65rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #454954;
+  max-width: 68ch;
+}
+
+.neuros-blog-row-meta {
+  margin-top: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: #686d78;
+}

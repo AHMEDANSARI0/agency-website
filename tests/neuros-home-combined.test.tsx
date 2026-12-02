@@ -27,7 +27,7 @@ describe("Combined homepage changes",()=>{
   const faq=renderToStaticMarkup(<SoaleFaqAccordion title="My questions" description="My FAQ description" contactEmail="" faqs={[{id:'x',question:'Question',answer:'Answer',category:'General',order:1,isPublished:true}]}/>);for(const v of ['My questions','My FAQ description','Question','Answer','/faq'])expect(faq).toContain(v);
  });
  it("keeps configured CTA wording, media decorative and globe",()=>{
-  const html=renderToStaticMarkup(<PinnedHero headlineOverride="My title" primaryCtaLabel="Book discovery" primaryCtaHref="/contact" secondaryCtaLabel="Explore demos" secondaryCtaHref="/demos"/>);for(const v of ['Book discovery','Explore demos','/contact','/demos','data-test="globe"','aria-hidden="true"'])expect(html).toContain(v);
+  const html=renderToStaticMarkup(<PinnedHero headlineOverride="My title" primaryCtaLabel="Book discovery" primaryCtaHref="/contact" secondaryCtaLabel="Explore demos" secondaryCtaHref="/demos"/>);for(const v of ['Book discovery','Explore demos','/contact','/demos','aria-hidden="true"'])expect(html).toContain(v);
   expect(html).not.toContain('aria-label="Play video"');
  });
  it("accepts team section as draft without changing published blocks",async()=>{

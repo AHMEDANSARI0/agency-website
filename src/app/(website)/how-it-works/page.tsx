@@ -74,8 +74,9 @@ export default async function HowItWorksPage() {
   const settings = await getCachedSiteSettings();
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-how-it-works-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
+        variant="image"
         pageSlug="how-it-works"
         breadcrumbs={[{ label: "How It Works" }]}
         badge="4-Phase Delivery"
@@ -83,10 +84,10 @@ export default async function HowItWorksPage() {
         description="Reliable automation comes from clear rules, human approval gates, and a clean handover. Here is exactly how an engagement with OmniFlow runs from day one."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="surface">
+            <SoaleArrowButton href="/demos" variant="outline">
               See live demo
             </SoaleArrowButton>
           </>

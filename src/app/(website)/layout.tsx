@@ -1,7 +1,9 @@
 import React from "react";
+import "@/styles/neuros-inner-pages.css";
 import {
   getCachedBrandAssets,
   getCachedSiteSettings,
+  getCachedThemeConfig,
 } from "@/lib/cache/public-cache";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -22,16 +24,24 @@ export default async function WebsiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [brand, settings, cardMotion] = await Promise.all([
+  const [brand, settings, themeConfig, cardMotion] = await Promise.all([
     getCachedBrandAssets(),
     getCachedSiteSettings(),
+    getCachedThemeConfig(),
     db.getCardMotion(),
   ]);
 
   const orgJsonLd = buildOrganizationAndWebsiteJsonLd(settings, brand);
+  const paletteMode =
+    !themeConfig?.updatedBy || themeConfig.updatedBy === "system"
+      ? "default"
+      : "custom";
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      data-neuros-palette={paletteMode}
+      className="neuros-site-shell neuros-light-surface flex min-h-screen flex-col bg-canvas text-ink-body"
+    >
       <JsonLdScript data={orgJsonLd} />
       <ScrollProgressBar />
       <MotionRuntime />

@@ -202,7 +202,7 @@ export function SoaleProcessSection({ title, description }: { title?: string; de
                 <span
                   className={`soale-process-num ${
                     active
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground"
                       : "bg-surface-muted text-ink-muted"
                   }`}
                 >

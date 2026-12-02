@@ -17,8 +17,9 @@ export default async function CookiePolicyPage() {
   const settings = await getCachedSiteSettings();
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner bg-canvas text-ink-body">
       <PageHeader
+        variant="editorial"
         pageSlug="cookie-policy"
         breadcrumbs={[{ label: "Cookie Policy" }]}
         badge="Privacy & Storage Controls"

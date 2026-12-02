@@ -96,9 +96,10 @@ export default async function CaseStudyDetailPage({
   ]);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={[caseStudySchema, breadcrumbSchema]} />
       <PageHeader
+        variant="image"
         breadcrumbs={[
           { label: "Case Studies & Blueprints", href: "/case-studies" },
           { label: study.title },
@@ -108,10 +109,10 @@ export default async function CaseStudyDetailPage({
         description={study.problemSummary}
         actions={
           <>
-            <SoaleArrowButton href="/contact?intent=call" variant="primary">
+            <SoaleArrowButton href="/contact?intent=call" variant="surface">
               Implement Similar Workflow
             </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="surface">
+            <SoaleArrowButton href="/demos" variant="outline">
               Test Live Simulator
             </SoaleArrowButton>
           </>

@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;
@@ -9,8 +8,8 @@ export interface BreadcrumbItem {
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4">
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted">
+    <nav aria-label="Breadcrumb" className="neuros-breadcrumbs">
+      <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
         <li>
           <Link href="/" className="transition-colors hover:text-ink-heading">
             Home
@@ -19,14 +18,25 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
-              <ChevronRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+            <li
+              key={`${item.label}-${idx}`}
+              className="inline-flex items-center gap-2"
+            >
+              <span
+                aria-hidden="true"
+                className="neuros-breadcrumb-slash text-ink-muted"
+              >
+                /
+              </span>
               {item.href && !isLast ? (
-                <Link href={item.href} className="transition-colors hover:text-ink-heading">
+                <Link
+                  href={item.href}
+                  className="transition-colors hover:text-ink-heading"
+                >
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current="page" className="text-ink-heading">
+                <span aria-current="page" className="font-semibold text-ink-heading">
                   {item.label}
                 </span>
               )}

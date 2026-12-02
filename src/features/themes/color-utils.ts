@@ -40,6 +40,15 @@ export function sanitizeDesignSystemTokens(
         : DEFAULT_DESIGN_SYSTEM_TOKENS.animationIntensity,
   };
 
+  for (const key of ["bodySizeMobile", "bodySizeTablet", "bodySizeDesktop"] as const) {
+    const value = input?.[key];
+    if (value === "sm" || value === "md" || value === "lg" || value === "xl") base[key] = value;
+  }
+  for (const key of ["pageTitleSizeMobile", "pageTitleSizeTablet", "pageTitleSizeDesktop", "heroTitleSizeMobile", "heroTitleSizeTablet", "heroTitleSizeDesktop"] as const) {
+    const value = input?.[key];
+    if (value === "compact" || value === "referenceMobile" || value === "medium" || value === "referenceTablet" || value === "referenceDesktop") base[key] = value;
+  }
+
   if (input?.bodyFont === "sans" || input?.bodyFont === "system" || input?.bodyFont === "manrope") {
     base.bodyFont = input.bodyFont;
   }
@@ -606,7 +615,19 @@ function tokenSetToCssDeclarations(
         ? "0.55"
         : "1";
 
+  const bodySizes = { sm: "0.875rem", md: "1rem", lg: "1.125rem", xl: "1.25rem" } as const;
+  const pageTitleSizes = { compact: "2.25rem", referenceMobile: "2.5rem", medium: "3rem", referenceTablet: "3.75rem", referenceDesktop: "5rem" } as const;
+
   lines.push(
+    ["--of-hero-title-size-mobile", ds.heroTitleSizeMobile ? pageTitleSizes[ds.heroTitleSizeMobile] : "initial"],
+    ["--of-hero-title-size-tablet", ds.heroTitleSizeTablet ? pageTitleSizes[ds.heroTitleSizeTablet] : "initial"],
+    ["--of-hero-title-size-desktop", ds.heroTitleSizeDesktop ? pageTitleSizes[ds.heroTitleSizeDesktop] : "initial"],
+    ["--of-page-title-size-mobile", ds.pageTitleSizeMobile ? pageTitleSizes[ds.pageTitleSizeMobile] : "initial"],
+    ["--of-page-title-size-tablet", ds.pageTitleSizeTablet ? pageTitleSizes[ds.pageTitleSizeTablet] : "initial"],
+    ["--of-page-title-size-desktop", ds.pageTitleSizeDesktop ? pageTitleSizes[ds.pageTitleSizeDesktop] : "initial"],
+    ["--of-body-size-mobile", ds.bodySizeMobile ? bodySizes[ds.bodySizeMobile] : "initial"],
+    ["--of-body-size-tablet", ds.bodySizeTablet ? bodySizes[ds.bodySizeTablet] : "initial"],
+    ["--of-body-size-desktop", ds.bodySizeDesktop ? bodySizes[ds.bodySizeDesktop] : "initial"],
     ["--of-font-heading", fontHeading],
     ["--of-font-body", fontBody],
     ["--of-heading-weight", headingWeight],

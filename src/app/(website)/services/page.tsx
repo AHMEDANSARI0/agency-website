@@ -41,27 +41,28 @@ export default async function ServicesIndexPage() {
   const orderedServices = [...services].sort((a, b) => a.order - b.order);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-services-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
         pageSlug="services"
+        variant="image"
         breadcrumbs={[{ label: "Services" }]}
         badge="AI & Workflow Services"
         title="Practical AI Workflows With Human Approval Built In"
         description="Start with one daily bottleneck or connect your wider stack. Every workflow includes strict validation rules, human sign-off on important steps, and 100% client ownership."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="surface">
+            <SoaleArrowButton href="/demos" variant="outline">
               See live demo
             </SoaleArrowButton>
           </>
         }
       />
 
-      {/* Signature Soale Sticky Stacking .service-grid Deck (All 8 OmniFlow Services) */}
-      <section className="border-b border-line py-20 sm:py-28">
+      {/* Sticky Stacking .service-grid Deck (All 8 OmniFlow Services) */}
+      <section className="neuros-services-detail-list border-b border-line py-20 sm:py-28">
         <Container>
           <SoaleSectionHeader
             align="split"
@@ -91,21 +92,23 @@ export default async function ServicesIndexPage() {
                   }
                   className="lg:sticky lg:[top:var(--service-sticky-top)]"
                 >
-                  <SoaleCard motionId={"app-(website)-services-page.tsx:1" + ":" + String(service.id)}
+                  <SoaleCard
+                    motionId={
+                      "app-(website)-services-page.tsx:1:" + String(service.id)
+                    }
                     as="article"
                     elevated={service.isFlagshipPriority}
-                    className="grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[0.75fr_1fr] lg:gap-10 lg:p-10"
+                    className="neuros-service-index-card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[0.75fr_1fr] lg:gap-10 lg:p-10"
                   >
-                    {/* Left Column (.service-grid 0.72fr) */}
                     <div className="flex flex-col justify-between">
                       <div>
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="rounded-full bg-primary px-3 py-1 font-mono text-xs font-semibold text-primary-foreground">
+                          <span className="rounded-full bg-[#1F1F1F] px-3 py-1 font-mono text-xs font-semibold text-white">
                             0{idx + 1}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent-subtle px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-primary">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-heading">
                             {service.isFlagshipPriority && (
-                              <Sparkles className="h-3 w-3" />
+                              <Sparkles className="h-3 w-3 text-[#E24C4A]" />
                             )}
                             {matchingPillar
                               ? `Pillar 0${matchingPillar.number} · ${service.badgeLabel}`
@@ -116,9 +119,11 @@ export default async function ServicesIndexPage() {
                         <h2 className="soale-h3 mt-5 text-ink-heading">
                           <Link
                             href={`/services/${service.slug}`}
-                            className="transition-colors hover:text-primary"
+                            className="neuros-service-index-title transition-colors"
                           >
+                            <span aria-hidden="true">/</span>
                             {service.title}
+                            <span aria-hidden="true">/</span>
                           </Link>
                         </h2>
 
@@ -130,7 +135,9 @@ export default async function ServicesIndexPage() {
                       <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
                         <SoaleArrowButton
                           href={`/services/${service.slug}`}
-                          variant={service.isFlagshipPriority ? "primary" : "surface"}
+                          variant={
+                            service.isFlagshipPriority ? "primary" : "surface"
+                          }
                           size="sm"
                         >
                           Full Specification
@@ -141,17 +148,16 @@ export default async function ServicesIndexPage() {
                           )}&intent=call&source=services_deck_${encodeURIComponent(
                             service.slug
                           )}`}
-                          className="px-2 font-mono text-xs font-semibold text-primary hover:underline"
+                          className="px-2 font-mono text-xs font-semibold text-ink-heading hover:underline"
                         >
                           Scope this workflow →
                         </Link>
                       </div>
                     </div>
 
-                    {/* Right Column (.service-grid 1fr — 22px Frame + 14px Service Chips) */}
-                    <div className="soale-media-frame flex flex-col justify-between border border-line p-5 sm:p-7">
+                    <div className="soale-media-frame flex flex-col justify-between border border-line bg-surface-muted/60 p-5 sm:p-7">
                       <div>
-                        <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary">
+                        <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                           Operational Outcomes &amp; Guardrails
                         </p>
 
@@ -161,18 +167,17 @@ export default async function ServicesIndexPage() {
                               key={benefit}
                               className="flex items-start gap-2 rounded-2xl border border-line bg-surface p-3.5 text-xs leading-relaxed text-ink-heading"
                             >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-heading" />
                               <span>{benefit}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      {/* Signature Soale 14px .service-label Capability Chips */}
                       <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
                         {service.processSteps.slice(0, 4).map((step, sIdx) => (
                           <SoaleChip key={step.title} className="!bg-surface">
-                            <span className="font-mono text-[0.68rem] text-primary">
+                            <span className="font-mono text-[0.68rem] text-ink-muted">
                               0{sIdx + 1}
                             </span>
                             <span>{step.title}</span>
@@ -188,8 +193,7 @@ export default async function ServicesIndexPage() {
         </Container>
       </section>
 
-      {/* Standard Engineering Deliverables Included in Every Service */}
-      <section className="bg-canvas-tertiary/40 py-20 sm:py-24">
+      <section className="py-20 sm:py-24">
         <Container>
           <SoaleSectionHeader
             eyebrow="Standard Engineering Deliverables"
@@ -230,8 +234,13 @@ export default async function ServicesIndexPage() {
                   key={item.title}
                   style={{ "--d": idx } as React.CSSProperties}
                 >
-                  <SoaleCard motionId={"app-(website)-services-page.tsx:2" + ":" + String(item.title)} className="h-full p-6">
-                    <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-accent-subtle text-primary">
+                  <SoaleCard
+                    motionId={
+                      "app-(website)-services-page.tsx:2:" + String(item.title)
+                    }
+                    className="h-full p-6"
+                  >
+                    <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface-muted text-ink-heading">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="mt-4 text-base font-semibold text-ink-heading">

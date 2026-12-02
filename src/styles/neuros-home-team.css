@@ -1,12 +1,277 @@
-/* Published team data only; neutral initials replace missing profile photos. */
-.neuros-team-grid { display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:1.5rem; margin-top:2.5rem; }
-@media (min-width:640px) { .neuros-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (min-width:1024px) { .neuros-team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.neuros-team-card { min-width:0; }
-.neuros-team-portrait { aspect-ratio:4/3; border-radius:var(--of-radius-card); overflow:hidden; display:grid; place-items:center; background:var(--of-color-surface-muted); color:var(--of-color-muted); font-size:clamp(3rem,7vw,6rem); }
-.neuros-team-portrait img { width:100%; height:100%; object-fit:cover; }
-.neuros-team-copy { display:flex; justify-content:space-between; align-items:start; gap:1rem; padding-block:1rem; }
-.neuros-team-copy h3 { color:var(--of-color-heading); font-family:var(--of-font-heading); font-size:1.25rem; }
-.neuros-team-copy p { color:var(--of-color-muted); margin-top:.25rem; }
-.neuros-team-copy a { display:grid; place-items:center; width:44px; height:44px; flex:none; border:1px solid var(--of-color-border-strong); border-radius:50%; }
-.neuros-team-copy a:focus-visible { outline:2px solid var(--of-ring-focus); outline-offset:3px; }
+/* Recorded reference-inspired 2-column split Team Showcase:
+   Left column sticky intro + stroke counter; right column staggered rounded
+   portrait cards with hover-fill corner action circle. */
+.neuros-team-area {
+  color: var(--of-color-body);
+}
+
+.neuros-team-split {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .neuros-team-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.5rem;
+  }
+}
+
+.neuros-team-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .neuros-team-intro {
+    position: sticky;
+    top: 7.5rem;
+    min-height: 25rem;
+  }
+}
+
+.neuros-team-eyebrow {
+  font-family: var(--font-mono, monospace);
+  color: var(--of-color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.neuros-team-heading {
+  font-family: var(--of-font-heading);
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  font-weight: var(--of-heading-weight, 400);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--of-color-heading);
+  margin-top: 0.75rem;
+  max-width: 15ch;
+}
+
+.neuros-team-description {
+  margin-top: 1rem;
+  max-width: 44ch;
+  color: var(--of-color-body);
+  font-size: 0.96rem;
+  line-height: 1.72;
+}
+
+.neuros-team-cta {
+  margin-top: 1.65rem;
+}
+
+.neuros-team-counter-wrap {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--of-color-border);
+}
+
+.neuros-team-counter-caption {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--of-color-muted);
+}
+
+.neuros-team-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .neuros-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .neuros-team-grid .neuros-team-card:nth-child(even) {
+    margin-top: 2.25rem;
+  }
+}
+
+.neuros-team-bio-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 1.85rem;
+  background: #1F1F1F;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.neuros-team-bio-eyebrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+
+.neuros-team-bio-copy {
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #f8fafc;
+}
+
+.neuros-team-regions {
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.neuros-team-regions-label {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #cbd5e1;
+}
+
+.neuros-team-regions p {
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  color: #f8fafc;
+}
+
+.neuros-team-card {
+  background: var(--of-color-surface);
+  border: 1px solid var(--of-color-border);
+  border-radius: 25px;
+  overflow: hidden;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.neuros-team-card:hover,
+.neuros-team-card:focus-within {
+  transform: translate3d(0, -4px, 0);
+  border-color: var(--of-color-border-strong);
+  box-shadow: 0 22px 44px -22px rgba(15, 23, 42, 0.16);
+}
+
+.neuros-team-portrait {
+  position: relative;
+  aspect-ratio: 4 / 4.35;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--of-color-surface-muted) 88%, #386BB7),
+    color-mix(in srgb, var(--of-color-surface-muted) 88%, #E24C4A)
+  );
+}
+
+.neuros-team-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neuros-team-card:hover .neuros-team-portrait img {
+  transform: scale(1.04);
+}
+
+.neuros-team-monogram {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.neuros-team-monogram span {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--of-color-surface);
+  border: 1px solid var(--of-color-border);
+  font-family: var(--of-font-heading);
+  font-size: 2.25rem;
+  font-weight: 500;
+  color: var(--of-color-heading);
+}
+
+.neuros-team-action {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--of-color-surface);
+  color: var(--of-color-heading);
+  border: 1px solid var(--of-color-border);
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.25);
+  transition: background 240ms ease, color 240ms ease, border-color 240ms ease,
+    transform 240ms ease;
+}
+
+.neuros-team-action svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.neuros-team-card:hover .neuros-team-action,
+.neuros-team-action:focus-visible {
+  background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  border-color: transparent;
+  color: #ffffff;
+  transform: translate3d(2px, -2px, 0);
+}
+
+.neuros-team-copy {
+  padding: 1.35rem 1.45rem 1.5rem;
+}
+
+.neuros-team-copy h3 {
+  font-family: var(--of-font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--of-color-heading);
+}
+
+.neuros-team-role {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  color: var(--of-color-muted);
+}
+
+.neuros-team-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.neuros-team-focus span {
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--of-color-border);
+  background: var(--of-color-surface-muted);
+  font-size: 0.72rem;
+  color: var(--of-color-body);
+}
+
+.neuros-team-area :focus-visible {
+  outline: 2px solid var(--of-ring-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neuros-team-card,
+  .neuros-team-portrait img,
+  .neuros-team-action {
+    transition: none !important;
+    transform: none !important;
+  }
+}

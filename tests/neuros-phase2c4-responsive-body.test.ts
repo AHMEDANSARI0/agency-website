@@ -1,0 +1,21 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PUT, POST } from "@/app/api/admin/theme/route";
+import { requireAdminApiAuth } from "@/lib/auth/server";
+import { db } from "@/lib/database";
+import { buildThemeCssVariables, sanitizeDesignSystemTokens } from "@/features/themes/color-utils";
+import { createDefaultThemeConfiguration } from "@/features/themes/presets";
+import type { ThemeConfiguration, ThemeDesignTokens } from "@/types/theme";
+import fs from "node:fs";
+import path from "node:path";
+vi.mock("@/lib/auth/server",()=>({requireAdminApiAuth:vi.fn()}));
+vi.mock("@/lib/cache/public-cache",()=>({revalidateAllPublicContent:vi.fn()}));
+afterEach(()=>vi.restoreAllMocks());
+const req=(method:string,data:unknown)=>new Request("http://localhost/api/admin/theme",{method,headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+function fixture(){let stored=createDefaultThemeConfiguration();vi.mocked(requireAdminApiAuth).mockResolvedValue({ok:true,user:{id:"test",email:"test@example.invalid",role:"SUPER_ADMIN"}} as never);vi.spyOn(db,"getThemeConfig").mockImplementation(async()=>structuredClone(stored));vi.spyOn(db,"saveThemeConfig").mockImplementation(async next=>{stored=structuredClone(next);return structuredClone(next)});vi.spyOn(db,"recordAuditLog").mockResolvedValue(undefined as never);return {get:()=>stored};}
+function payload(c:ThemeConfiguration,design:Record<string,unknown>,publish=false){return {defaultMode:c.defaultMode,activePresetId:c.activePresetId,designSystem:{...c.designSystem,...design},light:c.draft.light,dark:c.draft.dark,overrides:{},publish};}
+describe("Phase 2C.4 responsive body size",()=>{
+ it("keeps unset sizes inherited and exposes breakpoint fallbacks",()=>{const css=buildThemeCssVariables(createDefaultThemeConfiguration());for(const suffix of ["mobile","tablet","desktop"])expect(css).toContain(`--of-body-size-${suffix}: initial;`);const style=fs.readFileSync(path.join(process.cwd(),"src/styles/globals.css"),"utf8");expect(style).toContain("@media (min-width: 768px)");expect(style).toContain("@media (min-width: 992px)");expect(style).toContain("var(--of-body-size-mobile, inherit)");expect(style).toContain("var(--of-body-size-tablet, var(--of-body-size-mobile, inherit))");});
+ it("sanitizes presets and emits fixed rem values",()=>{const c=createDefaultThemeConfiguration();c.designSystem={...c.designSystem!,bodySizeMobile:"sm",bodySizeTablet:"lg",bodySizeDesktop:"xl"};const css=buildThemeCssVariables(c);expect(css).toContain("--of-body-size-mobile: 0.875rem;");expect(css).toContain("--of-body-size-tablet: 1.125rem;");expect(css).toContain("--of-body-size-desktop: 1.25rem;");expect(sanitizeDesignSystemTokens({bodySizeMobile:'1rem; color:red' as ThemeDesignTokens['bodySizeMobile']}).bodySizeMobile).toBeUndefined();});
+ it("keeps unpublished sizes private, provides draft preview, publishes and rolls back",async()=>{const f=fixture(),before=structuredClone(f.get()),original=buildThemeCssVariables(before);const sizes={bodySizeMobile:"sm",bodySizeTablet:"md",bodySizeDesktop:"lg"};expect((await PUT(req("PUT",payload(before,sizes)))).status).toBe(200);expect(buildThemeCssVariables(f.get())).toEqual(original);const preview=buildThemeCssVariables({published:f.get().draft,designSystem:f.get().designSystem});expect(preview).toContain("--of-body-size-mobile: 0.875rem;");expect(preview).toContain("--of-body-size-desktop: 1.125rem;");expect((await PUT(req("PUT",payload(f.get(),sizes,true)))).status).toBe(200);expect(f.get().publishedRender?.designSystem?.bodySizeTablet).toBe("md");expect(buildThemeCssVariables(f.get())).toContain("--of-body-size-tablet: 1rem;");expect((await POST(req("POST",{action:"rollback"}))).status).toBe(200);expect(buildThemeCssVariables(f.get())).toEqual(original);});
+ it("rejects invalid sizes and unauthorized writes",async()=>{const f=fixture();expect((await PUT(req("PUT",payload(f.get(),{bodySizeMobile:"100000rem"})))).status).toBe(400);expect(vi.mocked(db.saveThemeConfig)).not.toHaveBeenCalled();vi.mocked(requireAdminApiAuth).mockResolvedValueOnce({ok:false,response:new Response(null,{status:403})} as never);expect((await PUT(req("PUT",payload(f.get(),{bodySizeMobile:"sm"})))).status).toBe(403);expect(vi.mocked(db.saveThemeConfig)).not.toHaveBeenCalled();});
+});

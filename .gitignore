@@ -15,6 +15,7 @@ data/
 patches/
 upgrade-phase-*.mjs
 sync-phase*.mjs
+omniflow-*.mjs
 .patch-backups/
 .omniflow-patch-state.json
 public/uploads/

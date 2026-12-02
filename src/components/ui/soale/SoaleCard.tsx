@@ -106,7 +106,9 @@ export function SoaleSectionHeader({
       >
         <div className="max-w-2xl">
           {eyebrow && <SoaleEyebrow className="mb-4">{eyebrow}</SoaleEyebrow>}
-          <h2 className="soale-h2 text-ink-heading">{title}</h2>
+          <h2 data-reveal="heading" className="soale-h2 text-ink-heading">
+            {title}
+          </h2>
           {description && <p className="soale-lead mt-4">{description}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
@@ -124,6 +126,7 @@ export function SoaleSectionHeader({
     >
       {eyebrow && <SoaleEyebrow className="mb-4">{eyebrow}</SoaleEyebrow>}
       <h2
+        data-reveal="heading"
         className={`soale-h2 text-ink-heading ${
           centered ? "mx-auto" : "soale-measure-title"
         }`}

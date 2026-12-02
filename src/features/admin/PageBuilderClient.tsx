@@ -22,7 +22,6 @@ import {
   Maximize2,
   Monitor,
   Moon,
-  Move,
   PanelLeft,
   Plus,
   RefreshCw,
@@ -45,7 +44,9 @@ import {
   normalizeHeroCanvasConfig,
   type HeroCanvasConfig,
 } from "@/types/hero-canvas";
+import { InnerPageBannerControls } from "@/features/admin/InnerPageBannerControls";
 import { HeroGlobeStudioPanel } from "@/features/admin/page-builder/HeroGlobeStudioPanel";
+import { HomeNeurosSectionControls } from "@/features/admin/page-builder/HomeNeurosSectionControls";
 import { PageSeoPanel } from "@/features/admin/page-builder/PageSeoPanel";
 
 export const SECTION_CATALOG: {
@@ -56,9 +57,9 @@ export const SECTION_CATALOG: {
 }[] = [
   {
     type: "hero",
-    label: "Hero + 3D Globe & Executive Header",
+    label: "Hero & Executive Header",
     description:
-      "Signature 3D Quantum Sphere, Rising Horizon Globe, or Ambient Orbital Halo.",
+      "Homepage headline, links and optional command center.",
     coreOrder: 1,
   },
   {
@@ -885,21 +886,6 @@ export function PageBuilderClient({
               </button>
             )}
 
-            {selectedSlug === "home" &&
-              heroCanvasConfig.visualMode !== "orbital_halo" && (
-                <button
-                  type="button"
-                  onClick={() => setCanvasPositionDragMode((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
-                    canvasPositionDragMode
-                      ? "border-primary bg-primary text-primary-foreground shadow-glow"
-                      : "border-line-subtle bg-surface-elevated text-ink-body hover:border-primary/40"
-                  }`}
-                >
-                  <Move className="h-3.5 w-3.5" />
-                  {canvasPositionDragMode ? "Dragging Globe…" : "Move Globe"}
-                </button>
-              )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -988,7 +974,7 @@ export function PageBuilderClient({
                 }`}
               >
                 <Globe className="h-3.5 w-3.5 text-primary" />
-                3D Globe Hero
+                Hero settings
               </button>
 
               <button
@@ -1168,7 +1154,7 @@ export function PageBuilderClient({
                                     }
                                     className="rounded-md bg-primary/15 px-2 py-1 font-mono text-[10px] font-semibold text-primary hover:bg-primary/25"
                                   >
-                                    3D Globe
+                                    Hero settings
                                   </button>
                                 )}
                               {selectedSlug === "home" && (
@@ -1302,6 +1288,32 @@ export function PageBuilderClient({
                                     />
                                   </div>
                                 </div>
+                              )}
+
+                              {section.type === "hero" &&
+                                selectedSlug !== "home" && (
+                                  <InnerPageBannerControls
+                                    config={section.config}
+                                    onChange={(nextConfig) =>
+                                      updateSectionField(idx, {
+                                        config: nextConfig,
+                                      })
+                                    }
+                                  />
+                                )}
+
+                              {selectedSlug === "home" && (
+                                <HomeNeurosSectionControls
+                                  section={section}
+                                  onChangeConfig={(patch) =>
+                                    updateSectionField(idx, {
+                                      config: {
+                                        ...section.config,
+                                        ...patch,
+                                      },
+                                    })
+                                  }
+                                />
                               )}
 
                               {section.type === "rich_text" && (

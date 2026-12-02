@@ -1,3 +1,4 @@
+import type React from "react";
 import type { NavbarStyleSettings } from "@/types/content";
 
 export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
@@ -67,10 +68,83 @@ export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
   lightButtonBorderOpacity: 20,
   lightButtonHoverBackground: "#F8F3FB",
   lightButtonHoverText: "#21152D",
+  headerLayout: "neuros_centered",
+  logoMode: "symbol",
+  showHomePill: true,
+  homeLinkLabel: "Home",
+  showSearchButton: true,
 };
 
 export function resolveNavbarStyleSettings(
   settings?: Partial<NavbarStyleSettings> | null
 ): NavbarStyleSettings {
   return { ...DEFAULT_NAVBAR_STYLE_SETTINGS, ...settings };
+}
+
+export function buildNavbarCssVariables(
+  navbarStyle: NavbarStyleSettings,
+  centeredMode: boolean
+): React.CSSProperties {
+  return {
+    top: centeredMode ? "12px" : "0px",
+    width: centeredMode
+      ? "calc(100% - 28px)"
+      : `calc(100% - ${navbarStyle.sideInset * 2}px)`,
+    maxWidth: centeredMode ? "1840px" : `${navbarStyle.maxWidth}px`,
+    "--nav-bar-height": `${centeredMode ? Math.max(navbarStyle.barHeight, 84) : navbarStyle.barHeight}px`,
+    "--nav-bar-padding-x": `${centeredMode ? Math.max(navbarStyle.barPaddingX, 28) : navbarStyle.barPaddingX}px`,
+    "--nav-bar-radius": `${centeredMode ? 24 : navbarStyle.barRadius}px`,
+    "--nav-border-width": `${navbarStyle.borderWidth}px`,
+    "--nav-blur": `${navbarStyle.backdropBlur}px`,
+    "--nav-bar-shadow-blur": `${navbarStyle.barShadowBlur}px`,
+    "--nav-bar-shadow-opacity": `${navbarStyle.barShadowOpacity}%`,
+    "--nav-group-gap": `${navbarStyle.groupGap}px`,
+    "--nav-gap": `${navbarStyle.navGap}px`,
+    "--nav-link-font-size": `${navbarStyle.linkFontSize}px`,
+    "--nav-link-font-weight": navbarStyle.linkFontWeight,
+    "--nav-link-padding-x": `${navbarStyle.linkPaddingX}px`,
+    "--nav-link-padding-y": `${navbarStyle.linkPaddingY}px`,
+    "--nav-link-radius": `${navbarStyle.linkRadius}px`,
+    "--nav-button-font-size": `${navbarStyle.buttonFontSize}px`,
+    "--nav-button-font-weight": navbarStyle.buttonFontWeight,
+    "--nav-button-padding-x": `${navbarStyle.buttonPaddingX}px`,
+    "--nav-button-padding-y": `${navbarStyle.buttonPaddingY}px`,
+    "--nav-button-radius": `${navbarStyle.buttonRadius}px`,
+    "--nav-button-icon-gap": `${navbarStyle.buttonIconGap}px`,
+    "--nav-control-size": `${navbarStyle.controlSize}px`,
+    "--nav-dropdown-width": `${navbarStyle.dropdownWidth}px`,
+    "--nav-dropdown-radius": `${navbarStyle.dropdownRadius}px`,
+    "--nav-dropdown-padding": `${navbarStyle.dropdownPadding}px`,
+    "--nav-mobile-padding": `${navbarStyle.mobileDrawerPadding}px`,
+    "--nav-hover-lift": `-${navbarStyle.hoverLift}px`,
+    "--nav-transition-duration": `${navbarStyle.transitionDuration}ms`,
+    "--nav-shadow-opacity": `${navbarStyle.shadowOpacity}%`,
+    "--nav-accent-start": navbarStyle.accentStart,
+    "--nav-accent-end": navbarStyle.accentEnd,
+    "--nav-dark-background": navbarStyle.darkBackground,
+    "--nav-dark-background-opacity": `${navbarStyle.darkBackgroundOpacity}%`,
+    "--nav-dark-panel": navbarStyle.darkPanel,
+    "--nav-dark-text": navbarStyle.darkText,
+    "--nav-dark-muted-text": navbarStyle.darkMutedText,
+    "--nav-dark-border": navbarStyle.darkBorder,
+    "--nav-dark-border-opacity": `${navbarStyle.darkBorderOpacity}%`,
+    "--nav-dark-hover-background": navbarStyle.darkHoverBackground,
+    "--nav-dark-hover-text": navbarStyle.darkHoverText,
+    "--nav-light-background": navbarStyle.lightBackground,
+    "--nav-light-background-opacity": `${navbarStyle.lightBackgroundOpacity}%`,
+    "--nav-light-panel": navbarStyle.lightPanel,
+    "--nav-light-text": navbarStyle.lightText,
+    "--nav-light-muted-text": navbarStyle.lightMutedText,
+    "--nav-light-border": navbarStyle.lightBorder,
+    "--nav-light-border-opacity": `${navbarStyle.lightBorderOpacity}%`,
+    "--nav-light-hover-background": navbarStyle.lightHoverBackground,
+    "--nav-light-hover-text": navbarStyle.lightHoverText,
+    "--nav-light-button-background": navbarStyle.lightButtonBackground,
+    "--nav-light-button-background-opacity": `${navbarStyle.lightButtonBackgroundOpacity}%`,
+    "--nav-light-button-text": navbarStyle.lightButtonText,
+    "--nav-light-button-border": navbarStyle.lightButtonBorder,
+    "--nav-light-button-border-opacity": `${navbarStyle.lightButtonBorderOpacity}%`,
+    "--nav-light-button-hover-background": navbarStyle.lightButtonHoverBackground,
+    "--nav-light-button-hover-text": navbarStyle.lightButtonHoverText,
+  } as React.CSSProperties;
 }

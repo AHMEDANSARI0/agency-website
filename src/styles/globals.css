@@ -231,6 +231,19 @@ html.lenis body {
   /* The root body utility is intentionally overridden; explicit component fonts remain unchanged. */
   body.of-theme-body {
     font-family: var(--of-font-body, var(--font-sans), Inter, system-ui, -apple-system, sans-serif);
+    font-size: var(--of-body-size-mobile, inherit);
+  }
+
+  @media (min-width: 768px) {
+    body.of-theme-body {
+      font-size: var(--of-body-size-tablet, var(--of-body-size-mobile, inherit));
+    }
+  }
+
+  @media (min-width: 992px) {
+    body.of-theme-body {
+      font-size: var(--of-body-size-desktop, var(--of-body-size-tablet, var(--of-body-size-mobile, inherit)));
+    }
   }
 
   ::selection {
@@ -275,9 +288,21 @@ html.lenis body {
 .soale-h1 {
   font-family: var(--of-font-heading, var(--font-sans), Inter, system-ui, sans-serif);
   letter-spacing: var(--of-heading-tracking, -0.032em);
-  font-size: clamp(2.25rem, 4.4vw, 3.85rem);
+  font-size: var(--of-page-title-size-mobile, clamp(2.25rem, 4.4vw, 3.85rem));
   line-height: 1.12;
   font-weight: var(--of-heading-weight, 600);
+}
+
+@media (min-width: 768px) {
+  .soale-h1 {
+    font-size: var(--of-page-title-size-tablet, var(--of-page-title-size-mobile, clamp(2.25rem, 4.4vw, 3.85rem)));
+  }
+}
+
+@media (min-width: 992px) {
+  .soale-h1 {
+    font-size: var(--of-page-title-size-desktop, var(--of-page-title-size-tablet, var(--of-page-title-size-mobile, clamp(2.25rem, 4.4vw, 3.85rem))));
+  }
 }
 
 .t-display,
@@ -547,21 +572,44 @@ html[data-motion="ready"] [data-reveal="card"]:not(.in) {
   transform: translate3d(0, var(--of-reveal-distance, 14px), 0);
 }
 
+html[data-motion="ready"] [data-reveal="heading"]:not(.in) {
+  opacity: 0;
+  clip-path: inset(0 -4% 100% -4%);
+  transform: translate3d(0, var(--of-reveal-distance, 18px), 0);
+}
+
 /* Never leave keyboard focus inside an invisible reveal. */
 html[data-motion="ready"] [data-reveal]:not(.in):focus-within {
   opacity: 1;
+  clip-path: none;
   transform: none;
 }
 
 [data-reveal] {
   transition: opacity var(--of-dur-reveal, 540ms) var(--of-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-    transform var(--of-dur-reveal, 540ms) var(--of-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transform var(--of-dur-reveal, 540ms) var(--of-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    clip-path var(--of-dur-reveal, 540ms) var(--of-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   transition-delay: calc(min(var(--d, 0), 3) * var(--of-stagger-step, 70ms));
 }
 
 [data-reveal].in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+[data-reveal="heading"].in {
+  clip-path: inset(-12% -4% -24% -4%);
+}
+
+.neuros-stroke-counter {
+  color: color-mix(in srgb, var(--of-color-heading) 42%, var(--of-color-muted));
+}
+
+.neuros-stroke-counter-glyphs {
+  font-family: var(--of-font-heading, var(--font-display, sans-serif));
+  font-size: 74px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 /* Details Accordion Smooth + -> × Icon */

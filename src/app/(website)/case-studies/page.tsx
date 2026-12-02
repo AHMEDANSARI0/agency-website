@@ -24,8 +24,9 @@ export default async function CaseStudiesPage() {
   ]);
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-case-studies-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
+        variant="image"
         pageSlug="case-studies"
         breadcrumbs={[{ label: "Case Studies & Blueprints" }]}
         badge="Verified Systems & Reference Architectures"
@@ -33,10 +34,10 @@ export default async function CaseStudiesPage() {
         description="In-depth operational breakdowns covering the business bottleneck, system architecture, technologies used, and verified checkpoints — explicitly labeled to distinguish authorized client builds from internal prototypes."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="surface">
+            <SoaleArrowButton href="/demos" variant="outline">
               Test Live Simulators
             </SoaleArrowButton>
           </>

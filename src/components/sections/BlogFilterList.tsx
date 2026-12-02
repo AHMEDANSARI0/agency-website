@@ -4,7 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock, Search } from "lucide-react";
 import type { BlogPost } from "@/types/content";
-import { SoaleCard, SoaleChip } from "@/components/ui/soale";
+import { SoaleCard } from "@/components/ui/soale";
 
 const PAGE_SIZE = 6;
 
@@ -59,12 +59,11 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
 
   return (
     <div>
-      {/* Soale Top-Bordered Category Tabs + Rounded Search Input */}
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div
           role="tablist"
           aria-label="Filter articles by category"
-          className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-4"
+          className="neuros-filter-pills"
         >
           {categories.map((cat, idx) => {
             const active = cat === selectedCategory;
@@ -92,7 +91,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
           })}
         </div>
 
-        <div className="relative w-full lg:w-72">
+        <div className="relative w-full lg:w-80">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -106,14 +105,16 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
             }}
             aria-label="Search insights articles"
             placeholder="Search guides & topics…"
-            className="w-full rounded-full border border-[var(--of-border-input)] bg-surface-input py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none"
+            className="w-full rounded-full border border-[var(--of-border-input)] bg-surface-input py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-ink-heading focus:outline-none"
           />
         </div>
       </div>
 
-      {/* 3-Column Soale 24px Editorial Article Cards with Staggered Card Loading */}
       {paginated.length === 0 ? (
-        <SoaleCard motionId="components-sections-BlogFilterList.tsx:1" className="soale-filter-enter mt-10 p-10 text-center">
+        <SoaleCard
+          motionId="components-sections-BlogFilterList.tsx:1"
+          className="soale-filter-enter mt-10 rounded-[25px] p-10 text-center"
+        >
           <p className="text-sm font-semibold text-ink-heading">
             No articles matched your filter.
           </p>
@@ -123,75 +124,99 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
         </SoaleCard>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {paginated.map((post, idx) => (
-            <SoaleCard motionId={"components-sections-BlogFilterList.tsx:2" + ":" + String(post.id)}
-              key={`${selectedCategory}-${safePage}-${post.id}`}
-              as="article"
-              interactive
-              staggerIndex={idx}
-              className="soale-filter-enter group flex flex-col justify-between p-5 sm:p-6"
-            >
-              <div>
-                <div className="soale-media-frame aspect-[16/9] border border-line">
-                  <div className="soale-media-zoom flex h-full w-full flex-col justify-between bg-gradient-to-br from-accent-subtle via-surface to-surface-muted p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <SoaleChip>{post.category}</SoaleChip>
-                      <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-ink-muted">
-                        <Clock className="h-3 w-3 text-primary" />
-                        {post.readingTimeMinutes} min read
+          {paginated.map((post, idx) => {
+            const parsedDate = post.publishedAt
+              ? new Date(post.publishedAt)
+              : null;
+            const validDate =
+              parsedDate && !Number.isNaN(parsedDate.getTime())
+                ? parsedDate
+                : null;
+            const dayLabel = validDate
+              ? String(validDate.getUTCDate()).padStart(2, "0")
+              : `0${idx + 1}`;
+            const monthYearLabel = validDate
+              ? validDate.toLocaleDateString("en-US", {
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })
+              : "Guide";
+
+            return (
+              <SoaleCard
+                motionId={
+                  "components-sections-BlogFilterList.tsx:2:" + String(post.id)
+                }
+                key={`${selectedCategory}-${safePage}-${post.id}`}
+                as="article"
+                interactive
+                staggerIndex={idx}
+                className="neuros-blog-index-card soale-filter-enter group flex flex-col justify-between rounded-[25px] p-6 sm:p-7"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
+                    <div>
+                      <span className="block font-heading text-3xl font-normal leading-none tracking-[-0.04em] text-ink-heading">
+                        {dayLabel}
+                      </span>
+                      <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+                        {monthYearLabel}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-medium text-ink-heading">
-                      <BookOpen className="h-4 w-4 text-primary" />
-                      <span>{post.authorName}</span>
-                    </div>
+                    <span className="rounded-full border border-line bg-surface-muted px-3 py-1 font-mono text-[11px] font-medium text-ink-heading">
+                      / {post.category} /
+                    </span>
                   </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-muted">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {post.readingTimeMinutes} min read
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      {post.authorName}
+                    </span>
+                  </div>
+
+                  <h2 className="neuros-blog-index-title mt-4 font-heading text-xl font-normal leading-snug tracking-[-0.025em] text-ink-heading">
+                    <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                  </h2>
+
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-body">
+                    {post.excerpt}
+                  </p>
                 </div>
 
-                <h2 className="soale-h4 mt-5 text-ink-heading">
+                <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="transition-colors hover:text-primary"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-ink-heading"
                   >
-                    {post.title}
+                    <span>Read article</span>
                   </Link>
-                </h2>
-                <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink-body">
-                  {post.excerpt}
-                </p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-xs">
-                <span className="font-mono text-[0.7rem] text-ink-muted">
-                  {post.publishedAt
-                    ? new Date(post.publishedAt).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })
-                    : `By ${post.authorName}`}
-                </span>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="inline-flex items-center gap-1 font-semibold text-primary transition-transform group-hover:translate-x-0.5"
-                >
-                  <span>Read article</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </SoaleCard>
-          ))}
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    aria-label={`Read ${post.title}`}
+                    className="neuros-blog-index-circle grid h-10 w-10 place-items-center rounded-full border border-line-strong bg-surface text-ink-heading transition-all"
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </SoaleCard>
+            );
+          })}
         </div>
       )}
 
-      {/* Pagination Controls */}
       {totalPages > 1 && (
         <div className="mt-10 flex items-center justify-center gap-3">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-full border border-line bg-surface-card px-4 py-2 text-xs font-semibold text-ink-heading transition-colors hover:border-primary disabled:opacity-40"
+            className="min-h-[44px] rounded-full border border-line-strong bg-surface-card px-5 py-2 text-xs font-semibold text-ink-heading transition-colors hover:bg-surface-muted disabled:opacity-40"
           >
             Previous
           </button>
@@ -202,7 +227,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-full border border-line bg-surface-card px-4 py-2 text-xs font-semibold text-ink-heading transition-colors hover:border-primary disabled:opacity-40"
+            className="min-h-[44px] rounded-full border border-line-strong bg-surface-card px-5 py-2 text-xs font-semibold text-ink-heading transition-colors hover:bg-surface-muted disabled:opacity-40"
           >
             Next
           </button>

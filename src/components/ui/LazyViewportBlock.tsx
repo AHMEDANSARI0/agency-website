@@ -18,6 +18,7 @@ function getSharedViewportObserver(rootMargin: string): IntersectionObserver | n
     return null;
   }
   if (!sharedObserver) {
+    try {
     sharedObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -33,6 +34,10 @@ function getSharedViewportObserver(rootMargin: string): IntersectionObserver | n
       },
       { rootMargin }
     );
+    } catch {
+      // An unusable observer should not leave interactive content unmounted.
+      return null;
+    }
   }
   return sharedObserver;
 }
@@ -63,7 +68,13 @@ export function LazyViewportBlock({
     }
 
     observedCallbacks.set(el, () => setMounted(true));
-    observer.observe(el);
+    try {
+      observer.observe(el);
+    } catch {
+      observedCallbacks.delete(el);
+      setMounted(true);
+      return;
+    }
 
     return () => {
       observedCallbacks.delete(el);

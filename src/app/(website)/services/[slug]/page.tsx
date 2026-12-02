@@ -156,9 +156,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
   ];
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
+        variant="image"
         breadcrumbs={[
           { label: "Services", href: "/services" },
           { label: service.title },
@@ -168,10 +169,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
         description={blueprint.outcomeHeadline || service.shortSummary}
         actions={
           <>
-            <SoaleArrowButton href={discoveryCtaHref} variant="primary">
+            <SoaleArrowButton href={discoveryCtaHref} variant="surface">
               Book a Free Discovery Call
             </SoaleArrowButton>
-            <SoaleArrowButton href={demoHref} variant="surface">
+            <SoaleArrowButton href={demoHref} variant="outline">
               {blueprint.demo.ctaLabel}
             </SoaleArrowButton>
           </>

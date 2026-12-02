@@ -1,4 +1,5 @@
 import React from "react";
+import "@/styles/neuros-inner-pages.css";
 import { Container } from "@/components/ui/Container";
 import { SoaleArrowButton, SoaleCard, SoaleEyebrow } from "@/components/ui/soale";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
@@ -13,6 +14,7 @@ interface PageConversionBannerProps {
   secondaryLabel?: string;
   secondaryHref?: string;
   pageSlug?: string;
+  onlyExplicitCta?: boolean;
 }
 
 export async function PageConversionBanner({
@@ -24,16 +26,18 @@ export async function PageConversionBanner({
   secondaryLabel = "See live demo",
   secondaryHref = "/demos",
   pageSlug,
+  onlyExplicitCta = false,
 }: PageConversionBannerProps) {
   const pageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
   const customEditorialBlocks =
     pageDoc?.sections.filter(
       (s) => s.type === "rich_text" && s.isVisible
     ) ?? [];
+  if (onlyExplicitCta) customEditorialBlocks.sort((a, b) => a.order - b.order);
   const ctaBlock =
     pageDoc?.sections.find((s) => s.type === "cta_banner") ?? null;
 
-  const showBanner = ctaBlock ? ctaBlock.isVisible : true;
+  const showBanner = ctaBlock ? ctaBlock.isVisible : !onlyExplicitCta;
   const resolvedTitle = ctaBlock?.title?.trim() || title;
   const resolvedDescription = ctaBlock?.subtitle?.trim() || description;
   const resolvedPrimaryLabel =
@@ -70,10 +74,16 @@ export async function PageConversionBanner({
             key={sec.id}
             data-ve-section-id={sec.id}
             data-ve-section-type="rich_text"
-            className="border-t border-line-subtle/60 bg-canvas py-12 sm:py-16"
+            className="neuros-light-surface border-t border-line-subtle/60 bg-canvas py-12 sm:py-16"
           >
             <Container>
-              <SoaleCard motionId={"components-sections-PageConversionBanner.tsx:1" + ":" + String(sec.id)} className="mx-auto max-w-4xl p-6 sm:p-10">
+              <SoaleCard
+                motionId={
+                  "components-sections-PageConversionBanner.tsx:1:" +
+                  String(sec.id)
+                }
+                className="mx-auto max-w-4xl rounded-[25px] p-6 sm:p-10"
+              >
                 <h2 data-ve-title="" className="soale-h3 text-ink-heading">
                   {sec.title}
                 </h2>
@@ -106,7 +116,7 @@ export async function PageConversionBanner({
                       ) : blk.type === "blockquote" ? (
                         <blockquote
                           key={i}
-                          className="border-l-2 border-primary/50 pl-4 italic text-ink-muted"
+                          className="border-l-2 border-line-strong pl-4 italic text-ink-muted"
                         >
                           {blk.text}
                         </blockquote>
@@ -115,7 +125,7 @@ export async function PageConversionBanner({
                   </div>
                 )}
                 {blockCtaLabel && (
-                  <div className="mt-6">
+                  <div data-ve-cta-slot="" className="mt-6">
                     <SoaleArrowButton
                       href={blockCtaHref || primaryHref}
                       variant="primary"
@@ -135,19 +145,20 @@ export async function PageConversionBanner({
         <section
           data-ve-section-id={veCtaId}
           data-ve-section-type="cta_banner"
-          className="bg-canvas py-14 sm:py-20"
+          className="neuros-light-surface bg-canvas py-14 sm:py-20"
         >
           <Container>
             <div
               data-card-motion-id="shared-conversion-banner"
               data-scroll-card=""
-              className="soale-horizon-card rounded-[26px] px-4 py-9 text-center sm:px-12 sm:py-18"
+              className="soale-horizon-card neuros-closing-banner neuros-dark-surface rounded-[25px] px-4 py-10 text-center sm:px-12 sm:py-18"
             >
               <div className="relative z-10 mx-auto max-w-3xl">
                 <SoaleEyebrow className="mb-5">{eyebrow}</SoaleEyebrow>
 
                 <h2
                   data-ve-title=""
+                  data-reveal="heading"
                   className="soale-h2 mx-auto text-ink-heading"
                 >
                   {resolvedTitle}
@@ -160,7 +171,10 @@ export async function PageConversionBanner({
                   {resolvedDescription}
                 </p>
 
-                <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
+                <div
+                  data-ve-cta-slot=""
+                  className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4"
+                >
                   <SoaleArrowButton
                     href={resolvedPrimaryHref}
                     variant="secondary"

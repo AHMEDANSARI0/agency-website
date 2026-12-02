@@ -253,20 +253,23 @@ export function MotionRuntime() {
       return;
     }
 
-    const revealObserver = new IntersectionObserver(
+    let revealObserver: IntersectionObserver | undefined;
+    let animViewportObserver: IntersectionObserver;
+    try {
+    revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const target = entry.target as HTMLElement;
             target.classList.add("in");
-            revealObserver.unobserve(target);
+            revealObserver?.unobserve(target);
           }
         }
       },
       { rootMargin: "0px 0px -5% 0px", threshold: 0.05 }
     );
 
-    const animViewportObserver = new IntersectionObserver(
+    animViewportObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           const el = entry.target as HTMLElement;
@@ -279,6 +282,13 @@ export function MotionRuntime() {
       },
       { rootMargin: "80px 0px 80px 0px", threshold: 0 }
     );
+    } catch {
+      // If an observer fails to initialize, never leave content hidden.
+      revealObserver?.disconnect();
+      revealAllImmediately();
+      delete document.documentElement.dataset.motion;
+      return;
+    }
 
     const registerUnrevealedNodes = () => {
       const vh = window.innerHeight || 800;
@@ -305,7 +315,7 @@ export function MotionRuntime() {
         if (rect.top < vh * 0.93 && rect.bottom > 0) {
           el.classList.add("in");
         } else {
-          revealObserver.observe(el);
+          revealObserver?.observe(el);
         }
       });
 
@@ -315,6 +325,29 @@ export function MotionRuntime() {
         )
         .forEach((el) => animViewportObserver.observe(el));
     };
+
+    const revealVisibleByBounds = () => {
+      const vh = window.innerHeight || 900;
+      document
+        .querySelectorAll<HTMLElement>("[data-reveal]:not(.in)")
+        .forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) {
+            el.classList.add("in");
+          }
+        });
+    };
+
+    let scrollRevealRaf = 0;
+    const onScrollCheckReveals = () => {
+      if (scrollRevealRaf) return;
+      scrollRevealRaf = window.requestAnimationFrame(() => {
+        scrollRevealRaf = 0;
+        revealVisibleByBounds();
+      });
+    };
+    window.addEventListener("scroll", onScrollCheckReveals, { passive: true });
+    window.addEventListener("resize", onScrollCheckReveals, { passive: true });
 
     registerUnrevealedNodes();
     document.documentElement.dataset.motionRuntime = "ready";
@@ -338,12 +371,15 @@ export function MotionRuntime() {
 
     return () => {
       delete document.documentElement.dataset.motionRuntime;
-      revealObserver.disconnect();
-      animViewportObserver.disconnect();
+      revealObserver?.disconnect();
+      animViewportObserver?.disconnect();
       domObserver?.disconnect();
       if (mutationRaf) window.cancelAnimationFrame(mutationRaf);
+      if (scrollRevealRaf) window.cancelAnimationFrame(scrollRevealRaf);
+      window.removeEventListener("scroll", onScrollCheckReveals);
+      window.removeEventListener("resize", onScrollCheckReveals);
     };
-  }, [pathname, motionPreferenceVersion]);
+  }, [pathname, motionPreferenceVersion, themeMotionRevision]);
 
   return null;
 }

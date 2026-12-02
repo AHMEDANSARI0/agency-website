@@ -2,14 +2,10 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Layers, ShieldCheck, Workflow } from "lucide-react";
+import { ArrowUpRight, Layers, ShieldCheck } from "lucide-react";
 import type { CaseStudyItem, WorkVerificationType } from "@/types/content";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
-import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-} from "@/components/ui/soale";
+import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
 
 const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
   { value: "all", label: "All Work & Blueprints" },
@@ -17,6 +13,12 @@ const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
   { value: "internal_experiment", label: "Internal Prototypes" },
   { value: "concept_demo", label: "Concept Architectures" },
 ];
+
+const CARD_BACKDROPS = [
+  "/images/omniflow-pipeline-flow.jpg",
+  "/images/omniflow-automation-abstract.jpg",
+  "/images/omniflow-architecture-grid.jpg",
+] as const;
 
 export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
   const [filter, setFilter] = useState<"all" | WorkVerificationType>("all");
@@ -42,11 +44,10 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
 
   return (
     <div>
-      {/* Signature Soale Top-Bordered Uppercase Category Filter Tabs */}
       <div
         role="tablist"
         aria-label="Filter portfolio by verification type"
-        className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6"
+        className="neuros-filter-pills"
       >
         {FILTERS.map((f, idx) => {
           const active = filter === f.value;
@@ -72,7 +73,10 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <SoaleCard motionId="components-sections-WorkFilterGrid.tsx:1" className="soale-filter-enter mt-10 p-10 text-center">
+        <SoaleCard
+          motionId="components-sections-WorkFilterGrid.tsx:1"
+          className="soale-filter-enter mt-10 rounded-[25px] p-10 text-center"
+        >
           <p className="text-base font-semibold text-ink-heading">
             No items currently published in this category.
           </p>
@@ -82,110 +86,116 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
           </p>
         </SoaleCard>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-7 lg:grid-cols-2">
           {filtered.map((item, idx) => {
             const meta = WORK_TYPE_META[item.workType];
             const previewSteps = item.automatedWorkflowAfter.slice(0, 3);
+            const backdropUrl = CARD_BACKDROPS[idx % CARD_BACKDROPS.length];
 
             return (
-              <SoaleCard motionId={"components-sections-WorkFilterGrid.tsx:2" + ":" + String(item.id)}
+              <SoaleCard
+                motionId={
+                  "components-sections-WorkFilterGrid.tsx:2:" + String(item.id)
+                }
                 key={`${filter}-${item.id}`}
                 as="article"
                 interactive
                 staggerIndex={idx}
-                className="soale-filter-enter group flex flex-col justify-between p-5 sm:p-6"
+                style={
+                  {
+                    "--neuros-card-bg": `url('${backdropUrl}')`,
+                  } as React.CSSProperties
+                }
+                className="neuros-portfolio-card neuros-dark-surface soale-filter-enter group flex flex-col justify-between p-6 sm:p-8"
               >
-                <div>
-                  {/* 22px Soale Media Frame + Parallax Nodes + Frosted Blur Hover CTA */}
-                  <div className="soale-media-frame aspect-[16/10] border border-line">
-                    <div className="soale-media-zoom relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-accent-subtle via-surface to-surface-muted p-5 sm:p-6">
-                      <div
-                        aria-hidden="true"
-                        className="architectural-grid-perspective pointer-events-none absolute inset-0 opacity-55"
-                      />
+                <div className="neuros-portfolio-backdrop" aria-hidden="true" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-8 top-0 z-10 h-1.5 w-14 rounded-b-full bg-[linear-gradient(262deg,#E24C4A_0%,#386BB7_100%)]"
+                />
 
-                      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-heading">
-                          <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                          {meta.label}
-                        </span>
-                        <span className="rounded-full border border-line bg-surface/85 px-3 py-1 font-mono text-[0.68rem] text-ink-muted">
-                          0{idx + 1} · {item.industry}
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 my-auto space-y-2 py-3">
-                        {previewSteps.map((stepText, stepIdx) => (
-                          <div
-                            key={stepIdx}
-                            className="flex items-center gap-3 rounded-2xl border border-line/90 bg-surface/92 px-3.5 py-2 shadow-sm"
-                          >
-                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary font-mono text-[0.65rem] font-semibold text-primary-foreground">
-                              0{stepIdx + 1}
-                            </span>
-                            <span className="truncate text-xs font-medium text-ink-heading">
-                              {stepText}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="relative z-10 flex items-center justify-between gap-2 font-mono text-[0.68rem] text-ink-muted">
-                        <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">
-                          <Workflow className="h-3.5 w-3.5 text-primary" />
-                          {item.businessType}
-                        </span>
-                        {item.projectDuration && (
-                          <span>{item.projectDuration}</span>
-                        )}
-                      </div>
+                <div className="relative z-10 flex flex-1 flex-col justify-between gap-6">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.07] px-3.5 py-1 text-xs font-medium text-white">
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#ff856d]" />
+                        {meta.label}
+                      </span>
+                      <span className="font-mono text-xs text-slate-300">
+                        0{idx + 1} · {item.industry}
+                      </span>
                     </div>
 
-                    <div className="soale-frosted-overlay">
-                      <div className="soale-frosted-cta">
-                        <SoaleArrowButton
+                    <p className="mt-5 font-mono text-xs text-slate-300">
+                      / {item.businessType} /
+                      {item.projectDuration ? ` · ${item.projectDuration}` : ""}
+                    </p>
+
+                    <div className="mt-2 flex items-start justify-between gap-4">
+                      <h2 className="font-heading text-2xl font-normal leading-tight tracking-[-0.03em] text-white sm:text-[1.75rem]">
+                        <Link
                           href={`/case-studies/${item.slug}`}
-                          variant="primary"
+                          className="hover:underline"
                         >
-                          Inspect Blueprint
-                        </SoaleArrowButton>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Title & Summary */}
-                  <div className="mt-6 flex items-start justify-between gap-4">
-                    <h2 className="soale-h3 text-ink-heading">
+                          {item.title}
+                        </Link>
+                      </h2>
                       <Link
                         href={`/case-studies/${item.slug}`}
-                        className="transition-colors hover:text-primary"
+                        aria-label={`Open ${item.title}`}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-all group-hover:border-transparent group-hover:bg-[linear-gradient(262deg,#E24C4A_0%,#386BB7_100%)]"
                       >
-                        {item.title}
+                        <ArrowUpRight className="h-4 w-4" />
                       </Link>
-                    </h2>
-                    <Link
-                      href={`/case-studies/${item.slug}`}
-                      aria-label={`Open ${item.title}`}
-                      className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border border-line bg-surface-muted text-ink-heading transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-relaxed text-slate-200">
+                      {item.problemSummary}
+                    </p>
                   </div>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
-                    {item.problemSummary}
-                  </p>
+                  {previewSteps.length > 0 && (
+                    <div className="soale-frosted-overlay neuros-portfolio-pipeline">
+                      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
+                        <Layers className="h-3.5 w-3.5 text-[#ff856d]" />
+                        Automated Pipeline
+                      </p>
+                      <ol className="mt-3 space-y-2">
+                        {previewSteps.map((stepText, stepIdx) => (
+                          <li
+                            key={stepIdx}
+                            className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-xs text-slate-200"
+                          >
+                            <span className="font-mono text-[#ff856d]">
+                              0{stepIdx + 1}
+                            </span>
+                            <span>{stepText}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Layers className="mr-0.5 h-3.5 w-3.5 text-primary" />
-                    {item.technologiesUsed.map((tech) => (
-                      <SoaleChip key={tech}>{tech}</SoaleChip>
-                    ))}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
+                      {item.technologiesUsed.map((tech) => (
+                        <span key={tech}>/{tech}/</span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4">
+                      <span className="text-xs text-slate-300">
+                        {meta.disclosure}
+                      </span>
+                      <SoaleArrowButton
+                        href={`/case-studies/${item.slug}`}
+                        variant="surface"
+                        size="sm"
+                      >
+                        Inspect Blueprint
+                      </SoaleArrowButton>
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4 text-xs">
-                  <span className="text-ink-muted">{meta.disclosure}</span>
                 </div>
               </SoaleCard>
             );

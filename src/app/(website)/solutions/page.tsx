@@ -110,8 +110,9 @@ export default async function SolutionsPage() {
   const settings = await getCachedSiteSettings();
 
   return (
-    <div className="bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-solutions-page neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
+        variant="image"
         pageSlug="solutions"
         breadcrumbs={[{ label: "Solutions" }]}
         badge="Industry Playbooks · USA · UK · Canada"
