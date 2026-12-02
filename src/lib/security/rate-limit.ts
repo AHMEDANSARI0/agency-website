@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { db } from "@/lib/database";
+import { isProductionEnvironment } from "@/lib/env";
 import {
   ADMIN_LOGIN_FAILURE_WINDOW_MS,
   ADMIN_LOGIN_MAX_FAILURES,
@@ -36,10 +37,7 @@ export interface AdminLoginLockoutResult {
 }
 
 function isStrictProduction(): boolean {
-  return (
-    process.env.NODE_ENV === "production" ||
-    process.env.OMNIFLOW_STRICT_PRODUCTION === "true"
-  );
+  return isProductionEnvironment();
 }
 
 function localLoginLockoutStatus(
@@ -226,9 +224,9 @@ export async function checkDistributedRateLimit(
   } catch {
     // Treat unexpected storage errors exactly like an unavailable bucket.
   }
-  // Fail closed in production. A per-instance fallback is not distributed and
-  // can silently turn protection off after database or migration failures.
-  if (process.env.NODE_ENV === "production" || process.env.OMNIFLOW_STRICT_PRODUCTION === "true") {
+  // Fail closed in strict production. Local dev override (`OMNIFLOW_ALLOW_LOCAL_DEV_DB=true`)
+  // falls back to in-memory sliding windows on non-serverless developer machines.
+  if (isStrictProduction()) {
     return { allowed: false, remaining: 0, retryAfterSeconds: 60, unavailable: true };
   }
   return checkRateLimit(safeKey, maxRequests, windowMs);

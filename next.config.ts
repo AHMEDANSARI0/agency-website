@@ -5,7 +5,11 @@ const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
-const isProd = process.env.NODE_ENV === "production";
+const isLocalHttpDevOverride =
+  process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true" &&
+  process.env.OMNIFLOW_STRICT_PRODUCTION !== "true" &&
+  !process.env.VERCEL;
+const isProd = process.env.NODE_ENV === "production" && !isLocalHttpDevOverride;
 const strictFrameHeaders = isProd || process.env.ENABLE_STRICT_FRAME_HEADERS === "true";
 
 // TODO: replace unsafe-inline with a per-request nonce only after moving all

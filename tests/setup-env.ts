@@ -9,6 +9,7 @@ import { afterAll, beforeEach } from "vitest";
 // Individual tests that explicitly assign process.env.DATABASE_URL inside `it(...)`
 // continue to test PostgreSQL URL normalization and fallback behavior as expected.
 delete process.env.DATABASE_URL;
+delete process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB;
 
 // Clean any stale serverless /tmp fallback file left by earlier runs in os.tmpdir().
 const sharedTmpFallback = path.join(os.tmpdir(), "omniflow-data", "omniflow-db.json");
