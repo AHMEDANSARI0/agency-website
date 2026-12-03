@@ -69,7 +69,7 @@ export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
   lightButtonHoverBackground: "#F8F3FB",
   lightButtonHoverText: "#21152D",
   headerLayout: "neuros_centered",
-  logoMode: "symbol",
+  logoMode: "full",
   showHomePill: true,
   homeLinkLabel: "Home",
   showSearchButton: true,

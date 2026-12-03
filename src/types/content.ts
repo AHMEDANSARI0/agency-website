@@ -34,6 +34,7 @@ export interface NavItem {
   href: string;
   isVisible: boolean;
   order: number;
+  children?: NavItem[];
 }
 
 export interface NavbarStyleSettings {
@@ -108,6 +109,18 @@ export interface NavbarStyleSettings {
   showHomePill?: boolean;
   homeLinkLabel?: string;
   showSearchButton?: boolean;
+  contactDrawerHeading?: string;
+  contactDrawerSummary?: string;
+}
+
+export interface NotFoundPageConfig {
+  badge?: string;
+  heading?: string;
+  description?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
 }
 
 export interface PricingPackageItem {
@@ -136,6 +149,28 @@ export interface PricingConfig {
   packages: PricingPackageItem[];
 }
 
+export interface FooterConfig {
+  trustBadgeText: string;
+  contactHeading: string;
+  founderPrefix: string;
+  servicesHeading: string;
+  solutionsHeading: string;
+  companyHeading: string;
+  legalHeading: string;
+  copyrightOverride: string;
+  bottomNote: string;
+  rssLabel: string;
+  showRssLink: boolean;
+  showCookieLink: boolean;
+  solutionsLinks: NavItem[];
+  subscribeHeading?: string;
+  subscribeSubtitle?: string;
+  subscribePlaceholder?: string;
+  subscribeButtonLabel?: string;
+  showSubscribeBox?: boolean;
+  showTopCtaButtons?: boolean;
+}
+
 export interface SiteSettings {
   companyName: string;
   positioning: string;
@@ -157,7 +192,9 @@ export interface SiteSettings {
     company: NavItem[];
     legal: NavItem[];
   };
+  footerConfig?: FooterConfig;
   pricingConfig?: PricingConfig;
+  notFoundConfig?: NotFoundPageConfig;
   /** Public launch information entered in the owner settings form. */
   ownerValues?: { contactEmail: string; priceFrom: string; founderPhotoUrl: string };
   analytics: {

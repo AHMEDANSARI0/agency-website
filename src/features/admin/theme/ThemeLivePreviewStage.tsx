@@ -145,7 +145,7 @@ export function ThemeLivePreviewStage({
           }}
         >
           <span className="font-semibold tracking-tight">
-            OmniFlow<span style={{ color: previewPrimaryBg }}>.</span>
+            Montolab<span style={{ color: previewPrimaryBg }}>.</span>
           </span>
           <span className="font-mono text-[10px] opacity-75">
             Services · Work · Pricing

@@ -46,7 +46,7 @@ export default function RootGlobalError({
               color: "#B3A5CC",
             }}
           >
-            OmniFlow · Temporary Interruption
+            Montolab · Temporary Interruption
           </p>
           <h1
             style={{

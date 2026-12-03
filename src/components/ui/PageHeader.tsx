@@ -3,6 +3,7 @@ import "@/styles/neuros-inner-pages.css";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/layout/Breadcrumbs";
 import { SoaleArrowButton, SoaleEyebrow } from "@/components/ui/soale";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
 import { getCachedPageBySlug } from "@/lib/cache/public-cache";
 
 export type InnerHeaderVariant = "default" | "editorial" | "image";
@@ -66,6 +67,19 @@ export async function PageHeader({
     typeof headerBlock?.config?.ctaHref === "string"
       ? headerBlock.config.ctaHref.trim()
       : "";
+  const secondaryCtaLabel =
+    typeof headerBlock?.config?.secondaryCtaLabel === "string"
+      ? headerBlock.config.secondaryCtaLabel.trim()
+      : "";
+  const secondaryCtaHref =
+    typeof headerBlock?.config?.secondaryCtaHref === "string"
+      ? headerBlock.config.secondaryCtaHref.trim()
+      : "";
+  const bannerImageUrl =
+    typeof headerBlock?.config?.bannerImageUrl === "string" &&
+    headerBlock.config.bannerImageUrl.trim()
+      ? headerBlock.config.bannerImageUrl.trim()
+      : "";
 
   const effectiveVariant = resolveBannerVariant(
     headerBlock?.config?.bannerVariant,
@@ -82,14 +96,22 @@ export async function PageHeader({
   const veSectionId =
     headerBlock?.id || (pageSlug ? `sec_${pageSlug}_hero` : undefined);
 
+  const customBannerStyle =
+    effectiveVariant === "image" && bannerImageUrl
+      ? ({
+          backgroundImage: `radial-gradient(52% 88% at 88% 24%, rgba(232, 76, 84, 0.4) 0%, rgba(156, 54, 181, 0.22) 44%, rgba(59, 91, 219, 0.16) 68%, transparent 84%), linear-gradient(105deg, rgba(18, 18, 23, 0.94) 0%, rgba(22, 20, 29, 0.84) 54%, rgba(28, 22, 33, 0.74) 100%), url("${bannerImageUrl.replace(/"/g, "")}")`,
+        } as React.CSSProperties)
+      : undefined;
+
   return (
     <section
       data-ve-section-id={veSectionId}
       data-ve-section-type="hero"
-      className="neuros-inner-header-shell neuros-light-surface px-3 pb-4 pt-24 sm:px-6 sm:pb-6 sm:pt-28"
+      className="neuros-inner-header-shell neuros-light-surface px-3 pb-4 pt-28 sm:px-6 sm:pb-6 sm:pt-32 lg:pt-36"
     >
       <div
         data-default-banner-variant={defaultBannerVariant}
+        style={customBannerStyle}
         className={`neuros-inner-header neuros-inner-header-${effectiveVariant} ${
           effectiveVariant === "image"
             ? "neuros-dark-surface"
@@ -123,26 +145,40 @@ export async function PageHeader({
               data-reveal="heading"
               className="soale-h1 neuros-inner-title text-ink-heading"
             >
-              {resolvedTitle}
+              <NeurosWaveText text={resolvedTitle} />
             </h1>
             <p
               data-ve-subtitle=""
-              className="soale-lead neuros-inner-subtitle mt-4"
+              className="soale-lead neuros-inner-subtitle mt-4 max-w-2xl"
             >
               {resolvedDescription}
             </p>
-            {(customCtaLabel || actions) && (
+            {(customCtaLabel || secondaryCtaLabel || actions) && (
               <div
                 data-ve-cta-slot=""
                 className="mt-7 flex flex-wrap items-center gap-3.5"
               >
-                {customCtaLabel ? (
-                  <SoaleArrowButton
-                    href={customCtaHref || "/contact?intent=call"}
-                    variant={effectiveVariant === "image" ? "surface" : "primary"}
-                  >
-                    {customCtaLabel}
-                  </SoaleArrowButton>
+                {customCtaLabel || secondaryCtaLabel ? (
+                  <>
+                    {customCtaLabel && (
+                      <SoaleArrowButton
+                        href={customCtaHref || "/contact?intent=call"}
+                        variant={
+                          effectiveVariant === "image" ? "surface" : "primary"
+                        }
+                      >
+                        {customCtaLabel}
+                      </SoaleArrowButton>
+                    )}
+                    {secondaryCtaLabel && (
+                      <SoaleArrowButton
+                        href={secondaryCtaHref || "/demos"}
+                        variant="outline"
+                      >
+                        {secondaryCtaLabel}
+                      </SoaleArrowButton>
+                    )}
+                  </>
                 ) : (
                   actions
                 )}

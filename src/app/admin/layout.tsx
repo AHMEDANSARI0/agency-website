@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "Admin Console — OmniFlow",
-    template: "%s | OmniFlow Admin",
+    default: "Admin Console — Montolab",
+    template: "%s | Montolab Admin",
   },
-  description: "Restricted OmniFlow administration, CRM, and CMS workspace.",
+  description: "Restricted Montolab administration, CRM, and CMS workspace.",
   robots: {
     index: false,
     follow: false,

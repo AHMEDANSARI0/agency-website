@@ -280,7 +280,7 @@ export function InteractiveDemosHub({
   }
 
   function downloadDiagnosticBrief() {
-    const content = `${buildActiveDiagnosticText()}\n\nGenerated in OmniFlow Interactive Lab (Deterministic Simulation — Non-Binding Estimate)\n`;
+    const content = `${buildActiveDiagnosticText()}\n\nGenerated in Montolab Interactive Lab (Deterministic Simulation — Non-Binding Estimate)\n`;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -355,7 +355,7 @@ export function InteractiveDemosHub({
       {/* Accessible 5-Tool Selector Deck */}
       <div
         role="tablist"
-        aria-label="OmniFlow interactive demonstrations"
+        aria-label="Montolab interactive demonstrations"
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
       >
         {TABS.map((tab, idx) => {
@@ -727,7 +727,7 @@ export function InteractiveDemosHub({
                 Approved SOP Triage &amp; Human Escalation Guardrails
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                Test routine policy questions vs. sensitive discount, refund, legal, or out-of-scope prompts to see how OmniFlow prevents ungrounded guessing.
+                Test routine policy questions vs. sensitive discount, refund, legal, or out-of-scope prompts to see how Montolab prevents ungrounded guessing.
               </p>
             </div>
 
@@ -988,11 +988,11 @@ export function InteractiveDemosHub({
                 <strong className="block text-ink-heading">
                   Inject Simulated Email Provider Outage
                 </strong>
-                Test how OmniFlow commits records to PostgreSQL first with retry flags when downstream notification APIs fail.
+                Test how Montolab commits records to PostgreSQL first with retry flags when downstream notification APIs fail.
               </span>
             </label>
 
-            {/* Fragile Chain vs OmniFlow Comparison Card */}
+            {/* Fragile Chain vs Montolab Comparison Card */}
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-xl border border-line bg-surface p-3">
                 <p className="font-mono text-[0.65rem] uppercase text-ink-muted">
@@ -1004,7 +1004,7 @@ export function InteractiveDemosHub({
               </div>
               <div className="rounded-xl border border-primary/30 bg-accent-subtle/50 p-3">
                 <p className="font-mono text-[0.65rem] uppercase text-primary">
-                  OmniFlow Pipeline
+                  Montolab Pipeline
                 </p>
                 <p className="mt-1 font-bold text-ink-heading">
                   {simulateOutage ? "DB Saved · Queued Retry" : "Committed + Audited"}
@@ -1367,7 +1367,7 @@ export function InteractiveDemosHub({
                 )}
                 size="sm"
               >
-                Validate Estimate With OmniFlow
+                Validate Estimate With Montolab
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>

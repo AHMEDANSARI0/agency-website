@@ -1,12 +1,17 @@
 {
-  "name": "OmniFlow — AI Automation & Workflow Systems",
-  "short_name": "OmniFlow",
-  "description": "AI workflows that answer every lead, update your CRM, and alert your team.",
+  "name": "Montolab — Future Tech & Automation",
+  "short_name": "Montolab",
+  "description": "Future Tech & Automation — intelligent AI workflows that qualify every lead, update your CRM, and execute with human-in-the-loop guardrails.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07030D",
-  "theme_color": "#07030D",
+  "background_color": "#0A0B0D",
+  "theme_color": "#0A0B0D",
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "/favicon-16x16.png",
       "sizes": "16x16",

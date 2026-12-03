@@ -2,6 +2,7 @@ import React from "react";
 import "@/styles/neuros-inner-pages.css";
 import { Container } from "@/components/ui/Container";
 import { SoaleArrowButton, SoaleCard, SoaleEyebrow } from "@/components/ui/soale";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { getCachedPageBySlug } from "@/lib/cache/public-cache";
 
@@ -18,7 +19,7 @@ interface PageConversionBannerProps {
 }
 
 export async function PageConversionBanner({
-  eyebrow = "Free 25-Minute Workflow Review",
+  eyebrow = "/ free 25-minute workflow review /",
   title,
   description,
   primaryLabel,
@@ -82,10 +83,14 @@ export async function PageConversionBanner({
                   "components-sections-PageConversionBanner.tsx:1:" +
                   String(sec.id)
                 }
-                className="mx-auto max-w-4xl rounded-[25px] p-6 sm:p-10"
+                className="mx-auto max-w-4xl rounded-[26px] p-6 sm:p-10"
               >
-                <h2 data-ve-title="" className="soale-h3 text-ink-heading">
-                  {sec.title}
+                <h2
+                  data-ve-title=""
+                  data-reveal="heading"
+                  className="soale-h3 text-ink-heading"
+                >
+                  <NeurosWaveText text={sec.title} />
                 </h2>
                 {sec.subtitle && (
                   <p data-ve-subtitle="" className="mt-2 text-sm text-ink-muted">
@@ -151,7 +156,7 @@ export async function PageConversionBanner({
             <div
               data-card-motion-id="shared-conversion-banner"
               data-scroll-card=""
-              className="soale-horizon-card neuros-closing-banner neuros-dark-surface rounded-[25px] px-4 py-10 text-center sm:px-12 sm:py-18"
+              className="soale-horizon-card neuros-closing-banner neuros-dark-surface rounded-[26px] px-5 py-12 text-center sm:px-14 sm:py-18"
             >
               <div className="relative z-10 mx-auto max-w-3xl">
                 <SoaleEyebrow className="mb-5">{eyebrow}</SoaleEyebrow>
@@ -161,19 +166,19 @@ export async function PageConversionBanner({
                   data-reveal="heading"
                   className="soale-h2 mx-auto text-ink-heading"
                 >
-                  {resolvedTitle}
+                  <NeurosWaveText text={resolvedTitle} />
                 </h2>
 
                 <p
                   data-ve-subtitle=""
-                  className="soale-lead mx-auto mt-4 text-ink-body"
+                  className="soale-lead mx-auto mt-4 max-w-2xl text-ink-body"
                 >
                   {resolvedDescription}
                 </p>
 
                 <div
                   data-ve-cta-slot=""
-                  className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4"
+                  className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4"
                 >
                   <SoaleArrowButton
                     href={resolvedPrimaryHref}

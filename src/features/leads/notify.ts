@@ -23,7 +23,7 @@ function getResendConfig(): {
     "";
   const fromEmail =
     process.env.NOTIFICATION_FROM_EMAIL?.trim() ||
-    "OmniFlow <onboarding@resend.dev>";
+    "Montolab <onboarding@resend.dev>";
 
   if (isPlaceholderEnvValue(apiKey) || !toEmail) {
     return null;
@@ -61,9 +61,9 @@ export async function sendOptionalLeadNotification(
         from: cfg.fromEmail,
         to: [cfg.toEmail],
         reply_to: safeReplyTo,
-        subject: `[OmniFlow Enquiry] ${safeCompany} — ${safeService}`,
+        subject: `[Montolab Enquiry] ${safeCompany} — ${safeService}`,
         text: [
-          `New OmniFlow Enquiry`,
+          `New Montolab Enquiry`,
           `--------------------`,
           `Name: ${lead.name}`,
           `Email: ${lead.email}`,
@@ -97,7 +97,7 @@ export async function sendPasswordRecoveryEmail(input: {
   const apiKey = process.env.RESEND_API_KEY?.trim() || "";
   const fromEmail =
     process.env.NOTIFICATION_FROM_EMAIL?.trim() ||
-    "OmniFlow <onboarding@resend.dev>";
+    "Montolab <onboarding@resend.dev>";
 
   if (isPlaceholderEnvValue(apiKey)) {
     return "skipped_unconfigured";
@@ -114,11 +114,11 @@ export async function sendPasswordRecoveryEmail(input: {
       body: JSON.stringify({
         from: fromEmail,
         to: [sanitizeEmailHeader(input.toEmail, 160)],
-        subject: "OmniFlow Staff Password Recovery Request",
+        subject: "Montolab Staff Password Recovery Request",
         text: [
           `Hello ${sanitizeEmailHeader(input.recipientName, 80)},`,
           ``,
-          `A password reset was requested for your OmniFlow staff administration account.`,
+          `A password reset was requested for your Montolab staff administration account.`,
           `Use the single-use link below within 30 minutes to set a new password:`,
           ``,
           input.resetUrl,

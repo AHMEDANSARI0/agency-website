@@ -10,6 +10,41 @@ import {
   type PartnerMarkItem,
 } from "@/features/home/neuros-home-defaults";
 
+const DEFAULT_BRAND_INTEGRATIONS: CapabilityColumnItem[] = [
+  {
+    id: "cap-1",
+    tag: "01",
+    title: "Strategic Planning",
+    description:
+      "Capture, score, and route high-intent enquiries into your CRM within seconds with complete auditability.",
+    brandKey: "atlassian",
+  },
+  {
+    id: "cap-2",
+    tag: "02",
+    title: "Operational Efficiency",
+    description:
+      "Answer routine customer questions strictly from approved SOPs while escalating sensitive threads to your team.",
+    brandKey: "windows",
+  },
+  {
+    id: "cap-3",
+    tag: "03",
+    title: "Market Intelligence",
+    description:
+      "Keep calendars, CRMs, ticketing desks, and notifications synchronized without brittle manual handoffs.",
+    brandKey: "microsoft",
+  },
+  {
+    id: "cap-4",
+    tag: "04",
+    title: "Risk Management",
+    description:
+      "Every critical action supports human-in-the-loop review, transparent logs, and complete client ownership.",
+    brandKey: "intel",
+  },
+];
+
 interface HomeNeurosSectionControlsProps {
   section: PageSectionBlock;
   onChangeConfig: (patch: Record<string, unknown>) => void;
@@ -23,18 +58,51 @@ export function HomeNeurosSectionControls({
 
   if (section.type === "hero") {
     return (
-      <div className="space-y-2 border-t border-line-subtle pt-2.5">
-        <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-          Watch-Video Pill Label
-        </label>
-        <input
-          value={(cfg.secondaryCtaLabel as string) ?? ""}
-          onChange={(e) =>
-            onChangeConfig({ secondaryCtaLabel: e.target.value })
-          }
-          placeholder="Watch video"
-          className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
-        />
+      <div className="space-y-2.5 border-t border-line-subtle pt-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-[11px] text-ink-muted">
+            Primary Pill Label
+            <input
+              value={(cfg.ctaLabel as string) ?? ""}
+              onChange={(e) => onChangeConfig({ ctaLabel: e.target.value })}
+              placeholder="Discover"
+              className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+            />
+          </label>
+          <label className="block text-[11px] text-ink-muted">
+            Primary Pill URL
+            <input
+              value={(cfg.ctaHref as string) ?? ""}
+              onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
+              placeholder="/services"
+              className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+            />
+          </label>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-[11px] text-ink-muted">
+            Watch-Video Pill Label
+            <input
+              value={(cfg.secondaryCtaLabel as string) ?? ""}
+              onChange={(e) =>
+                onChangeConfig({ secondaryCtaLabel: e.target.value })
+              }
+              placeholder="Watch video"
+              className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+            />
+          </label>
+          <label className="block text-[11px] text-ink-muted">
+            Watch-Video Fallback URL
+            <input
+              value={(cfg.secondaryCtaHref as string) ?? ""}
+              onChange={(e) =>
+                onChangeConfig({ secondaryCtaHref: e.target.value })
+              }
+              placeholder="/demos"
+              className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+            />
+          </label>
+        </div>
         <p className="text-[11px] text-ink-muted">
           Open the <strong>Hero Studio</strong> tab above to edit Line-1 pill
           artwork, MP4 modal video URL, and wave contour lines.
@@ -61,7 +129,7 @@ export function HomeNeurosSectionControls({
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-              Partner Strip Logos ({partners.length})
+              Hero Partner Strip Logos ({partners.length})
             </span>
             <button
               type="button"
@@ -155,13 +223,13 @@ export function HomeNeurosSectionControls({
           <input
             value={(cfg.stat2Value as string) ?? ""}
             onChange={(e) => onChangeConfig({ stat2Value: e.target.value })}
-            placeholder="150K"
+            placeholder="250K"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
           <input
             value={(cfg.stat2Label as string) ?? ""}
             onChange={(e) => onChangeConfig({ stat2Label: e.target.value })}
-            placeholder="Active workflows"
+            placeholder="Active workflows every day"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -185,6 +253,14 @@ export function HomeNeurosSectionControls({
           value={(cfg.marqueeImageUrl as string) ?? ""}
           onChange={(e) => onChangeConfig({ marqueeImageUrl: e.target.value })}
           placeholder="Marquee ribbon image (/images/neuros-crimson-ribbon.jpg)"
+          className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+        />
+        <input
+          value={(cfg.bentoArchitectImageUrl as string) ?? ""}
+          onChange={(e) =>
+            onChangeConfig({ bentoArchitectImageUrl: e.target.value })
+          }
+          placeholder="Top-left architect card (/images/neuros-bento-architect.jpg)"
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
         />
         <input
@@ -219,6 +295,9 @@ export function HomeNeurosSectionControls({
     const customCaps = Array.isArray(cfg.capabilities)
       ? (cfg.capabilities as CapabilityColumnItem[])
       : [];
+    const activeCaps =
+      customCaps.length > 0 ? customCaps : DEFAULT_BRAND_INTEGRATIONS;
+
     return (
       <div className="space-y-2.5 border-t border-line-subtle pt-2.5">
         <div className="grid grid-cols-3 gap-2">
@@ -248,89 +327,80 @@ export function HomeNeurosSectionControls({
           placeholder="Second editorial paragraph..."
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-body"
         />
+        <textarea
+          rows={2}
+          value={(cfg.integrationsHeading as string) ?? ""}
+          onChange={(e) =>
+            onChangeConfig({ integrationsHeading: e.target.value })
+          }
+          placeholder="2,000 companies use Montolab&#10;to power their integrations"
+          className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
+        />
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            4-Col Capabilities ({customCaps.length ? "Custom" : "Auto from CMS"})
+            4 Brand Integration Columns (
+            {customCaps.length ? "Custom" : "Default Neuros"})
           </span>
           <button
             type="button"
             onClick={() =>
               onChangeConfig({
                 capabilities:
-                  customCaps.length > 0
-                    ? []
-                    : [
-                        {
-                          id: "c1",
-                          tag: "01",
-                          title: "Neural Lead Triage",
-                          description: "Instant enrichment & qualification.",
-                        },
-                        {
-                          id: "c2",
-                          tag: "02",
-                          title: "Human Approval Gates",
-                          description: "One-click review on sensitive steps.",
-                        },
-                        {
-                          id: "c3",
-                          tag: "03",
-                          title: "CRM Synchronization",
-                          description: "Zero duplicate records across tools.",
-                        },
-                        {
-                          id: "c4",
-                          tag: "04",
-                          title: "Full Client Ownership",
-                          description: "100% transparent code & runbooks.",
-                        },
-                      ],
+                  customCaps.length > 0 ? [] : DEFAULT_BRAND_INTEGRATIONS,
               })
             }
             className="rounded border border-line px-2 py-0.5 text-[10px] font-semibold text-ink-heading"
           >
-            {customCaps.length ? "Use CMS Services" : "Customize 4 Columns"}
+            {customCaps.length ? "Reset Defaults" : "Edit 4 Columns"}
           </button>
         </div>
-        {customCaps.map((cap, idx) => (
-          <div
-            key={cap.id || idx}
-            className="space-y-1 rounded-lg border border-line-subtle bg-surface-card p-2"
-          >
-            <div className="grid grid-cols-3 gap-1.5">
+        {customCaps.length > 0 &&
+          activeCaps.map((cap, idx) => (
+            <div
+              key={cap.id || idx}
+              className="space-y-1 rounded-lg border border-line-subtle bg-surface-card p-2"
+            >
+              <div className="grid grid-cols-3 gap-1.5">
+                <select
+                  value={cap.brandKey ?? "atlassian"}
+                  onChange={(e) => {
+                    const next = [...activeCaps];
+                    next[idx] = {
+                      ...cap,
+                      brandKey: e.target.value as CapabilityColumnItem["brandKey"],
+                    };
+                    onChangeConfig({ capabilities: next });
+                  }}
+                  className="rounded border border-line-subtle bg-surface px-1.5 py-1 text-[11px]"
+                >
+                  <option value="atlassian">Atlassian</option>
+                  <option value="windows">Windows</option>
+                  <option value="microsoft">Microsoft</option>
+                  <option value="intel">Intel</option>
+                </select>
+                <input
+                  value={cap.title}
+                  onChange={(e) => {
+                    const next = [...activeCaps];
+                    next[idx] = { ...cap, title: e.target.value };
+                    onChangeConfig({ capabilities: next });
+                  }}
+                  placeholder="Title"
+                  className="col-span-2 rounded border border-line-subtle bg-surface px-2 py-1 text-[11px]"
+                />
+              </div>
               <input
-                value={cap.tag}
+                value={cap.description}
                 onChange={(e) => {
-                  const next = [...customCaps];
-                  next[idx] = { ...cap, tag: e.target.value };
+                  const next = [...activeCaps];
+                  next[idx] = { ...cap, description: e.target.value };
                   onChangeConfig({ capabilities: next });
                 }}
-                placeholder="Tag"
-                className="rounded border border-line-subtle bg-surface px-2 py-1 text-[11px]"
-              />
-              <input
-                value={cap.title}
-                onChange={(e) => {
-                  const next = [...customCaps];
-                  next[idx] = { ...cap, title: e.target.value };
-                  onChangeConfig({ capabilities: next });
-                }}
-                placeholder="Title"
-                className="col-span-2 rounded border border-line-subtle bg-surface px-2 py-1 text-[11px]"
+                placeholder="Description"
+                className="w-full rounded border border-line-subtle bg-surface px-2 py-1 text-[11px]"
               />
             </div>
-            <input
-              value={cap.description}
-              onChange={(e) => {
-                const next = [...customCaps];
-                next[idx] = { ...cap, description: e.target.value };
-                onChangeConfig({ capabilities: next });
-              }}
-              placeholder="Description"
-              className="w-full rounded border border-line-subtle bg-surface px-2 py-1 text-[11px]"
-            />
-          </div>
-        ))}
+          ))}
       </div>
     );
   }
@@ -360,8 +430,8 @@ export function HomeNeurosSectionControls({
         </div>
         <p className="text-[11px] text-ink-muted">
           Individual service rows come from{" "}
-          <Link href="/admin/cms/services" className="text-primary underline">
-            CMS → Services
+          <Link href="/admin/cms" className="text-primary underline">
+            Content Studio → Services
           </Link>
           .
         </p>
@@ -375,14 +445,14 @@ export function HomeNeurosSectionControls({
         <input
           value={(cfg.bannerImageUrl as string) ?? ""}
           onChange={(e) => onChangeConfig({ bannerImageUrl: e.target.value })}
-          placeholder="Banner artwork URL (/images/neuros-crimson-ribbon.jpg)"
+          placeholder="Banner artwork URL (/images/neuros-feature-tubes.jpg)"
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
         />
         <div className="grid grid-cols-2 gap-2">
           <input
             value={(cfg.ctaLabel as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaLabel: e.target.value })}
-            placeholder="Try live sandbox"
+            placeholder="Optional CTA label"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
           <input
@@ -444,7 +514,7 @@ export function HomeNeurosSectionControls({
                   : undefined,
               })
             }
-            placeholder="Auto count from CMS"
+            placeholder="302"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
           <input
@@ -462,11 +532,8 @@ export function HomeNeurosSectionControls({
         />
         <p className="text-[11px] text-ink-muted">
           Project cards come from{" "}
-          <Link
-            href="/admin/cms/case-studies"
-            className="text-primary underline"
-          >
-            CMS → Case Studies
+          <Link href="/admin/cms" className="text-primary underline">
+            Content Studio → Case Studies
           </Link>
           .
         </p>
@@ -486,10 +553,56 @@ export function HomeNeurosSectionControls({
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
         >
           <option value="team">
-            Neuros / team / Showcase (from CMS → Team)
+            Neuros / team / 5-Card Staggered Masonry (from CMS → Team)
           </option>
           <option value="process">4-Phase Delivery Process</option>
         </select>
+
+        <div className="grid grid-cols-3 gap-2">
+          <input
+            value={(cfg.badgeLabel as string) ?? ""}
+            onChange={(e) => onChangeConfig({ badgeLabel: e.target.value })}
+            placeholder="/ team /"
+            className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
+          />
+          <input
+            value={(cfg.ctaLabel as string) ?? ""}
+            onChange={(e) => onChangeConfig({ ctaLabel: e.target.value })}
+            placeholder="More about"
+            className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
+          />
+          <input
+            value={(cfg.ctaHref as string) ?? ""}
+            onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
+            placeholder="/team"
+            className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            min={0}
+            value={
+              typeof cfg.counterValue === "number" ? cfg.counterValue : ""
+            }
+            onChange={(e) =>
+              onChangeConfig({
+                counterValue: e.target.value
+                  ? Number.parseInt(e.target.value, 10)
+                  : undefined,
+              })
+            }
+            placeholder="250"
+            className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
+          />
+          <input
+            value={(cfg.counterLabel as string) ?? ""}
+            onChange={(e) => onChangeConfig({ counterLabel: e.target.value })}
+            placeholder="Awesome team members"
+            className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
+          />
+        </div>
       </div>
     );
   }
@@ -506,7 +619,7 @@ export function HomeNeurosSectionControls({
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
         >
           <option value="blog">
-            Neuros / blog / Dated Rows (from CMS → Blog)
+            Neuros / blog / Editorial Island (from CMS → Blog)
           </option>
           <option value="faq">FAQ Accordion (from CMS → FAQs)</option>
         </select>

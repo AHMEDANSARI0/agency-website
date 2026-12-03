@@ -87,7 +87,7 @@ export async function generateMetadata({
   }
   const baseUrl = getCanonicalSiteUrl();
   const cleanTitle = (service.seo.seoTitle || service.title)
-    .replace(/(?:\s*[|—–\-:]\s*OmniFlow(?:\s+Insights)?)+\s*$/i, "")
+    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
     .trim();
   return {
     title: cleanTitle || service.title,
@@ -197,7 +197,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
 
               <div className="mt-6 rounded-[20px] border border-primary/25 bg-accent-subtle p-5 sm:p-6">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Proposed OmniFlow Architecture
+                  Proposed Montolab Architecture
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-heading sm:text-base">
                   {service.solutionOverview}
@@ -224,7 +224,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   <div className="flex items-center gap-2 text-primary">
                     <Workflow className="h-4 w-4" />
                     <h3 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                      Automated 24/7 by OmniFlow
+                      Automated 24/7 by Montolab
                     </h3>
                   </div>
                   <ul className="mt-4 space-y-2.5">

@@ -86,7 +86,7 @@ describe("Upgrade Phase 7 — Technical SEO, RSS 2.0, OpenGraph, Truthful Schema
   it("3. configures 1200x630 dynamic OpenGraph social image metadata", () => {
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(contentType).toBe("image/png");
-    expect(alt).toContain("OmniFlow");
+    expect(alt).toContain("Montolab");
   });
 
   it("4. wires Consent Mode v2 and re-openable Cookie Preferences in Footer & Cookie Policy", () => {

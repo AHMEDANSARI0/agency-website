@@ -335,7 +335,7 @@ export function SeoAnalyticsClient({
               type="text"
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
-              placeholder="OmniFlow — AI Automation & Business Solutions"
+              placeholder="Montolab — AI Automation & Business Solutions"
               className="mt-1 w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink-heading"
             />
           </div>
@@ -390,7 +390,7 @@ export function SeoAnalyticsClient({
                 }`}
             </p>
             <p className="mt-0.5 truncate text-sm font-semibold text-primary">
-              {(seoTitle.trim() || activePage?.title || "OmniFlow").slice(0, 70)}
+              {(seoTitle.trim() || activePage?.title || "Montolab").slice(0, 70)}
             </p>
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-body">
               {(
@@ -425,7 +425,7 @@ export function SeoAnalyticsClient({
           </div>
 
           <p className="text-xs leading-relaxed text-ink-muted">
-            OmniFlow never displays fabricated visitor counters. When enabled
+            Montolab never displays fabricated visitor counters. When enabled
             with a valid <code>G-XXXXXXXXXX</code> ID, Google Analytics loads
             cleanly on public pages only after visitor cookie consent (when
             consent mode is active).

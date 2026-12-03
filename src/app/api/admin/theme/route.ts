@@ -930,7 +930,7 @@ export async function POST(request: Request) {
   const presetName = sanitizePlainText(data.name, 60);
   const presetDesc = data.description
     ? sanitizePlainText(data.description, 180)
-    : "Custom saved OmniFlow palette.";
+    : "Custom saved Montolab palette.";
 
   const newPreset: ThemePreset = {
     id: `custom_${randomBytes(6).toString("hex")}`,

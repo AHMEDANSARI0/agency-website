@@ -351,7 +351,7 @@ export function ContactForm({
                 01 · Complete
               </p>
               <p className="mt-1 text-xs font-bold text-ink-heading">
-                Logged to OmniFlow CRM
+                Logged to Montolab CRM
               </p>
               <p className="mt-1 text-xs text-ink-body">
                 Saved directly to our database with zero risk of lost inbox threads.
@@ -773,7 +773,7 @@ export function ContactForm({
           className="mt-1 h-4 w-4 rounded border-line-strong text-primary focus:ring-[var(--of-ring-focus)]"
         />
         <label htmlFor="lead-consent" className="text-xs leading-relaxed text-ink-body">
-          I consent to OmniFlow storing and processing my details to respond to my request in
+          I consent to Montolab storing and processing my details to respond to my request in
           accordance with the{" "}
           <Link
             href="/privacy-policy"

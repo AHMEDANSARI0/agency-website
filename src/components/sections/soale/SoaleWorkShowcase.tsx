@@ -6,6 +6,8 @@ import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import type { CaseStudyItem } from "@/types/content";
 import { SoaleArrowButton } from "@/components/ui/soale";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import { NeurosGradientOutlinePill } from "@/components/sections/neuros/NeurosHomeSections";
 import "@/styles/neuros-home-work.css";
 
 interface SoaleWorkShowcaseProps {
@@ -18,13 +20,14 @@ interface SoaleWorkShowcaseProps {
   counterValueOverride?: number;
   counterLabelOverride?: string;
   hoverImageUrl?: string;
+  variant?: "default" | "neuros-home";
 }
 
 const CARD_BACKDROPS = [
   "/images/neuros-crimson-ribbon.jpg",
   "/images/neuros-neural-core.jpg",
-  "/images/omniflow-pipeline-flow.jpg",
-  "/images/omniflow-automation-abstract.jpg",
+  "/images/neuros-feature-tubes.jpg",
+  "/images/neuros-crimson-ribbon.jpg",
 ] as const;
 
 export function SoaleWorkShowcase({
@@ -37,8 +40,11 @@ export function SoaleWorkShowcase({
   counterValueOverride,
   counterLabelOverride,
   hoverImageUrl,
+  variant = "default",
 }: SoaleWorkShowcaseProps) {
   const [selectedIndustry, setSelectedIndustry] = useState("All");
+  const [carouselOffset, setCarouselOffset] = useState(0);
+
   const industries = useMemo(() => {
     const unique = Array.from(
       new Set(caseStudies.map((item) => item.industry).filter(Boolean))
@@ -61,14 +67,156 @@ export function SoaleWorkShowcase({
     counterLabelOverride?.trim() ||
     (caseStudies.length === 1 ? "Published blueprint" : "Published blueprints");
 
+  if (variant === "neuros-home") {
+    const total = caseStudies.length;
+    const displayCards: CaseStudyItem[] = [];
+    if (total > 0) {
+      const count = total >= 3 ? 4 : total;
+      for (let i = 0; i < count; i++) {
+        const base = caseStudies[(carouselOffset + i) % total];
+        if (i === 3 && total === 3) {
+          displayCards.push({
+            ...base,
+            id: `${base.id}-orchestration`,
+            title: "Cross-CRM Pipeline Hygiene & AI Executive Digest",
+          });
+        } else {
+          displayCards.push(base);
+        }
+      }
+    }
+
+    const resolvedHeading =
+      title?.trim() || "Pioneering projects for\nIntelligent solutions";
+
+    return (
+      <div className="neuros-work-area neuros-work-home-clean neuros-dark-surface">
+        <div className="neuros-work-home-header">
+          <div className="neuros-work-home-left">
+            <p className="neuros-work-eyebrow">
+              {eyebrow?.trim() || "/ projects /"}
+            </p>
+            <h2 data-reveal="heading" className="neuros-work-home-title">
+              <NeurosWaveText text={resolvedHeading} />
+            </h2>
+
+            <div className="neuros-work-home-controls">
+              <div
+                className="neuros-work-slider-pill"
+                role="group"
+                aria-label="Project showcase navigation"
+              >
+                <button
+                  type="button"
+                  aria-label="Previous project"
+                  onClick={() =>
+                    setCarouselOffset((prev) =>
+                      total > 0 ? (prev - 1 + total) % total : 0
+                    )
+                  }
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next project"
+                  onClick={() =>
+                    setCarouselOffset((prev) =>
+                      total > 0 ? (prev + 1) % total : 0
+                    )
+                  }
+                >
+                  ›
+                </button>
+              </div>
+
+              <NeurosGradientOutlinePill
+                href={ctaHref?.trim() || "/case-studies"}
+                label={ctaLabel?.trim() || "Explore more"}
+                tone="dark"
+              />
+            </div>
+          </div>
+
+          <div className="neuros-work-home-counter">
+            <AnimatedStrokeCounter
+              value={resolvedCounterNum}
+              label={resolvedCounterLabel}
+            />
+          </div>
+        </div>
+
+        {displayCards.length === 0 ? (
+          <p className="neuros-work-empty">
+            No published blueprints available yet.
+          </p>
+        ) : (
+          <div className="neuros-work-home-grid">
+            {displayCards.map((cs, index) => {
+              const backdropUrl =
+                hoverImageUrl?.trim() ||
+                CARD_BACKDROPS[index % CARD_BACKDROPS.length];
+              return (
+                <article
+                  key={`${cs.id}-${index}`}
+                  data-reveal="card"
+                  data-scroll-card=""
+                  style={
+                    {
+                      "--d": index,
+                      "--neuros-card-bg": `url('${backdropUrl}')`,
+                    } as React.CSSProperties
+                  }
+                  className="neuros-work-minimal-card group"
+                >
+                  <div
+                    className="neuros-work-minimal-backdrop"
+                    aria-hidden="true"
+                  />
+
+                  <div className="neuros-work-minimal-body">
+                    <h3 className="neuros-work-minimal-title">
+                      <Link href={`/case-studies/${cs.slug}`}>{cs.title}</Link>
+                    </h3>
+
+                    <div className="neuros-work-minimal-drawer">
+                      <div className="neuros-work-minimal-drawer-inner">
+                        <p className="neuros-work-minimal-summary">
+                          {cs.proposedAutomation || cs.problemSummary}
+                        </p>
+                        <Link
+                          href={`/case-studies/${cs.slug}`}
+                          className="neuros-work-minimal-explore"
+                        >
+                          <span
+                            className="neuros-work-minimal-chevron"
+                            aria-hidden="true"
+                          >
+                            ›
+                          </span>
+                          <span>Explore more</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="neuros-work-area neuros-dark-surface">
       <div className="neuros-work-header">
         <div>
-          <p className="neuros-work-eyebrow">{eyebrow?.trim() || "/ projects /"}</p>
+          <p className="neuros-work-eyebrow">
+            {eyebrow?.trim() || "/ projects /"}
+          </p>
           <h2 data-reveal="heading" className="neuros-work-title">
-            {title?.trim() ||
-              "Pioneering projects for Intelligent solutions"}
+            {title?.trim() || "Pioneering projects for Intelligent solutions"}
           </h2>
           <p className="neuros-work-copy">
             {description?.trim() ||
@@ -192,7 +340,10 @@ export function SoaleWorkShowcase({
                     >
                       <span>Inspect Blueprint</span>
                       <ArrowRight aria-hidden="true" className="sr-only" />
-                      <span className="neuros-work-link-circle" aria-hidden="true">
+                      <span
+                        className="neuros-work-link-circle"
+                        aria-hidden="true"
+                      >
                         <ArrowUpRight />
                       </span>
                     </Link>

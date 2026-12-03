@@ -2,234 +2,238 @@ import React from "react";
 import Link from "next/link";
 import type { BrandAssetConfig } from "@/types/brand";
 
-interface BrandMarkProps {
-  brand: BrandAssetConfig;
-  href?: string;
-  tone?: "auto" | "inverse" | "light";
+export interface BrandMarkProps {
+  brand?: BrandAssetConfig | null;
+  brandAssets?: BrandAssetConfig | null;
+  companyName?: string;
+  href?: string | null;
   size?: "sm" | "md" | "lg";
+  className?: string;
+  asLink?: boolean;
+  tone?: "auto" | "light" | "inverse";
   variant?: "default" | "symbol";
 }
 
-const ICON_BOX_SIZES = {
-  sm: "h-7 w-7 rounded-[8px]",
-  md: "h-8 w-8 rounded-[10px]",
-  lg: "h-9 w-9 rounded-[11px]",
-} as const;
+const fullSizeClasses = {
+  sm: "h-8 w-auto",
+  md: "h-9 w-auto",
+  lg: "h-11 w-auto",
+};
 
-const TEXT_SIZES = {
-  sm: "text-[0.98rem]",
-  md: "text-[1.06rem]",
-  lg: "text-[1.18rem]",
-} as const;
+const symbolSizeClasses = {
+  sm: "h-6 w-auto",
+  md: "h-7 w-auto",
+  lg: "h-8 w-auto",
+};
 
-const SYMBOL_SIZES = {
-  sm: "h-6 w-9",
-  md: "h-7 w-10",
-  lg: "h-8 w-12",
-} as const;
+const fallbackNameClasses = {
+  sm: "text-[16px]",
+  md: "text-[18px]",
+  lg: "text-[21px]",
+};
 
-function NeuralNodesSymbol({
-  className,
-}: {
-  className?: string;
-}) {
+/**
+ * Exact Montolab "m" glyph with the signature top-left corner pixel cut.
+ */
+export function MontolabPixelCutMSvg({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 44 28"
+      viewBox="0 0 64 52"
       className={className}
       fill="currentColor"
       aria-hidden="true"
     >
-      <circle cx="6.5" cy="19.5" r="4.1" />
-      <circle cx="17.5" cy="9.2" r="4.5" />
-      <circle cx="26.8" cy="19.5" r="4.3" />
-      <circle cx="37.2" cy="9.2" r="4.1" />
-      <path
-        d="M8.8 16.9 L14.9 11.4 L17.9 14.2 L11.4 19.8 Z"
-      />
-      <path
-        d="M19.8 11.5 L25.6 17.4 L22.5 20.1 L16.9 13.9 Z"
-      />
+      <path d="M 0.5 14.2 H 11.5 V 5.82 A 18.5 18.5 0 0 1 32.3 9.34 A 18.5 18.5 0 0 1 63.8 22.5 V 49.5 H 53.3 V 22.5 C 53.3 16.8 49.9 14.2 45.3 14.2 C 40.7 14.2 37.3 16.8 37.3 22.5 V 49.5 H 27.3 V 22.5 C 27.3 16.8 23.9 14.2 19.1 14.2 C 13.7 14.2 11.5 15.8 11.5 20.8 V 49.5 H 0.5 Z" />
     </svg>
   );
 }
 
 /**
- * Replaceable Brand Identity Slot:
- * - Renders uploaded Light/Dark/Symbol assets when configured in /admin/brand.
- * - Supports variant="symbol" for the centered Neuros-style neural mark header & dark footer.
- * - Falls back to a clean, replaceable geometric mark driven by Admin settings.
+ * Exact Montolab full lockup ("montolab" + square accent + "FUTURE TECH & AUTOMATION").
  */
+export function MontolabLockupSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="36 38 400 104"
+      className={className}
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M 40.0 68.2 H 51.0 V 59.82 A 18.5 18.5 0 0 1 71.8 63.34 A 18.5 18.5 0 0 1 103.3 76.5 V 103.5 H 92.8 V 76.5 C 92.8 70.8 89.4 68.2 84.8 68.2 C 80.2 68.2 76.8 70.8 76.8 76.5 V 103.5 H 66.8 V 76.5 C 66.8 70.8 63.4 68.2 58.6 68.2 C 53.2 68.2 51.0 69.8 51.0 74.8 V 103.5 H 40.0 Z" />
+      <path
+        fillRule="evenodd"
+        d="M 133.2 57.8 A 23.2 23.2 0 1 1 133.19 57.8 Z M 133.2 68.4 A 12.6 12.6 0 1 0 133.21 68.4 Z"
+      />
+      <path d="M 164.0 78.1 A 20.3 20.3 0 0 1 204.6 78.1 V 103.5 H 194.1 V 78.1 A 9.8 9.8 0 0 0 174.5 78.1 V 103.5 H 164.0 Z" />
+      <path d="M 213.0 46.0 H 223.3 V 59.0 H 234.8 V 68.4 H 223.3 V 89.2 C 223.3 93.4 226.0 94.8 234.8 94.8 V 103.6 C 220.2 103.6 213.0 98.4 213.0 89.2 Z" />
+      <path
+        fillRule="evenodd"
+        d="M 262.2 57.8 A 23.2 23.2 0 1 1 262.19 57.8 Z M 262.2 68.4 A 12.6 12.6 0 1 0 262.21 68.4 Z"
+      />
+      <rect x="293.0" y="42.2" width="10.3" height="61.3" />
+      <path
+        fillRule="evenodd"
+        d="M 334.0 57.8 A 23.2 23.2 0 1 0 346.8 100.3 V 103.5 H 357.2 V 81.0 A 23.2 23.2 0 0 0 334.0 57.8 Z M 334.0 68.4 A 12.6 12.6 0 1 0 334.01 68.4 Z"
+      />
+      <path
+        fillRule="evenodd"
+        d="M 365.5 42.5 H 376.0 V 61.6 A 23.2 23.2 0 1 1 365.5 81.0 Z M 388.7 68.4 A 12.6 12.6 0 1 0 388.71 68.4 Z"
+      />
+      <rect x="416.0" y="42.0" width="15.8" height="15.8" />
+      <text
+        x="235.8"
+        y="136.0"
+        textAnchor="middle"
+        fontFamily="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+        fontSize="16.5"
+        fontWeight="500"
+        letterSpacing="1.15"
+      >
+        FUTURE TECH &amp; AUTOMATION
+      </text>
+    </svg>
+  );
+}
+
 export function BrandMark({
-  brand,
+  brand: brandProp,
+  brandAssets: brandAssetsProp,
+  companyName,
   href = "/",
-  tone = "auto",
   size = "md",
+  className = "",
+  asLink = true,
+  tone = "auto",
   variant = "default",
 }: BrandMarkProps) {
-  const hasUploadedLogos = Boolean(
-    brand.lightLogoUrl || brand.darkLogoUrl || brand.symbolUrl
-  );
+  const brandAssets = brandAssetsProp ?? brandProp;
+  const rawName = brandAssets?.brandName || companyName || "Montolab";
+  const brandName = /^omniflow(\s+ai)?$/i.test(rawName.trim())
+    ? "Montolab"
+    : rawName;
+  const altText =
+    brandAssets?.altText && !/omniflow/i.test(brandAssets.altText)
+      ? brandAssets.altText
+      : `${brandName} Logo`;
 
-  const textColorClass =
+  const resolvedLightLogo = brandAssets?.lightLogoUrl || null;
+  const resolvedDarkLogo =
+    brandAssets?.darkLogoUrl ||
+    (resolvedLightLogo === "/logo.svg" ? "/logo-dark.svg" : null);
+
+  const symbolUrl = brandAssets?.symbolUrl || null;
+  const showFallback = brandAssets?.showTextFallback ?? true;
+  const isDefaultMontolab = brandName.trim().toLowerCase() === "montolab";
+
+  const toneColorClass =
     tone === "inverse"
-      ? "text-[#F8FAFC]"
+      ? "text-white"
       : tone === "light"
-        ? "text-[#171717]"
-        : "text-ink-heading";
+        ? "text-[#0A0B0D]"
+        : "text-ink-heading dark:text-white";
 
-  let content: React.ReactNode;
-
-  if (variant === "symbol") {
-    if (brand.symbolUrl) {
-      content = (
+  let logoImageNode: React.ReactNode = null;
+  if (tone === "inverse") {
+    const src = resolvedDarkLogo || resolvedLightLogo;
+    if (src) {
+      logoImageNode = (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={brand.symbolUrl}
-          alt={brand.altText || brand.brandName}
-          className="h-7 w-auto object-contain"
+          src={src}
+          alt={altText}
+          className={`${fullSizeClasses[size]} object-contain`}
         />
       );
-    } else if (brand.lightLogoUrl || brand.darkLogoUrl) {
-      const chosen =
-        tone === "inverse"
-          ? brand.darkLogoUrl || brand.lightLogoUrl
-          : brand.lightLogoUrl || brand.darkLogoUrl;
-      content = (
+    }
+  } else if (tone === "light") {
+    const src = resolvedLightLogo || resolvedDarkLogo;
+    if (src) {
+      logoImageNode = (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={chosen || ""}
-          alt={brand.altText || brand.brandName}
-          className="h-7 w-auto object-contain"
+          src={src}
+          alt={altText}
+          className={`${fullSizeClasses[size]} object-contain`}
         />
       );
-    } else {
-      content = (
-        <span className={`inline-flex items-center justify-center ${textColorClass}`}>
-          <NeuralNodesSymbol className={SYMBOL_SIZES[size]} />
-        </span>
-      );
     }
-  } else if (hasUploadedLogos) {
-    if (tone === "inverse" || tone === "light") {
-      const inverseLogo =
-        tone === "light"
-          ? brand.lightLogoUrl || brand.darkLogoUrl
-          : brand.darkLogoUrl || brand.lightLogoUrl;
-      content = (
-        <span className="inline-flex items-center gap-2.5">
-          {inverseLogo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={inverseLogo}
-              alt={brand.altText || brand.brandName}
-              className="h-8 w-auto object-contain"
-            />
-          ) : (
-            brand.symbolUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={brand.symbolUrl}
-                alt={brand.altText || brand.brandName}
-                className="h-7 w-7 object-contain"
-              />
-            )
-          )}
-          {brand.showTextFallback && !inverseLogo && (
-            <span
-              className={`font-display ${TEXT_SIZES[size]} font-semibold tracking-tight ${textColorClass}`}
-            >
-              {brand.brandName}
-              <span className="text-primary">.</span>
-            </span>
-          )}
-        </span>
-      );
-    } else {
-      content = (
-        <span className="inline-flex items-center gap-2.5">
-          {brand.lightLogoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={brand.lightLogoUrl}
-              alt={brand.altText || brand.brandName}
-              className={`h-8 w-auto object-contain ${
-                brand.darkLogoUrl ? "dark:hidden" : ""
-              }`}
-            />
-          )}
-          {brand.darkLogoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={brand.darkLogoUrl}
-              alt={brand.altText || brand.brandName}
-              className={`h-8 w-auto object-contain ${
-                brand.lightLogoUrl ? "hidden dark:block" : ""
-              }`}
-            />
-          )}
-          {!brand.lightLogoUrl && !brand.darkLogoUrl && brand.symbolUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={brand.symbolUrl}
-              alt={brand.altText || brand.brandName}
-              className="h-7 w-7 object-contain"
-            />
-          )}
-          {brand.showTextFallback && !brand.lightLogoUrl && !brand.darkLogoUrl && (
-            <span
-              className={`font-display ${TEXT_SIZES[size]} font-semibold tracking-tight ${textColorClass}`}
-            >
-              {brand.brandName}
-              <span className="text-primary">.</span>
-            </span>
-          )}
-        </span>
-      );
-    }
+  } else if (resolvedLightLogo && resolvedDarkLogo && resolvedLightLogo !== resolvedDarkLogo) {
+    logoImageNode = (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedLightLogo}
+          alt={altText}
+          className={`${fullSizeClasses[size]} object-contain dark:hidden`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedDarkLogo}
+          alt={altText}
+          className={`hidden ${fullSizeClasses[size]} object-contain dark:block`}
+        />
+      </>
+    );
   } else {
-    content = (
-      <span className="inline-flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className={`grid ${ICON_BOX_SIZES[size]} place-items-center bg-brand-gradient text-white shadow-glow ring-1 ring-black/5 dark:ring-white/15`}
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-            <rect
-              x="4.5"
-              y="4.5"
-              width="15"
-              height="15"
-              rx="4.5"
-              stroke="currentColor"
-              strokeOpacity="0.92"
-              strokeWidth="1.7"
-            />
-            <path
-              d="M8.5 12H15.5M12 8.5V15.5"
-              stroke="currentColor"
-              strokeOpacity="0.78"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="12" r="2.1" fill="currentColor" />
-          </svg>
-        </span>
-        <span
-          className={`font-display ${TEXT_SIZES[size]} font-semibold tracking-tight ${textColorClass}`}
-        >
-          {brand.brandName}
-          <span className="text-primary">.</span>
-        </span>
+    const singleLogo = resolvedLightLogo || resolvedDarkLogo;
+    if (singleLogo) {
+      logoImageNode = (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={singleLogo}
+          alt={altText}
+          className={`${fullSizeClasses[size]} object-contain`}
+        />
+      );
+    }
+  }
+
+  const content =
+    variant === "symbol" ? (
+      <span
+        className={`inline-flex items-center justify-center ${toneColorClass} ${className}`}
+      >
+        {symbolUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={symbolUrl}
+            alt={altText}
+            className={`${symbolSizeClasses[size]} object-contain`}
+          />
+        ) : (
+          <MontolabPixelCutMSvg className={symbolSizeClasses[size]} />
+        )}
+      </span>
+    ) : (
+      <span
+        className={`inline-flex items-center gap-2.5 ${toneColorClass} ${className}`}
+      >
+        {logoImageNode ? (
+          logoImageNode
+        ) : isDefaultMontolab ? (
+          <MontolabLockupSvg className={fullSizeClasses[size]} />
+        ) : (
+          <>
+            <MontolabPixelCutMSvg className={symbolSizeClasses[size]} />
+            {showFallback && (
+              <span
+                className={`font-display font-semibold tracking-[-0.025em] ${toneColorClass} ${fallbackNameClasses[size]}`}
+              >
+                {brandName}
+              </span>
+            )}
+          </>
+        )}
       </span>
     );
-  }
+
+  if (!asLink || !href) return content;
 
   return (
     <Link
       href={href}
-      aria-label={`${brand.brandName} home`}
-      className="inline-flex shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)]"
+      aria-label={`${brandName} Home`}
+      className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {content}
     </Link>

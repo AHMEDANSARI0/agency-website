@@ -18,6 +18,7 @@ import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { applyOwnerValues } from "@/lib/owner-config";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
+import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 
 export const PUBLIC_ISR_REVALIDATE_SECONDS = 600;
 
@@ -25,6 +26,7 @@ export const CACHE_TAGS = {
   settings: "settings",
   theme: "theme",
   brand: "brand",
+  cardMotion: "cardMotion",
   pages: "pages",
   services: "services",
   caseStudies: "caseStudies",
@@ -37,10 +39,30 @@ export const CACHE_TAGS = {
 
 export type PublicCacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
+interface HotCacheEntry<T> {
+  value: T;
+  expiresAt: number;
+  tags: readonly PublicCacheTag[];
+}
+
 const lastKnownGood = new Map<string, unknown>();
+const hotCache = new Map<string, HotCacheEntry<unknown>>();
+const HOT_CACHE_TTL_MS =
+  process.env.NODE_ENV === "production"
+    ? PUBLIC_ISR_REVALIDATE_SECONDS * 1000
+    : 45_000;
 
 function isTestRuntime(): boolean {
   return Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
+}
+
+function invalidateHotCache(tags: readonly PublicCacheTag[]): void {
+  const tagSet = new Set(tags);
+  for (const [key, entry] of hotCache.entries()) {
+    if (entry.tags.some((t) => tagSet.has(t))) {
+      hotCache.delete(key);
+    }
+  }
 }
 
 async function readWithLastKnownGood<T>(
@@ -49,7 +71,7 @@ async function readWithLastKnownGood<T>(
   seedFallback: () => T
 ): Promise<T> {
   try {
-    const fresh = await loader();
+    const fresh = normalizeMontolabDeep(await loader());
     lastKnownGood.set(key, fresh);
     return fresh;
   } catch (err) {
@@ -59,7 +81,7 @@ async function readWithLastKnownGood<T>(
     if (lastKnownGood.has(key)) {
       return lastKnownGood.get(key) as T;
     }
-    return seedFallback();
+    return normalizeMontolabDeep(seedFallback());
   }
 }
 
@@ -71,7 +93,7 @@ function createTaggedCachedReader<T>(
 ): () => Promise<T> {
   const nextCached = unstable_cache(
     () => readWithLastKnownGood(cacheKey, loader, seedFallback),
-    ["omniflow-public-v2", cacheKey],
+    ["montolab-public-v4", cacheKey],
     {
       revalidate: PUBLIC_ISR_REVALIDATE_SECONDS,
       tags,
@@ -80,14 +102,36 @@ function createTaggedCachedReader<T>(
 
   return cache(async () => {
     if (isTestRuntime()) {
-      return loader();
+      return normalizeMontolabDeep(await loader());
     }
+
+    const now = Date.now();
+    const hotHit = hotCache.get(cacheKey) as HotCacheEntry<T> | undefined;
+    if (hotHit && hotHit.expiresAt > now) {
+      return hotHit.value;
+    }
+
     try {
       const value = await nextCached();
       lastKnownGood.set(cacheKey, value);
+      hotCache.set(cacheKey, {
+        value,
+        expiresAt: now + HOT_CACHE_TTL_MS,
+        tags,
+      });
       return value;
     } catch {
-      return readWithLastKnownGood(cacheKey, loader, seedFallback);
+      const fallbackVal = await readWithLastKnownGood(
+        cacheKey,
+        loader,
+        seedFallback
+      );
+      hotCache.set(cacheKey, {
+        value: fallbackVal,
+        expiresAt: now + HOT_CACHE_TTL_MS,
+        tags,
+      });
+      return fallbackVal;
     }
   });
 }
@@ -111,6 +155,15 @@ export const getCachedBrandAssets = createTaggedCachedReader<BrandAssetConfig>(
   [CACHE_TAGS.brand],
   () => db.getBrandAssets(),
   () => createInitialSeedSnapshot().brandAssets
+);
+
+type CardMotionPayload = Awaited<ReturnType<typeof db.getCardMotion>>;
+
+export const getCachedCardMotion = createTaggedCachedReader<CardMotionPayload>(
+  "card-motion",
+  [CACHE_TAGS.cardMotion],
+  () => db.getCardMotion(),
+  () => ({}) as unknown as CardMotionPayload
 );
 
 export const getCachedServicePillars = createTaggedCachedReader<
@@ -170,17 +223,30 @@ const getCachedRawPublishedTeamMembers = createTaggedCachedReader<
   () => createInitialSeedSnapshot().teamMembers.filter((m) => m.isPublished)
 );
 
-// Keep owner fallbacks confined to the public render snapshot; the CMS itself is not modified.
 export const getCachedSiteSettings = cache(async () => {
   const settings = await getCachedRawSiteSettings();
-  return applyOwnerValues({ ...settings, pricingConfig: resolvePricingConfig(settings) }, []).settings;
+  return applyOwnerValues(
+    { ...settings, pricingConfig: resolvePricingConfig(settings) },
+    []
+  ).settings;
 });
+
 export const getCachedPublishedTeamMembers = cache(async () => {
-  const [members, settings] = await Promise.all([getCachedRawPublishedTeamMembers(), getCachedRawSiteSettings()]);
+  const [members, settings] = await Promise.all([
+    getCachedRawPublishedTeamMembers(),
+    getCachedRawSiteSettings(),
+  ]);
   return applyOwnerValues(settings, members).team;
 });
-export async function getLaunchOwnerInputs(): Promise<{ settings: SiteSettings; team: TeamMember[] }> {
-  const [settings, team] = await Promise.all([getCachedRawSiteSettings(), getCachedRawPublishedTeamMembers()]);
+
+export async function getLaunchOwnerInputs(): Promise<{
+  settings: SiteSettings;
+  team: TeamMember[];
+}> {
+  const [settings, team] = await Promise.all([
+    getCachedRawSiteSettings(),
+    getCachedRawPublishedTeamMembers(),
+  ]);
   return { settings, team };
 }
 
@@ -245,20 +311,16 @@ export const getCachedBlogPostBySlug = cache(
   }
 );
 
-/**
- * Invalidates Next.js ISR tags + paths immediately when an admin saves changes.
- * Safe to invoke inside standalone Vitest route-handler tests where Next's
- * incremental static generation store is not mounted.
- */
 export function revalidatePublicContent(
   tags: PublicCacheTag[],
   paths: string[] = ["/"]
 ): void {
+  invalidateHotCache(tags);
   for (const tag of tags) {
     try {
       revalidateTag(tag);
     } catch {
-      // No-op outside Next.js server request context (e.g. unit tests)
+      // No-op outside Next.js server request context
     }
   }
   for (const p of paths) {
@@ -270,8 +332,28 @@ export function revalidatePublicContent(
   }
 }
 
-/** Invalidate all public data after a broad CMS/theme/restore change. */
 export function revalidateAllPublicContent(): void {
-  revalidatePublicContent(Object.values(CACHE_TAGS), ["/", "/services", "/solutions", "/case-studies", "/blog", "/about", "/team", "/faq", "/pricing", "/demos", "/how-it-works", "/contact", "/sitemap.xml", "/robots.txt", "/feed.xml"]);
-  try { revalidatePath("/", "layout"); } catch { /* standalone tests have no cache context */ }
+  hotCache.clear();
+  revalidatePublicContent(Object.values(CACHE_TAGS), [
+    "/",
+    "/services",
+    "/solutions",
+    "/case-studies",
+    "/blog",
+    "/about",
+    "/team",
+    "/faq",
+    "/pricing",
+    "/demos",
+    "/how-it-works",
+    "/contact",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/feed.xml",
+  ]);
+  try {
+    revalidatePath("/", "layout");
+  } catch {
+    // Standalone tests have no cache context
+  }
 }

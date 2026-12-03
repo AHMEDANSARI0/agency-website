@@ -81,7 +81,7 @@ export async function generateMetadata({
   }
   const baseUrl = getCanonicalSiteUrl();
   const cleanTitle = (post.seo.seoTitle || post.title)
-    .replace(/(?:\s*[|—–\-:]\s*OmniFlow(?:\s+Insights)?)+\s*$/i, "")
+    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
     .trim();
   return {
     title: cleanTitle || post.title,
@@ -121,7 +121,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   ];
 
   return (
-    <div className="neuros-secondary-inner bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
         variant="editorial"

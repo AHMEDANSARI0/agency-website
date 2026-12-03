@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import Link from "next/link";
-import { getCachedSiteSettings } from "@/lib/cache/public-cache";
+import { getCachedPageBySlug, getCachedSiteSettings } from "@/lib/cache/public-cache";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SoaleCard } from "@/components/ui/soale";
+import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 
 export const revalidate = 600;
 
@@ -14,86 +16,66 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TermsOfServicePage() {
-  const settings = await getCachedSiteSettings();
+  const [settings, pageDoc] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPageBySlug("terms-of-service"),
+  ]);
+  const copy = resolveInnerPageCopy(pageDoc, "terms-of-service", settings);
 
   return (
-    <div className="neuros-secondary-inner bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="editorial"
         pageSlug="terms-of-service"
         breadcrumbs={[{ label: "Terms of Service" }]}
         badge="Legal & Engagement Terms"
         title="Terms of Service"
-        description={`Effective Date: November 22, 2026 · ${settings.companyName}`}
+        description={`${copy.sectionEyebrow} · ${settings.companyName}`}
       />
 
       <section className="py-16 sm:py-24">
         <Container className="max-w-3xl">
-          <SoaleCard motionId="app-(website)-terms-of-service-page.tsx:1" className="space-y-8 p-6 text-sm leading-relaxed text-ink-body sm:p-10 sm:text-base">
-            <div>
-              <h2 className="soale-h4 text-ink-heading">
-                1. Website Scope &amp; Purpose
-              </h2>
-              <p className="mt-2.5">
-                This website provides information regarding{" "}
-                {settings.companyName}’s AI automation and workflow engineering
-                services. Browsing this website or submitting an enquiry does
-                not create a binding client-agency contract until a written
-                Statement of Work (SOW) is mutually executed.
-              </p>
-            </div>
+          <SoaleCard
+            motionId="app-(website)-terms-of-service-page.tsx:1"
+            className="space-y-8 p-6 text-sm leading-relaxed text-ink-body sm:p-10 sm:text-base"
+          >
+            {copy.innerCards.map((clause) => (
+              <div key={clause.id}>
+                <h2 className="soale-h4 text-ink-heading">{clause.title}</h2>
+                <p className="mt-2.5">{clause.description}</p>
+              </div>
+            ))}
 
-            <div>
-              <h2 className="soale-h4 text-ink-heading">
-                2. Reference Architectures &amp; Interactive Demonstrations
-              </h2>
-              <p className="mt-2.5">
-                Concept blueprints, internal prototypes, calculators, and
-                interactive demonstrations on this website are provided strictly
-                for educational and illustrative purposes. Simulated demo
-                outputs do not represent guaranteed financial, operational, or
-                search-ranking outcomes.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="soale-h4 text-ink-heading">
-                3. Intellectual Property
-              </h2>
-              <p className="mt-2.5">
-                Original website copy, architecture descriptions, and code
-                structures belong to {settings.companyName} unless otherwise
-                stated. Client-specific deliverables under a paid engagement are
-                governed by the ownership terms in the applicable Statement of
-                Work.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="soale-h4 text-ink-heading">4. Contact</h2>
-              <p className="mt-2.5">
-                Questions regarding these Terms may be directed{" "}
-                {hasConfiguredContactEmail(settings.contactEmail) ? (
-                  <>
-                    to{" "}
-                    <a
-                      href={`mailto:${settings.contactEmail}`}
+            {copy.showBodySection && (
+              <div>
+                <h2 className="soale-h4 text-ink-heading">{copy.cardTitle}</h2>
+                <p className="mt-2.5">
+                  {copy.bodyParagraph1}{" "}
+                  {hasConfiguredContactEmail(settings.contactEmail) ? (
+                    <>
+                      Email{" "}
+                      <a
+                        href={`mailto:${settings.contactEmail}`}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        {settings.contactEmail}
+                      </a>
+                      .
+                    </>
+                  ) : (
+                    <Link
+                      href="/contact"
                       className="font-semibold text-primary hover:underline"
                     >
-                      {settings.contactEmail}
-                    </a>
-                  </>
-                ) : (
-                  <Link
-                    href="/contact"
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    through our contact page
-                  </Link>
+                      Reach us through our contact page →
+                    </Link>
+                  )}
+                </p>
+                {copy.bodyParagraph2 && (
+                  <p className="mt-2.5">{copy.bodyParagraph2}</p>
                 )}
-                .
-              </p>
-            </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-4 border-t border-line pt-6 text-xs font-semibold text-primary">
               <Link href="/privacy-policy" className="hover:underline">
@@ -103,12 +85,21 @@ export default async function TermsOfServicePage() {
                 Cookie &amp; Storage Policy →
               </Link>
               <Link href="/contact" className="hover:underline">
-                Contact OmniFlow →
+                Contact {settings.companyName} →
               </Link>
             </div>
           </SoaleCard>
         </Container>
       </section>
+
+      <PageConversionBanner
+        pageSlug="terms-of-service"
+        onlyExplicitCta
+        title="Need a written Statement of Work?"
+        description="Every production build starts with a fixed, written scope and clear IP ownership."
+        primaryLabel={settings.primaryCtaLabel}
+        primaryHref={settings.primaryCtaHref}
+      />
     </div>
   );
 }

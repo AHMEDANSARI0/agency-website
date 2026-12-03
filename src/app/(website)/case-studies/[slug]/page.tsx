@@ -47,7 +47,7 @@ export async function generateMetadata({
   }
   const baseUrl = getCanonicalSiteUrl();
   const cleanTitle = (item.seo.seoTitle || item.title)
-    .replace(/(?:\s*[|—–\-:]\s*OmniFlow(?:\s+Insights)?)+\s*$/i, "")
+    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
     .trim();
   return {
     title: cleanTitle || item.title,

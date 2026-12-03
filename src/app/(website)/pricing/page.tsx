@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { FileCheck2, Layers, ShieldCheck } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedPublishedFaqs,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -24,12 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PricingPage() {
-  const [settings, faqs] = await Promise.all([
+  const [settings, faqs, pageDoc] = await Promise.all([
     getCachedSiteSettings(),
     getCachedPublishedFaqs(),
+    getCachedPageBySlug("pricing"),
   ]);
 
   const pricing = resolvePricingConfig(settings);
+  const copy = resolveInnerPageCopy(pageDoc, "pricing", settings);
+  const factorIcons = [Layers, ShieldCheck, FileCheck2] as const;
 
   return (
     <div className="neuros-secondary-inner neuros-pricing-page neuros-light-surface bg-canvas text-ink-body">
@@ -61,40 +66,21 @@ export default async function PricingPage() {
         </Container>
       </section>
 
-      {/* What Determines Engagement Scope */}
+      {copy.showBodySection && (
       <section className="border-b border-line bg-canvas-tertiary/40 py-20 sm:py-24">
         <Container>
           <SoaleSectionHeader
             align="center"
-            eyebrow="How We Scope Fairly"
-            title="Three practical factors shape every written proposal."
-            description="Instead of arbitrary seat fees, we scope strictly around your actual integration surface, data rules, and desired post-launch involvement."
+            eyebrow={copy.sectionEyebrow}
+            title={copy.sectionHeading}
+            description={copy.bodyParagraph1}
           />
 
           <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
-            {[
-              {
-                icon: Layers,
-                title: "01 · Connected Tool Count",
-                detail:
-                  "A single form-to-CRM intake pipeline takes days; orchestrating multi-branch CRM, billing, Notion, and SQL webhooks requires deeper staging QA.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "02 · Knowledge & Approval Gates",
-                detail:
-                  "Routine deterministic routing is lightweight, while policy-grounded AI support with multi-owner approval gates includes dedicated retrieval boundaries.",
-              },
-              {
-                icon: FileCheck2,
-                title: "03 · Self-Managed vs. Ongoing Care",
-                detail:
-                  "Every build hands over 100% client ownership and runbooks so your team can self-manage — with optional monthly tuning only if you want it.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
+            {copy.innerCards.map((item, idx) => {
+              const Icon = factorIcons[idx % factorIcons.length] ?? Layers;
               return (
-                <SoaleCard motionId={"app-(website)-pricing-page.tsx:1" + ":" + String(item.title)} key={item.title} className="p-6 sm:p-7">
+                <SoaleCard motionId={"app-(website)-pricing-page.tsx:1:" + String(item.title)} key={item.id || item.title} className="p-6 sm:p-7">
                   <span className="grid h-11 w-11 place-items-center rounded-[15px] bg-accent-subtle text-primary">
                     <Icon className="h-5 w-5" />
                   </span>
@@ -102,7 +88,7 @@ export default async function PricingPage() {
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
-                    {item.detail}
+                    {item.description}
                   </p>
                 </SoaleCard>
               );
@@ -110,7 +96,9 @@ export default async function PricingPage() {
           </div>
         </Container>
       </section>
+      )}
 
+      {copy.showSecondarySection && (
       <section className="py-20 sm:py-28">
         <Container>
           <LazySoaleFaqAccordion
@@ -119,6 +107,7 @@ export default async function PricingPage() {
           />
         </Container>
       </section>
+      )}
 
       <PageConversionBanner
         pageSlug="pricing"

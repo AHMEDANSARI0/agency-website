@@ -10,12 +10,12 @@ export const WORK_TYPE_META: Record<
   },
   internal_experiment: {
     label: "Internal Reference Prototype",
-    disclosure: "Internal engineering prototype built and validated by OmniFlow.",
+    disclosure: "Internal engineering prototype built and validated by Montolab.",
   },
   concept_demo: {
     label: "Concept Architecture",
     disclosure:
-      "Reference workflow blueprint illustrating OmniFlow system design (not a client claim).",
+      "Reference workflow blueprint illustrating Montolab system design (not a client claim).",
   },
   planned_project: {
     label: "Planned Architecture",

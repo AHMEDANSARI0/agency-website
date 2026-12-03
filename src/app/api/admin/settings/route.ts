@@ -1,20 +1,25 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { PricingConfig } from "@/types/content";
+import type { NavItem, PricingConfig, SiteSettings } from "@/types/content";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
+import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 import { DEFAULT_NAVBAR_STYLE_SETTINGS } from "@/features/admin/navbar-style-defaults";
 import { PLACEHOLDER_TOKENS } from "@/lib/placeholders";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/validation/common";
 
-const navItemSchema = z.object({
+const childNavItemSchema = z.object({
   id: z.string().min(1).max(60),
   label: z.string().trim().min(1).max(50),
   href: z.string().trim().min(1).max(200),
   isVisible: z.boolean(),
   order: z.number().int().min(0).max(100),
+});
+
+const navItemSchema = childNavItemSchema.extend({
+  children: z.array(childNavItemSchema).max(15).optional(),
 });
 
 const pricingPackageSchema = z.object({
@@ -115,6 +120,18 @@ const navbarStyleSchema = z.object({
   showHomePill: z.boolean().optional(),
   homeLinkLabel: z.string().trim().max(24).optional(),
   showSearchButton: z.boolean().optional(),
+  contactDrawerHeading: z.string().trim().max(40).optional(),
+  contactDrawerSummary: z.string().trim().max(220).optional(),
+});
+
+const notFoundConfigSchema = z.object({
+  badge: z.string().max(80).optional(),
+  heading: z.string().max(160).optional(),
+  description: z.string().max(400).optional(),
+  primaryCtaLabel: z.string().max(60).optional(),
+  primaryCtaHref: z.string().max(200).optional(),
+  secondaryCtaLabel: z.string().max(60).optional(),
+  secondaryCtaHref: z.string().max(200).optional(),
 });
 
 const siteSettingsSchema = z.object({
@@ -122,6 +139,7 @@ const siteSettingsSchema = z.object({
   positioning: z.string().trim().min(2).max(120),
   tagline: z.string().trim().min(2).max(140),
   founderName: z.string().trim().min(2).max(80),
+  targetMarkets: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   contactEmail: z
     .string()
     .trim()
@@ -146,7 +164,31 @@ const siteSettingsSchema = z.object({
     company: z.array(navItemSchema).max(15),
     legal: z.array(navItemSchema).max(15),
   }),
+  footerConfig: z
+    .object({
+      trustBadgeText: z.string().max(140).optional(),
+      contactHeading: z.string().max(60).optional(),
+      founderPrefix: z.string().max(40).optional(),
+      servicesHeading: z.string().max(60).optional(),
+      solutionsHeading: z.string().max(60).optional(),
+      companyHeading: z.string().max(60).optional(),
+      legalHeading: z.string().max(60).optional(),
+      copyrightOverride: z.string().max(160).optional(),
+      bottomNote: z.string().max(220).optional(),
+      rssLabel: z.string().max(60).optional(),
+      showRssLink: z.boolean().optional(),
+      showCookieLink: z.boolean().optional(),
+      solutionsLinks: z.array(navItemSchema).max(15).optional(),
+      subscribeHeading: z.string().max(140).optional(),
+      subscribeSubtitle: z.string().max(240).optional(),
+      subscribePlaceholder: z.string().max(60).optional(),
+      subscribeButtonLabel: z.string().max(40).optional(),
+      showSubscribeBox: z.boolean().optional(),
+      showTopCtaButtons: z.boolean().optional(),
+    })
+    .optional(),
   pricingConfig: pricingConfigSchema.optional(),
+  notFoundConfig: notFoundConfigSchema.optional(),
 });
 
 function cleanHref(raw: string): string {
@@ -154,6 +196,15 @@ function cleanHref(raw: string): string {
   if (t.startsWith("/") && !t.startsWith("//")) return t;
   if (/^https?:\/\//i.test(t)) return t;
   return "/contact";
+}
+
+function sanitizeMultilineHeading(raw: string, maxLen: number): string {
+  return raw
+    .split("\n")
+    .map((line) => sanitizePlainText(line, maxLen))
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, maxLen);
 }
 
 function sanitizePricingConfig(
@@ -190,10 +241,15 @@ export async function GET(request: Request) {
   const auth = await requireAdminApiAuth(request, "settings:manage");
   if (!auth.ok) return auth.response;
 
-  const settings = new URL(request.url).searchParams.get("draft") === "1"
-    ? await db.getSiteSettingsDraft()
-    : auth.settings;
-  return NextResponse.json({ settings });
+  const maybeDraftDb = db as unknown as {
+    getSiteSettingsDraft?: () => Promise<SiteSettings>;
+  };
+  const rawSettings =
+    new URL(request.url).searchParams.get("draft") === "1" &&
+    typeof maybeDraftDb.getSiteSettingsDraft === "function"
+      ? await maybeDraftDb.getSiteSettingsDraft()
+      : auth.settings;
+  return NextResponse.json({ settings: normalizeMontolabDeep(rawSettings) });
 }
 
 export async function PUT(request: Request) {
@@ -210,25 +266,52 @@ export async function PUT(request: Request) {
   const parsed = siteSettingsSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid site settings payload." },
+      {
+        error:
+          parsed.error.issues[0]?.message || "Invalid site settings payload.",
+      },
       { status: 400 }
     );
   }
 
   const d = parsed.data;
-  const cleanNav = (items: z.infer<typeof navItemSchema>[]) =>
+  const cleanNav = (items: z.infer<typeof navItemSchema>[]): NavItem[] =>
     items.map((item, idx) => ({
       id: sanitizePlainText(item.id, 60) || `nav_${idx + 1}`,
       label: sanitizePlainText(item.label, 50),
       href: cleanHref(item.href),
       isVisible: item.isVisible,
       order: idx + 1,
+      ...(Array.isArray(item.children) && item.children.length > 0
+        ? {
+            children: item.children.map((child, cIdx) => ({
+              id: sanitizePlainText(child.id, 60) || `sub_${idx + 1}_${cIdx + 1}`,
+              label: sanitizePlainText(child.label, 50),
+              href: cleanHref(child.href),
+              isVisible: child.isVisible,
+              order: cIdx + 1,
+            })),
+          }
+        : {}),
     }));
 
-  const settingsBase = await db.getSiteSettingsDraft();
+  const maybeDraftDb = db as unknown as {
+    getSiteSettingsDraft?: () => Promise<SiteSettings>;
+    saveSiteSettingsDraft?: (next: SiteSettings) => Promise<SiteSettings>;
+  };
+  const settingsBase =
+    typeof maybeDraftDb.getSiteSettingsDraft === "function"
+      ? await maybeDraftDb.getSiteSettingsDraft()
+      : await db.getSiteSettings();
   const nextPricingConfig = d.pricingConfig
     ? sanitizePricingConfig(d.pricingConfig)
     : settingsBase.pricingConfig;
+
+  const nextTargetMarkets = Array.isArray(d.targetMarkets)
+    ? d.targetMarkets
+        .map((m) => sanitizePlainText(m, 60))
+        .filter(Boolean)
+    : settingsBase.targetMarkets;
 
   const nextSettings = {
     ...settingsBase,
@@ -236,6 +319,10 @@ export async function PUT(request: Request) {
     positioning: sanitizePlainText(d.positioning, 120),
     tagline: sanitizePlainText(d.tagline, 140),
     founderName: sanitizePlainText(d.founderName, 80),
+    targetMarkets:
+      nextTargetMarkets && nextTargetMarkets.length > 0
+        ? nextTargetMarkets
+        : settingsBase.targetMarkets,
     contactEmail:
       d.contactEmail.trim() === PLACEHOLDER_TOKENS.CONTACT_EMAIL
         ? PLACEHOLDER_TOKENS.CONTACT_EMAIL
@@ -247,20 +334,118 @@ export async function PUT(request: Request) {
     secondaryCtaLabel: sanitizePlainText(d.secondaryCtaLabel, 60),
     secondaryCtaHref: cleanHref(d.secondaryCtaHref),
     navigation: cleanNav(d.navigation),
-    navbarStyle: d.navbarStyle ?? settingsBase.navbarStyle ?? DEFAULT_NAVBAR_STYLE_SETTINGS,
+    navbarStyle: d.navbarStyle
+      ? {
+          ...d.navbarStyle,
+          headerLayout: "neuros_centered" as const,
+          contactDrawerHeading: d.navbarStyle.contactDrawerHeading
+            ? sanitizePlainText(d.navbarStyle.contactDrawerHeading, 40)
+            : "Contact",
+          contactDrawerSummary: d.navbarStyle.contactDrawerSummary
+            ? sanitizePlainText(d.navbarStyle.contactDrawerSummary, 220)
+            : "",
+        }
+      : settingsBase.navbarStyle ?? DEFAULT_NAVBAR_STYLE_SETTINGS,
     footerLinks: {
       services: cleanNav(d.footerLinks.services),
       company: cleanNav(d.footerLinks.company),
       legal: cleanNav(d.footerLinks.legal),
     },
+    footerConfig: d.footerConfig
+      ? {
+          trustBadgeText: sanitizePlainText(
+            d.footerConfig.trustBadgeText || "",
+            140
+          ),
+          contactHeading: sanitizePlainText(
+            d.footerConfig.contactHeading || "",
+            60
+          ),
+          founderPrefix: sanitizePlainText(
+            d.footerConfig.founderPrefix || "",
+            40
+          ),
+          servicesHeading: sanitizePlainText(
+            d.footerConfig.servicesHeading || "",
+            60
+          ),
+          solutionsHeading: sanitizePlainText(
+            d.footerConfig.solutionsHeading || "",
+            60
+          ),
+          companyHeading: sanitizePlainText(
+            d.footerConfig.companyHeading || "",
+            60
+          ),
+          legalHeading: sanitizePlainText(
+            d.footerConfig.legalHeading || "",
+            60
+          ),
+          copyrightOverride: sanitizePlainText(
+            d.footerConfig.copyrightOverride || "",
+            160
+          ),
+          bottomNote: sanitizePlainText(d.footerConfig.bottomNote || "", 220),
+          rssLabel: sanitizePlainText(d.footerConfig.rssLabel || "", 60),
+          showRssLink: d.footerConfig.showRssLink !== false,
+          showCookieLink: d.footerConfig.showCookieLink !== false,
+          solutionsLinks: Array.isArray(d.footerConfig.solutionsLinks)
+            ? cleanNav(d.footerConfig.solutionsLinks)
+            : settingsBase.footerConfig?.solutionsLinks ?? [],
+          subscribeHeading: sanitizeMultilineHeading(
+            d.footerConfig.subscribeHeading ||
+              "Subscribe for latest\nupdates & insights",
+            140
+          ),
+          subscribeSubtitle: sanitizePlainText(
+            d.footerConfig.subscribeSubtitle || "",
+            240
+          ),
+          subscribePlaceholder:
+            sanitizePlainText(d.footerConfig.subscribePlaceholder || "", 60) ||
+            "Email",
+          subscribeButtonLabel:
+            sanitizePlainText(d.footerConfig.subscribeButtonLabel || "", 40) ||
+            "Subscribe",
+          showSubscribeBox: d.footerConfig.showSubscribeBox !== false,
+          showTopCtaButtons: d.footerConfig.showTopCtaButtons !== false,
+        }
+      : settingsBase.footerConfig,
     pricingConfig: nextPricingConfig,
+    notFoundConfig: d.notFoundConfig
+      ? {
+          badge: sanitizePlainText(d.notFoundConfig.badge || "", 80),
+          heading: sanitizePlainText(d.notFoundConfig.heading || "", 160),
+          description: sanitizePlainText(
+            d.notFoundConfig.description || "",
+            400
+          ),
+          primaryCtaLabel: sanitizePlainText(
+            d.notFoundConfig.primaryCtaLabel || "",
+            60
+          ),
+          primaryCtaHref: cleanHref(d.notFoundConfig.primaryCtaHref || "/"),
+          secondaryCtaLabel: sanitizePlainText(
+            d.notFoundConfig.secondaryCtaLabel || "",
+            60
+          ),
+          secondaryCtaHref: cleanHref(
+            d.notFoundConfig.secondaryCtaHref || "/services"
+          ),
+        }
+      : settingsBase.notFoundConfig,
   };
+
   const publish = d.publish !== false;
   const updated = publish
     ? await db.saveSiteSettings(nextSettings)
-    : await db.saveSiteSettingsDraft(nextSettings);
+    : typeof maybeDraftDb.saveSiteSettingsDraft === "function"
+    ? await maybeDraftDb.saveSiteSettingsDraft(nextSettings)
+    : await db.saveSiteSettings(nextSettings);
+  if (publish && typeof maybeDraftDb.saveSiteSettingsDraft === "function") {
+    await maybeDraftDb.saveSiteSettingsDraft(updated);
+  }
   if (publish) {
-    await db.saveSiteSettingsDraft(updated);
     revalidateAllPublicContent();
   }
   await db.recordAuditLog({
@@ -271,12 +456,13 @@ export async function PUT(request: Request) {
     entityType: "settings",
     summary: publish
       ? d.pricingConfig
-        ? `Published global Site Settings and Pricing Studio (comingSoonMode: ${Boolean(nextPricingConfig?.comingSoonMode)}).`
-        : "Published global Navigation, Footer links, and CTA settings."
-      : "Saved global navbar, navigation, footer, pricing, and CTA changes as a draft.",
+        ? `Published global Site Settings and Pricing Studio (comingSoonMode: ${Boolean(
+            nextPricingConfig?.comingSoonMode
+          )}).`
+        : "Published global Navigation, Dropdowns, Footer, 404, and CTA settings."
+      : "Saved global navbar, navigation, footer, pricing, 404, and CTA changes as a draft.",
     ipAddress: extractClientIp(request.headers),
   });
-
 
   return NextResponse.json({ ok: true, published: publish, settings: updated });
 }

@@ -43,7 +43,7 @@ describe("Soale Redesign Phase 7 — Final Responsive, Accessibility, SEO, Speed
         db.listTestimonials(true),
       ]);
 
-    expect(settings.companyName).toBe("OmniFlow");
+    expect(settings.companyName).toBe("Montolab");
     expect(settings.founderName).toBe("Ahmed Ansari");
     expect(services).toHaveLength(8);
     expect(testimonials).toHaveLength(0);

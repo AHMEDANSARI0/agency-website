@@ -11,10 +11,12 @@ import {
   Workflow,
 } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedPublishedServices,
   getCachedServicePillars,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -32,13 +34,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesIndexPage() {
-  const [services, pillars, settings] = await Promise.all([
+  const [services, pillars, settings, pageDoc] = await Promise.all([
     getCachedPublishedServices(),
     getCachedServicePillars(),
     getCachedSiteSettings(),
+    getCachedPageBySlug("services"),
   ]);
 
   const orderedServices = [...services].sort((a, b) => a.order - b.order);
+  const copy = resolveInnerPageCopy(pageDoc, "services", settings);
+  const deliverableIcons = [FileCheck2, ShieldCheck, Workflow, Database] as const;
 
   return (
     <div className="neuros-services-page neuros-light-surface bg-canvas text-ink-body">
@@ -61,14 +66,14 @@ export default async function ServicesIndexPage() {
         }
       />
 
-      {/* Sticky Stacking .service-grid Deck (All 8 OmniFlow Services) */}
+      {copy.showBodySection && (
       <section className="neuros-services-detail-list border-b border-line py-20 sm:py-28">
         <Container>
           <SoaleSectionHeader
             align="split"
-            eyebrow="Full Practice Catalog (01 — 08)"
-            title="Three flagship revenue & ops cores plus five modular practice pillars."
-            description="Scroll through our 8 specialized implementations below — inspect the operational bottleneck eliminated, verified outcomes, and delivery architecture for each system."
+            eyebrow={copy.sectionEyebrow}
+            title={copy.sectionHeading}
+            description={copy.bodyParagraph1}
             action={
               <SoaleArrowButton href="/pricing" variant="outline" size="sm">
                 View Engagement Scopes
@@ -81,7 +86,7 @@ export default async function ServicesIndexPage() {
               const matchingPillar = pillars.find(
                 (p) => p.slug === service.slug
               );
-              const stickyTopPx = 104 + Math.min(idx, 5) * 14;
+              const stickyTopPx = 128 + Math.min(idx, 5) * 14;
 
               return (
                 <div
@@ -192,46 +197,23 @@ export default async function ServicesIndexPage() {
           </div>
         </Container>
       </section>
+      )}
 
+      {copy.showSecondarySection && (
       <section className="py-20 sm:py-24">
         <Container>
           <SoaleSectionHeader
-            eyebrow="Standard Engineering Deliverables"
-            title="Included in every OmniFlow implementation."
-            description="Regardless of which workflow you automate first, every project ships with deterministic contracts, staging tests, and complete handover."
+            eyebrow={copy.secondaryEyebrow}
+            title={copy.secondaryHeading}
+            description={copy.secondaryDescription}
           />
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: FileCheck2,
-                title: "Written Scope & Schemas",
-                detail:
-                  "Explicit input validation rules, field mappings, and fallback paths documented before build.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Policy-Bounded AI Guardrails",
-                detail:
-                  "Strict separation between deterministic business logic and bounded AI classification.",
-              },
-              {
-                icon: Workflow,
-                title: "Staging Edge-Case Testing",
-                detail:
-                  "Verified against duplicate webhooks, malformed inputs, and third-party API timeouts.",
-              },
-              {
-                icon: Database,
-                title: "100% Ownership & Runbooks",
-                detail:
-                  "Full administrative access, repository/workflow ownership, and plain-English team guides.",
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
+            {copy.innerCards.map((item, idx) => {
+              const Icon = deliverableIcons[idx % deliverableIcons.length] ?? FileCheck2;
               return (
                 <div
-                  key={item.title}
+                  key={item.id || item.title}
                   style={{ "--d": idx } as React.CSSProperties}
                 >
                   <SoaleCard
@@ -247,7 +229,7 @@ export default async function ServicesIndexPage() {
                       {item.title}
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-ink-body sm:text-sm">
-                      {item.detail}
+                      {item.description}
                     </p>
                   </SoaleCard>
                 </div>
@@ -256,6 +238,7 @@ export default async function ServicesIndexPage() {
           </div>
         </Container>
       </section>
+      )}
 
       <PageConversionBanner
         pageSlug="services"

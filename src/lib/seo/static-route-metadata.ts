@@ -25,7 +25,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Services Directory",
     defaultTitle: "AI Automation & Business Services",
     defaultDescription:
-      "Explore OmniFlow’s 8 core automation services: Lead Management, Grounded AI Customer Support, Workflow Automation, and specialized AI operations.",
+      "Explore Montolab’s 8 core automation services: Lead Management, Grounded AI Customer Support, Workflow Automation, and specialized AI operations.",
     primaryH1: "Workflow & AI Systems Built Around Real Business Bottlenecks",
     jsonLdTypes: ["Organization", "WebSite", "ItemList"],
     sitemapPriority: 0.9,
@@ -49,7 +49,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Pricing & Scopes",
     defaultTitle: "Pricing & Written Scopes",
     defaultDescription:
-      "Clear fixed-scope automation pricing from OmniFlow — Starter, Growth, Scale, and Enterprise builds with 100% client ownership across US, UK, and Canada.",
+      "Clear fixed-scope automation pricing from Montolab — Starter, Growth, Scale, and Enterprise builds with 100% client ownership across US, UK, and Canada.",
     primaryH1: "Simple, Written Scope Before Any Build Starts",
     jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
     sitemapPriority: 0.9,
@@ -73,7 +73,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Case Studies Index",
     defaultTitle: "Case Studies & Workflow Blueprints",
     defaultDescription:
-      "Detailed technical breakdowns of OmniFlow lead qualification, policy-grounded customer support, and agency onboarding automation architectures.",
+      "Detailed technical breakdowns of Montolab lead qualification, policy-grounded customer support, and agency onboarding automation architectures.",
     primaryH1: "Transparent Workflow Architectures & Scenario Proof",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.85,
@@ -85,7 +85,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Interactive Demos",
     defaultTitle: "Interactive Automation Demos & ROI",
     defaultDescription:
-      "Test OmniFlow’s 5 live workflow demos: Lead Qualification, Grounded AI Support, Workflow Simulator, Multi-Currency ROI Calculator, and Readiness Check.",
+      "Test Montolab’s 5 live workflow demos: Lead Qualification, Grounded AI Support, Workflow Simulator, Multi-Currency ROI Calculator, and Readiness Check.",
     primaryH1: "Test Five Live Workflow Simulators in Your Browser",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.85,
@@ -109,7 +109,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "About Us",
     defaultTitle: "About Us & Engineering Standards",
     defaultDescription:
-      "Founded by Ahmed Ansari, OmniFlow builds dependable, transparent AI automation and business workflow systems for service businesses and agencies.",
+      "Founded by Ahmed Ansari, Montolab builds dependable, transparent AI automation and business workflow systems for service businesses and agencies.",
     primaryH1: "Practical Engineering for Businesses That Value Reliability",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.75,
@@ -121,7 +121,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Founder & Team",
     defaultTitle: "Founder & Engineering Leadership",
     defaultDescription:
-      "Meet Ahmed Ansari, Founder of OmniFlow, and learn how our automation engineering engagements are led across the US, UK, and Canada.",
+      "Meet Ahmed Ansari, Founder of Montolab, and learn how our automation engineering engagements are led across the US, UK, and Canada.",
     primaryH1: "Founder-Led Engineering With Direct Accountability",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.7,
@@ -133,7 +133,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "FAQ",
     defaultTitle: "Frequently Asked Questions",
     defaultDescription:
-      "Clear answers about OmniFlow’s AI automation process, data ownership, cost control, human guardrails, and US/UK/Canada engagement workflow.",
+      "Clear answers about Montolab’s AI automation process, data ownership, cost control, human guardrails, and US/UK/Canada engagement workflow.",
     primaryH1: "Straight Answers Before We Talk",
     jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
     sitemapPriority: 0.75,
@@ -145,7 +145,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Contact & Booking",
     defaultTitle: "Book a Free Workflow Review",
     defaultDescription:
-      "Book a free 25-minute workflow review or send an enquiry to OmniFlow. Answer leads faster, stop manual copy-pasting, and keep human approval gates.",
+      "Book a free 25-minute workflow review or send an enquiry to Montolab. Answer leads faster, stop manual copy-pasting, and keep human approval gates.",
     primaryH1: "Let’s Review One Workflow Bottleneck Together",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.9,
@@ -157,7 +157,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Privacy Policy",
     defaultTitle: "Privacy Policy & Data Governance",
     defaultDescription:
-      "How OmniFlow collects, processes, protects, and retains business enquiry data across US, UK, and Canadian client operations.",
+      "How Montolab collects, processes, protects, and retains business enquiry data across US, UK, and Canadian client operations.",
     primaryH1: "Privacy Policy",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.3,
@@ -169,7 +169,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Terms of Service",
     defaultTitle: "Terms of Service & Engagement",
     defaultDescription:
-      "Website terms of use, interactive demonstration disclaimers, client IP ownership, and engagement principles for OmniFlow.",
+      "Website terms of use, interactive demonstration disclaimers, client IP ownership, and engagement principles for Montolab.",
     primaryH1: "Terms of Service",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.3,
@@ -181,7 +181,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Cookie Policy",
     defaultTitle: "Cookie Policy & Consent Controls",
     defaultDescription:
-      "Clear details on essential theme storage, admin authentication cookies, and optional consent-gated analytics on OmniFlow.",
+      "Clear details on essential theme storage, admin authentication cookies, and optional consent-gated analytics on Montolab.",
     primaryH1: "Cookie Policy",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.3,
@@ -213,7 +213,7 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
   };
 
   const baseUrl = getCanonicalSiteUrl();
-  const brand = settings.companyName || "OmniFlow";
+  const brand = settings.companyName || "Montolab";
 
   const rawTitle = pageDoc?.seo?.seoTitle?.trim() || fallback.defaultTitle;
   const cleanChildTitle = stripTrailingBrand(rawTitle, brand);

@@ -20,7 +20,7 @@ const ARCHITECTURAL_COMMITMENTS = [
   {
     tag: "Commitment 01 · Written Scope First",
     quote:
-      "Every OmniFlow engagement starts with a plain-English workflow audit and data-contract specification before we write production automation — so your team knows every boundary upfront.",
+      "Every Montolab engagement starts with a plain-English workflow audit and data-contract specification before we write production automation — so your team knows every boundary upfront.",
     role: "Principal Architecture Standard",
   },
   {

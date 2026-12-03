@@ -98,7 +98,7 @@ export default async function FaqPage() {
             ? `Write to us at ${settings.contactEmail} or submit your question through our private enquiry form for a direct answer within one business day.`
             : "Submit your question through our private enquiry form and receive a direct answer within one business day."
         }
-        primaryLabel="Contact OmniFlow"
+        primaryLabel="Contact Montolab"
         primaryHref={settings.primaryCtaHref}
       />
     </div>

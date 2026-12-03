@@ -153,20 +153,20 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
   const bootstrapAdmin = buildBootstrapSuperAdmin(now);
 
   const brandAssets: BrandAssetConfig = {
-    brandName: "OmniFlow",
-    tagline: "Automate the work. Accelerate the business.",
-    altText: "OmniFlow — AI Automation & Business Solutions",
-    lightLogoUrl: null,
-    darkLogoUrl: null,
+    brandName: "Montolab",
+    tagline: "Future Tech & Automation",
+    altText: "Montolab — Future Tech & Automation",
+    lightLogoUrl: "/logo.svg",
+    darkLogoUrl: "/logo-dark.svg",
     symbolUrl: null,
     faviconUrl: null,
-    ogImageUrl: null,
+    ogImageUrl: "/og-image.png",
     showTextFallback: true,
     updatedAt: now,
   };
 
   const siteSettings: SiteSettings = {
-    companyName: "OmniFlow",
+    companyName: "Montolab",
     positioning: "AI Automation & Business Operations Partner",
     tagline: "Automate the work. Accelerate the business.",
     founderName: "Ahmed Ansari",
@@ -198,7 +198,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
         { id: "ft-s4", label: "All 5 Practice Pillars", href: "/services#pillars", isVisible: true, order: 4 },
       ],
       company: [
-        { id: "ft-c1", label: "About OmniFlow", href: "/about", isVisible: true, order: 1 },
+        { id: "ft-c1", label: "About Montolab", href: "/about", isVisible: true, order: 1 },
         { id: "ft-c2", label: "Founder & Team", href: "/team", isVisible: true, order: 2 },
         { id: "ft-c3", label: "How It Works", href: "/how-it-works", isVisible: true, order: 3 },
         { id: "ft-c4", label: "FAQ", href: "/faq", isVisible: true, order: 4 },
@@ -279,7 +279,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       problemStatement:
         "Service businesses and small agencies frequently lose qualified prospects because enquiries sit in shared inboxes, lack structured qualification context, or require manual copy-pasting into CRM spreadsheets.",
       solutionOverview:
-        "OmniFlow designs deterministic + AI-assisted intake pipelines that validate enquiry data, categorize urgency and service fit, log structured CRM records, alert the right owner immediately, and trigger tailored acknowledgement sequences.",
+        "Montolab designs deterministic + AI-assisted intake pipelines that validate enquiry data, categorize urgency and service fit, log structured CRM records, alert the right owner immediately, and trigger tailored acknowledgement sequences.",
       processSteps: [
         { title: "1. Intake & Funnel Audit", description: "Map every enquiry touchpoint (web forms, booking links, email) and define qualification criteria." },
         { title: "2. Scoring & CRM Schema", description: "Configure structured statuses, duplicate detection, and routing logic tailored to your sales stages." },
@@ -392,7 +392,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       problemStatement:
         "Disconnected SaaS tools force founders and account managers to act as human glue—manually creating folders, sending welcome checklists, updating trackers, and chasing status updates.",
       solutionOverview:
-        "OmniFlow architects reliable event-driven workflows with error handling, audit logging, and human approval checkpoints across your existing business software.",
+        "Montolab architects reliable event-driven workflows with error handling, audit logging, and human approval checkpoints across your existing business software.",
       processSteps: [
         { title: "1. Bottleneck Mapping", description: "Document current manual SOPs, triggers, exceptions, and failure points." },
         { title: "2. Workflow Architecture", description: "Design modular automations with idempotency, retries, and alert notifications." },
@@ -487,7 +487,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       problemStatement:
         "Off-the-shelf templates fail when your business relies on specialized scoping rules, compliance checks, or custom data formats.",
       solutionOverview:
-        "OmniFlow engineers focused internal tools with role-based access, auditability, and modular architecture.",
+        "Montolab engineers focused internal tools with role-based access, auditability, and modular architecture.",
       processSteps: [
         { title: "1. Technical Discovery", description: "Evaluate feasibility, security requirements, and ROI before writing code." },
         { title: "2. Prototype & Guardrails", description: "Validate accuracy on representative internal workflows." },
@@ -516,7 +516,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       order: 5,
       seo: {
         seoTitle: "Custom AI Systems & Internal Workflow Tools",
-        seoDescription: "Bespoke internal AI tools, SOP assistants, and custom API orchestrations by OmniFlow.",
+        seoDescription: "Bespoke internal AI tools, SOP assistants, and custom API orchestrations by Montolab.",
       },
       updatedAt: now,
     },
@@ -533,7 +533,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       problemStatement:
         "Unstructured enquiries and inconsistent follow-up rhythms cause qualified prospects in competitive US, UK, and Canadian markets to choose faster-responding competitors.",
       solutionOverview:
-        "OmniFlow structures every inbound touchpoint into clean qualification rules, CRM stage transitions, and context-rich sales alerts.",
+        "Montolab structures every inbound touchpoint into clean qualification rules, CRM stage transitions, and context-rich sales alerts.",
       processSteps: [
         { title: "1. Channel & Form Review", description: "Audit inbound forms, referral touchpoints, and response bottlenecks." },
         { title: "2. Qualification Rules", description: "Configure deterministic scoring by service line, timeline, and fit." },
@@ -697,7 +697,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       seo: {
         seoTitle: "B2B Consultancy Lead Triage Reference Blueprint",
         seoDescription:
-          "Concept demonstration showing how OmniFlow structures automated lead qualification, duplicate checks, and CRM routing.",
+          "Concept demonstration showing how Montolab structures automated lead qualification, duplicate checks, and CRM routing.",
       },
       updatedAt: now,
     },
@@ -861,9 +861,9 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       category: "General",
       order: 1,
       isPublished: true,
-      question: "Which types of businesses does OmniFlow work with?",
+      question: "Which types of businesses does Montolab work with?",
       answer:
-        "OmniFlow specializes in service businesses, independent consultants, advisory practices, and small agencies operating across the USA, UK, and Canada.",
+        "Montolab specializes in service businesses, independent consultants, advisory practices, and small agencies operating across the USA, UK, and Canada.",
     },
     {
       id: "faq-2",
@@ -879,7 +879,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       category: "Process",
       order: 3,
       isPublished: true,
-      question: "How does an engagement with OmniFlow start?",
+      question: "How does an engagement with Montolab start?",
       answer:
         "Every project begins with a focused workflow and bottleneck review. We identify where manual handoffs or slow lead follow-ups cost your team time, define clear scope and guardrails, and build in testable milestones.",
     },
@@ -899,7 +899,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       isPublished: true,
       question: "How do we collaborate across US, UK, and Canadian time zones?",
       answer:
-        "OmniFlow aligns discovery calls, milestone reviews, and asynchronous progress updates with overlapping EST and GMT business hours so communication stays fast and predictable.",
+        "Montolab aligns discovery calls, milestone reviews, and asynchronous progress updates with overlapping EST and GMT business hours so communication stays fast and predictable.",
     },
     {
       id: "faq-6",
@@ -921,7 +921,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       name: "Ahmed Ansari",
       role: "Founder & Principal Automation Architect",
       isFounder: true,
-      bio: "Ahmed Ansari founded OmniFlow to help service businesses, consultants, and small agencies replace fragile manual admin work with dependable, transparent automation systems.",
+      bio: "Ahmed Ansari founded Montolab to help service businesses, consultants, and small agencies replace fragile manual admin work with dependable, transparent automation systems.",
       focusAreas: [
         "Lead Qualification & CRM Architecture",
         "Policy-Grounded AI Customer Support",
@@ -941,15 +941,15 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
     {
       id: "page-home",
       slug: "home",
-      title: "OmniFlow — AI Automation & Business Solutions",
+      title: "Montolab — AI Automation & Business Solutions",
       status: "published",
       scheduledFor: null,
       sections: homeSections,
       draftSections: structuredClone(homeSections),
       seo: {
-        seoTitle: "OmniFlow — AI Automation & Business Solutions for US, UK & Canada",
+        seoTitle: "Montolab — AI Automation & Business Solutions for US, UK & Canada",
         seoDescription:
-          "OmniFlow builds practical lead management, AI customer support, and workflow automation systems for service businesses, consultants, and small agencies.",
+          "Montolab builds practical lead management, AI customer support, and workflow automation systems for service businesses, consultants, and small agencies.",
       },
       updatedAt: now,
     },
@@ -966,7 +966,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
         actorRole: "SUPER_ADMIN",
         action: "SYSTEM_BOOTSTRAP",
         entityType: "database",
-        summary: "Initialized OmniFlow baseline schema, theme tokens, and seed records.",
+        summary: "Initialized Montolab baseline schema, theme tokens, and seed records.",
         createdAt: now,
       },
     ],

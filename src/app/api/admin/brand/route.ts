@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
+import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSafeUrl } from "@/lib/validation/common";
 
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   const auth = await requireAdminApiAuth(request, "brand:manage");
   if (!auth.ok) return auth.response;
 
-  const brandAssets = await db.getBrandAssets();
+  const brandAssets = normalizeMontolabDeep(await db.getBrandAssets());
   return NextResponse.json({ brandAssets });
 }
 

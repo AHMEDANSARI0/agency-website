@@ -112,7 +112,21 @@
 }
 
 /* Public routes use crisp Neuros white floating bar */
+@keyframes neuros-sticky-bar-in {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .of-floating-header.neuros-reference-header {
+  position: sticky;
+  top: 0.65rem;
+  z-index: 50;
   --nav-bg: #ffffff;
   --nav-panel: #ffffff;
   --nav-text: #141416;
@@ -122,29 +136,39 @@
   --nav-hover-text: #111111;
 }
 
+.of-floating-header.neuros-reference-header[data-scrolled="true"] {
+  position: fixed;
+  top: 0.65rem;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  animation: neuros-sticky-bar-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .of-floating-header.neuros-reference-header .of-floating-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: #ffffff;
-  border: 1px solid rgba(17, 17, 17, 0.045);
-  box-shadow: 0 12px 36px rgba(15, 18, 25, 0.048);
-  backdrop-filter: blur(18px);
-  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(17, 17, 17, 0.055);
+  box-shadow: 0 12px 36px rgba(15, 18, 25, 0.052);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Exact Neuros Home 3 Centered 3-Column Header Geometry */
 @media (min-width: 1280px) {
   .of-floating-header.neuros-centered-bar .of-floating-bar {
     display: grid;
-    grid-template-columns: minmax(120px, 1fr) auto minmax(160px, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1.25rem;
+    gap: clamp(0.65rem, 1.1vw, 1.25rem);
     min-height: var(--nav-bar-height, 86px);
-    padding-inline: 2rem;
+    padding-inline: clamp(1.15rem, 1.8vw, 2rem);
     border-radius: 24px;
   }
 }
@@ -152,7 +176,7 @@
 .neuros-nav-wing {
   display: flex;
   align-items: center;
-  gap: clamp(0.35rem, 1vw, 0.9rem);
+  gap: clamp(0.12rem, 0.42vw, 0.65rem);
 }
 
 .neuros-nav-wing-left { justify-content: flex-end; }
@@ -206,14 +230,15 @@
 .of-floating-header.neuros-centered-bar .of-nav-label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 16px;
+  gap: 6px;
+  padding: 9px clamp(9px, 0.85vw, 15px);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.042em;
   text-transform: uppercase;
   color: #171717;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .of-floating-header.neuros-centered-bar .of-nav-item:has(.of-nav-chevron) .of-nav-label {
@@ -277,10 +302,11 @@
 .of-floating-header.neuros-centered-bar .of-nav-cta:hover,
 .of-floating-header.neuros-centered-bar .of-nav-cta:focus-visible {
   background:
-    linear-gradient(#1f1f1f, #1f1f1f) padding-box,
-    linear-gradient(90deg, #2947a9 0%, #8b3a8e 52%, #e04848 100%) border-box !important;
+    linear-gradient(95deg, #3a4bb7 0%, #87489a 48%, #e45454 100%) padding-box,
+    linear-gradient(95deg, #3a4bb7 0%, #87489a 48%, #e45454 100%) border-box !important;
   color: #ffffff !important;
   transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(135, 72, 154, 0.24) !important;
 }
 
 .of-floating-header.neuros-reference-header[data-scrolled="true"] .of-floating-bar {
@@ -290,29 +316,51 @@
 
 /* Solid #1F1F1F Rounded Dropdown */
 .of-floating-header.neuros-reference-header .of-dropdown {
-  background: #1f1f1f;
+  background: #1f1f21;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 14px 16px;
-  min-width: 225px;
-  box-shadow: 0 22px 48px rgba(7, 8, 12, 0.26);
+  border-radius: 18px;
+  padding: 16px 18px;
+  min-width: 235px;
+  box-shadow: 0 24px 52px rgba(7, 8, 12, 0.3);
   animation: neuros-dropdown-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .of-floating-header.neuros-reference-header .of-dropdown-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
   color: #ffffff;
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 13.5px;
   font-weight: 500;
-  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.of-floating-header.neuros-reference-header .of-dropdown-link::before {
+  content: "↘";
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: #f14f44;
+  transition: width 180ms ease, opacity 180ms ease, margin-right 180ms ease;
 }
 
 .of-floating-header.neuros-reference-header .of-dropdown-link:hover,
 .of-floating-header.neuros-reference-header .of-dropdown-link:focus-visible {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.06);
   color: #f14f44;
-  transform: translate3d(3px, 0, 0);
+  transform: translate3d(4px, 0, 0);
+}
+
+.of-floating-header.neuros-reference-header .of-dropdown-link:hover::before,
+.of-floating-header.neuros-reference-header .of-dropdown-link:focus-visible::before {
+  width: 14px;
+  opacity: 1;
+  margin-right: 6px;
 }
 
 /* Quick Jump Search Modal */

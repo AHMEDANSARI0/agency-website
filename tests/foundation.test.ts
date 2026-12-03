@@ -182,7 +182,7 @@ describe("Phase 1 — Seeded Database Integrity & Honest Content Rules", () => {
       db.getSiteSettings(),
     ]);
 
-    expect(settings.companyName).toBe("OmniFlow");
+    expect(settings.companyName).toBe("Montolab");
     expect(settings.founderName).toBe("Ahmed Ansari");
     expect(pillars).toHaveLength(5);
     expect(services.filter((s) => s.isFlagshipPriority)).toHaveLength(3);

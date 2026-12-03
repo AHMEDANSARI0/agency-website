@@ -77,7 +77,7 @@ const BLUEPRINTS_BY_SLUG: Record<string, Omit<ServiceConversionBlueprint, "imple
       "Handling nuanced partnership or enterprise custom requests",
     ],
     integrations: [
-      { category: "CRM & Pipeline", tools: ["HubSpot", "Pipedrive", "Salesforce", "OmniFlow CRM"] },
+      { category: "CRM & Pipeline", tools: ["HubSpot", "Pipedrive", "Salesforce", "Montolab CRM"] },
       { category: "Instant Alerts", tools: ["Slack", "WhatsApp Business API", "Microsoft Teams", "Transactional Email"] },
       { category: "Scheduling & Forms", tools: ["Cal.com", "Calendly", "Webhooks", "Custom Next.js Forms"] },
       { category: "Data & Enrichment", tools: ["PostgreSQL / Supabase", "Airtable", "Google Sheets"] },
@@ -87,7 +87,7 @@ const BLUEPRINTS_BY_SLUG: Record<string, Omit<ServiceConversionBlueprint, "imple
       badge: "Live Interactive Demo · 01",
       title: "Test the Lead Qualification & Routing Scorer",
       description:
-        "Adjust enquiry volume, urgency, and budget inputs to see how OmniFlow calculates fit scores, SLA targets, and pre-call owner briefs in real time.",
+        "Adjust enquiry volume, urgency, and budget inputs to see how Montolab calculates fit scores, SLA targets, and pre-call owner briefs in real time.",
       ctaLabel: "Try Lead Qualification Demo",
     },
   },
@@ -160,7 +160,7 @@ const BLUEPRINTS_BY_SLUG: Record<string, Omit<ServiceConversionBlueprint, "imple
       "Proposal pricing strategy and executive relationship closing",
     ],
     integrations: [
-      { category: "Sales CRM", tools: ["HubSpot", "Pipedrive", "Salesforce", "Close", "OmniFlow CRM"] },
+      { category: "Sales CRM", tools: ["HubSpot", "Pipedrive", "Salesforce", "Close", "Montolab CRM"] },
       { category: "Booking & Calendar", tools: ["Cal.com", "Calendly", "Google Calendar", "Outlook"] },
       { category: "Alerts & Briefs", tools: ["Slack", "WhatsApp", "Email Dossiers"] },
       { category: "Analytics", tools: ["UTM Attribution", "SQL Reporting", "CSV Exports"] },
@@ -310,7 +310,7 @@ export function getServiceConversionBlueprint(service: ServiceItem): ServiceConv
       "Edge-case decisions outside standard operating procedures",
     ],
     integrations: [
-      { category: "CRM & Sales", tools: ["HubSpot", "Pipedrive", "Salesforce", "OmniFlow CRM"] },
+      { category: "CRM & Sales", tools: ["HubSpot", "Pipedrive", "Salesforce", "Montolab CRM"] },
       { category: "Comms & Ops", tools: ["Slack", "Email", "WhatsApp", "Notion", "Google Workspace"] },
       { category: "Data & APIs", tools: ["PostgreSQL / Supabase", "REST Webhooks", "Calendars"] },
     ],
@@ -320,7 +320,7 @@ export function getServiceConversionBlueprint(service: ServiceItem): ServiceConv
       badge: "Interactive Diagnostic",
       title: "Test Your Workflow Readiness Live",
       description:
-        "Explore OmniFlow's interactive sandbox to benchmark your current bottleneck before scheduling a discovery call.",
+        "Explore Montolab's interactive sandbox to benchmark your current bottleneck before scheduling a discovery call.",
       ctaLabel: "Explore Live Demos",
     },
   };

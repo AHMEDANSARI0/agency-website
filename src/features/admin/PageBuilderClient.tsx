@@ -57,61 +57,65 @@ export const SECTION_CATALOG: {
 }[] = [
   {
     type: "hero",
-    label: "Hero & Executive Header",
+    label: "1. Neuros Hero & Inline Video Pills",
     description:
-      "Homepage headline, links and optional command center.",
+      "Homepage wave headline, inline ribbon/video pills, and Discover / Watch video CTAs.",
     coreOrder: 1,
   },
   {
     type: "trust_strip",
-    label: "Trusted Tools & Integrations",
-    description: "A concise, standalone strip of compatible platform wordmarks.",
+    label: "2. Partner Strip, Marquee & 3-Col Bento",
+    description:
+      "6 partner logos, infinite stroke marquee, architect card, stats & neural core bento.",
     coreOrder: 2,
   },
   {
     type: "problems_outcomes",
-    label: "Business Outcomes & Before / After",
-    description: "Show the operational bottleneck and the improved workflow.",
+    label: "3. / about / Metaball & 4 Brand Integrations",
+    description:
+      "3D coral metaball cluster, editorial copy, and Atlassian/Windows/Microsoft/Intel row.",
     coreOrder: 3,
   },
   {
     type: "flagship_systems",
-    label: "Stack Bar + Three Flagship Automation Systems",
+    label: "4. / services / Slashed Hover Rows",
     description:
-      "Inline SVG stack strip paired with top 3 workflow tracks and service links.",
+      "Light #F0F1F4 island with / 01 / slashed service rows and circular arrow reveals.",
     coreOrder: 4,
   },
   {
     type: "interactive_demos_preview",
-    label: "Interactive Lead Scorer & Workflow Lab",
-    description: "Focused live interactive sandbox preview on the homepage.",
+    label: "5. 3D Neural Tubes Feature Banner",
+    description:
+      "Full-width rounded-26px 3D crimson/blue neural tubes showcase banner.",
     coreOrder: 5,
   },
   {
     type: "case_studies_highlight",
-    label: "Verified Blueprints & Founder Accountability",
+    label: "6. / projects / Dark 4-Card Showcase",
     description:
-      "Explicitly badged reference architectures / prototypes + Founder engineering note.",
+      "Charcoal #18181B island with coral 302 stroke counter and 4 blueprint cards.",
     coreOrder: 6,
   },
   {
     type: "how_it_works",
-    label: "Four-Phase Delivery & Scope Clarity",
+    label: "7. / team / 5-Card Staggered Masonry",
     description:
-      "Audit -> Guardrail Build -> Stress Test -> Handover + transparent starting scope.",
+      "Coral 250 stroke counter + 5-card asymmetric portrait masonry grid.",
     coreOrder: 7,
   },
   {
     type: "faq_section",
-    label: "Buyer FAQ Accordion",
-    description: "Answer common buyer questions before the final conversion step.",
+    label: "8. / blog / Editorial Island",
+    description:
+      "Light #F0F1F4 island with 3 dated editorial cards (or FAQ accordion mode).",
     coreOrder: 8,
   },
   {
     type: "cta_banner",
-    label: "Executive Conversion Banner",
+    label: "9. Standalone Closing Banner (Optional)",
     description:
-      "High-conviction conversion card with workflow review CTA and buyer FAQ link.",
+      "Optional extra conversion card above the Neuros Subscribe Footer.",
     coreOrder: 9,
   },
   {
@@ -191,102 +195,21 @@ const PREVIEWABLE_SITE_ROUTES: {
   defaultTitle: string;
   defaultSubtitle: string;
 }[] = [
-  {
-    slug: "home",
-    label: "Home Page (/)",
-    path: "/",
-    defaultTitle: "Home",
-    defaultSubtitle:
-      "AI workflows that answer every lead, update your CRM and alert your team.",
-  },
-  {
-    slug: "services",
-    label: "Services (/services)",
-    path: "/services",
-    defaultTitle: "Workflow & AI Systems Built Around Real Business Bottlenecks",
-    defaultSubtitle:
-      "Explore 8 core automation services engineered with human approval gates and 100% client ownership.",
-  },
-  {
-    slug: "solutions",
-    label: "Solutions (/solutions)",
-    path: "/solutions",
-    defaultTitle: "Practical Automation Playbooks by Industry",
-    defaultSubtitle:
-      "Tailored workflows for service businesses, consultancies, and agencies across the US, UK, and Canada.",
-  },
-  {
-    slug: "case-studies",
-    label: "Case Studies (/case-studies)",
-    path: "/case-studies",
-    defaultTitle: "Case Studies, Prototypes & Workflow Blueprints",
-    defaultSubtitle:
-      "Transparent operational breakdowns explicitly labeled to distinguish authorized client builds from internal prototypes.",
-  },
-  {
-    slug: "pricing",
-    label: "Pricing (/pricing)",
-    path: "/pricing",
-    defaultTitle: "Simple, Written Scope Before Any Build Starts",
-    defaultSubtitle:
-      "Fixed-scope automation packages with clear deliverables and zero vendor lock-in.",
-  },
-  {
-    slug: "how-it-works",
-    label: "How It Works (/how-it-works)",
-    path: "/how-it-works",
-    defaultTitle: "From Bottleneck Review to Live Workflow in Weeks",
-    defaultSubtitle:
-      "Our 4-phase engineering process for auditing, building, testing, and handing over dependable AI workflows.",
-  },
-  {
-    slug: "demos",
-    label: "Live Demos (/demos)",
-    path: "/demos",
-    defaultTitle: "Test Five Live Workflow Simulators in Your Browser",
-    defaultSubtitle:
-      "Experience lead scoring, grounded FAQ support, workflow orchestration, and ROI modeling hands-on.",
-  },
-  {
-    slug: "blog",
-    label: "Blog & Guides (/blog)",
-    path: "/blog",
-    defaultTitle: "Practical Implementation Guides & Operations Notes",
-    defaultSubtitle:
-      "Actionable articles on lead qualification, policy-grounded support, and deterministic guardrails.",
-  },
-  {
-    slug: "about",
-    label: "About (/about)",
-    path: "/about",
-    defaultTitle: "Practical Engineering for Businesses That Value Reliability",
-    defaultSubtitle:
-      "Founded by Ahmed Ansari to replace manual inbox chaos with dependable, human-approved business systems.",
-  },
-  {
-    slug: "team",
-    label: "Team (/team)",
-    path: "/team",
-    defaultTitle: "Founder-Led Engineering With Direct Accountability",
-    defaultSubtitle:
-      "Meet the leadership behind OmniFlow’s automation systems across the US, UK, and Canada.",
-  },
-  {
-    slug: "faq",
-    label: "FAQ (/faq)",
-    path: "/faq",
-    defaultTitle: "Straight Answers Before We Talk",
-    defaultSubtitle:
-      "Clear answers on data privacy, AI guardrails, ownership, timelines, and support.",
-  },
-  {
-    slug: "contact",
-    label: "Contact (/contact)",
-    path: "/contact",
-    defaultTitle: "Book a Free Workflow Review or Share Your Bottleneck",
-    defaultSubtitle:
-      "Tell us where slow follow-ups or manual copy-pasting cost your team hours.",
-  },
+  { slug: "home", label: "Home Page (/)", path: "/", defaultTitle: "Home", defaultSubtitle: "AI workflows that answer every lead, update your CRM and alert your team." },
+  { slug: "services", label: "Services (/services)", path: "/services", defaultTitle: "Workflow & AI Systems Built Around Real Business Bottlenecks", defaultSubtitle: "Explore 8 core automation services engineered with human approval gates and 100% client ownership." },
+  { slug: "solutions", label: "Solutions (/solutions)", path: "/solutions", defaultTitle: "Practical Automation Playbooks by Industry", defaultSubtitle: "Tailored workflows for service businesses, consultancies, and agencies across the US, UK, and Canada." },
+  { slug: "case-studies", label: "Case Studies (/case-studies)", path: "/case-studies", defaultTitle: "Case Studies, Prototypes & Workflow Blueprints", defaultSubtitle: "Transparent operational breakdowns explicitly labeled to distinguish authorized client builds from internal prototypes." },
+  { slug: "pricing", label: "Pricing (/pricing)", path: "/pricing", defaultTitle: "Simple, Written Scope Before Any Build Starts", defaultSubtitle: "Fixed-scope automation packages with clear deliverables and zero vendor lock-in." },
+  { slug: "how-it-works", label: "How It Works (/how-it-works)", path: "/how-it-works", defaultTitle: "From Bottleneck Review to Live Workflow in Weeks", defaultSubtitle: "Our 4-phase engineering process for auditing, building, testing, and handing over dependable AI workflows." },
+  { slug: "demos", label: "Live Demos (/demos)", path: "/demos", defaultTitle: "Test Five Live Workflow Simulators in Your Browser", defaultSubtitle: "Experience lead scoring, grounded FAQ support, workflow orchestration, and ROI modeling hands-on." },
+  { slug: "blog", label: "Blog & Guides (/blog)", path: "/blog", defaultTitle: "Practical Implementation Guides & Operations Notes", defaultSubtitle: "Actionable articles on lead qualification, policy-grounded support, and deterministic guardrails." },
+  { slug: "about", label: "About (/about)", path: "/about", defaultTitle: "Practical Engineering for Businesses That Value Reliability", defaultSubtitle: "Founded by Ahmed Ansari to replace manual inbox chaos with dependable, human-approved business systems." },
+  { slug: "team", label: "Team (/team)", path: "/team", defaultTitle: "Founder-Led Engineering With Direct Accountability", defaultSubtitle: "Meet the leadership behind Montolab’s automation systems across the US, UK, and Canada." },
+  { slug: "faq", label: "FAQ (/faq)", path: "/faq", defaultTitle: "Straight Answers Before We Talk", defaultSubtitle: "Clear answers on data privacy, AI guardrails, ownership, timelines, and support." },
+  { slug: "contact", label: "Contact (/contact)", path: "/contact", defaultTitle: "Book a Free Workflow Review or Share Your Bottleneck", defaultSubtitle: "Tell us where slow follow-ups or manual copy-pasting cost your team hours." },
+  { slug: "privacy-policy", label: "Privacy Policy (/privacy-policy)", path: "/privacy-policy", defaultTitle: "Privacy Policy", defaultSubtitle: "Effective Date: November 22, 2026 · Legal & Data Governance." },
+  { slug: "terms-of-service", label: "Terms of Service (/terms-of-service)", path: "/terms-of-service", defaultTitle: "Terms of Service", defaultSubtitle: "Effective Date: November 22, 2026 · Legal & Engagement Terms." },
+  { slug: "cookie-policy", label: "Cookie Policy (/cookie-policy)", path: "/cookie-policy", defaultTitle: "Cookie & Local Storage Policy", defaultSubtitle: "Effective Date: November 22, 2026 · Privacy & Storage Controls." },
 ];
 
 function buildDefaultInnerPageSections(slug: string): PageSectionBlock[] {
@@ -1292,7 +1215,7 @@ export function PageBuilderClient({
 
                               {section.type === "hero" &&
                                 selectedSlug !== "home" && (
-                                  <InnerPageBannerControls
+                                  <InnerPageBannerControls pageSlug={selectedSlug}
                                     config={section.config}
                                     onChange={(nextConfig) =>
                                       updateSectionField(idx, {

@@ -530,7 +530,7 @@ function tripDevCircuitBreaker(err: unknown): void {
     loggedFallbackNoticeForUrl = url;
     const classified = classifyDatabaseError(err);
     console.warn(
-      `[OmniFlow Dev DB] PostgreSQL unavailable (${classified.code}) — switched to local development JSON store (data/omniflow-db.json).`
+      `[Montolab Dev DB] PostgreSQL unavailable (${classified.code}) — switched to local development JSON store (data/omniflow-db.json).`
     );
   }
 }

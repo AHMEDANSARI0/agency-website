@@ -1,8 +1,9 @@
-/* Neuros Home 3 Exact Hero Geometry & Responsive Typography */
+/* Neuros Home 3 Exact Hero Geometry, Soft White Relief Circles & Embedded Partner Strip */
 .neuros-home-hero {
-  background: linear-gradient(128deg, #eaecf0 0%, #f1f3f6 48%, #f7f8fa 100%);
-  padding-top: clamp(2.4rem, 5.5vw, 5.1rem);
-  padding-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+  background: linear-gradient(135deg, #eeeff3 0%, #f1f2f5 52%, #f6f7f9 100%);
+  border-radius: 28px;
+  padding-top: clamp(2.6rem, 5.8vw, 5.35rem);
+  padding-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
 }
 
 .neuros-home-hero .of-hero-glow,
@@ -10,45 +11,85 @@
   display: none;
 }
 
-.neuros-hero-waves {
+/* Soft Translucent Sculptural White Relief Discs at Upper-Left (matching s_007.jpg & s_023.jpg) */
+.neuros-hero-relief-circles {
   position: absolute;
-  left: -3rem;
-  top: -1rem;
-  width: min(46vw, 560px);
-  height: auto;
-  color: rgba(175, 180, 190, 0.42);
+  inset: 0;
   z-index: 1;
+  overflow: hidden;
+}
+
+.neuros-hero-relief-disc {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.neuros-hero-relief-disc-primary {
+  left: -6%;
+  top: -12%;
+  width: clamp(320px, 44vw, 620px);
+  height: clamp(320px, 44vw, 620px);
+  background: radial-gradient(
+    circle at 65% 58%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 54%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+.neuros-hero-relief-disc-secondary {
+  left: 16%;
+  top: 22%;
+  width: clamp(220px, 30vw, 430px);
+  height: clamp(220px, 30vw, 430px);
+  background: radial-gradient(
+    circle at 42% 45%,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.34) 62%,
+    rgba(255, 255, 255, 0) 80%
+  );
 }
 
 .neuros-home-hero .neuros-hero-copy {
-  max-width: 1120px;
+  max-width: 1140px;
   margin-inline: auto;
   text-align: left;
 }
 
 .neuros-hero-headline-stage {
   position: relative;
-  max-width: 1020px;
+  max-width: 1050px;
 }
 
 .neuros-home-hero .neuros-hero-title {
   margin: 0;
   font-size: var(--of-hero-title-size-mobile, 40px);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  line-height: 1.14;
+  letter-spacing: -0.032em;
   font-weight: 400;
   color: #111111;
 }
 
 @media (min-width: 768px) {
   .neuros-home-hero .neuros-hero-title {
-    font-size: var(--of-hero-title-size-tablet, var(--of-hero-title-size-mobile, 60px));
+    font-size: var(
+      --of-hero-title-size-tablet,
+      var(--of-hero-title-size-mobile, 60px)
+    );
   }
 }
 
 @media (min-width: 992px) {
   .neuros-home-hero .neuros-hero-title {
-    font-size: clamp(3.15rem, 4.65vw, var(--of-hero-title-size-desktop, var(--of-hero-title-size-tablet, var(--of-hero-title-size-mobile, 80px))));
+    font-size: clamp(
+      3.15rem,
+      4.65vw,
+      var(
+        --of-hero-title-size-desktop,
+        var(--of-hero-title-size-tablet, var(--of-hero-title-size-mobile, 80px))
+      )
+    );
   }
 }
 
@@ -61,12 +102,13 @@
 }
 
 .neuros-home-hero .neuros-hero-media-small {
-  width: 168px;
-  height: 62px;
+  width: 152px;
+  height: 58px;
   border-radius: 9999px;
   overflow: hidden;
   background: #141418;
-  box-shadow: 0 14px 32px rgba(15, 18, 28, 0.14);
+  box-shadow: 0 14px 32px rgba(15, 18, 28, 0.15);
+  transform: translate3d(0, var(--neuros-parallax-y, 0px), 0);
 }
 
 .neuros-home-hero .neuros-hero-media-small img {
@@ -75,42 +117,43 @@
   object-fit: cover;
   object-position: center 38%;
   display: block;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 1024px) {
   .neuros-hero-headline-stage.has-inline-pill .neuros-hero-line1-spacer {
     display: block;
     float: right;
-    width: 214px;
-    height: 64px;
-    margin-left: 18px;
+    width: 240px;
+    height: 62px;
+    margin-left: 16px;
   }
 
   .neuros-hero-headline-stage.has-inline-pill .neuros-hero-media {
     position: absolute;
-    top: 4px;
-    right: 12px;
+    top: 6px;
+    right: 48px;
     margin-top: 0;
   }
 
   .neuros-home-hero .neuros-hero-media-small {
-    width: 186px;
-    height: 68px;
+    width: 164px;
+    height: 60px;
   }
 }
 
 .neuros-hero-bottom-grid {
   display: grid;
-  gap: 1.75rem;
-  margin-top: 1.75rem;
+  gap: 1.85rem;
+  margin-top: 1.85rem;
   align-items: start;
 }
 
 @media (min-width: 1024px) {
   .neuros-hero-bottom-grid {
-    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 380px);
+    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 410px);
     gap: 2.5rem;
-    margin-top: 2.1rem;
+    margin-top: 2.25rem;
     align-items: end;
   }
 
@@ -122,7 +165,7 @@
   .neuros-hero-right-col {
     grid-column: 2;
     grid-row: 1;
-    margin-top: -2.25rem;
+    margin-top: -1.85rem;
   }
 }
 
@@ -131,11 +174,11 @@
   font-size: 0.94rem;
   line-height: 1.68;
   color: #2c2f36;
-  max-width: 36ch;
+  max-width: 38ch;
 }
 
 .neuros-home-hero .neuros-hero-actions {
-  margin-top: 1.5rem;
+  margin-top: 1.55rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -148,27 +191,36 @@
   justify-content: center;
   gap: 0.65rem;
   min-height: 52px;
-  padding: 0 30px;
+  padding: 0 32px;
   border-radius: 9999px;
-  background: #333333;
+  background: #2b2b2e;
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: background-color 200ms ease, transform 200ms ease;
+  transition:
+    background 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
 }
 
 .neuros-hero-discover-btn:hover,
 .neuros-hero-discover-btn:focus-visible {
-  background: #171717;
+  background: linear-gradient(95deg, #2d3a9d 0%, #863e92 50%, #e24c4a 100%);
   color: #ffffff;
   transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(134, 62, 146, 0.24);
 }
 
 .neuros-hero-chevron {
   font-size: 1.05rem;
   line-height: 1;
   opacity: 0.92;
+  transition: transform 200ms ease;
+}
+
+.neuros-hero-discover-btn:hover .neuros-hero-chevron {
+  transform: translateX(2px);
 }
 
 .neuros-hero-secondary-pill {
@@ -191,7 +243,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: min(100%, 412px);
+  width: min(100%, 348px);
   height: 76px;
   border-radius: 9999px;
   overflow: hidden;
@@ -199,7 +251,10 @@
   color: #ffffff;
   text-decoration: none;
   box-shadow: 0 18px 40px rgba(15, 18, 28, 0.16);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+  transform: translate3d(0, var(--neuros-parallax-y, 0px), 0);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
 }
 
 .neuros-home-hero .neuros-hero-media-wide img {
@@ -214,7 +269,12 @@
 .neuros-hero-video-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(16, 14, 20, 0.56) 0%, rgba(16, 14, 20, 0.24) 60%, rgba(16, 14, 20, 0.36) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(16, 14, 20, 0.56) 0%,
+    rgba(16, 14, 20, 0.24) 60%,
+    rgba(16, 14, 20, 0.36) 100%
+  );
 }
 
 .neuros-hero-video-content {
@@ -244,11 +304,12 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .neuros-home-hero .neuros-hero-media-wide:hover,
   .neuros-home-hero .neuros-hero-media-small:hover {
-    transform: translate3d(0, -2px, 0);
+    transform: translate3d(0, calc(var(--neuros-parallax-y, 0px) - 2px), 0);
     box-shadow: 0 22px 46px rgba(15, 18, 28, 0.22);
   }
-  .neuros-home-hero .neuros-hero-media-wide:hover img {
-    transform: scale(1.04);
+  .neuros-home-hero .neuros-hero-media-wide:hover img,
+  .neuros-home-hero .neuros-hero-media-small:hover img {
+    transform: scale(1.06);
   }
 }
 
@@ -256,4 +317,9 @@
   color: #111111;
   background: none;
   -webkit-text-fill-color: currentColor;
+}
+
+.neuros-hero-partner-dock {
+  margin-top: clamp(3.15rem, 5.8vw, 4.9rem);
+  padding-top: 0.75rem;
 }

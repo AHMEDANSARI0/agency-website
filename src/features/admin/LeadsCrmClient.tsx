@@ -485,9 +485,9 @@ export function LeadsCrmClient({
 
           <a
             href={`mailto:${selectedLead.email}?subject=${encodeURIComponent(
-              `Re: ${selectedLead.company} — OmniFlow Automation Enquiry`
+              `Re: ${selectedLead.company} — Montolab Automation Enquiry`
             )}&body=${encodeURIComponent(
-              `Hi ${selectedLead.name.split(" ")[0]},\n\nThank you for reaching out regarding ${selectedLead.interestedService} at ${selectedLead.company}.\n\nWe reviewed your workflow notes and would love to walk through a concrete automation blueprint on a 25-minute discovery call.\n\nBest regards,\nOmniFlow Engineering`
+              `Hi ${selectedLead.name.split(" ")[0]},\n\nThank you for reaching out regarding ${selectedLead.interestedService} at ${selectedLead.company}.\n\nWe reviewed your workflow notes and would love to walk through a concrete automation blueprint on a 25-minute discovery call.\n\nBest regards,\nMontolab Engineering`
             )}`}
             className="inline-flex items-center gap-1.5 rounded-control bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
           >
@@ -1067,7 +1067,7 @@ export function LeadsCrmClient({
                   Import Leads from CSV
                 </h3>
                 <p className="text-[11px] text-ink-muted">
-                  Supports OmniFlow exported CSVs or spreadsheets with `Name`, `Email`, `Company`, `Industry`, `Status`, `Priority`, `Proposal Value`, and `Source` columns (max 250 rows/batch).
+                  Supports Montolab exported CSVs or spreadsheets with `Name`, `Email`, `Company`, `Industry`, `Status`, `Priority`, `Proposal Value`, and `Source` columns (max 250 rows/batch).
                 </p>
               </div>
               <button

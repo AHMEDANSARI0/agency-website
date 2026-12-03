@@ -58,7 +58,7 @@ export function HomeAutomationLabPreview() {
         <div>
           <Badge variant="accent">Interactive Sandbox · Zero Paid APIs · Instant</Badge>
           <h3 className="mt-2.5 text-xl font-bold tracking-tight text-ink-heading sm:text-2xl">
-            Test OmniFlow&apos;s Deterministic &amp; AI Triage Logic Live
+            Test Montolab&apos;s Deterministic &amp; AI Triage Logic Live
           </h3>
           <p className="mt-1 text-sm text-ink-body">
             Every output below is computed live by deterministic rules — never pre-baked screenshots or fabricated metrics.
@@ -194,7 +194,7 @@ export function HomeAutomationLabPreview() {
                 What happens when a third-party email provider times out?
               </h4>
               <p className="mt-2 text-xs leading-relaxed text-ink-body">
-                Fragile Zapier chains silently drop enquiries when downstream APIs hiccup. Toggle an email outage below to see how OmniFlow preserves every CRM record first.
+                Fragile Zapier chains silently drop enquiries when downstream APIs hiccup. Toggle an email outage below to see how Montolab preserves every CRM record first.
               </p>
 
               <label className="mt-5 flex cursor-pointer items-center justify-between rounded-xl border border-line-strong bg-surface-muted px-4 py-3">

@@ -175,7 +175,7 @@ export interface CsvLeadParseResult {
 
 /**
  * Quote-aware RFC 4180 CSV parser for CRM lead imports.
- * Accepts exported OmniFlow CSV files as well as standard Name/Email/Company spreadsheets.
+ * Accepts exported Montolab CSV files as well as standard Name/Email/Company spreadsheets.
  */
 export function parseLeadsCsv(csvText: string): CsvLeadParseResult {
   const rows = parseRfc4180Rows(csvText);

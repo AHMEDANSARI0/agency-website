@@ -58,7 +58,7 @@ export default async function AdminInitialSetupPage() {
               Initial Administrator Setup
             </h1>
             <p className="text-sm text-ink-muted">
-              No staff accounts exist yet. Create the primary Super Admin account to unlock the OmniFlow administration console.
+              No staff accounts exist yet. Create the primary Super Admin account to unlock the Montolab administration console.
             </p>
           </div>
 

@@ -11,6 +11,7 @@ export interface PartnerMarkItem {
   subtext?: string;
   badge?: string;
   logoUrl?: string;
+  iconStyle?: "wordmark" | "nd2" | "metriks" | "quo" | "agrimax" | "crest";
 }
 
 export interface CapabilityColumnItem {
@@ -18,15 +19,22 @@ export interface CapabilityColumnItem {
   tag: string;
   title: string;
   description: string;
+  brandKey?: "atlassian" | "windows" | "microsoft" | "intel";
 }
 
 export const DEFAULT_PARTNER_MARKS: PartnerMarkItem[] = [
-  { id: "pm-1", name: "MINIMIZE", subtext: "INTERIOR" },
-  { id: "pm-2", name: "Nordyne", subtext: "Defense Dynamics", badge: "ND2" },
-  { id: "pm-3", name: "Metriks", subtext: "Data Center" },
-  { id: "pm-4", name: "QUO", subtext: "LEGAL FIRM" },
-  { id: "pm-5", name: "AGRIMAX", badge: "AG" },
-  { id: "pm-6", name: "VINTAGE", subtext: "STUDIO" },
+  { id: "pm-1", name: "MINIMIZE", subtext: "INTERIOR", iconStyle: "wordmark" },
+  {
+    id: "pm-2",
+    name: "Nordyne",
+    subtext: "Defense Dynamics",
+    badge: "ND2",
+    iconStyle: "nd2",
+  },
+  { id: "pm-3", name: "Metriks", subtext: "Data Center", iconStyle: "metriks" },
+  { id: "pm-4", name: "QUO", subtext: "LEGAL FIRM", iconStyle: "quo" },
+  { id: "pm-5", name: "AGRIMAX", badge: "AG", iconStyle: "agrimax" },
+  { id: "pm-6", name: "VINTAGE", subtext: "STUDIO", iconStyle: "crest" },
 ];
 
 const LEGACY_HOME_SEED_TITLES: Record<string, string> = {
@@ -36,12 +44,14 @@ const LEGACY_HOME_SEED_TITLES: Record<string, string> = {
   flagship_systems: "Three Flagship Automation Services",
   interactive_demos_preview: "Interactive Lead Scorer Preview",
   case_studies_highlight: "Workflow Blueprints & Founder Accountability",
+  how_it_works: "How We Scope, Build, and Hand Over",
+  faq_section: "Frequently Asked Questions",
 };
 
 export const NEUROS_HOME_SECTION_DEFAULTS = {
   hero: {
     title:
-      "Unleash the Power of AI: Transforming Businesses with Intelligent Solutions",
+      "Unleash the Power of AI:\nTransforming Businesses with\nIntelligent Solutions",
     subtitle:
       "Highlight the potential benefits of Neural Networks, such as improved decision-making, predictive analytics, and automation.",
     ctaLabel: "Discover",
@@ -53,54 +63,59 @@ export const NEUROS_HOME_SECTION_DEFAULTS = {
     title: "Artificial Intelligence in shaping the future of technology",
     stat1Value: "1K+",
     stat1Label: "Realized projects",
-    stat2Value: "150K",
-    stat2Label: "Active workflows every month",
+    stat2Value: "250K",
+    stat2Label: "Active workflows every day",
     videoCtaLabel: "Watch video",
     videoCtaHref: "/demos",
   },
   about: {
     badgeLabel: "/ about /",
-    title: "With diverse talents and a shared passion for excellence",
+    title: "With diverse talents and a shared\npassion for excellence",
     paragraph1:
       "Artificial Intelligence refers to the development of computer systems that can perform tasks that would typically require human intelligence. It involves reliable workflows and models that enable teams to qualify leads, route decisions, and execute faster.",
     paragraph2:
       "Every deployment combines deterministic automation with human-in-the-loop approval gates, clear audit trails, and full client ownership across your CRM, inbox, and operations stack.",
     ctaLabel: "Explore more",
     ctaHref: "/about",
+    integrationsHeadingTemplate:
+      "2,000 companies use {companyName}\nto power their integrations",
   },
   services: {
     badgeLabel: "/ services /",
-    title: "Special neural features for your services",
+    title: "Special neural features\nfor your services",
     ctaLabel: "Explore more",
     ctaHref: "/services",
   },
   featureBanner: {
-    title: "It's blow your mind! Meet Neural Networks",
+    title: "It's blow your mind!\nMeet Neural Networks",
     subtitle:
       "Inputs are validated against your policies, enriched with context, and routed cleanly with human approval where it matters.",
-    ctaLabel: "Try live sandbox",
+    ctaLabel: "",
     ctaHref: "/demos",
   },
   projects: {
     badgeLabel: "/ projects /",
-    title: "Pioneering projects for Intelligent solutions",
+    title: "Pioneering projects for\nIntelligent solutions",
     subtitle:
       "End-to-end automation architectures engineered for measurable operational clarity.",
-    counterLabel: "Completed blueprints",
+    counterValue: 302,
+    counterLabel: "Published blueprints",
     ctaLabel: "Explore more",
     ctaHref: "/case-studies",
   },
   team: {
     badgeLabel: "/ team /",
     title:
-      "The Neural Network experts: uniting talent for intelligent solutions",
-    counterLabel: "Dedicated specialists",
+      "The Neural Network\nexperts: uniting\ntalent for intelligent\nsolutions",
+    counterValue: 250,
+    counterLabel: "Awesome team members",
     ctaLabel: "More about",
     ctaHref: "/team",
   },
   blog: {
     badgeLabel: "/ blog /",
-    title: "Insights on practical AI systems & intelligent operations",
+    title:
+      "Exploring the frontiers\nof artificial Intelligence:\nInsights, innovations and impact",
     ctaLabel: "More articles",
     ctaHref: "/blog",
   },
@@ -112,7 +127,12 @@ export function resolveHomeTitle(
   neurosDefault: string
 ): string {
   const raw = section?.title?.trim() || "";
-  if (!raw || raw === LEGACY_HOME_SEED_TITLES[key]) {
+  if (
+    !raw ||
+    raw === key ||
+    raw === LEGACY_HOME_SEED_TITLES[key] ||
+    raw === "Insights on practical AI systems & intelligent operations"
+  ) {
     return neurosDefault;
   }
   return raw;
@@ -127,6 +147,13 @@ export function resolvePartnerItems(
   return DEFAULT_PARTNER_MARKS;
 }
 
+const BRAND_KEYS: Array<CapabilityColumnItem["brandKey"]> = [
+  "atlassian",
+  "windows",
+  "microsoft",
+  "intel",
+];
+
 export function resolveCapabilityColumns(
   config: Record<string, unknown> | undefined,
   pillars: ServiceCategoryPillar[],
@@ -134,14 +161,18 @@ export function resolveCapabilityColumns(
   settings: SiteSettings
 ): CapabilityColumnItem[] {
   if (Array.isArray(config?.capabilities) && config.capabilities.length > 0) {
-    return config.capabilities as CapabilityColumnItem[];
+    return (config.capabilities as CapabilityColumnItem[]).map((item, idx) => ({
+      ...item,
+      brandKey: item.brandKey ?? BRAND_KEYS[idx % BRAND_KEYS.length],
+    }));
   }
   if (pillars.length >= 4) {
-    return pillars.slice(0, 4).map((p) => ({
+    return pillars.slice(0, 4).map((p, idx) => ({
       id: p.id,
       tag: `0${p.number}`,
       title: p.name,
       description: p.shortSummary,
+      brandKey: BRAND_KEYS[idx % BRAND_KEYS.length],
     }));
   }
   if (services.length >= 4) {
@@ -150,36 +181,41 @@ export function resolveCapabilityColumns(
       tag: s.badgeLabel || `0${idx + 1}`,
       title: s.title,
       description: s.shortSummary,
+      brandKey: BRAND_KEYS[idx % BRAND_KEYS.length],
     }));
   }
   return [
     {
       id: "cap-1",
       tag: settings.companyName,
-      title: "Lead Intake & Routing",
+      title: "Strategic Planning",
       description:
-        "Instant qualification, deduplicated CRM creation, and real-time team handoffs.",
+        "Capture, score, and route high-intent enquiries into your CRM within seconds with complete auditability.",
+      brandKey: "atlassian",
     },
     {
       id: "cap-2",
-      tag: "Guardrails",
-      title: "Human Approval Gates",
+      tag: "AI",
+      title: "Operational Efficiency",
       description:
-        "Sensitive quotes and exceptions pause cleanly for one-click staff review.",
+        "Answer routine customer questions strictly from approved SOPs while escalating sensitive threads to your team.",
+      brandKey: "windows",
     },
     {
       id: "cap-3",
       tag: "Sync",
-      title: "Cross-Stack Orchestration",
+      title: "Market Intelligence",
       description:
-        "Keep forms, CRM pipelines, Slack/WhatsApp alerts, and reporting synchronized.",
+        "Keep calendars, CRMs, ticketing desks, and notifications synchronized without brittle manual handoffs.",
+      brandKey: "microsoft",
     },
     {
       id: "cap-4",
-      tag: "Ownership",
-      title: "100% Client-Owned Code",
+      tag: "Safe",
+      title: "Risk Management",
       description:
-        "Transparent runbooks, prompts, and credentials deployed in your own workspace.",
+        "Every critical action supports human-in-the-loop review, transparent logs, and complete client ownership.",
+      brandKey: "intel",
     },
   ];
 }

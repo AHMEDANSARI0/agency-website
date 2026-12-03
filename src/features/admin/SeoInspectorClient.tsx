@@ -188,10 +188,10 @@ export function SeoInspectorClient({
   const liveSerpTitle = selectedRoute
     ? seoTitle.trim()
       ? selectedRoute.entitySlug === "home"
-        ? seoTitle.trim().includes("OmniFlow")
+        ? seoTitle.trim().includes("Montolab")
           ? seoTitle.trim()
-          : `OmniFlow — ${seoTitle.trim()}`
-        : `${seoTitle.trim().replace(/\s*\|\s*OmniFlow$/i, "")} | OmniFlow`
+          : `Montolab — ${seoTitle.trim()}`
+        : `${seoTitle.trim().replace(/\s*\|\s*Montolab$/i, "")} | Montolab`
       : selectedRoute.resolvedTitle
     : "";
 
@@ -719,7 +719,7 @@ export function SeoInspectorClient({
                 <div className="mb-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   <span>
                     SEO Title Override (Brand suffix{" "}
-                    <code>| OmniFlow</code> added automatically)
+                    <code>| Montolab</code> added automatically)
                   </span>
                   <span
                     className={

@@ -2,13 +2,12 @@ import React from "react";
 import "@/styles/neuros-inner-pages.css";
 import {
   getCachedBrandAssets,
+  getCachedCardMotion,
   getCachedSiteSettings,
-  getCachedThemeConfig,
 } from "@/lib/cache/public-cache";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MotionRuntime } from "@/components/animations/MotionRuntime";
-import { db } from "@/lib/database";
 import { CardMotionRuntime } from "@/components/animations/CardMotionRuntime";
 import { ScrollCardChoreography } from "@/components/animations/ScrollCardChoreography";
 import { ScrollProgressBar } from "@/components/animations/ScrollProgressBar";
@@ -24,22 +23,17 @@ export default async function WebsiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [brand, settings, themeConfig, cardMotion] = await Promise.all([
+  const [brand, settings, cardMotion] = await Promise.all([
     getCachedBrandAssets(),
     getCachedSiteSettings(),
-    getCachedThemeConfig(),
-    db.getCardMotion(),
+    getCachedCardMotion(),
   ]);
 
   const orgJsonLd = buildOrganizationAndWebsiteJsonLd(settings, brand);
-  const paletteMode =
-    !themeConfig?.updatedBy || themeConfig.updatedBy === "system"
-      ? "default"
-      : "custom";
 
   return (
     <div
-      data-neuros-palette={paletteMode}
+      data-neuros-palette="default"
       className="neuros-site-shell neuros-light-surface flex min-h-screen flex-col bg-canvas text-ink-body"
     >
       <JsonLdScript data={orgJsonLd} />

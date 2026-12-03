@@ -72,7 +72,7 @@ export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
     name: "Soale Orbital Halo Ring",
     badge: "Minimal · Ambient Ring",
     description:
-      "Centered executive hero framed by OmniFlow's warm Sunset-Orange to Electric-Orchid ambient light ring.",
+      "Centered executive hero framed by Montolab's warm Sunset-Orange to Electric-Orchid ambient light ring.",
     config: {
       ...DEFAULT_HERO_CANVAS_CONFIG,
       visualMode: "orbital_halo",
@@ -85,7 +85,7 @@ export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
   },
   {
     id: "quip-quantum-sphere",
-    name: "OmniFlow 3D Quantum Sphere",
+    name: "Montolab 3D Quantum Sphere",
     badge: "Default · 3D Split",
     description:
       "Signature split-screen hero: crisp left-aligned value proposition paired with an interactive 3D Orchid & Sunset-Orange particle sphere, geodesic mesh, and tilted orbital ring.",
@@ -109,7 +109,7 @@ export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
   },
   {
     id: "blueorbit-horizon-globe",
-    name: "OmniFlow Rising Horizon 3D Globe",
+    name: "Montolab Rising Horizon 3D Globe",
     badge: "3D Horizon · Centered",
     description:
       "Centered headline poised above a rising royal-violet & orchid planetary horizon crest with rotating dotted continents and live trajectory arcs.",

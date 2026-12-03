@@ -82,7 +82,7 @@ export async function getSystemHealthReport(options?: {
       timestamp: new Date().toISOString(),
       application: {
         status: "ok",
-        service: "OmniFlow",
+        service: "Montolab",
         version: OMNIFLOW_APP_VERSION,
         commitSha,
         environment: getDeploymentEnvironment(),
@@ -147,7 +147,7 @@ export async function getSystemHealthReport(options?: {
     verifyStorageHealth(),
   ]);
 
-  let serviceName = "OmniFlow";
+  let serviceName = "Montolab";
   let usedBytes = 0;
   let assetCount = 0;
   let activeSuperAdmins = 0;
@@ -160,7 +160,7 @@ export async function getSystemHealthReport(options?: {
         db.listMediaAssets(),
         db.listUsers(),
       ]);
-      serviceName = settings.companyName || "OmniFlow";
+      serviceName = settings.companyName || "Montolab";
       assetCount = media.length;
       usedBytes = media.reduce((sum, item) => sum + (item.sizeBytes || 0), 0);
       activeSuperAdmins = users.filter(

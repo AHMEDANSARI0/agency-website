@@ -86,7 +86,7 @@ function smartTrim(text: string, maxLen: number): string {
 }
 
 function hasDuplicateBrand(fullTitle: string, brand: string): boolean {
-  const safe = brand.trim() || "OmniFlow";
+  const safe = brand.trim() || "Montolab";
   const matches =
     fullTitle.match(
       new RegExp(safe.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi")
@@ -105,7 +105,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
 
   const baseUrl = getCanonicalSiteUrl();
   const isLocalhostBaseUrl = /localhost|127\.0\.0\.1/i.test(baseUrl);
-  const brand = settings.companyName || "OmniFlow";
+  const brand = settings.companyName || "Montolab";
   const pageBySlug = new Map(
     pages.map((p) => [p.slug.toLowerCase(), p] as const)
   );
@@ -466,7 +466,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
           field: "title",
           message: `Brand name "${brand}" appears more than once in title.`,
           recommendation:
-            "Omit trailing '| OmniFlow' inside the child SEO Title; Next.js appends it automatically.",
+            "Omit trailing '| Montolab' inside the child SEO Title; Next.js appends it automatically.",
         });
       }
 

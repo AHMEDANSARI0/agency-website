@@ -43,13 +43,13 @@ describe("Phase 1 — Launch Blockers, Placeholders, Admin Hardening & Brand Ass
       })
     );
     const absTitle = (homeMeta.title as { absolute: string }).absolute;
-    const brandMatches = absTitle.match(/OmniFlow/gi) || [];
+    const brandMatches = absTitle.match(/Montolab/gi) || [];
     expect(brandMatches.length).toBe(1);
 
     const aboutMeta = await generateAboutMetadata();
     const howItWorksMeta = await generateHowItWorksMetadata();
-    expect(String(aboutMeta.title)).not.toMatch(/OmniFlow/i);
-    expect(String(howItWorksMeta.title)).not.toMatch(/OmniFlow/i);
+    expect(String(aboutMeta.title)).not.toMatch(/Montolab|OmniFlow/i);
+    expect(String(howItWorksMeta.title)).not.toMatch(/Montolab|OmniFlow/i);
 
     expect(
       stripTrailingBrand("Lead Management Systems | OmniFlow", "OmniFlow")

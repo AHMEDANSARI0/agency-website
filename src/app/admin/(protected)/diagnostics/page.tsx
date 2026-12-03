@@ -7,7 +7,7 @@ import { requireAdminPageAuth } from "@/lib/auth/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Live Site Report & Diagnostics | OmniFlow Admin",
+  title: "Live Site Report & Diagnostics | Montolab Admin",
 };
 
 export default async function AdminLiveSiteDiagnosticsPage() {

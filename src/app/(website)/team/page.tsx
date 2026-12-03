@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { CheckCircle2, Globe2, ShieldCheck } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedPublishedTeamMembers,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
 import {
   SoaleArrowButton,
   SoaleCard,
@@ -22,11 +25,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildStaticRouteMetadata("team");
 }
 
+const STUDIO_PORTRAITS = [
+  "/images/neuros-team-1.jpg",
+  "/images/neuros-team-2.jpg",
+  "/images/neuros-team-3.jpg",
+  "/images/neuros-team-4.jpg",
+  "/images/neuros-team-5.jpg",
+] as const;
+
 export default async function TeamPage() {
-  const [members, settings] = await Promise.all([
+  const [members, settings, pageDoc] = await Promise.all([
     getCachedPublishedTeamMembers(),
     getCachedSiteSettings(),
+    getCachedPageBySlug("team"),
   ]);
+  const copy = resolveInnerPageCopy(pageDoc, "team", settings);
 
   return (
     <div className="neuros-secondary-inner neuros-team-page neuros-light-surface bg-canvas text-ink-body">
@@ -37,23 +50,23 @@ export default async function TeamPage() {
           { label: "About", href: "/about" },
           { label: "Founder & Team" },
         ]}
-        badge="Leadership & Delivery"
+        badge="/ leadership & delivery /"
         title="Direct Principal Accountability on Every Engagement"
-        description="When you work with OmniFlow, your workflow architecture, guardrails, and implementation are led directly by experienced engineering leadership — not passed off to unaccountable subcontractors."
+        description="When you work with Montolab, your workflow architecture, guardrails, and implementation are led directly by experienced engineering leadership — not passed off to unaccountable subcontractors."
       />
 
       <section className="py-16 sm:py-24">
         <Container className="space-y-12">
           <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
             <div className="max-w-xl">
-              <p className="font-mono text-xs font-medium tracking-[0.08em] text-ink-muted">
-                / leadership &amp; specialists /
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#e84c54]">
+                {copy.sectionEyebrow}
               </p>
               <h2
                 data-reveal="heading"
-                className="mt-2 font-heading text-2xl font-normal tracking-[-0.03em] text-ink-heading sm:text-4xl"
+                className="soale-h2 mt-2 text-ink-heading"
               >
-                Senior engineering ownership on every workflow build.
+                <NeurosWaveText text={copy.sectionHeading} />
               </h2>
             </div>
             <AnimatedStrokeCounter
@@ -66,16 +79,19 @@ export default async function TeamPage() {
             />
           </div>
 
-          {members.map((member) => {
+          {members.map((member, idx) => {
             const safeUrl =
-              member.avatarUrl && !member.avatarUrl.includes("{{")
+              member.avatarUrl &&
+              !member.avatarUrl.includes("{{") &&
+              !member.avatarUrl.endsWith("logo-mark.svg") &&
+              !member.avatarUrl.endsWith("logo-symbol.svg")
                 ? sanitizeSafeUrl(member.avatarUrl)
                 : null;
             const photo =
               safeUrl &&
               (safeUrl.startsWith("/") || /^https?:\/\//i.test(safeUrl))
                 ? safeUrl
-                : null;
+                : STUDIO_PORTRAITS[idx % STUDIO_PORTRAITS.length];
 
             return (
               <SoaleCard
@@ -83,33 +99,20 @@ export default async function TeamPage() {
                 key={member.id}
                 as="article"
                 elevated={member.isFounder}
-                className="overflow-hidden p-7 sm:p-10"
+                className="group overflow-hidden p-7 sm:p-10"
               >
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-                  {/* Left Neuros Portrait / Monogram Panel */}
+                  {/* Left Neuros Studio Portrait Panel */}
                   <div className="lg:col-span-4">
-                    <div className="relative aspect-[4/4.2] overflow-hidden rounded-[22px] border border-line bg-[linear-gradient(145deg,#eef2f9_0%,#f8eef0_100%)]">
-                      {photo ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={photo}
-                          alt={member.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div
-                          aria-label={`${member.name} avatar`}
-                          className="grid h-full w-full place-items-center"
-                        >
-                          <span className="grid h-24 w-24 place-items-center rounded-full border border-line bg-surface font-heading text-3xl font-medium text-ink-heading shadow-sm">
-                            {member.name
-                              .split(" ")
-                              .map((p) => p[0])
-                              .join("")
-                              .slice(0, 2)}
-                          </span>
-                        </div>
-                      )}
+                    <div className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] border border-line bg-[#f0f1f4]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo}
+                        alt={member.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-top grayscale transition-all duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
+                      />
                     </div>
                   </div>
 
@@ -125,7 +128,7 @@ export default async function TeamPage() {
                             <SoaleChip active>Founder &amp; Principal</SoaleChip>
                           )}
                         </div>
-                        <p className="mt-1.5 font-mono text-xs font-medium text-ink-muted">
+                        <p className="mt-1.5 font-mono text-xs font-medium text-[#e84c54]">
                           / {member.role} /
                         </p>
                       </div>
@@ -151,21 +154,21 @@ export default async function TeamPage() {
                               key={area}
                               className="flex items-center gap-2.5 text-sm font-medium text-ink-heading"
                             >
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-ink-heading" />
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#e84c54]" />
                               <span>{area}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="neuros-dark-surface rounded-[20px] border border-white/10 bg-[#1F1F1F] p-5 text-white">
-                        <div className="flex items-center gap-2 text-slate-200">
-                          <ShieldCheck className="h-4 w-4 text-[#ff856d]" />
+                      <div className="neuros-dark-surface rounded-[22px] border border-white/10 bg-[#18181b] p-5 text-white">
+                        <div className="flex items-center gap-2 text-white">
+                          <ShieldCheck className="h-4 w-4 text-[#ff7b74]" />
                           <span className="font-mono text-xs font-semibold uppercase tracking-wider">
                             Engagement Standard
                           </span>
                         </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                        <p className="mt-2.5 text-xs leading-relaxed text-white/80 sm:text-sm">
                           Every client receives written workflow specifications,
                           staged edge-case testing, and direct walkthroughs
                           across EST and GMT business hours.
@@ -194,8 +197,8 @@ export default async function TeamPage() {
 
       <PageConversionBanner
         pageSlug="team"
-        eyebrow="Start a Conversation"
-        title="Discuss your workflow directly with Ahmed Ansari"
+        eyebrow="/ start a conversation /"
+        title={`Discuss your workflow directly with ${settings.founderName}`}
         description="Share your operational challenge via our structured intake form and receive a direct response within one business day."
         primaryLabel={settings.primaryCtaLabel}
         primaryHref={settings.primaryCtaHref}

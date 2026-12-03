@@ -1,5 +1,6 @@
 import React from "react";
 import { SoaleEyebrow } from "./SoaleEyebrow";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
 
 interface SoaleCardProps {
   children: React.ReactNode;
@@ -14,7 +15,7 @@ interface SoaleCardProps {
 }
 
 /**
- * Clean architectural card shell (reveal only when opted in via `reveal` / `data-reveal`).
+ * Neuros rounded-26px architectural card shell.
  */
 export function SoaleCard({
   children,
@@ -58,7 +59,7 @@ interface SoaleChipProps {
 }
 
 /**
- * Soale 14px (`0.875rem`) capability / tag pill (.work-label-text / .service-label).
+ * Neuros capability / tag pill.
  */
 export function SoaleChip({
   children,
@@ -69,7 +70,7 @@ export function SoaleChip({
     <span
       className={`soale-chip ${
         active
-          ? "!border-primary/40 !bg-accent-subtle !text-primary font-semibold"
+          ? "!border-[#e84c54]/40 !bg-[#e84c54]/10 !text-[#c9363e] font-semibold"
           : ""
       } ${className}`}
     >
@@ -88,7 +89,7 @@ interface SoaleSectionHeaderProps {
 }
 
 /**
- * Consistent Soale editorial section header with progressive-enhancement scroll reveal.
+ * Neuros editorial section header with automatic baseline wave character reveal on string headings.
  */
 export function SoaleSectionHeader({
   eyebrow,
@@ -98,16 +99,18 @@ export function SoaleSectionHeader({
   action,
   className = "",
 }: SoaleSectionHeaderProps) {
+  const renderedTitle =
+    typeof title === "string" ? <NeurosWaveText text={title} /> : title;
+
   if (align === "split") {
     return (
       <div
-        data-reveal=""
         className={`flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end ${className}`}
       >
         <div className="max-w-2xl">
           {eyebrow && <SoaleEyebrow className="mb-4">{eyebrow}</SoaleEyebrow>}
           <h2 data-reveal="heading" className="soale-h2 text-ink-heading">
-            {title}
+            {renderedTitle}
           </h2>
           {description && <p className="soale-lead mt-4">{description}</p>}
         </div>
@@ -119,7 +122,6 @@ export function SoaleSectionHeader({
   const centered = align === "center";
   return (
     <div
-      data-reveal=""
       className={`${
         centered ? "mx-auto max-w-3xl text-center" : "max-w-2xl"
       } ${className}`}
@@ -131,7 +133,7 @@ export function SoaleSectionHeader({
           centered ? "mx-auto" : "soale-measure-title"
         }`}
       >
-        {title}
+        {renderedTitle}
       </h2>
       {description && (
         <p className={`soale-lead mt-4 ${centered ? "mx-auto" : ""}`}>

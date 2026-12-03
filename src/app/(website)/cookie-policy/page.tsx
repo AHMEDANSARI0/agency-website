@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import Link from "next/link";
-import { getCachedSiteSettings } from "@/lib/cache/public-cache";
+import { getCachedPageBySlug, getCachedSiteSettings } from "@/lib/cache/public-cache";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SoaleCard } from "@/components/ui/soale";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
+import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 
 export const revalidate = 600;
 
@@ -14,65 +16,48 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CookiePolicyPage() {
-  const settings = await getCachedSiteSettings();
+  const [settings, pageDoc] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPageBySlug("cookie-policy"),
+  ]);
+  const copy = resolveInnerPageCopy(pageDoc, "cookie-policy", settings);
 
   return (
-    <div className="neuros-secondary-inner bg-canvas text-ink-body">
+    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="editorial"
         pageSlug="cookie-policy"
         breadcrumbs={[{ label: "Cookie Policy" }]}
         badge="Privacy & Storage Controls"
         title="Cookie & Local Storage Policy"
-        description={`Effective Date: November 22, 2026 · ${settings.companyName}`}
+        description={`${copy.sectionEyebrow} · ${settings.companyName}`}
       />
 
       <section className="py-16 sm:py-24">
         <Container className="max-w-3xl">
-          <SoaleCard motionId="app-(website)-cookie-policy-page.tsx:1" className="space-y-8 p-6 text-sm leading-relaxed text-ink-body sm:p-10 sm:text-base">
-            <div>
-              <h2 className="soale-h4 text-ink-heading">
-                1. Essential Functional Storage
-              </h2>
-              <p className="mt-2.5">
-                {settings.companyName} uses minimal browser storage strictly
-                required for core functionality:
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>
-                  <strong className="text-ink-heading">
-                    Theme Preference (`omniflow-theme-mode`):
-                  </strong>{" "}
-                  Remembers whether you selected Light, Dark, or System display
-                  mode.
-                </li>
-                <li>
-                  <strong className="text-ink-heading">
-                    Admin Session Cookie:
-                  </strong>{" "}
-                  Used for authenticated administrators (`HttpOnly`,
-                  `SameSite=Lax`). Production uses a Secure, host-only
-                  `__Host-omniflow_session` cookie; local development uses
-                  `omniflow_session`. Regular public visitors do not receive
-                  authentication cookies.
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="soale-h4 text-ink-heading">
-                2. Optional Analytics Cookies
-              </h2>
-              <p className="mt-2.5">
-                Optional analytics scripts are disabled by default and never
-                load prior to explicit visitor consent where consent is
-                required. You can clear browser storage or adjust consent
-                preferences at any time without losing access to public content.
-              </p>
-              <div className="mt-5">
-                <CookiePreferencesButton variant="button" />
+          <SoaleCard
+            motionId="app-(website)-cookie-policy-page.tsx:1"
+            className="space-y-8 p-6 text-sm leading-relaxed text-ink-body sm:p-10 sm:text-base"
+          >
+            {copy.innerCards.map((clause) => (
+              <div key={clause.id}>
+                <h2 className="soale-h4 text-ink-heading">{clause.title}</h2>
+                <p className="mt-2.5">{clause.description}</p>
               </div>
-            </div>
+            ))}
+
+            {copy.showBodySection && (
+              <div>
+                <h2 className="soale-h4 text-ink-heading">{copy.cardTitle}</h2>
+                <p className="mt-2.5">{copy.bodyParagraph1}</p>
+                {copy.bodyParagraph2 && (
+                  <p className="mt-2.5">{copy.bodyParagraph2}</p>
+                )}
+                <div className="mt-5">
+                  <CookiePreferencesButton variant="button" />
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-4 border-t border-line pt-6 text-xs font-semibold text-primary">
               <Link href="/privacy-policy" className="hover:underline">
@@ -82,12 +67,21 @@ export default async function CookiePolicyPage() {
                 Terms of Service →
               </Link>
               <Link href="/contact" className="hover:underline">
-                Contact OmniFlow →
+                Contact {settings.companyName} →
               </Link>
             </div>
           </SoaleCard>
         </Container>
       </section>
+
+      <PageConversionBanner
+        pageSlug="cookie-policy"
+        onlyExplicitCta
+        title="Privacy-first architecture by default"
+        description="Optional analytics stay disabled until explicit consent."
+        primaryLabel={settings.primaryCtaLabel}
+        primaryHref={settings.primaryCtaHref}
+      />
     </div>
   );
 }

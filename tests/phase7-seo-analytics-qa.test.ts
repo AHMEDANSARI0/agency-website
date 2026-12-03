@@ -85,7 +85,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
 
     const orgSchema = buildOrganizationAndWebsiteJsonLd(settings, brand);
     const serializedOrg = serializeJsonLd(orgSchema);
-    expect(serializedOrg).toContain("OmniFlow");
+    expect(serializedOrg).toContain("Montolab");
     expect(serializedOrg).toContain("Ahmed Ansari");
     expect(serializedOrg).not.toContain("aggregateRating");
 
@@ -242,7 +242,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           mode: "page_seo",
           pageSeo: {
             pageSlug: "home",
-            seoTitle: "OmniFlow — Deterministic AI & Workflow Engineering",
+            seoTitle: "Montolab — Deterministic AI & Workflow Engineering",
             seoDescription:
               "Automate repetitive business operations with grounded AI and deterministic systems across the US, UK, and Canada.",
             noIndex: true,
@@ -265,7 +265,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           mode: "page_seo",
           pageSeo: {
             pageSlug: "home",
-            seoTitle: "OmniFlow — Deterministic AI & Workflow Engineering",
+            seoTitle: "Montolab — Deterministic AI & Workflow Engineering",
             seoDescription:
               "Automate repetitive business operations with grounded AI and deterministic systems across the US, UK, and Canada.",
             noIndex: false,
@@ -355,7 +355,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
 
       expect(entries.length).toBeGreaterThan(15);
       expect(pages.length).toBeGreaterThan(0);
-      expect(settings.companyName).toBe("OmniFlow");
+      expect(settings.companyName).toBe("Montolab");
       expect(db.getMode()).toBe("local_file_fallback");
     } finally {
       if (prevDbUrl === undefined) {
@@ -415,7 +415,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
     try {
       const start = Date.now();
       const settings = await db.getSiteSettings();
-      expect(settings.companyName).toBe("OmniFlow");
+      expect(settings.companyName).toBe("Montolab");
       expect(Date.now() - start).toBeLessThan(500);
     } finally {
       if (prevPhase === undefined) delete process.env.NEXT_PHASE;
@@ -440,9 +440,9 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
         db.getThemeConfig(),
         db.getBrandAssets(),
       ]);
-      expect(settings.companyName).toBe("OmniFlow");
+      expect(settings.companyName).toBe("Montolab");
       expect(theme.defaultMode).toBe("dark");
-      expect(brand.brandName).toBe("OmniFlow");
+      expect(brand.brandName).toBe("Montolab");
     } finally {
       process.env.OMNIFLOW_LOCAL_DB_PATH = prevLocalPath;
       if (prevVercel === undefined) delete process.env.VERCEL;

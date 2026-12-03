@@ -12,12 +12,7 @@ const isLocalHttpDevOverride =
 const isProd = process.env.NODE_ENV === "production" && !isLocalHttpDevOverride;
 const strictFrameHeaders = isProd || process.env.ENABLE_STRICT_FRAME_HEADERS === "true";
 
-// TODO: replace unsafe-inline with a per-request nonce only after moving all
-// affected pages to dynamic rendering or adopting hashes compatible with ISR.
-// A static nonce would be insecure; removing inline support now breaks Next.
 function buildContentSecurityPolicy(admin = false): string {
-  // Website analytics lives in the public layout, not the admin workspace.
-  // Keep inline support until an ISR-compatible nonce/hash design is implemented.
   const scriptSrc = [
     "script-src 'self' 'unsafe-inline'",
     ...(isProd ? [] : ["'unsafe-eval'"]),
@@ -52,6 +47,7 @@ const nextConfig: NextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
@@ -81,7 +77,6 @@ const nextConfig: NextConfig = {
       baseHeaders.push({ key: "X-Frame-Options", value: "SAMEORIGIN" });
       baseHeaders.push({
         key: "Strict-Transport-Security",
-        // Do not preload or cover subdomains until the owner confirms HTTPS on all of them.
         value: "max-age=31536000",
       });
     }
@@ -100,6 +95,18 @@ const nextConfig: NextConfig = {
             value: isProd
               ? "public, max-age=31536000, immutable"
               : "no-store, no-cache, must-revalidate, max-age=0",
+          },
+        ],
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          ...baseHeaders,
+          {
+            key: "Cache-Control",
+            value: isProd
+              ? "public, max-age=31536000, immutable"
+              : "public, max-age=3600, stale-while-revalidate=86400",
           },
         ],
       },
@@ -130,7 +137,15 @@ const nextConfig: NextConfig = {
           ...baseHeaders,
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Cache-Control", value: "no-store, max-age=0" },
-          ...(strictFrameHeaders ? [{ key: "Content-Security-Policy", value: buildContentSecurityPolicy(true) }, { key: "X-Frame-Options", value: "DENY" }] : []),
+          ...(strictFrameHeaders
+            ? [
+                {
+                  key: "Content-Security-Policy",
+                  value: buildContentSecurityPolicy(true),
+                },
+                { key: "X-Frame-Options", value: "DENY" },
+              ]
+            : []),
         ],
       },
       {

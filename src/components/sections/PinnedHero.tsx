@@ -8,6 +8,9 @@ import {
   normalizeHeroCanvasConfig,
   type HeroCanvasConfig,
 } from "@/types/hero-canvas";
+import type { PartnerMarkItem } from "@/features/home/neuros-home-defaults";
+import { NeurosPartnerRow } from "@/components/sections/neuros/NeurosHomeSections";
+import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
 
 export interface PinnedHeroProps {
   companyName?: string;
@@ -19,6 +22,7 @@ export interface PinnedHeroProps {
   headlineOverride?: string;
   subtitleOverride?: string;
   heroCanvas?: Partial<HeroCanvasConfig> | Record<string, unknown>;
+  partnerItems?: PartnerMarkItem[];
   canvasPositionDragMode?: boolean;
   onGlobePositionChange?: (offsetX: number, offsetY: number) => void;
 }
@@ -159,6 +163,7 @@ export function PinnedHero({
   headlineOverride,
   subtitleOverride,
   heroCanvas: rawHeroCanvas,
+  partnerItems,
 }: PinnedHeroProps) {
   const [activeTab, setActiveTab] = useState<CommandTabId>("overview");
   const [repeatVisit, setRepeatVisit] = useState(false);
@@ -213,6 +218,7 @@ export function PinnedHero({
   const canvasCfg = normalizeHeroCanvasConfig(
     veOverride?.heroCanvas ?? rawHeroCanvas ?? DEFAULT_HERO_CANVAS_CONFIG
   );
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -272,7 +278,7 @@ export function PinnedHero({
 
   return (
     <section
-      aria-label="OmniFlow AI workflow automation hero"
+      aria-label="Montolab workflow automation hero"
       data-hero-repeat={repeatVisit ? "true" : "false"}
       style={
         {
@@ -290,26 +296,18 @@ export function PinnedHero({
         className="of-hero-grid pointer-events-none absolute inset-x-0 bottom-0 h-[56%]"
       />
 
-      {/* Topographic Neural Wave Contour Lines (matching image-14.png left wave mesh) */}
+      {/* Soft Translucent White Relief Circles (matching Neuros Home 3 upper-left sculptural discs) */}
       {canvasCfg.showWaveLines !== false && (
-        <svg
+        <div
           aria-hidden="true"
-          viewBox="0 0 620 680"
-          fill="none"
-          className="neuros-hero-waves pointer-events-none"
+          className="neuros-hero-relief-circles pointer-events-none"
         >
-          {[0, 14, 28, 42, 56, 70, 84, 98, 112, 126].map((offset) => (
-            <path
-              key={offset}
-              d={`M ${-90 + offset * 0.4} ${30 + offset * 1.1} C ${190 - offset * 0.5} ${70 + offset * 0.9}, ${280 - offset * 0.7} ${290 + offset * 0.5}, ${-60 + offset * 0.3} ${460 + offset * 1.15}`}
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-          ))}
-        </svg>
+          <span className="neuros-hero-relief-disc neuros-hero-relief-disc-primary" />
+          <span className="neuros-hero-relief-disc neuros-hero-relief-disc-secondary" />
+        </div>
       )}
 
-      <div className="neuros-hero-inner relative z-10 mx-auto max-w-[1230px] px-4 sm:px-6 lg:px-8">
+      <div className="neuros-hero-inner relative z-10 mx-auto max-w-[1260px] px-4 sm:px-6 lg:px-8">
         <div className="neuros-hero-copy">
           {hasExplicitEyebrow && (
             <div
@@ -338,7 +336,7 @@ export function PinnedHero({
                 <span className="neuros-hero-line1-spacer" aria-hidden="true" />
               )}
               {useCustomTitle ? (
-                <span>{customTitleTrimmed}</span>
+                <NeurosWaveText text={customTitleTrimmed} />
               ) : (
                 <>
                   <span>Automate the work. </span>
@@ -351,7 +349,10 @@ export function PinnedHero({
 
             {canvasCfg.showHeroMedia !== false && (
               <div className="neuros-hero-media" aria-hidden="true">
-                <div className="neuros-hero-media-small">
+                <div
+                  data-neuros-parallax="10"
+                  className="neuros-hero-media-small"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={inlinePillArt} alt="" />
                 </div>
@@ -402,6 +403,7 @@ export function PinnedHero({
                   <button
                     type="button"
                     onClick={() => setVideoModalOpen(true)}
+                    data-neuros-parallax="12"
                     className="neuros-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -409,7 +411,11 @@ export function PinnedHero({
                     <span className="neuros-hero-video-scrim" aria-hidden="true" />
                     <span className="neuros-hero-video-content">
                       <span className="neuros-hero-play-ring" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" className="h-3 w-3 translate-x-[1px]" fill="currentColor">
+                        <svg
+                          viewBox="0 0 16 16"
+                          className="h-3 w-3 translate-x-[1px]"
+                          fill="currentColor"
+                        >
                           <path d="M4.5 3.2L12.5 8L4.5 12.8V3.2Z" />
                         </svg>
                       </span>
@@ -419,6 +425,7 @@ export function PinnedHero({
                 ) : (
                   <Link
                     href={effectiveSecondaryHref}
+                    data-neuros-parallax="12"
                     className="neuros-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -426,7 +433,11 @@ export function PinnedHero({
                     <span className="neuros-hero-video-scrim" aria-hidden="true" />
                     <span className="neuros-hero-video-content">
                       <span className="neuros-hero-play-ring" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" className="h-3 w-3 translate-x-[1px]" fill="currentColor">
+                        <svg
+                          viewBox="0 0 16 16"
+                          className="h-3 w-3 translate-x-[1px]"
+                          fill="currentColor"
+                        >
                           <path d="M4.5 3.2L12.5 8L4.5 12.8V3.2Z" />
                         </svg>
                       </span>
@@ -438,6 +449,13 @@ export function PinnedHero({
             )}
           </div>
         </div>
+
+        {/* Embedded Bottom Monochrome Partner Strip inside the #F0F1F4 Hero Island (matching s_025.jpg) */}
+        {partnerItems && partnerItems.length > 0 && (
+          <div data-reveal="" className="neuros-hero-partner-dock">
+            <NeurosPartnerRow partners={partnerItems} />
+          </div>
+        )}
 
         {videoModalOpen && canvasCfg.heroVideoUrl && (
           <div
@@ -473,212 +491,203 @@ export function PinnedHero({
 
         {/* Dual-Mode Live HTML/CSS/SVG "Workflow command center" Bento Window */}
         {canvasCfg.showCommandCenter && (
-        <div
-          data-card-motion-id="home-command-window"
-          data-scroll-card=""
-          style={{ "--d": 2 } as React.CSSProperties}
-          className="of-command-window of-command-window-3d mx-auto mt-10 max-w-[1020px] overflow-hidden rounded-[22px] border border-line-strong/80 bg-surface-elevated/95 text-ink-heading shadow-elevated backdrop-blur-xl sm:mt-14"
-        >
-          {/* Window Top Chrome Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted/80 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FF7023]/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#BF4A91]/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#C823FF]/80" />
+          <div
+            data-card-motion-id="home-command-window"
+            data-scroll-card=""
+            style={{ "--d": 2 } as React.CSSProperties}
+            className="of-command-window of-command-window-3d mx-auto mt-10 max-w-[1020px] overflow-hidden rounded-[22px] border border-line-strong/80 bg-surface-elevated/95 text-ink-heading shadow-elevated backdrop-blur-xl sm:mt-14"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted/80 px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF7023]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#BF4A91]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C823FF]/80" />
+                </div>
+                <span className="text-xs font-semibold text-ink-heading">
+                  Workflow command center
+                </span>
               </div>
-              <span className="text-xs font-semibold text-ink-heading">
-                Workflow command center
+
+              <span
+                title="Illustrative preview metrics — not a client performance claim"
+                className="inline-flex items-center rounded-full border border-[#FF7023]/35 bg-[#FF7023]/12 px-2.5 py-0.5 text-[0.68rem] font-semibold text-status-warning"
+              >
+                Sample data
               </span>
             </div>
 
-            <span
-              title="Illustrative preview metrics — not a client performance claim"
-              className="inline-flex items-center rounded-full border border-[#FF7023]/35 bg-[#FF7023]/12 px-2.5 py-0.5 text-[0.68rem] font-semibold text-status-warning"
-            >
-              Sample data
-            </span>
-          </div>
-
-          {/* Dashboard Body: Left Sidebar + Right Metrics/Chart/Runs */}
-          <div className="grid grid-cols-1 md:grid-cols-12">
-            {/* Sidebar Navigation (Touch-Friendly Horizontal Scroll on Mobile) */}
-            <div
-              role="group"
-              aria-label="Command center views"
-              className="flex gap-1.5 overflow-x-auto border-b border-line bg-surface/70 p-2.5 sm:p-3 md:col-span-3 md:flex-col md:border-b-0 md:border-r md:p-4"
-            >
-              {COMMAND_VIEWS.map((tab) => {
-                const active = tab.id === activeTab;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[40px] shrink-0 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition-all sm:text-[0.82rem] ${
-                      active
-                        ? "bg-accent-subtle font-semibold text-primary shadow-xs"
-                        : "text-ink-muted hover:bg-surface-muted hover:text-ink-heading"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Main Metrics, SVG Chart & Recent Runs */}
-            <div className="space-y-4 p-4 sm:p-6 md:col-span-9">
-              {/* 3 Metric Cards */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5">
-                {currentView.metrics.map((metric) => (
-                  <div
-                    key={metric.label}
-                    className="rounded-[16px] border border-line bg-surface-card p-4 shadow-card"
-                  >
-                    <p className="text-xs text-ink-muted">{metric.label}</p>
-                    <p className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink-heading sm:text-[1.7rem]">
-                      {metric.value}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-status-success">
-                      {metric.delta}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bottom Split: Enquiries Answered SVG Area Chart + Recent Runs */}
-              <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-                {/* SVG Area Chart */}
-                <div className="rounded-[16px] border border-line bg-surface-card p-4 sm:p-5 lg:col-span-8">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-ink-heading">
-                      {currentView.chartTitle}
-                    </p>
-                    <span className="text-[0.68rem] text-ink-muted">
-                      Last 30 days (sample)
-                    </span>
-                  </div>
-
-                  <div className="mt-3">
-                    <svg
-                      viewBox="0 0 560 164"
-                      className="h-32 w-full overflow-visible sm:h-40"
-                      role="img"
-                      aria-label={`${currentView.chartTitle} sample trend chart`}
+            <div className="grid grid-cols-1 md:grid-cols-12">
+              <div
+                role="group"
+                aria-label="Command center views"
+                className="flex gap-1.5 overflow-x-auto border-b border-line bg-surface/70 p-2.5 sm:p-3 md:col-span-3 md:flex-col md:border-b-0 md:border-r md:p-4"
+              >
+                {COMMAND_VIEWS.map((tab) => {
+                  const active = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`min-h-[40px] shrink-0 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition-all sm:text-[0.82rem] ${
+                        active
+                          ? "bg-accent-subtle font-semibold text-primary shadow-xs"
+                          : "text-ink-muted hover:bg-surface-muted hover:text-ink-heading"
+                      }`}
                     >
-                      <defs>
-                        <linearGradient
-                          id="ofHeroAreaGrad"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="0%"
-                            stopColor="#C823FF"
-                            stopOpacity="0.34"
-                          />
-                          <stop
-                            offset="55%"
-                            stopColor="#FF7023"
-                            stopOpacity="0.12"
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor="#FF7023"
-                            stopOpacity="0"
-                          />
-                        </linearGradient>
-                        <linearGradient
-                          id="ofHeroStrokeGrad"
-                          x1="0"
-                          y1="0"
-                          x2="1"
-                          y2="0"
-                        >
-                          <stop offset="0%" stopColor="#FF7023" />
-                          <stop offset="52%" stopColor="#BF4A91" />
-                          <stop offset="100%" stopColor="#C823FF" />
-                        </linearGradient>
-                      </defs>
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-                      {/* Subtle horizontal reference lines */}
-                      <line
-                        x1="18"
-                        y1="48"
-                        x2="546"
-                        y2="48"
-                        stroke="var(--of-color-border)"
-                        strokeDasharray="3 5"
-                      />
-                      <line
-                        x1="18"
-                        y1="98"
-                        x2="546"
-                        y2="98"
-                        stroke="var(--of-color-border)"
-                        strokeDasharray="3 5"
-                      />
-                      <line
-                        x1="18"
-                        y1="148"
-                        x2="546"
-                        y2="148"
-                        stroke="var(--of-color-border)"
-                      />
-
-                      <path
-                        d={currentView.chartPathArea}
-                        fill="url(#ofHeroAreaGrad)"
-                      />
-                      <path
-                        d={currentView.chartPathLine}
-                        fill="none"
-                        stroke="url(#ofHeroStrokeGrad)"
-                        strokeWidth="2.75"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
+              <div className="space-y-4 p-4 sm:p-6 md:col-span-9">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5">
+                  {currentView.metrics.map((metric) => (
+                    <div
+                      key={metric.label}
+                      className="rounded-[16px] border border-line bg-surface-card p-4 shadow-card"
+                    >
+                      <p className="text-xs text-ink-muted">{metric.label}</p>
+                      <p className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink-heading sm:text-[1.7rem]">
+                        {metric.value}
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-status-success">
+                        {metric.delta}
+                      </p>
+                    </div>
+                  ))}
                 </div>
 
-                {/* Recent Runs Status List */}
-                <div className="rounded-[16px] border border-line bg-surface-card p-4 sm:p-5 lg:col-span-4">
-                  <p className="text-xs font-semibold text-ink-heading">
-                    {currentView.runsTitle}
-                  </p>
-                  <ul className="mt-3.5 space-y-3">
-                    {currentView.runs.map((run) => {
-                      const needsApproval = run.status === "Needs approval";
-                      return (
-                        <li
-                          key={run.name}
-                          className="flex items-center justify-between gap-2 text-xs"
-                        >
-                          <span className="truncate text-ink-body">
-                            {run.name}
-                          </span>
-                          <span
-                            className={`shrink-0 font-semibold ${
-                              needsApproval
-                                ? "text-status-warning"
-                                : "text-status-success"
-                            }`}
+                <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+                  <div className="rounded-[16px] border border-line bg-surface-card p-4 sm:p-5 lg:col-span-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-ink-heading">
+                        {currentView.chartTitle}
+                      </p>
+                      <span className="text-[0.68rem] text-ink-muted">
+                        Last 30 days (sample)
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <svg
+                        viewBox="0 0 560 164"
+                        className="h-32 w-full overflow-visible sm:h-40"
+                        role="img"
+                        aria-label={`${currentView.chartTitle} sample trend chart`}
+                      >
+                        <defs>
+                          <linearGradient
+                            id="ofHeroAreaGrad"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
                           >
-                            {run.status}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <stop
+                              offset="0%"
+                              stopColor="#C823FF"
+                              stopOpacity="0.34"
+                            />
+                            <stop
+                              offset="55%"
+                              stopColor="#FF7023"
+                              stopOpacity="0.12"
+                            />
+                            <stop
+                              offset="100%"
+                              stopColor="#FF7023"
+                              stopOpacity="0"
+                            />
+                          </linearGradient>
+                          <linearGradient
+                            id="ofHeroStrokeGrad"
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="0"
+                          >
+                            <stop offset="0%" stopColor="#FF7023" />
+                            <stop offset="52%" stopColor="#BF4A91" />
+                            <stop offset="100%" stopColor="#C823FF" />
+                          </linearGradient>
+                        </defs>
+
+                        <line
+                          x1="18"
+                          y1="48"
+                          x2="546"
+                          y2="48"
+                          stroke="var(--of-color-border)"
+                          strokeDasharray="3 5"
+                        />
+                        <line
+                          x1="18"
+                          y1="98"
+                          x2="546"
+                          y2="98"
+                          stroke="var(--of-color-border)"
+                          strokeDasharray="3 5"
+                        />
+                        <line
+                          x1="18"
+                          y1="148"
+                          x2="546"
+                          y2="148"
+                          stroke="var(--of-color-border)"
+                        />
+
+                        <path
+                          d={currentView.chartPathArea}
+                          fill="url(#ofHeroAreaGrad)"
+                        />
+                        <path
+                          d={currentView.chartPathLine}
+                          fill="none"
+                          stroke="url(#ofHeroStrokeGrad)"
+                          strokeWidth="2.75"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[16px] border border-line bg-surface-card p-4 sm:p-5 lg:col-span-4">
+                    <p className="text-xs font-semibold text-ink-heading">
+                      {currentView.runsTitle}
+                    </p>
+                    <ul className="mt-3.5 space-y-3">
+                      {currentView.runs.map((run) => {
+                        const needsApproval = run.status === "Needs approval";
+                        return (
+                          <li
+                            key={run.name}
+                            className="flex items-center justify-between gap-2 text-xs"
+                          >
+                            <span className="truncate text-ink-body">
+                              {run.name}
+                            </span>
+                            <span
+                              className={`shrink-0 font-semibold ${
+                                needsApproval
+                                  ? "text-status-warning"
+                                  : "text-status-success"
+                              }`}
+                            >
+                              {run.status}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
         )}
       </div>
     </section>

@@ -15,9 +15,10 @@ const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
 ];
 
 const CARD_BACKDROPS = [
-  "/images/omniflow-pipeline-flow.jpg",
-  "/images/omniflow-automation-abstract.jpg",
-  "/images/omniflow-architecture-grid.jpg",
+  "/images/neuros-crimson-ribbon.jpg",
+  "/images/neuros-feature-tubes.jpg",
+  "/images/neuros-neural-core.jpg",
+  "/images/neuros-bento-architect.jpg",
 ] as const;
 
 export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
@@ -75,13 +76,13 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
       {filtered.length === 0 ? (
         <SoaleCard
           motionId="components-sections-WorkFilterGrid.tsx:1"
-          className="soale-filter-enter mt-10 rounded-[25px] p-10 text-center"
+          className="soale-filter-enter mt-10 rounded-[26px] p-10 text-center"
         >
           <p className="text-base font-semibold text-ink-heading">
             No items currently published in this category.
           </p>
           <p className="mt-2 text-xs text-ink-muted">
-            OmniFlow publishes client engagements strictly after formal written
+            Montolab publishes client engagements strictly after formal written
             client authorization is granted.
           </p>
         </SoaleCard>
@@ -111,31 +112,31 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                 <div className="neuros-portfolio-backdrop" aria-hidden="true" />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-8 top-0 z-10 h-1.5 w-14 rounded-b-full bg-[linear-gradient(262deg,#E24C4A_0%,#386BB7_100%)]"
+                  className="pointer-events-none absolute left-8 top-0 z-10 h-1.5 w-16 rounded-b-full bg-[linear-gradient(96deg,#3B5BDB_0%,#9C36B5_50%,#E84C54_100%)]"
                 />
 
                 <div className="relative z-10 flex flex-1 flex-col justify-between gap-6">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.07] px-3.5 py-1 text-xs font-medium text-white">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#ff856d]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-xs font-medium text-white">
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#ff7b74]" />
                         {meta.label}
                       </span>
-                      <span className="font-mono text-xs text-slate-300">
+                      <span className="font-mono text-xs text-white/70">
                         0{idx + 1} · {item.industry}
                       </span>
                     </div>
 
-                    <p className="mt-5 font-mono text-xs text-slate-300">
+                    <p className="mt-5 font-mono text-xs text-[#ff8a84]">
                       / {item.businessType} /
                       {item.projectDuration ? ` · ${item.projectDuration}` : ""}
                     </p>
 
                     <div className="mt-2 flex items-start justify-between gap-4">
-                      <h2 className="font-heading text-2xl font-normal leading-tight tracking-[-0.03em] text-white sm:text-[1.75rem]">
+                      <h2 className="font-heading text-2xl font-medium leading-tight tracking-[-0.03em] text-white sm:text-[1.75rem]">
                         <Link
                           href={`/case-studies/${item.slug}`}
-                          className="hover:underline"
+                          className="transition-colors hover:text-[#ff8a84]"
                         >
                           {item.title}
                         </Link>
@@ -143,13 +144,13 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       <Link
                         href={`/case-studies/${item.slug}`}
                         aria-label={`Open ${item.title}`}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-all group-hover:border-transparent group-hover:bg-[linear-gradient(262deg,#E24C4A_0%,#386BB7_100%)]"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-all group-hover:border-transparent group-hover:bg-[linear-gradient(96deg,#3B5BDB_0%,#9C36B5_50%,#E84C54_100%)]"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </Link>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-slate-200">
+                    <p className="mt-3 text-sm leading-relaxed text-white/80">
                       {item.problemSummary}
                     </p>
                   </div>
@@ -157,16 +158,16 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                   {previewSteps.length > 0 && (
                     <div className="soale-frosted-overlay neuros-portfolio-pipeline">
                       <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
-                        <Layers className="h-3.5 w-3.5 text-[#ff856d]" />
+                        <Layers className="h-3.5 w-3.5 text-[#ff7b74]" />
                         Automated Pipeline
                       </p>
                       <ol className="mt-3 space-y-2">
                         {previewSteps.map((stepText, stepIdx) => (
                           <li
                             key={stepIdx}
-                            className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-xs text-slate-200"
+                            className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-xs text-white/80"
                           >
-                            <span className="font-mono text-[#ff856d]">
+                            <span className="font-mono text-[#ff7b74]">
                               0{stepIdx + 1}
                             </span>
                             <span>{stepText}</span>
@@ -177,14 +178,14 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                   )}
 
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-white/70">
                       {item.technologiesUsed.map((tech) => (
                         <span key={tech}>/{tech}/</span>
                       ))}
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4">
-                      <span className="text-xs text-slate-300">
+                      <span className="text-xs text-white/70">
                         {meta.disclosure}
                       </span>
                       <SoaleArrowButton

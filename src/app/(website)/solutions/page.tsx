@@ -8,7 +8,11 @@ import {
   Layers,
   Users,
 } from "lucide-react";
-import { getCachedSiteSettings } from "@/lib/cache/public-cache";
+import {
+  getCachedPageBySlug,
+  getCachedSiteSettings,
+} from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -107,7 +111,22 @@ const SEGMENTS = [
 ];
 
 export default async function SolutionsPage() {
-  const settings = await getCachedSiteSettings();
+  const [settings, pageDoc] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPageBySlug("solutions"),
+  ]);
+  const copy = resolveInnerPageCopy(pageDoc, "solutions", settings);
+  const resolvedSegments = SEGMENTS.map((seg, idx) => {
+    const override = copy.innerCards[idx];
+    return override
+      ? {
+          ...seg,
+          badge: override.tag || seg.badge,
+          title: override.title || seg.title,
+          summary: override.description || seg.summary,
+        }
+      : seg;
+  });
 
   return (
     <div className="neuros-secondary-inner neuros-solutions-page neuros-light-surface bg-canvas text-ink-body">
@@ -127,7 +146,7 @@ export default async function SolutionsPage() {
             <span className="font-mono text-xs uppercase tracking-wider text-ink-muted">
               Jump to profile:
             </span>
-            {SEGMENTS.map((seg) => (
+            {resolvedSegments.map((seg) => (
               <a
                 key={seg.id}
                 href={`#${seg.id}`}
@@ -150,7 +169,7 @@ export default async function SolutionsPage() {
       {/* Sector Playbooks */}
       <section className="border-b border-line py-16 sm:py-24">
         <Container className="space-y-10">
-          {SEGMENTS.map((seg) => {
+          {resolvedSegments.map((seg) => {
             const Icon = seg.icon;
             return (
               <SoaleCard motionId={"app-(website)-solutions-page.tsx:1" + ":" + String(seg.id)}

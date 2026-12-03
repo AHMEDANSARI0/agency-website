@@ -9,9 +9,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedPublishedServices,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -26,10 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [settings, services] = await Promise.all([
+  const [settings, services, pageDoc] = await Promise.all([
     getCachedSiteSettings(),
     getCachedPublishedServices(),
+    getCachedPageBySlug("contact"),
   ]);
+  const copy = resolveInnerPageCopy(pageDoc, "contact", settings);
 
   const serviceOptions = services.map((s) => ({
     slug: s.slug,
@@ -49,26 +53,28 @@ export default async function ContactPage() {
 
       <section className="neuros-contact-content py-16 sm:py-24">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Neuros Contacts editorial heading + 2x2 info grid (recorded 68-70s) */}
           <aside className="space-y-8 lg:col-span-5">
             <div>
               <p className="font-mono text-xs font-medium tracking-[0.08em] text-ink-muted">
-                / get in touch /
+                {copy.sectionEyebrow}
               </p>
               <h2
                 data-reveal="heading"
                 className="mt-3 font-heading text-3xl font-normal leading-[1.12] tracking-[-0.035em] text-ink-heading sm:text-4xl"
               >
-                We are ready to review your workflow and{" "}
-                <span className="neuros-gradient-phrase">
-                  answer your questions
-                </span>
+                {copy.sectionHeading}{" "}
+                {copy.accentPhrase && (
+                  <span className="neuros-gradient-phrase">
+                    {copy.accentPhrase}
+                  </span>
+                )}{" "}
+                {copy.sectionHeadingSuffix}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-ink-body sm:text-base">
-                {settings.founderName} reviews every submission directly and
-                replies with either a confirmed discovery slot or a written
-                architectural recommendation — zero sales pressure.
-              </p>
+              {copy.bodyParagraph1 && (
+                <p className="mt-4 text-sm leading-relaxed text-ink-body sm:text-base">
+                  {copy.bodyParagraph1}
+                </p>
+              )}
             </div>
 
             <div className="neuros-contact-info-grid">

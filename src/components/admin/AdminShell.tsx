@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Database,
   ExternalLink,
+  FileEdit,
   Globe,
   Image as ImageIcon,
   Inbox,
@@ -21,10 +22,13 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Settings,
   ShieldCheck,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -101,8 +105,27 @@ const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "content",
-    title: "Media & SEO",
+    title: "Content & SEO",
     items: [
+      {
+        href: "/admin/pages",
+        label: "Pages & Live Studio",
+        shortDesc: "Shopify-grade drag-and-drop sections, 3D Globe & live preview",
+        icon: Layers,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/cms",
+        label: "Content Studio",
+        shortDesc: "Services, Case Studies, Insights Blog, FAQs & Team",
+        icon: FileEdit,
+        anyOfPermissions: [
+          "content:create_draft",
+          "content:edit_own",
+          "content:edit_any",
+          "content:publish",
+        ],
+      },
       {
         href: "/admin/media",
         label: "Media Library",
@@ -121,22 +144,28 @@ const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "appearance",
-    title: "Storefront",
+    title: "Appearance & Settings",
     items: [
       {
-        href: "/admin/storefront",
-        label: "Storefront Studio",
-        shortDesc: "Visual pages, theme library, brand, navbar, footer and drafts",
-        icon: Layers,
-        anyOfPermissions: [
-          "content:edit_any",
-          "content:create_draft",
-          "content:edit_own",
-          "content:publish",
-          "theme:manage",
-          "brand:manage",
-          "settings:manage",
-        ],
+        href: "/admin/theme",
+        label: "Design System",
+        shortDesc: "Locked Montolab Neuros palette, wave typography & motion",
+        icon: Palette,
+        requiredPermission: "theme:manage",
+      },
+      {
+        href: "/admin/brand",
+        label: "Brand Identity",
+        shortDesc: "Wordmarks, SVG emblems, favicons, and social cards",
+        icon: Sparkles,
+        requiredPermission: "brand:manage",
+      },
+      {
+        href: "/admin/settings",
+        label: "Menus, Footer & 404",
+        shortDesc: "Navbar links, dropdowns, Footer subscribe, 404 & pricing",
+        icon: Settings,
+        requiredPermission: "settings:manage",
       },
     ],
   },
@@ -189,7 +218,6 @@ export function AdminShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [signingOut, setSigningOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [alertSummary, setAlertSummary] = useState<LiveSiteAlertSummary | null>(
     initialAlertSummary ?? null
@@ -324,14 +352,10 @@ export function AdminShell({
 
   async function handleLogout() {
     setSigningOut(true);
-    setLogoutError("");
     try {
-      const response = await fetch("/api/admin/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Logout failed");
+      await fetch("/api/admin/auth/logout", { method: "POST" });
       router.push("/admin/login");
       router.refresh();
-    } catch {
-      setLogoutError("Unable to sign out securely. Please retry.");
     } finally {
       setSigningOut(false);
     }
@@ -603,9 +627,6 @@ export function AdminShell({
           </div>
         )}
 
-        {logoutError && (
-          <p role="alert" className="px-2 text-xs text-status-error">{logoutError}</p>
-        )}
         <div
           className={`flex items-center rounded-xl border border-line bg-surface-card ${
             isCompactRail
@@ -652,7 +673,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="admin-console flex min-h-screen bg-canvas text-ink-body">
+    <div className="flex min-h-screen bg-canvas text-ink-body">
       {/* Desktop Collapsible Sidebar (`260px` <-> `72px`) */}
       <aside
         className={`hidden shrink-0 border-r border-line bg-surface transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:block lg:h-screen ${

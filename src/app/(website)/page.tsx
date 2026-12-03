@@ -220,6 +220,15 @@ const CANONICAL_HOME_TYPES: PageSectionType[] = [
   "cta_banner",
 ];
 
+const LEGACY_SIX_SECTION_TYPES = [
+  "hero",
+  "flagship_systems",
+  "interactive_demos_preview",
+  "case_studies_highlight",
+  "how_it_works",
+  "cta_banner",
+];
+
 function normalizeHomeSections(
   rawSections?: PageSectionBlock[]
 ): PageSectionBlock[] {
@@ -234,9 +243,30 @@ function normalizeHomeSections(
     }));
   }
 
-  return [...rawSections]
-    .filter((s) => s.isVisible)
-    .sort((a, b) => a.order - b.order);
+  const sortedRaw = [...rawSections].sort((a, b) => a.order - b.order);
+  const isLegacySixSeed =
+    sortedRaw.length === 6 &&
+    sortedRaw.every((sec, idx) => sec.type === LEGACY_SIX_SECTION_TYPES[idx]);
+
+  if (isLegacySixSeed) {
+    const byType = new Map(sortedRaw.map((sec) => [sec.type, sec]));
+    return CANONICAL_HOME_TYPES.map((type, idx) => {
+      const existing = byType.get(type);
+      if (existing) {
+        return { ...existing, order: idx + 1 };
+      }
+      return {
+        id: `default_${type}`,
+        type,
+        title: type,
+        isVisible: true,
+        order: idx + 1,
+        config: {},
+      };
+    }).filter((s) => s.isVisible);
+  }
+
+  return sortedRaw.filter((s) => s.isVisible);
 }
 
 export default async function HomePage() {
@@ -334,26 +364,36 @@ export default async function HomePage() {
                     ? NEUROS_HOME_SECTION_DEFAULTS.hero.videoPillLabel
                     : settings.secondaryCtaLabel;
 
+              const trustSec = orderedSections.find(
+                (s) => s.type === "trust_strip"
+              );
+              const heroPartners = trustSec
+                ? resolvePartnerItems(trustSec.config ?? {})
+                : undefined;
+
               return (
-                <PinnedHero
-                  companyName={settings.companyName}
-                  tagline={settings.tagline}
-                  primaryCtaLabel={secCtaLabel}
-                  primaryCtaHref={secCtaHref}
-                  secondaryCtaLabel={rawSecLabel}
-                  secondaryCtaHref={settings.secondaryCtaHref}
-                  headlineOverride={heroTitle}
-                  subtitleOverride={heroSub}
-                  heroCanvas={
-                    section.config?.heroCanvas as
-                      | Record<string, unknown>
-                      | undefined
-                  }
-                />
+                <div className="mx-auto max-w-[1840px] px-3 pb-2 pt-2 sm:px-6 sm:pt-3">
+                  <PinnedHero
+                    companyName={settings.companyName}
+                    tagline={settings.tagline}
+                    primaryCtaLabel={secCtaLabel}
+                    primaryCtaHref={secCtaHref}
+                    secondaryCtaLabel={rawSecLabel}
+                    secondaryCtaHref={settings.secondaryCtaHref}
+                    headlineOverride={heroTitle}
+                    subtitleOverride={heroSub}
+                    partnerItems={heroPartners}
+                    heroCanvas={
+                      section.config?.heroCanvas as
+                        | Record<string, unknown>
+                        | undefined
+                    }
+                  />
+                </div>
               );
             }
 
-            /* 2. 6 MONOCHROME PARTNER MARKS + MARQUEE RIBBON + 3-COL BENTO */
+            /* 2. FULL-BLEED MARQUEE RIBBON + 3-COL BENTO */
             case "trust_strip": {
               const cfg = section.config ?? {};
               const marqueeTitle = resolveHomeTitle(
@@ -364,11 +404,12 @@ export default async function HomePage() {
               return (
                 <section
                   key={section.id}
-                  className="neuros-light-surface py-6 sm:py-10"
+                  className="neuros-light-surface pb-8 pt-2 sm:pb-12 sm:pt-4"
                 >
-                  <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
+                  <div className="mx-auto max-w-[1380px] px-4 sm:px-6">
                     <NeurosPartnerAndShowcase
                       partners={resolvePartnerItems(cfg)}
+                      showPartnerRow={!visibleTypes.has("hero")}
                       marqueeText={marqueeTitle}
                       marqueeImageUrl={
                         typeof cfg.marqueeImageUrl === "string"
@@ -446,15 +487,19 @@ export default async function HomePage() {
               const rawProbTitle = section.title?.trim() || "";
               const aboutTitle =
                 !rawProbTitle ||
+                rawProbTitle === "problems_outcomes" ||
                 rawProbTitle ===
-                  "Replace repetitive work with measurable outcomes"
+                  "Replace repetitive work with measurable outcomes" ||
+                rawProbTitle.startsWith("Why Teams Switch") ||
+                rawProbTitle.includes("Common Bottlenecks")
                   ? NEUROS_HOME_SECTION_DEFAULTS.about.title
                   : section.title;
               const legacyProbSub =
                 "See how everyday lead response, follow-up, and client intake bottlenecks become clear, reliable systems.";
               const p1 =
                 !section.subtitle?.trim() ||
-                section.subtitle.trim() === legacyProbSub
+                section.subtitle.trim() === legacyProbSub ||
+                section.subtitle.includes("manual work")
                   ? NEUROS_HOME_SECTION_DEFAULTS.about.paragraph1
                   : section.subtitle;
               const p2 =
@@ -490,6 +535,12 @@ export default async function HomePage() {
                           : NEUROS_HOME_SECTION_DEFAULTS.about.ctaHref ||
                             settings.primaryCtaHref
                       }
+                      integrationsHeading={
+                        typeof cfg.integrationsHeading === "string"
+                          ? cfg.integrationsHeading
+                          : undefined
+                      }
+                      companyName={settings.companyName}
                       capabilities={resolveCapabilityColumns(
                         cfg,
                         pillars,
@@ -541,6 +592,7 @@ export default async function HomePage() {
                 >
                   <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
                     <SoaleWorkShowcase
+                      variant="neuros-home"
                       caseStudies={caseStudies}
                       title={workTitle}
                       description={workSub}
@@ -560,12 +612,12 @@ export default async function HomePage() {
                       counterValueOverride={
                         typeof cfg.counterValue === "number"
                           ? cfg.counterValue
-                          : undefined
+                          : NEUROS_HOME_SECTION_DEFAULTS.projects.counterValue
                       }
                       counterLabelOverride={
                         typeof cfg.counterLabel === "string"
                           ? cfg.counterLabel
-                          : undefined
+                          : NEUROS_HOME_SECTION_DEFAULTS.projects.counterLabel
                       }
                       hoverImageUrl={
                         typeof cfg.hoverImageUrl === "string"
@@ -601,6 +653,7 @@ export default async function HomePage() {
                 >
                   <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
                     <SoaleServicesShowcase
+                      variant="neuros-home"
                       services={services}
                       title={srvTitle}
                       description={srvSub}
@@ -753,7 +806,7 @@ export default async function HomePage() {
                     align="split"
                     eyebrow="Connected Orchestration"
                     title={section.title?.trim() && section.title !== section.type ? section.title : "One reliable operational core across your CRM, inbox, and databases."}
-                    description={section.subtitle?.trim() || "Click any operational domain below to inspect how OmniFlow synchronizes events with signed webhooks, duplicate locks, and audit logs."}
+                    description={section.subtitle?.trim() || "Click any operational domain below to inspect how Montolab synchronizes events with signed webhooks, duplicate locks, and audit logs."}
                     action={
                       <SoaleArrowButton href="/solutions" variant="surface">
                         Industry Playbooks
@@ -773,9 +826,13 @@ export default async function HomePage() {
               cfg.displayMode !== "process";
             if (useTeamShowcase) {
               if (!team.length) return null;
+              const rawTeamTitle = section.title?.trim() || "";
               const teamHeading =
-                !section.title?.trim() ||
-                section.title === "4-Phase Delivery Process"
+                !rawTeamTitle ||
+                rawTeamTitle === "how_it_works" ||
+                rawTeamTitle === "4-Phase Delivery Process" ||
+                rawTeamTitle === "Four-Phase Delivery Process" ||
+                rawTeamTitle === "How We Scope, Build, and Hand Over"
                   ? NEUROS_HOME_SECTION_DEFAULTS.team.title
                   : section.title;
               return (
@@ -786,11 +843,38 @@ export default async function HomePage() {
                 >
                   <Container>
                     <HomeTeamPreview
+                      variant="neuros-home"
                       members={team}
                       title={teamHeading}
+                      eyebrow={
+                        typeof cfg.badgeLabel === "string"
+                          ? cfg.badgeLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.team.badgeLabel
+                      }
+                      ctaLabel={
+                        typeof cfg.ctaLabel === "string"
+                          ? cfg.ctaLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.team.ctaLabel
+                      }
+                      ctaHref={
+                        typeof cfg.ctaHref === "string"
+                          ? cfg.ctaHref
+                          : NEUROS_HOME_SECTION_DEFAULTS.team.ctaHref
+                      }
+                      counterValueOverride={
+                        typeof cfg.counterValue === "number"
+                          ? cfg.counterValue
+                          : NEUROS_HOME_SECTION_DEFAULTS.team.counterValue
+                      }
+                      counterLabelOverride={
+                        typeof cfg.counterLabel === "string"
+                          ? cfg.counterLabel
+                          : NEUROS_HOME_SECTION_DEFAULTS.team.counterLabel
+                      }
                       description={
                         !section.subtitle?.trim() ||
-                        section.subtitle.includes("Written scope before kickoff")
+                        section.subtitle.includes("Written scope before kickoff") ||
+                        section.subtitle.includes("Every system is scoped")
                           ? undefined
                           : section.subtitle
                       }
@@ -923,7 +1007,7 @@ export default async function HomePage() {
                     align="center"
                     eyebrow="Safety, Governance & Ownership"
                     title={section.title?.trim() && section.title !== section.type ? section.title : "Reliability engineered in — never bolted on after launch."}
-                    description={section.subtitle?.trim() || "Fragile no-code chains and unconstrained prompts create risk. Every OmniFlow system enforces deterministic schemas, human approval gates, and complete client ownership."}
+                    description={section.subtitle?.trim() || "Fragile no-code chains and unconstrained prompts create risk. Every Montolab system enforces deterministic schemas, human approval gates, and complete client ownership."}
                   />
 
                   <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-3">
@@ -1143,17 +1227,23 @@ export default async function HomePage() {
               !allDefinedTypes.has("insights_preview") &&
               cfg.displayMode !== "faq";
             if (useBlogShowcase) {
+              const rawBlogTitle = section.title?.trim() || "";
               const blogHeading =
-                !section.title?.trim() || section.title === "Common Questions"
+                !rawBlogTitle ||
+                rawBlogTitle === "faq_section" ||
+                rawBlogTitle === "Common Questions" ||
+                rawBlogTitle === "Frequently Asked Questions" ||
+                rawBlogTitle ===
+                  "Insights on practical AI systems & intelligent operations"
                   ? NEUROS_HOME_SECTION_DEFAULTS.blog.title
                   : section.title;
               return (
                 <section
                   key={section.id}
                   id="insights"
-                  className="neuros-light-surface py-14 sm:py-22"
+                  className="neuros-light-surface py-6 sm:py-10"
                 >
-                  <Container>
+                  <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
                     <NeurosHomeBlogSection
                       posts={blogPosts}
                       badgeLabel={
@@ -1174,7 +1264,7 @@ export default async function HomePage() {
                           : NEUROS_HOME_SECTION_DEFAULTS.blog.ctaHref
                       }
                     />
-                  </Container>
+                  </div>
                 </section>
               );
             }

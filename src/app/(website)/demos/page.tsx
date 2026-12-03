@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { ShieldCheck, Sparkles, Zap } from "lucide-react";
-import { getCachedSiteSettings } from "@/lib/cache/public-cache";
+import {
+  getCachedPageBySlug,
+  getCachedSiteSettings,
+} from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
@@ -20,7 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DemosPage() {
-  const settings = await getCachedSiteSettings();
+  const [settings, pageDoc] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPageBySlug("demos"),
+  ]);
+  const copy = resolveInnerPageCopy(pageDoc, "demos", settings);
+  const demoIcons = [Sparkles, ShieldCheck, Zap] as const;
   const demosSchema = buildInteractiveDemosJsonLd(settings);
   const breadcrumbSchema = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -35,7 +44,7 @@ export default async function DemosPage() {
         pageSlug="demos"
         breadcrumbs={[{ label: "Interactive Demos" }]}
         badge="5 Live Interactive Sandboxes"
-        title="See How OmniFlow Workflows Run Before You Book a Call"
+        title="See How Montolab Workflows Run Before You Book a Call"
         description="Try sample enquiries inside our live lead scorer, approved-FAQ support responder, workflow simulator, time-saved calculator, and readiness check."
         actions={
           <>
@@ -49,33 +58,14 @@ export default async function DemosPage() {
         }
       />
 
-      {/* Trust Strip */}
+      {copy.showBodySection && (
       <div className="border-b border-line bg-canvas-tertiary/45 py-6">
         <Container className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            {
-              icon: Sparkles,
-              title: "Interactive Client-Side Sandboxes",
-              detail:
-                "Adjust inputs in real time to inspect scoring rules, citations, and fallback behavior.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Transparent Guardrails",
-              detail:
-                "See exactly when routine tasks execute automatically vs. when human sign-off triggers.",
-            },
-            {
-              icon: Zap,
-              title: "Exportable Scoping Briefs",
-              detail:
-                "Carry your simulator configuration straight into a tailored discovery review.",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
+          {copy.innerCards.map((item, idx) => {
+            const Icon = demoIcons[idx % demoIcons.length] ?? Sparkles;
             return (
-              <SoaleCard motionId={"app-(website)-demos-page.tsx:1" + ":" + String(item.title)}
-                key={item.title}
+              <SoaleCard motionId={"app-(website)-demos-page.tsx:1:" + String(item.title)}
+                key={item.id || item.title}
                 className="flex items-start gap-3.5 p-4 sm:p-5"
               >
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-accent-subtle text-primary">
@@ -86,7 +76,7 @@ export default async function DemosPage() {
                     {item.title}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-body">
-                    {item.detail}
+                    {item.description}
                   </p>
                 </div>
               </SoaleCard>
@@ -94,6 +84,7 @@ export default async function DemosPage() {
           })}
         </Container>
       </div>
+      )}
 
       <section className="py-14 sm:py-20">
         <Container>

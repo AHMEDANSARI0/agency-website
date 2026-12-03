@@ -105,7 +105,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
             }}
             aria-label="Search insights articles"
             placeholder="Search guides & topics…"
-            className="w-full rounded-full border border-[var(--of-border-input)] bg-surface-input py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-ink-heading focus:outline-none"
+            className="w-full rounded-full border border-[var(--of-border-input)] bg-white py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-[#e84c54] focus:outline-none"
           />
         </div>
       </div>
@@ -113,7 +113,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
       {paginated.length === 0 ? (
         <SoaleCard
           motionId="components-sections-BlogFilterList.tsx:1"
-          className="soale-filter-enter mt-10 rounded-[25px] p-10 text-center"
+          className="soale-filter-enter mt-10 rounded-[26px] p-10 text-center"
         >
           <p className="text-sm font-semibold text-ink-heading">
             No articles matched your filter.
@@ -152,19 +152,19 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                 as="article"
                 interactive
                 staggerIndex={idx}
-                className="neuros-blog-index-card soale-filter-enter group flex flex-col justify-between rounded-[25px] p-6 sm:p-7"
+                className="neuros-blog-index-card soale-filter-enter group flex flex-col justify-between rounded-[26px] p-6 sm:p-7"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
                     <div>
-                      <span className="block font-heading text-3xl font-normal leading-none tracking-[-0.04em] text-ink-heading">
+                      <span className="block font-heading text-3xl font-medium leading-none tracking-[-0.04em] text-ink-heading">
                         {dayLabel}
                       </span>
                       <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
                         {monthYearLabel}
                       </span>
                     </div>
-                    <span className="rounded-full border border-line bg-surface-muted px-3 py-1 font-mono text-[11px] font-medium text-ink-heading">
+                    <span className="rounded-full border border-line bg-[#f0f1f4] px-3 py-1 font-mono text-[11px] font-medium text-ink-heading">
                       / {post.category} /
                     </span>
                   </div>
@@ -180,7 +180,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                     </span>
                   </div>
 
-                  <h2 className="neuros-blog-index-title mt-4 font-heading text-xl font-normal leading-snug tracking-[-0.025em] text-ink-heading">
+                  <h2 className="neuros-blog-index-title mt-4 font-heading text-xl font-medium leading-snug tracking-[-0.025em] text-ink-heading transition-colors">
                     <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h2>
 
@@ -192,9 +192,9 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                 <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-ink-heading"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-ink-heading transition-colors group-hover:text-[#e84c54]"
                   >
-                    <span>Read article</span>
+                    <span>/ Read article /</span>
                   </Link>
                   <Link
                     href={`/blog/${post.slug}`}

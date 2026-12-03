@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
-import { getCachedSiteSettings } from "@/lib/cache/public-cache";
+import {
+  getCachedPageBySlug,
+  getCachedSiteSettings,
+} from "@/lib/cache/public-cache";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -71,7 +75,21 @@ const PROCESS_STAGES = [
 ];
 
 export default async function HowItWorksPage() {
-  const settings = await getCachedSiteSettings();
+  const [settings, pageDoc] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPageBySlug("how-it-works"),
+  ]);
+  const copy = resolveInnerPageCopy(pageDoc, "how-it-works", settings);
+  const stages = copy.innerCards.map((card, idx) => ({
+    step: card.tag || PROCESS_STAGES[idx]?.step || `Phase 0${idx + 1}`,
+    title: card.title,
+    summary: card.description,
+    outputs: PROCESS_STAGES[idx]?.outputs ?? [
+      "Documented operational scope & validation rules",
+      "Verified staging implementation & fallback checks",
+      "100% client ownership & plain-English runbook",
+    ],
+  }));
 
   return (
     <div className="neuros-secondary-inner neuros-how-it-works-page neuros-light-surface bg-canvas text-ink-body">
@@ -81,7 +99,7 @@ export default async function HowItWorksPage() {
         breadcrumbs={[{ label: "How It Works" }]}
         badge="4-Phase Delivery"
         title="Four Clear Steps From Workflow Review to Handover"
-        description="Reliable automation comes from clear rules, human approval gates, and a clean handover. Here is exactly how an engagement with OmniFlow runs from day one."
+        description="Reliable automation comes from clear rules, human approval gates, and a clean handover. Here is exactly how an engagement with Montolab runs from day one."
         actions={
           <>
             <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
@@ -105,7 +123,7 @@ export default async function HowItWorksPage() {
       <section className="border-b border-line bg-canvas-tertiary/35 py-20 sm:py-28">
         <Container className="space-y-16">
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
-            {PROCESS_STAGES.map((stage) => (
+            {stages.map((stage) => (
               <SoaleCard motionId={"app-(website)-how-it-works-page.tsx:1" + ":" + String(stage.step)}
                 key={stage.step}
                 className="flex flex-col justify-between p-6 sm:p-8"

@@ -4,20 +4,24 @@ import React, { useState } from "react";
 import { CheckCircle2, Image as ImageIcon, Save } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 
 interface BrandManagerClientProps {
   initialBrand: BrandAssetConfig;
 }
 
 export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
-  const [brand, setBrand] = useState<BrandAssetConfig>(initialBrand);
+  const [brand, setBrand] = useState<BrandAssetConfig>(() =>
+    normalizeMontolabDeep(initialBrand)
+  );
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
 
-  async function save(publish: boolean) {
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setSaving(true);
     setFeedback(null);
     try {
@@ -34,7 +38,6 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
           faviconUrl: brand.faviconUrl || null,
           ogImageUrl: brand.ogImageUrl || null,
           showTextFallback: brand.showTextFallback,
-          publish,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -52,9 +55,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
       setBrand(data.brandAssets);
       setFeedback({
         type: "success",
-        text: publish
-          ? "Brand identity and logo assets published."
-          : "Brand identity draft saved.",
+        text: "Brand identity & replaceable logo slots saved.",
       });
     } catch {
       setFeedback({
@@ -67,13 +68,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
   }
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save(false);
-      }}
-      className="grid gap-6 lg:grid-cols-12"
-    >
+    <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-6 rounded-card border border-line bg-surface-card p-6 shadow-card lg:col-span-7">
         {feedback && (
           <div
@@ -150,7 +145,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
             </h2>
           </div>
           <p className="text-xs text-ink-muted">
-            Leave blank to use the clean OmniFlow typographic wordmark fallback. When ready, supply uploaded `/uploads/...` or `https://...` SVG/PNG/WebP URLs.
+            Leave blank to use the clean Montolab typographic wordmark fallback. When ready, supply uploaded `/uploads/...` or `https://...` SVG/PNG/WebP URLs.
           </p>
 
           {[
@@ -209,25 +204,14 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
           </label>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink-heading disabled:opacity-60"
-          >
-            <Save className="h-4 w-4" />
-            <span>{saving ? "Saving..." : "Save Draft"}</span>
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void save(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            <span>{saving ? "Publishing..." : "Publish Brand"}</span>
-          </button>
-        </div>
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+        >
+          <Save className="h-4 w-4" />
+          <span>{saving ? "Saving..." : "Save Brand Assets"}</span>
+        </button>
       </div>
 
       {/* Live Brand Slot Preview */}

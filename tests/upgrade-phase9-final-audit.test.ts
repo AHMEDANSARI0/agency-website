@@ -47,7 +47,7 @@ describe("Upgrade Phase 9 — Final v1.0.0 Production Audit, Honesty Policy & Pr
         db.getThemeConfig(),
       ]);
 
-    expect(settings.companyName).toBe("OmniFlow");
+    expect(settings.companyName).toBe("Montolab");
     expect(settings.founderName).toBe("Ahmed Ansari");
     expect(settings.targetMarkets).toEqual([
       "United States",

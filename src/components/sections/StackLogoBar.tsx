@@ -146,7 +146,7 @@ export function StackLogoBar() {
           </ul>
         </div>
 
-        {/* Reference-inspired dark rounded statement ticker band (honest OmniFlow capabilities only) */}
+        {/* Reference-inspired dark rounded statement ticker band (honest Montolab capabilities only) */}
         <div className="neuros-ticker-band neuros-dark-surface mt-10 sm:mt-12">
           <p className="sr-only">
             {STATEMENT_TICKER_ITEMS.join(" · ")}

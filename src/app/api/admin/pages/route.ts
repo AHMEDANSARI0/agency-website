@@ -168,6 +168,18 @@ export async function PUT(request: Request) {
         }).filter((c) => c.title.length > 0)
       : undefined;
 
+    const innerCards = Array.isArray(rawCfg.innerCards)
+      ? rawCfg.innerCards.slice(0, 12).map((item, iIdx) => {
+          const obj = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+          return {
+            id: sanitizePlainText(String(obj.id || `ic_${iIdx + 1}`), 48),
+            tag: sanitizePlainText(String(obj.tag || ""), 40),
+            title: sanitizePlainText(String(obj.title || ""), 120),
+            description: sanitizePlainText(String(obj.description || ""), 420),
+          };
+        }).filter((c) => c.title.length > 0)
+      : undefined;
+
     return {
       id: sanitizePlainText(sec.id, 80) || `sec_${randomBytes(4).toString("hex")}`,
       type: sec.type,
@@ -242,8 +254,57 @@ export async function PUT(request: Request) {
         ...(typeof rawCfg.showBentoGrid === "boolean"
           ? { showBentoGrid: rawCfg.showBentoGrid }
           : {}),
+        ...(typeof rawCfg.secondaryCtaLabel === "string"
+          ? { secondaryCtaLabel: sanitizePlainText(rawCfg.secondaryCtaLabel, 80) }
+          : {}),
+        ...(typeof rawCfg.secondaryCtaHref === "string"
+          ? { secondaryCtaHref: sanitizePlainText(rawCfg.secondaryCtaHref, 200) }
+          : {}),
+        ...(typeof rawCfg.sectionEyebrow === "string"
+          ? { sectionEyebrow: sanitizePlainText(rawCfg.sectionEyebrow, 120) }
+          : {}),
+        ...(typeof rawCfg.sectionHeading === "string"
+          ? { sectionHeading: sanitizePlainText(rawCfg.sectionHeading, 260) }
+          : {}),
+        ...(typeof rawCfg.accentPhrase === "string"
+          ? { accentPhrase: sanitizePlainText(rawCfg.accentPhrase, 120) }
+          : {}),
+        ...(typeof rawCfg.sectionHeadingSuffix === "string"
+          ? { sectionHeadingSuffix: sanitizePlainText(rawCfg.sectionHeadingSuffix, 180) }
+          : {}),
+        ...(typeof rawCfg.cardEyebrow === "string"
+          ? { cardEyebrow: sanitizePlainText(rawCfg.cardEyebrow, 100) }
+          : {}),
+        ...(typeof rawCfg.cardTitle === "string"
+          ? { cardTitle: sanitizePlainText(rawCfg.cardTitle, 140) }
+          : {}),
+        ...(typeof rawCfg.bodyParagraph1 === "string"
+          ? { bodyParagraph1: sanitizePlainText(rawCfg.bodyParagraph1, 900) }
+          : {}),
+        ...(typeof rawCfg.bodyParagraph2 === "string"
+          ? { bodyParagraph2: sanitizePlainText(rawCfg.bodyParagraph2, 900) }
+          : {}),
+        ...(typeof rawCfg.bodyParagraph3 === "string"
+          ? { bodyParagraph3: sanitizePlainText(rawCfg.bodyParagraph3, 900) }
+          : {}),
+        ...(typeof rawCfg.secondaryEyebrow === "string"
+          ? { secondaryEyebrow: sanitizePlainText(rawCfg.secondaryEyebrow, 120) }
+          : {}),
+        ...(typeof rawCfg.secondaryHeading === "string"
+          ? { secondaryHeading: sanitizePlainText(rawCfg.secondaryHeading, 200) }
+          : {}),
+        ...(typeof rawCfg.secondaryDescription === "string"
+          ? { secondaryDescription: sanitizePlainText(rawCfg.secondaryDescription, 500) }
+          : {}),
+        ...(typeof rawCfg.showBodySection === "boolean"
+          ? { showBodySection: rawCfg.showBodySection }
+          : {}),
+        ...(typeof rawCfg.showSecondarySection === "boolean"
+          ? { showSecondarySection: rawCfg.showSecondarySection }
+          : {}),
         ...(partnerItems ? { partnerItems } : {}),
         ...(capabilities ? { capabilities } : {}),
+        ...(innerCards ? { innerCards } : {}),
         ...(sec.type === "hero" &&
         (rawCfg.bannerVariant === "default" ||
           rawCfg.bannerVariant === "image" ||

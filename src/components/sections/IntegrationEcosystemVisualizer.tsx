@@ -34,7 +34,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     syncLabel: "Bi-Directional Sync",
     summary:
       "Automatically create contacts, check for duplicate records, update deal stages, and attach pre-call discovery briefs.",
-    platforms: ["HubSpot CRM", "Pipedrive", "Salesforce", "Close", "OmniFlow CRM"],
+    platforms: ["HubSpot CRM", "Pipedrive", "Salesforce", "Close", "Montolab CRM"],
     automatedFlow:
       "Verified Enquiry -> Duplicate Check -> Deal Stage Updated + Pre-Call Note Attached",
     icon: Layers,
@@ -123,7 +123,7 @@ export function IntegrationEcosystemVisualizer() {
                 <Workflow className="h-4 w-4" />
               </span>
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-heading">
-                OmniFlow Connected Orchestration Core
+                Montolab Connected Orchestration Core
               </span>
             </div>
             <span className="font-mono text-[0.68rem] text-electric-cyan">

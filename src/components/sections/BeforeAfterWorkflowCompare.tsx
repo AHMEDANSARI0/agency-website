@@ -334,7 +334,7 @@ export function BeforeAfterWorkflowCompare() {
                 </span>
                 <div>
                   <p className="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">
-                    Before OmniFlow · Manual Process
+                    Before Montolab · Manual Process
                   </p>
                   <h3 className="text-base font-bold text-ink-heading">
                     Disconnected Handoffs &amp; Copy-Paste
@@ -395,7 +395,7 @@ export function BeforeAfterWorkflowCompare() {
                 </span>
                 <div>
                   <p className="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-primary">
-                    After OmniFlow · Connected Automation
+                    After Montolab · Connected Automation
                   </p>
                   <h3 className="text-base font-bold text-ink-heading">
                     Guardrailed Execution &amp; Instant Sync

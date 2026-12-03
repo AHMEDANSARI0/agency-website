@@ -1,5 +1,5 @@
 // ==============================================================================
-// OmniFlow Deterministic Interactive Demos Engine
+// Montolab Deterministic Interactive Demos Engine
 // Uses local deterministic rules & sample knowledge packs — zero paid AI APIs.
 // All outputs are explicitly labeled as interactive simulation outputs.
 // ==============================================================================
