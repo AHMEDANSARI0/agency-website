@@ -1,3 +1,4 @@
+import { readMontolabEnv } from "@/lib/env-compat";
 import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -162,8 +163,9 @@ export function validateMediaUpload(
 }
 
 function getLocalDevUploadsDir(): string {
-  if (process.env.OMNIFLOW_UPLOADS_DIR) {
-    return path.resolve(process.env.OMNIFLOW_UPLOADS_DIR);
+  const customUploadsDir = readMontolabEnv("UPLOADS_DIR");
+  if (customUploadsDir) {
+    return path.resolve(customUploadsDir);
   }
   return path.join(process.cwd(), "public", "uploads");
 }
@@ -175,7 +177,7 @@ function getSupabaseStorageConfig(): {
 } | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "omniflow-media";
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "montolab-media";
 
   if (
     isPlaceholderEnvValue(supabaseUrl) ||
@@ -216,7 +218,7 @@ export async function verifyStorageHealth(): Promise<StorageHealthVerification> 
         provider: "unconfigured_production",
         configured: false,
         healthy: false,
-        bucket: process.env.SUPABASE_STORAGE_BUCKET?.trim() || "omniflow-media",
+        bucket: process.env.SUPABASE_STORAGE_BUCKET?.trim() || "montolab-media",
         maxSingleFileBytes,
         totalQuotaBytes,
         allowedMimeTypes: ALLOWED_MEDIA_MIME_TYPES,

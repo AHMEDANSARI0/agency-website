@@ -13,8 +13,8 @@ import {
 
 describe("Transformation Phase 2 — Futuristic Design System, Interactive Visualizers & GPU Motion", () => {
   it("1. defines electric-blue, subtle-cyan, and 3D depth tokens while maintaining 0 WCAG AA contrast warnings across all built-in presets", () => {
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "omniflow-cyber-architect")).toBe(true);
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "omniflow-red-glass")).toBe(true);
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-cyber-architect")).toBe(true);
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-red-glass")).toBe(true);
     expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "original-agency-theme-archived")).toBe(true);
     expect(BUILT_IN_THEME_PRESETS.length).toBeGreaterThanOrEqual(7);
 
@@ -30,9 +30,9 @@ describe("Transformation Phase 2 — Futuristic Design System, Interactive Visua
     }
 
     const cssVars = buildThemeCssVariables(createDefaultThemeConfiguration());
-    expect(cssVars).toContain("--of-color-electric:");
-    expect(cssVars).toContain("--of-color-cyan:");
-    expect(cssVars).toContain("--of-color-cyan-subtle:");
+    expect(cssVars).toContain("--mt-color-electric:");
+    expect(cssVars).toContain("--mt-color-cyan:");
+    expect(cssVars).toContain("--mt-color-cyan-subtle:");
 
     const globalsCss = fs.readFileSync(
       path.join(process.cwd(), "src/styles/globals.css"),
@@ -84,7 +84,7 @@ describe("Transformation Phase 2 — Futuristic Design System, Interactive Visua
     for (const cat of expectedCategories) {
       expect(ecoSrc).toContain(cat);
     }
-    expect(ecoSrc).toContain("OmniFlow Connected Orchestration Core");
+    expect(ecoSrc).toContain("Montolab Connected Orchestration Core");
   });
 
   it("4. implements 5-stage AI Customer Support Conversation Simulator reusing the deterministic demo engine", () => {

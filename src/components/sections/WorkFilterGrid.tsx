@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Layers, ShieldCheck } from "lucide-react";
 import type { CaseStudyItem, WorkVerificationType } from "@/types/content";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
-import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
+import { MtArrowButton, MtCard } from "@/components/ui/mt";
 
 const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
   { value: "all", label: "All Work & Blueprints" },
@@ -15,10 +15,10 @@ const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
 ];
 
 const CARD_BACKDROPS = [
-  "/images/neuros-crimson-ribbon.jpg",
-  "/images/neuros-feature-tubes.jpg",
-  "/images/neuros-neural-core.jpg",
-  "/images/neuros-bento-architect.jpg",
+  "/images/mt-ribbon-flow.jpg",
+  "/images/mt-workflow-tubes.jpg",
+  "/images/mt-systems-core.jpg",
+  "/images/mt-architect-grid.jpg",
 ] as const;
 
 export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
@@ -48,7 +48,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
       <div
         role="tablist"
         aria-label="Filter portfolio by verification type"
-        className="neuros-filter-pills"
+        className="mt-filter-pills"
       >
         {FILTERS.map((f, idx) => {
           const active = filter === f.value;
@@ -65,7 +65,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
               data-active={active ? "true" : "false"}
               onClick={() => setFilter(f.value)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className="soale-work-tab text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)]"
+              className="mt-work-tab text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
             >
               {f.label}
             </button>
@@ -74,9 +74,9 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <SoaleCard
+        <MtCard
           motionId="components-sections-WorkFilterGrid.tsx:1"
-          className="soale-filter-enter mt-10 rounded-[26px] p-10 text-center"
+          className="mt-filter-enter mt-10 rounded-[26px] p-10 text-center"
         >
           <p className="text-base font-semibold text-ink-heading">
             No items currently published in this category.
@@ -85,7 +85,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
             Montolab publishes client engagements strictly after formal written
             client authorization is granted.
           </p>
-        </SoaleCard>
+        </MtCard>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-7 lg:grid-cols-2">
           {filtered.map((item, idx) => {
@@ -94,7 +94,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
             const backdropUrl = CARD_BACKDROPS[idx % CARD_BACKDROPS.length];
 
             return (
-              <SoaleCard
+              <MtCard
                 motionId={
                   "components-sections-WorkFilterGrid.tsx:2:" + String(item.id)
                 }
@@ -104,12 +104,12 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                 staggerIndex={idx}
                 style={
                   {
-                    "--neuros-card-bg": `url('${backdropUrl}')`,
+                    "--mt-ed-card-bg": `url('${backdropUrl}')`,
                   } as React.CSSProperties
                 }
-                className="neuros-portfolio-card neuros-dark-surface soale-filter-enter group flex flex-col justify-between p-6 sm:p-8"
+                className="mt-portfolio-card mt-dark-surface mt-filter-enter group flex flex-col justify-between p-6 sm:p-8"
               >
-                <div className="neuros-portfolio-backdrop" aria-hidden="true" />
+                <div className="mt-portfolio-backdrop" aria-hidden="true" />
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-8 top-0 z-10 h-1.5 w-16 rounded-b-full bg-[linear-gradient(96deg,#3B5BDB_0%,#9C36B5_50%,#E84C54_100%)]"
@@ -156,7 +156,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                   </div>
 
                   {previewSteps.length > 0 && (
-                    <div className="soale-frosted-overlay neuros-portfolio-pipeline">
+                    <div className="mt-frosted-overlay mt-portfolio-pipeline">
                       <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
                         <Layers className="h-3.5 w-3.5 text-[#ff7b74]" />
                         Automated Pipeline
@@ -188,17 +188,17 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       <span className="text-xs text-white/70">
                         {meta.disclosure}
                       </span>
-                      <SoaleArrowButton
+                      <MtArrowButton
                         href={`/case-studies/${item.slug}`}
                         variant="surface"
                         size="sm"
                       >
                         Inspect Blueprint
-                      </SoaleArrowButton>
+                      </MtArrowButton>
                     </div>
                   </div>
                 </div>
-              </SoaleCard>
+              </MtCard>
             );
           })}
         </div>

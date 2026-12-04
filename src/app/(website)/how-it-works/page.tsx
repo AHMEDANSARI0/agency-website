@@ -9,14 +9,14 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-  SoaleSectionHeader,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+  MtSectionHeader,
+} from "@/components/ui/mt";
 import {
   LazyBeforeAfterWorkflowCompare,
-  LazySoaleProcessSection,
+  LazyMtProcessSection,
   LazyWorkflowDiagram,
 } from "@/components/sections/LazyClientIslands";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -84,15 +84,18 @@ export default async function HowItWorksPage() {
     step: card.tag || PROCESS_STAGES[idx]?.step || `Phase 0${idx + 1}`,
     title: card.title,
     summary: card.description,
-    outputs: PROCESS_STAGES[idx]?.outputs ?? [
-      "Documented operational scope & validation rules",
-      "Verified staging implementation & fallback checks",
-      "100% client ownership & plain-English runbook",
-    ],
+    outputs:
+      card.bullets && card.bullets.length > 0
+        ? card.bullets
+        : (PROCESS_STAGES[idx]?.outputs ?? [
+            "Documented operational scope & validation rules",
+            "Verified staging implementation & fallback checks",
+            "100% client ownership & plain-English runbook",
+          ]),
   }));
 
   return (
-    <div className="neuros-secondary-inner neuros-how-it-works-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-how-it-works-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="image"
         pageSlug="how-it-works"
@@ -102,20 +105,20 @@ export default async function HowItWorksPage() {
         description="Reliable automation comes from clear rules, human approval gates, and a clean handover. Here is exactly how an engagement with Montolab runs from day one."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+            <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href="/demos" variant="outline">
               See live demo
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
 
-      {/* Interactive 10-Stage Scroll-Linked Soale Process Pills */}
+      {/* Interactive 10-Stage Scroll-Linked Montolab Process Pills */}
       <section className="border-b border-line py-20 sm:py-28">
         <Container>
-          <LazySoaleProcessSection />
+          <LazyMtProcessSection />
         </Container>
       </section>
 
@@ -124,13 +127,13 @@ export default async function HowItWorksPage() {
         <Container className="space-y-16">
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
             {stages.map((stage) => (
-              <SoaleCard motionId={"app-(website)-how-it-works-page.tsx:1" + ":" + String(stage.step)}
+              <MtCard motionId={"app-(website)-how-it-works-page.tsx:1" + ":" + String(stage.step)}
                 key={stage.step}
                 className="flex flex-col justify-between p-6 sm:p-8"
               >
                 <div>
-                  <SoaleChip active>{stage.step}</SoaleChip>
-                  <h2 className="soale-h3 mt-4 text-ink-heading">
+                  <MtChip active>{stage.step}</MtChip>
+                  <h2 className="mt-h3 mt-4 text-ink-heading">
                     {stage.title}
                   </h2>
                   <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
@@ -154,12 +157,12 @@ export default async function HowItWorksPage() {
                     ))}
                   </ul>
                 </div>
-              </SoaleCard>
+              </MtCard>
             ))}
           </div>
 
           <div>
-            <SoaleSectionHeader
+            <MtSectionHeader
               eyebrow="Interactive Architecture Walkthrough"
               title="Inspect a production-grade lead & triage pipeline."
               description="Select any stage below to see how deterministic validation, qualification rules, CRM commits, and owner handoffs work together."
@@ -169,7 +172,7 @@ export default async function HowItWorksPage() {
           </div>
 
           <div>
-            <SoaleSectionHeader
+            <MtSectionHeader
               eyebrow="Before vs. After Process Comparison"
               title="Compare manual busywork against automated execution."
               description="Switch between manual and automated views across lead intake, support triage, and client onboarding."
@@ -183,14 +186,14 @@ export default async function HowItWorksPage() {
       {/* Human-in-the-Loop Boundaries */}
       <section className="py-20 sm:py-24">
         <Container>
-          <SoaleCard motionId="app-(website)-how-it-works-page.tsx:2" className="p-7 sm:p-10">
+          <MtCard motionId="app-(website)-how-it-works-page.tsx:2" className="p-7 sm:p-10">
             <div className="flex items-center gap-2 text-primary">
               <ShieldCheck className="h-5 w-5" />
               <span className="font-mono text-xs font-semibold uppercase tracking-wider">
                 Human-in-the-Loop Standard
               </span>
             </div>
-            <h2 className="soale-h3 mt-3 text-ink-heading">
+            <h2 className="mt-h3 mt-3 text-ink-heading">
               Clear Boundaries: What Runs Automatically vs. What Stays Human
             </h2>
 
@@ -221,15 +224,15 @@ export default async function HowItWorksPage() {
             </div>
 
             <div className="mt-7">
-              <SoaleArrowButton
+              <MtArrowButton
                 href="/demos?tab=support-generator"
                 variant="outline"
                 size="sm"
               >
                 Test Guardrail Escalation in Live Demo
-              </SoaleArrowButton>
+              </MtArrowButton>
             </div>
-          </SoaleCard>
+          </MtCard>
         </Container>
       </section>
 

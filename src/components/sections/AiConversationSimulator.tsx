@@ -158,7 +158,7 @@ export function AiConversationSimulator() {
               setVisibleStage(5);
             }}
             placeholder="Try asking about kickoff checklists, or test 'discount' / 'refund' guardrails..."
-            className="mt-1.5 block w-full rounded-control border border-[var(--of-border-input)] bg-surface-input px-3.5 py-2.5 text-xs text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)] sm:text-sm"
+            className="mt-1.5 block w-full rounded-control border border-[var(--mt-border-input)] bg-surface-input px-3.5 py-2.5 text-xs text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)] sm:text-sm"
           />
           <p className="mt-1.5 font-mono text-[0.68rem] text-ink-muted">
             Tip: Include words like &ldquo;discount&rdquo;, &ldquo;refund&rdquo;, or &ldquo;liability&rdquo; to trigger mandatory human escalation.

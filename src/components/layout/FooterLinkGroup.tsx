@@ -20,7 +20,7 @@ export function FooterLinkGroup({
 
   return (
     <div className={className}>
-      <h2 className="hidden font-mono text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-[var(--of-color-muted)] lg:block">
+      <h2 className="hidden font-mono text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-[var(--mt-color-muted)] lg:block">
         {title}
       </h2>
       <button
@@ -28,7 +28,7 @@ export function FooterLinkGroup({
         aria-expanded={expanded}
         aria-controls={id}
         onClick={() => setExpanded((open) => !open)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 border-b border-[var(--of-color-border)] py-2 text-left font-mono text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-[var(--of-color-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)] lg:hidden"
+        className="flex min-h-11 w-full items-center justify-between gap-3 border-b border-[var(--mt-color-border)] py-2 text-left font-mono text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-[var(--mt-color-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] lg:hidden"
       >
         {title}
         <ChevronDown

@@ -36,7 +36,7 @@ import {
   validatePasswordStrength,
 } from "@/lib/security/password";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-upg-p1-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-upg-p1-"));
 
 function extractCookieToken(setCookieHeader: string | null): string {
   const match = (setCookieHeader || "").match(
@@ -61,33 +61,33 @@ const TINY_PNG_BUFFER = Buffer.from(
 );
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "upg-p1-db.json");
-  process.env.OMNIFLOW_UPLOADS_DIR = path.join(tempDir, "uploads");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "upg-p1-db.json");
+  process.env.MONTOLAB_UPLOADS_DIR = path.join(tempDir, "uploads");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
-  delete process.env.OMNIFLOW_UPLOADS_DIR;
-  delete process.env.OMNIFLOW_STRICT_PRODUCTION;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_UPLOADS_DIR;
+  delete process.env.MONTOLAB_STRICT_PRODUCTION;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
 describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, Storage & Health", () => {
   it("1. rejects missing DATABASE_URL, default passwords, and temporary storage in strict production", async () => {
-    const prevStrict = process.env.OMNIFLOW_STRICT_PRODUCTION;
+    const prevStrict = process.env.MONTOLAB_STRICT_PRODUCTION;
     const prevDbUrl = process.env.DATABASE_URL;
     const prevAuthSecret = process.env.AUTH_SECRET;
     const prevBootPass = process.env.ADMIN_BOOTSTRAP_PASSWORD;
     const prevBootEmail = process.env.ADMIN_BOOTSTRAP_EMAIL;
 
-    process.env.OMNIFLOW_STRICT_PRODUCTION = "true";
+    process.env.MONTOLAB_STRICT_PRODUCTION = "true";
     process.env.AUTH_SECRET =
       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     delete process.env.DATABASE_URL;
 
     try {
       // Known default password rejected in production bootstrap
-      process.env.ADMIN_BOOTSTRAP_EMAIL = "founder@omniflow.ai";
+      process.env.ADMIN_BOOTSTRAP_EMAIL = "founder@montolab.com";
       process.env.ADMIN_BOOTSTRAP_PASSWORD = "ChangeMe_StrongPass_2026!";
       expect(buildBootstrapSuperAdmin()).toBeNull();
       expect(
@@ -135,8 +135,8 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
       expect(livenessRes.status).toBe(200);
       expect(await livenessRes.json()).toEqual({ status: "ok" });
     } finally {
-      if (prevStrict === undefined) delete process.env.OMNIFLOW_STRICT_PRODUCTION;
-      else process.env.OMNIFLOW_STRICT_PRODUCTION = prevStrict;
+      if (prevStrict === undefined) delete process.env.MONTOLAB_STRICT_PRODUCTION;
+      else process.env.MONTOLAB_STRICT_PRODUCTION = prevStrict;
       if (prevDbUrl === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = prevDbUrl;
       if (prevAuthSecret === undefined) delete process.env.AUTH_SECRET;
@@ -174,8 +174,8 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
     );
     fs.writeFileSync(emptyDbPath, JSON.stringify(baseSnap, null, 2), "utf8");
 
-    const prevPath = process.env.OMNIFLOW_LOCAL_DB_PATH;
-    process.env.OMNIFLOW_LOCAL_DB_PATH = emptyDbPath;
+    const prevPath = process.env.MONTOLAB_LOCAL_DB_PATH;
+    process.env.MONTOLAB_LOCAL_DB_PATH = emptyDbPath;
 
     try {
       const checkBefore = await (await getSetupHandler()).json();
@@ -187,7 +187,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
           method: "POST",
           headers: makeJsonHeaders(),
           body: JSON.stringify({
-            email: "founder@omniflow.ai",
+            email: "founder@montolab.com",
             password: "UniqueFounderPass_2026!",
           }),
         })
@@ -201,7 +201,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
           headers: makeJsonHeaders(),
           body: JSON.stringify({
             name: "Ahmed Ansari",
-            email: "founder@omniflow.ai",
+            email: "founder@montolab.com",
             password: "ChangeMe_StrongPass_2026!",
           }),
         })
@@ -215,7 +215,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
           headers: makeJsonHeaders(),
           body: JSON.stringify({
             name: "Ahmed Ansari",
-            email: "founder@omniflow.ai",
+            email: "founder@montolab.com",
             password: "UniqueFounderPass_2026!",
           }),
         })
@@ -236,7 +236,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
       );
       expect(secondSetup.status).toBe(409);
     } finally {
-      process.env.OMNIFLOW_LOCAL_DB_PATH = prevPath;
+      process.env.MONTOLAB_LOCAL_DB_PATH = prevPath;
     }
   });
 
@@ -247,7 +247,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
         method: "POST",
         headers: makeJsonHeaders(),
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -262,7 +262,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
         headers: makeJsonHeaders(adminToken),
         body: JSON.stringify({
           name: "First Login Editor",
-          email: "firstlogin@omniflow.example",
+          email: "firstlogin@montolab.com",
           role: "EDITOR",
           password: "InitialEditorPass_2026!",
           mustChangePassword: true,
@@ -278,7 +278,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
         method: "POST",
         headers: makeJsonHeaders(),
         body: JSON.stringify({
-          email: "firstlogin@omniflow.example",
+          email: "firstlogin@montolab.com",
           password: "InitialEditorPass_2026!",
         }),
       })
@@ -361,7 +361,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
       new Request("http://localhost:3000/api/admin/auth/recover", {
         method: "POST",
         headers: makeJsonHeaders(),
-        body: JSON.stringify({ email: "firstlogin@omniflow.example" }),
+        body: JSON.stringify({ email: "firstlogin@montolab.com" }),
       })
     );
     expect(recoverReq.status).toBe(200);
@@ -405,7 +405,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
         method: "POST",
         headers: makeJsonHeaders(),
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -418,7 +418,7 @@ describe("Upgrade Phase 1 — Critical Production Reliability, Auth Security, St
       "file",
       new File([TINY_PNG_BUFFER], "brand-mark.png", { type: "image/png" })
     );
-    form.append("altText", "OmniFlow Mark");
+    form.append("altText", "Montolab Mark");
     form.append("category", "brand");
 
     const uploadRes = await postMediaHandler(

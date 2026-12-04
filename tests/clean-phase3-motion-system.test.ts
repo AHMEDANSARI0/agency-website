@@ -17,19 +17,19 @@ describe("Phase 3 — Motion System (Smooth, Fast, Disciplined)", () => {
     expect(headMatch![1]).toContain('d.dataset.motion="ready"');
   });
 
-  it("2. enforces single [data-reveal] primitive, removes .soale-card self-reveal, and applies unified motion tokens (350-600ms, cubic-bezier(0.22, 1, 0.36, 1), <= 18px, max 4 stagger)", () => {
+  it("2. enforces single [data-reveal] primitive, removes .mt-card self-reveal, and applies unified motion tokens (350-600ms, cubic-bezier(0.22, 1, 0.36, 1), <= 18px, max 4 stagger)", () => {
     const css = fs.readFileSync(
       path.join(ROOT, "src/styles/globals.css"),
       "utf8"
     );
-    expect(css).toContain("--of-ease-out: cubic-bezier(0.22, 1, 0.36, 1)");
-    expect(css).toContain("--of-dur-reveal: 540ms");
-    expect(css).toContain("--of-reveal-distance: 18px");
-    expect(css).toContain("--of-stagger-step: 70ms");
-    expect(css).toContain("calc(min(var(--d, 0), 3) * var(--of-stagger-step, 70ms))");
+    expect(css).toContain("--mt-ease-out: cubic-bezier(0.22, 1, 0.36, 1)");
+    expect(css).toContain("--mt-dur-reveal: 540ms");
+    expect(css).toContain("--mt-reveal-distance: 18px");
+    expect(css).toContain("--mt-stagger-step: 70ms");
+    expect(css).toContain("calc(min(var(--d, 0), 3) * var(--mt-stagger-step, 70ms))");
 
-    expect(css).not.toContain(".soale-card:not(.soale-in)");
-    expect(css).not.toContain(".soale-card.soale-in");
+    expect(css).not.toContain(".mt-card:not(.mt-in)");
+    expect(css).not.toContain(".mt-card.mt-in");
     expect(css).not.toContain(".lightup");
     expect(css).not.toContain("[data-parallax]");
     expect(css).not.toContain(".animate-marquee-reverse");

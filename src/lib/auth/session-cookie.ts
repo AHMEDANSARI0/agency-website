@@ -1,18 +1,22 @@
 // Edge-compatible: do not import Node-only cryptography or database code here.
-// Production uses the host-only Secure `__Host-` prefix unless local HTTP dev DB mode is explicitly enabled on a non-serverless machine.
+import { readMontolabEnv } from "@/lib/env-compat";
+
 const isLocalHttpDevOverride =
-  process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true" &&
-  process.env.OMNIFLOW_STRICT_PRODUCTION !== "true" &&
+  readMontolabEnv("ALLOW_LOCAL_DEV_DB") === "true" &&
+  readMontolabEnv("STRICT_PRODUCTION") !== "true" &&
   !process.env.VERCEL &&
   !process.env.AWS_LAMBDA_FUNCTION_NAME;
 
 const secureSession =
-  process.env.OMNIFLOW_STRICT_PRODUCTION === "true" ||
+  readMontolabEnv("STRICT_PRODUCTION") === "true" ||
   (process.env.NODE_ENV === "production" && !isLocalHttpDevOverride);
 
+export const PROD_SESSION_COOKIE_NAME = "__Host-montolab_session";
+export const DEV_SESSION_COOKIE_NAME = "montolab_session";
+
 export const SESSION_COOKIE_NAME = secureSession
-  ? "__Host-omniflow_session"
-  : "omniflow_session";
+  ? PROD_SESSION_COOKIE_NAME
+  : DEV_SESSION_COOKIE_NAME;
 
 export function getSessionCookieOptions(maxAgeSeconds = 24 * 60 * 60) {
   return {

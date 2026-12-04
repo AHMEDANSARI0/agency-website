@@ -9,7 +9,7 @@ import {
   type DeploymentEnvironment,
 } from "@/lib/env";
 
-export const OMNIFLOW_APP_VERSION = "1.0.0";
+export const MONTOLAB_APP_VERSION = "1.0.0";
 
 export interface SystemHealthReport {
   status: "healthy" | "degraded" | "unhealthy";
@@ -83,7 +83,7 @@ export async function getSystemHealthReport(options?: {
       application: {
         status: "ok",
         service: "Montolab",
-        version: OMNIFLOW_APP_VERSION,
+        version: MONTOLAB_APP_VERSION,
         commitSha,
         environment: getDeploymentEnvironment(),
         strictProduction: strictProd,
@@ -109,7 +109,7 @@ export async function getSystemHealthReport(options?: {
             : "local_dev",
         configured: envSummary.supabaseStorageConfigured || !strictProd,
         healthy: envSummary.supabaseStorageConfigured || !strictProd,
-        bucket: process.env.SUPABASE_STORAGE_BUCKET?.trim() || "omniflow-media",
+        bucket: process.env.SUPABASE_STORAGE_BUCKET?.trim() || "montolab-media",
         maxSingleFileBytes: 4 * 1024 * 1024,
         totalQuotaBytes: 500 * 1024 * 1024,
         allowedMimeTypes: [],
@@ -224,7 +224,7 @@ export async function getSystemHealthReport(options?: {
     application: {
       status: "ok",
       service: serviceName,
-      version: OMNIFLOW_APP_VERSION,
+      version: MONTOLAB_APP_VERSION,
       commitSha,
       environment: getDeploymentEnvironment(),
       strictProduction: strictProd,

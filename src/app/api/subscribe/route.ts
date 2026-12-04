@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { db } from "@/lib/database";
 import { verifySameOriginRequest } from "@/lib/security/csrf";
 import {

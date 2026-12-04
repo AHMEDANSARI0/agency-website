@@ -133,7 +133,7 @@ export function WorkflowDiagram() {
   }
 
   return (
-    <div className="surface-3d rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 sm:p-8">
+    <div className="surface-3d rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
         <div>
           <Badge>Architecture Demonstration · Sample Payload</Badge>
@@ -173,7 +173,7 @@ export function WorkflowDiagram() {
         className="mt-5 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
       >
         <div
-          className="h-full origin-left rounded-full bg-brand-gradient transition-transform duration-500 ease-[var(--of-ease-balance)] will-change-transform"
+          className="h-full origin-left rounded-full bg-brand-gradient transition-transform duration-500 ease-[var(--mt-ease-balance)] will-change-transform"
           style={{ transform: `scaleX(${progressRatio})` }}
         />
       </div>
@@ -206,7 +206,7 @@ export function WorkflowDiagram() {
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={`flex flex-col items-start rounded-control border p-4 text-left transition-all duration-200 ${
                 isSelected
-                  ? "border-primary bg-[var(--of-color-accent-subtle)] shadow-sm"
+                  ? "border-primary bg-[var(--mt-color-accent-subtle)] shadow-sm"
                   : "border-line bg-surface hover:border-line-strong hover:bg-surface-muted"
               }`}
             >

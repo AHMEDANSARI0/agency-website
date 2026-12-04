@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { PageDocument, PageSectionBlock, PageSectionType } from "@/types/content";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminApiAuth } from "@/lib/auth/server";
@@ -171,11 +171,18 @@ export async function PUT(request: Request) {
     const innerCards = Array.isArray(rawCfg.innerCards)
       ? rawCfg.innerCards.slice(0, 12).map((item, iIdx) => {
           const obj = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+          const bullets = Array.isArray(obj.bullets)
+            ? obj.bullets
+                .slice(0, 8)
+                .map((b) => sanitizePlainText(String(b || ""), 180))
+                .filter((b) => b.length > 0)
+            : undefined;
           return {
             id: sanitizePlainText(String(obj.id || `ic_${iIdx + 1}`), 48),
             tag: sanitizePlainText(String(obj.tag || ""), 40),
             title: sanitizePlainText(String(obj.title || ""), 120),
             description: sanitizePlainText(String(obj.description || ""), 420),
+            ...(bullets && bullets.length > 0 ? { bullets } : {}),
           };
         }).filter((c) => c.title.length > 0)
       : undefined;
@@ -318,13 +325,53 @@ export async function PUT(request: Request) {
     };
   });
 
+  const isFutureScheduled =
+    Boolean(data.scheduledFor) &&
+    Number.isFinite(Date.parse(String(data.scheduledFor))) &&
+    Date.parse(String(data.scheduledFor)) > Date.now();
+
   const nextStatus: PageDocument["status"] = wantsPublish
-    ? data.scheduledFor
-      ? "scheduled"
+    ? isFutureScheduled
+      ? existing?.status === "published"
+        ? "published"
+        : "scheduled"
       : "published"
     : existing?.status === "published"
       ? "published"
       : "draft";
+
+  const baseDraftSeo = existing?.draftSeo ?? existing?.seo;
+  const nextDraftSeo = {
+    seoTitle:
+      typeof data.seo?.seoTitle === "string"
+        ? sanitizePlainText(data.seo.seoTitle, 120)
+        : baseDraftSeo?.seoTitle,
+    seoDescription:
+      typeof data.seo?.seoDescription === "string"
+        ? sanitizePlainText(data.seo.seoDescription, 240)
+        : baseDraftSeo?.seoDescription,
+    canonicalUrl:
+      typeof data.seo?.canonicalUrl === "string"
+        ? sanitizePlainText(data.seo.canonicalUrl, 240)
+        : baseDraftSeo?.canonicalUrl,
+    ogTitle:
+      typeof data.seo?.ogTitle === "string"
+        ? sanitizePlainText(data.seo.ogTitle, 120)
+        : baseDraftSeo?.ogTitle,
+    ogDescription:
+      typeof data.seo?.ogDescription === "string"
+        ? sanitizePlainText(data.seo.ogDescription, 240)
+        : baseDraftSeo?.ogDescription,
+    ogImageUrl:
+      typeof data.seo?.ogImageUrl === "string"
+        ? sanitizePlainText(data.seo.ogImageUrl, 300)
+        : baseDraftSeo?.ogImageUrl,
+    noIndex: data.seo?.noIndex ?? baseDraftSeo?.noIndex ?? false,
+  };
+
+  const promoteToLiveNow = wantsPublish && !isFutureScheduled;
+  const promoteNewScheduledDoc =
+    wantsPublish && isFutureScheduled && existing?.status !== "published";
 
   const pageDoc: PageDocument = {
     id: existing?.id || data.id || `page_${randomBytes(6).toString("hex")}`,
@@ -334,43 +381,23 @@ export async function PUT(request: Request) {
     scheduledFor: data.scheduledFor ?? null,
     draftSections: sanitizedBlocks,
     sections:
-      wantsPublish && !data.scheduledFor
+      promoteToLiveNow || promoteNewScheduledDoc
         ? structuredClone(sanitizedBlocks)
-        : existing?.sections ?? structuredClone(sanitizedBlocks),
-    seo: {
-      seoTitle:
-        typeof data.seo?.seoTitle === "string"
-          ? sanitizePlainText(data.seo.seoTitle, 120)
-          : existing?.seo?.seoTitle,
-      seoDescription:
-        typeof data.seo?.seoDescription === "string"
-          ? sanitizePlainText(data.seo.seoDescription, 240)
-          : existing?.seo?.seoDescription,
-      canonicalUrl:
-        typeof data.seo?.canonicalUrl === "string"
-          ? sanitizePlainText(data.seo.canonicalUrl, 240)
-          : existing?.seo?.canonicalUrl,
-      ogTitle:
-        typeof data.seo?.ogTitle === "string"
-          ? sanitizePlainText(data.seo.ogTitle, 120)
-          : existing?.seo?.ogTitle,
-      ogDescription:
-        typeof data.seo?.ogDescription === "string"
-          ? sanitizePlainText(data.seo.ogDescription, 240)
-          : existing?.seo?.ogDescription,
-      ogImageUrl:
-        typeof data.seo?.ogImageUrl === "string"
-          ? sanitizePlainText(data.seo.ogImageUrl, 300)
-          : existing?.seo?.ogImageUrl,
-      noIndex: data.seo?.noIndex ?? existing?.seo?.noIndex ?? false,
-    },
+        : existing?.sections ?? [],
+    seo:
+      promoteToLiveNow || promoteNewScheduledDoc
+        ? structuredClone(nextDraftSeo)
+        : existing?.seo ?? { noIndex: false },
+    draftSeo: structuredClone(nextDraftSeo),
     updatedAt: new Date().toISOString(),
     updatedBy: auth.user.name,
   };
 
   const saved = await db.savePage(pageDoc);
 
-  revalidateAllPublicContent();
+  if (wantsPublish) {
+    revalidateAllPublicContent();
+  }
   await db.recordAuditLog({
     actorId: auth.user.id,
     actorEmail: auth.user.email,

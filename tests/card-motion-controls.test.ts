@@ -51,7 +51,7 @@ describe("public card motion settings",()=>{
  it("stores independently, preserves settings and backup export, rejects stale revision in local dev",async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"card-motion-"));
   try{
-   vi.stubEnv("OMNIFLOW_LOCAL_DB_PATH",path.join(dir,"db.json"));vi.stubEnv("DATABASE_URL","");vi.stubEnv("NODE_ENV","test");
+   vi.stubEnv("MONTOLAB_LOCAL_DB_PATH",path.join(dir,"db.json"));vi.stubEnv("DATABASE_URL","");vi.stubEnv("NODE_ENV","test");
    const old=await db.getSiteSettings();const value=normalizeCardMotion({...config,revision:"abcd"});
    expect(await db.saveCardMotion(value,"")).toBe(true);
    expect(await db.getCardMotion()).toEqual(value);expect(await db.getSiteSettings()).toEqual(old);

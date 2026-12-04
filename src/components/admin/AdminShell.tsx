@@ -71,7 +71,7 @@ interface NavSection {
   items: NavItem[];
 }
 
-const SIDEBAR_COLLAPSED_KEY = "omniflow_admin_sidebar_collapsed";
+const SIDEBAR_COLLAPSED_KEY = "montolab_admin_sidebar_collapsed";
 
 const NAV_SECTIONS: NavSection[] = [
   {
@@ -149,7 +149,7 @@ const NAV_SECTIONS: NavSection[] = [
       {
         href: "/admin/theme",
         label: "Design System",
-        shortDesc: "Locked Montolab Neuros palette, wave typography & motion",
+        shortDesc: "Montolab Editorial Design System, wave typography & motion",
         icon: Palette,
         requiredPermission: "theme:manage",
       },
@@ -264,14 +264,14 @@ export function AdminShell({
     const onRefresh = () => {
       void fetchAlertSummary();
     };
-    window.addEventListener("omniflow:refresh-live-alert", onRefresh);
+    window.addEventListener("montolab:refresh-live-alert", onRefresh);
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void fetchAlertSummary();
       }
     }, 60_000);
     return () => {
-      window.removeEventListener("omniflow:refresh-live-alert", onRefresh);
+      window.removeEventListener("montolab:refresh-live-alert", onRefresh);
       window.clearInterval(timer);
     };
   }, [fetchAlertSummary]);

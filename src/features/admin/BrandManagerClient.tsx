@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { CheckCircle2, Image as ImageIcon, Save } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 
 interface BrandManagerClientProps {
   initialBrand: BrandAssetConfig;
@@ -12,7 +11,7 @@ interface BrandManagerClientProps {
 
 export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
   const [brand, setBrand] = useState<BrandAssetConfig>(() =>
-    normalizeMontolabDeep(initialBrand)
+    initialBrand
   );
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -152,17 +151,17 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
             {
               key: "lightLogoUrl" as const,
               label: "Light-Surface Logo URL",
-              placeholder: "/uploads/omniflow-logo-light.svg",
+              placeholder: "/uploads/montolab-logo-light.svg",
             },
             {
               key: "darkLogoUrl" as const,
               label: "Dark-Surface Logo URL (Used in Notched Navbar & Footer)",
-              placeholder: "/uploads/omniflow-logo-dark.svg",
+              placeholder: "/uploads/montolab-logo-dark.svg",
             },
             {
               key: "symbolUrl" as const,
               label: "Compact Brand Symbol / Icon URL",
-              placeholder: "/uploads/omniflow-symbol.svg",
+              placeholder: "/uploads/montolab-symbol.svg",
             },
             {
               key: "faviconUrl" as const,
@@ -172,7 +171,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
             {
               key: "ogImageUrl" as const,
               label: "Default Social OpenGraph Image URL (1200×630)",
-              placeholder: "/uploads/omniflow-og.png",
+              placeholder: "/uploads/montolab-og.png",
             },
           ].map((slot) => (
             <div key={slot.key}>

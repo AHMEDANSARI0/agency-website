@@ -10,12 +10,8 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
-import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-} from "@/components/ui/soale";
+import { WaveText } from "@/components/animations/WaveText";
+import { MtArrowButton, MtCard, MtChip } from "@/components/ui/mt";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { sanitizeSafeUrl } from "@/lib/validation/common";
 
@@ -25,13 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildStaticRouteMetadata("team");
 }
 
-const STUDIO_PORTRAITS = [
-  "/images/neuros-team-1.jpg",
-  "/images/neuros-team-2.jpg",
-  "/images/neuros-team-3.jpg",
-  "/images/neuros-team-4.jpg",
-  "/images/neuros-team-5.jpg",
-] as const;
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "ML";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default async function TeamPage() {
   const [members, settings, pageDoc] = await Promise.all([
@@ -42,7 +37,7 @@ export default async function TeamPage() {
   const copy = resolveInnerPageCopy(pageDoc, "team", settings);
 
   return (
-    <div className="neuros-secondary-inner neuros-team-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-team-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="editorial"
         pageSlug="team"
@@ -55,153 +50,173 @@ export default async function TeamPage() {
         description="When you work with Montolab, your workflow architecture, guardrails, and implementation are led directly by experienced engineering leadership — not passed off to unaccountable subcontractors."
       />
 
-      <section className="py-16 sm:py-24">
-        <Container className="space-y-12">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
-            <div className="max-w-xl">
-              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#e84c54]">
-                {copy.sectionEyebrow}
-              </p>
-              <h2
-                data-reveal="heading"
-                className="soale-h2 mt-2 text-ink-heading"
-              >
-                <NeurosWaveText text={copy.sectionHeading} />
-              </h2>
+      {members.length > 0 ? (
+        <section className="py-16 sm:py-24">
+          <Container className="space-y-12">
+            <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
+              <div className="max-w-xl">
+                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#e84c54]">
+                  {copy.sectionEyebrow}
+                </p>
+                <h2
+                  data-reveal="heading"
+                  className="mt-h2 mt-2 text-ink-heading"
+                >
+                  <WaveText text={copy.sectionHeading} />
+                </h2>
+              </div>
+              <AnimatedStrokeCounter
+                value={members.length}
+                label={
+                  members.length === 1
+                    ? "Published specialist"
+                    : "Published specialists"
+                }
+              />
             </div>
-            <AnimatedStrokeCounter
-              value={members.length}
-              label={
-                members.length === 1
-                  ? "Published specialist"
-                  : "Published specialists"
-              }
-            />
-          </div>
 
-          {members.map((member, idx) => {
-            const safeUrl =
-              member.avatarUrl &&
-              !member.avatarUrl.includes("{{") &&
-              !member.avatarUrl.endsWith("logo-mark.svg") &&
-              !member.avatarUrl.endsWith("logo-symbol.svg")
-                ? sanitizeSafeUrl(member.avatarUrl)
-                : null;
-            const photo =
-              safeUrl &&
-              (safeUrl.startsWith("/") || /^https?:\/\//i.test(safeUrl))
-                ? safeUrl
-                : STUDIO_PORTRAITS[idx % STUDIO_PORTRAITS.length];
+            {members.map((member) => {
+              const safeUrl =
+                member.avatarUrl &&
+                !member.avatarUrl.includes("{{") &&
+                !member.avatarUrl.endsWith("logo-mark.svg") &&
+                !member.avatarUrl.endsWith("logo-symbol.svg")
+                  ? sanitizeSafeUrl(member.avatarUrl)
+                  : null;
+              const realPhoto =
+                safeUrl &&
+                (safeUrl.startsWith("/") || /^https?:\/\//i.test(safeUrl))
+                  ? safeUrl
+                  : null;
+              const initials = getInitials(member.name);
 
-            return (
-              <SoaleCard
-                motionId={"app-(website)-team-page.tsx:1:" + String(member.id)}
-                key={member.id}
-                as="article"
-                elevated={member.isFounder}
-                className="group overflow-hidden p-7 sm:p-10"
-              >
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-                  {/* Left Neuros Studio Portrait Panel */}
-                  <div className="lg:col-span-4">
-                    <div className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] border border-line bg-[#f0f1f4]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photo}
-                        alt={member.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover object-top grayscale transition-all duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Right Bio, Focus & Governance Column */}
-                  <div className="lg:col-span-8">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h3 className="soale-h3 text-ink-heading">
-                            {member.name}
-                          </h3>
-                          {member.isFounder && (
-                            <SoaleChip active>Founder &amp; Principal</SoaleChip>
-                          )}
+              return (
+                <MtCard
+                  motionId={
+                    "app-(website)-team-page.tsx:1:" + String(member.id)
+                  }
+                  key={member.id}
+                  as="article"
+                  elevated={member.isFounder}
+                  className="group overflow-hidden p-7 sm:p-10"
+                >
+                  <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+                    <div className="lg:col-span-4">
+                      {realPhoto ? (
+                        <div className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] border border-line bg-[#f0f1f4]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={realPhoto}
+                            alt={`${member.name} — ${member.role}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
                         </div>
-                        <p className="mt-1.5 font-mono text-xs font-medium text-[#e84c54]">
-                          / {member.role} /
-                        </p>
-                      </div>
-
-                      <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-medium text-ink-heading">
-                        <Globe2 className="h-4 w-4 text-ink-heading" />
-                        <span>Serving: {member.regionsServed.join(" · ")}</span>
-                      </div>
-                    </div>
-
-                    <p className="mt-6 max-w-3xl text-base leading-relaxed text-ink-body">
-                      {member.bio}
-                    </p>
-
-                    <div className="mt-8 grid grid-cols-1 gap-6 border-t border-line pt-6 md:grid-cols-2">
-                      <div>
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                          Core Engineering Focus Areas
-                        </h4>
-                        <ul className="mt-3.5 space-y-2.5">
-                          {member.focusAreas.map((area) => (
-                            <li
-                              key={area}
-                              className="flex items-center gap-2.5 text-sm font-medium text-ink-heading"
-                            >
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#e84c54]" />
-                              <span>{area}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="neuros-dark-surface rounded-[22px] border border-white/10 bg-[#18181b] p-5 text-white">
-                        <div className="flex items-center gap-2 text-white">
-                          <ShieldCheck className="h-4 w-4 text-[#ff7b74]" />
-                          <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                            Engagement Standard
+                      ) : (
+                        <div className="relative flex aspect-[4/3.6] flex-col items-center justify-center overflow-hidden rounded-[24px] border border-line bg-[#18181b] p-8 text-center text-white">
+                          <span className="font-heading text-6xl font-semibold tracking-tight text-white">
+                            {initials}
+                          </span>
+                          <span className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+                            {member.name}
                           </span>
                         </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-white/80 sm:text-sm">
-                          Every client receives written workflow specifications,
-                          staged edge-case testing, and direct walkthroughs
-                          across EST and GMT business hours.
-                        </p>
-                      </div>
+                      )}
                     </div>
 
-                    <div className="mt-8 flex flex-wrap gap-3.5">
-                      <SoaleArrowButton
-                        href={settings.primaryCtaHref}
-                        variant="primary"
-                      >
-                        Work Directly with {member.name.split(" ")[0]}
-                      </SoaleArrowButton>
-                      <SoaleArrowButton href="/how-it-works" variant="surface">
-                        Review Delivery Process
-                      </SoaleArrowButton>
+                    <div className="space-y-6 lg:col-span-8">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <h3 className="font-heading text-2xl font-semibold tracking-tight text-ink-heading sm:text-3xl">
+                              {member.name}
+                            </h3>
+                            {member.isFounder && (
+                              <MtChip active>Founder & Principal</MtChip>
+                            )}
+                          </div>
+                          <p className="mt-1.5 font-mono text-xs text-[#e84c54]">
+                            / {member.role} /
+                          </p>
+                        </div>
+
+                        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3.5 py-1.5 text-xs text-ink-heading">
+                          <Globe2 className="h-3.5 w-3.5 text-[#3b5bdb]" />
+                          <span>
+                            Serving: {settings.targetMarkets.join(" · ")}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-base leading-relaxed text-ink-body">
+                        {member.bio}
+                      </p>
+
+                      <div className="grid grid-cols-1 gap-6 border-t border-line pt-6 md:grid-cols-2">
+                        <div>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+                            Core Engineering Focus Areas
+                          </p>
+                          <ul className="mt-3 space-y-2">
+                            {(member.focusAreas?.length
+                              ? member.focusAreas
+                              : [
+                                  "Lead Qualification & CRM Architecture",
+                                  "Policy-Grounded AI Customer Support",
+                                  "Cross-System Operational Workflows",
+                                ]
+                            ).map((skill: string) => (
+                              <li
+                                key={skill}
+                                className="flex items-center gap-2.5 text-sm text-ink-heading"
+                              >
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#e84c54]" />
+                                <span>{skill}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="rounded-2xl border border-line bg-[#18181b] p-5 text-white">
+                          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
+                            <ShieldCheck className="h-4 w-4 text-[#e84c54]" />
+                            <span>Engagement Standard</span>
+                          </div>
+                          <p className="mt-2.5 text-xs leading-relaxed text-white/75">
+                            Every client receives written workflow
+                            specifications, staged edge-case testing, and direct
+                            walkthroughs across EST and GMT business hours.
+                          </p>
+                          <div className="mt-4">
+                            <MtArrowButton
+                              href="/contact?intent=call"
+                              variant="surface"
+                              size="sm"
+                            >
+                              Book a Workflow Review
+                            </MtArrowButton>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </SoaleCard>
-            );
-          })}
-        </Container>
-      </section>
+                </MtCard>
+              );
+            })}
+          </Container>
+        </section>
+      ) : null}
 
       <PageConversionBanner
         pageSlug="team"
-        eyebrow="/ start a conversation /"
-        title={`Discuss your workflow directly with ${settings.founderName}`}
-        description="Share your operational challenge via our structured intake form and receive a direct response within one business day."
+        eyebrow="/ direct review /"
+        title="Speak Directly With the Architect Building Your Workflow"
+        description="Share one operational bottleneck and get a candid, plain-English assessment of what to automate first."
         primaryLabel={settings.primaryCtaLabel}
         primaryHref={settings.primaryCtaHref}
+        secondaryLabel="Inspect Published Blueprints"
+        secondaryHref="/case-studies"
       />
     </div>
   );

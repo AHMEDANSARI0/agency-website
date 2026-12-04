@@ -68,7 +68,7 @@ export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
   lightButtonBorderOpacity: 20,
   lightButtonHoverBackground: "#F8F3FB",
   lightButtonHoverText: "#21152D",
-  headerLayout: "neuros_centered",
+  headerLayout: "centered_pill",
   logoMode: "full",
   showHomePill: true,
   homeLinkLabel: "Home",
@@ -78,7 +78,26 @@ export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
 export function resolveNavbarStyleSettings(
   settings?: Partial<NavbarStyleSettings> | null
 ): NavbarStyleSettings {
-  return { ...DEFAULT_NAVBAR_STYLE_SETTINGS, ...settings };
+  const rawLayout = (settings as { headerLayout?: string } | null | undefined)?.headerLayout;
+  const normalizedLayout: NavbarStyleSettings["headerLayout"] =
+    rawLayout === "classic" ? "classic" : "centered_pill";
+  return {
+    ...DEFAULT_NAVBAR_STYLE_SETTINGS,
+    ...settings,
+    headerLayout: rawLayout ? normalizedLayout : DEFAULT_NAVBAR_STYLE_SETTINGS.headerLayout,
+  };
+}
+
+/**
+ * Rendered height of the navbar bar in px. Shared by the server-rendered site
+ * shell (so the home hero gets its final padding in the first paint — no CLS)
+ * and the client Navbar (live visual-editor updates).
+ */
+export function resolveNavbarBarHeightPx(
+  navbarStyle: NavbarStyleSettings,
+  centeredMode: boolean
+): number {
+  return centeredMode ? Math.max(navbarStyle.barHeight, 84) : navbarStyle.barHeight;
 }
 
 export function buildNavbarCssVariables(
@@ -91,7 +110,7 @@ export function buildNavbarCssVariables(
       ? "calc(100% - 28px)"
       : `calc(100% - ${navbarStyle.sideInset * 2}px)`,
     maxWidth: centeredMode ? "1840px" : `${navbarStyle.maxWidth}px`,
-    "--nav-bar-height": `${centeredMode ? Math.max(navbarStyle.barHeight, 84) : navbarStyle.barHeight}px`,
+    "--nav-bar-height": `${resolveNavbarBarHeightPx(navbarStyle, centeredMode)}px`,
     "--nav-bar-padding-x": `${centeredMode ? Math.max(navbarStyle.barPaddingX, 28) : navbarStyle.barPaddingX}px`,
     "--nav-bar-radius": `${centeredMode ? 24 : navbarStyle.barRadius}px`,
     "--nav-border-width": `${navbarStyle.borderWidth}px`,

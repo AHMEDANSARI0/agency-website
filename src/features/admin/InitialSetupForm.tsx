@@ -81,7 +81,7 @@ export function InitialSetupForm({ requiresSetupToken }: InitialSetupFormProps) 
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ahmed Ansari"
-          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
+          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]"
         />
       </div>
 
@@ -100,7 +100,7 @@ export function InitialSetupForm({ requiresSetupToken }: InitialSetupFormProps) 
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="founder@yourdomain.com"
-          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
+          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]"
         />
       </div>
 
@@ -119,7 +119,7 @@ export function InitialSetupForm({ requiresSetupToken }: InitialSetupFormProps) 
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Min 10 chars with upper, lower, and number"
-          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
+          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]"
         />
       </div>
 
@@ -138,7 +138,7 @@ export function InitialSetupForm({ requiresSetupToken }: InitialSetupFormProps) 
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Re-enter password"
-          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
+          className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]"
         />
       </div>
 
@@ -158,7 +158,7 @@ export function InitialSetupForm({ requiresSetupToken }: InitialSetupFormProps) 
             onChange={(e) => setSetupToken(e.target.value)}
             placeholder="Enter the one-time setup token"
             autoComplete="off"
-            className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]"
+            className="w-full rounded-control border border-line bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]"
           />
           <p className="mt-1 text-xs text-ink-muted">
             Use the dedicated <code>ADMIN_SETUP_TOKEN</code> configured privately for this deployment. Never enter your session signing secret.

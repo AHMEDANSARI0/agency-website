@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
-import { SoaleArrowButton } from "@/components/ui/soale";
+import { MtArrowButton } from "@/components/ui/mt";
 import { Badge } from "@/components/ui/Badge";
 import { trackAnalyticsEvent } from "@/components/analytics/AnalyticsConsentManager";
 
@@ -291,7 +291,7 @@ export function ContactForm({
   }
 
   const inputClasses =
-    "mt-1.5 block w-full rounded-control border border-[var(--of-border-input)] bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--of-ring-focus)]";
+    "mt-1.5 block w-full rounded-control border border-[var(--mt-border-input)] bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-[var(--mt-ring-focus)]";
 
   /* =========================================================================
    * DEDICATED THANK-YOU & FOLLOW-UP CONFIRMATION VIEW
@@ -408,7 +408,7 @@ export function ContactForm({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="soale-card p-6 sm:p-9"
+      className="mt-card p-6 sm:p-9"
     >
       {/* Intent Mode Selector: Book Discovery Call vs. Quick Written Enquiry */}
       <div
@@ -422,7 +422,7 @@ export function ContactForm({
           onClick={() => setEnquiryMode("discovery_call")}
           className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
             enquiryMode === "discovery_call"
-              ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
+              ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
               : "text-ink-body hover:text-ink-heading"
           }`}
         >
@@ -436,7 +436,7 @@ export function ContactForm({
           onClick={() => setEnquiryMode("workflow_enquiry")}
           className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
             enquiryMode === "workflow_enquiry"
-              ? "bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-sm"
+              ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
               : "text-ink-body hover:text-ink-heading"
           }`}
         >
@@ -770,7 +770,7 @@ export function ContactForm({
           name="privacyConsent"
           type="checkbox"
           required
-          className="mt-1 h-4 w-4 rounded border-line-strong text-primary focus:ring-[var(--of-ring-focus)]"
+          className="mt-1 h-4 w-4 rounded border-line-strong text-primary focus:ring-[var(--mt-ring-focus)]"
         />
         <label htmlFor="lead-consent" className="text-xs leading-relaxed text-ink-body">
           I consent to Montolab storing and processing my details to respond to my request in
@@ -813,7 +813,7 @@ export function ContactForm({
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <SoaleArrowButton
+        <MtArrowButton
           type="submit"
           disabled={submitting}
           variant="primary"
@@ -823,7 +823,7 @@ export function ContactForm({
             : enquiryMode === "discovery_call"
               ? "Request Free Discovery Call"
               : "Send Workflow Enquiry"}
-        </SoaleArrowButton>
+        </MtArrowButton>
 
         <p className="text-xs text-ink-muted">
           1-business-day response · Private &amp; confidential · Zero obligation

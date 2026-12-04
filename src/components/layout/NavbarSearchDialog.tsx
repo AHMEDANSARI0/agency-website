@@ -54,23 +54,23 @@ export function NavbarSearchDialog({
   );
 
   return createPortal(
-    <div className="neuros-search-modal-root">
+    <div className="mt-search-modal-root">
       <button
         type="button"
         aria-label="Close quick navigation"
-        className="neuros-search-modal-backdrop"
+        className="mt-search-modal-backdrop"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="neuros-quick-jump-title"
-        className="neuros-search-modal-card"
+        aria-labelledby="mt-quick-jump-title"
+        className="mt-search-modal-card"
       >
-        <div className="neuros-search-modal-head">
+        <div className="mt-search-modal-head">
           <div className="flex items-center gap-2.5 text-[#171717]">
             <Search className="h-4 w-4 text-[#666]" aria-hidden="true" />
-            <h2 id="neuros-quick-jump-title" className="text-sm font-semibold">
+            <h2 id="mt-quick-jump-title" className="text-sm font-semibold">
               Quick jump
             </h2>
           </div>
@@ -78,7 +78,7 @@ export function NavbarSearchDialog({
             type="button"
             aria-label="Close quick jump"
             onClick={onClose}
-            className="neuros-search-modal-close"
+            className="mt-search-modal-close"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -91,10 +91,10 @@ export function NavbarSearchDialog({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Jump to a page, service, or section..."
           aria-label="Jump to a page, service, or section"
-          className="neuros-search-modal-input"
+          className="mt-search-modal-input"
         />
 
-        <div className="neuros-search-modal-results" data-lenis-prevent>
+        <div className="mt-search-modal-results" data-lenis-prevent>
           {filtered.length === 0 ? (
             <p className="py-6 text-center text-sm text-[#666]">
               No matching pages found.
@@ -105,7 +105,7 @@ export function NavbarSearchDialog({
                 key={`${entry.group}-${entry.id}-${entry.href}`}
                 href={entry.href}
                 onClick={onClose}
-                className="neuros-search-modal-link"
+                className="mt-search-modal-link"
               >
                 <div>
                   <span className="block text-sm font-medium text-[#171717]">

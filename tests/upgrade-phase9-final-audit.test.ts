@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pkg from "../package.json";
 import { GET as healthHandler } from "@/app/api/health/route";
-import { OMNIFLOW_APP_VERSION } from "@/features/system/health";
+import { MONTOLAB_APP_VERSION } from "@/features/system/health";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
 import { buildOrganizationAndWebsiteJsonLd, serializeJsonLd } from "@/features/seo/json-ld";
 import { db } from "@/lib/database";
@@ -13,13 +13,13 @@ import { db } from "@/lib/database";
 let tempDir = "";
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-upg-p9-"));
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "upg-p9-db.json");
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-upg-p9-"));
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "upg-p9-db.json");
   delete process.env.DATABASE_URL;
 });
 
 afterEach(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   if (tempDir && fs.existsSync(tempDir)) {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -28,7 +28,7 @@ afterEach(() => {
 describe("Upgrade Phase 9 — Final v1.0.0 Production Audit, Honesty Policy & Pre-Flight CLI", () => {
   it("1. aligns v1.0.0 release version across package.json, system health, and /api/health", async () => {
     expect(pkg.version).toBe("1.0.0");
-    expect(OMNIFLOW_APP_VERSION).toBe("1.0.0");
+    expect(MONTOLAB_APP_VERSION).toBe("1.0.0");
 
     const publicRes = await healthHandler(
       new Request("http://localhost:3000/api/health?probe=liveness")
@@ -67,7 +67,7 @@ describe("Upgrade Phase 9 — Final v1.0.0 Production Audit, Honesty Policy & Pr
 
     // Zero fake review or star rating markup in Organization JSON-LD
     const orgJson = serializeJsonLd(
-      buildOrganizationAndWebsiteJsonLd(settings, brand, "https://omniflow.example")
+      buildOrganizationAndWebsiteJsonLd(settings, brand, "https://montolab.com")
     );
     expect(orgJson).not.toContain("aggregateRating");
     expect(orgJson).not.toContain("reviewRating");

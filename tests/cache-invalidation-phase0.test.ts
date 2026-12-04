@@ -69,7 +69,7 @@ describe("public cache invalidation after admin mutations", () => {
   it("invalidates theme changes, redirect edits, backup restore, page, brand and settings saves", async () => {
     vi.spyOn(db, "getThemeConfig").mockResolvedValue(seed.themeConfig);
     vi.spyOn(db, "saveThemeConfig").mockImplementation(async x => x);
-    let res = await themeAction(req("/api/admin/theme", { action: "apply_preset", presetId: "soale-creative-ai-dual", publish: true }));
+    let res = await themeAction(req("/api/admin/theme", { action: "apply_preset", presetId: "montolab-creative-ai-dual", publish: true }));
     expect(res.status).toBe(200); expect(revalidateAllPublicContent).toHaveBeenCalledTimes(1);
     clean(); vi.spyOn(db, "listRedirects").mockResolvedValue([]); vi.spyOn(db, "upsertRedirect").mockImplementation(async x => x);
     res = await seoRedirect(req("/api/admin/seo", { sourcePath: "/test-source", destinationPath: "/contact", permanent: false, isActive: true }));

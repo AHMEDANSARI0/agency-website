@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { emailSchema, sanitizePlainText, sanitizeSafeUrl } from "@/lib/validation/common";
 
 export const leadSubmissionSchema = z.object({
@@ -67,9 +67,7 @@ export const leadSubmissionSchema = z.object({
     .optional()
     .transform((v) => (v ? sanitizePlainText(v, 1500) : undefined)),
   privacyConsent: z.literal(true, {
-    errorMap: () => ({
-      message: "Please confirm privacy consent so we can process and respond to your enquiry.",
-    }),
+    error: "Please confirm privacy consent so we can process and respond to your enquiry.",
   }),
   source: z
     .string()

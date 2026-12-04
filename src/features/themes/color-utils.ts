@@ -9,8 +9,8 @@ import type {
 import {
   BUILT_IN_THEME_PRESETS,
   DEFAULT_DESIGN_SYSTEM_TOKENS,
-  OMNIFLOW_DARK_TOKENS,
-  OMNIFLOW_LIGHT_TOKENS,
+  MONTOLAB_DARK_TOKENS,
+  MONTOLAB_LIGHT_TOKENS,
 } from "./presets";
 
 export function sanitizeDesignSystemTokens(
@@ -453,88 +453,88 @@ function tokenSetToCssDeclarations(
     parseColorToRgb(dIsland.colors.primary) ?? { r: 79, g: 70, b: 229 };
 
   const lines: Array<[string, string]> = [
-    ["--of-color-primary", primaryColor],
-    ["--of-btn-primary-bg", primaryButtonBg],
-    ["--of-color-primary-hover", c.primaryHover],
-    ["--of-color-primary-active", c.primaryActive],
-    ["--of-color-primary-fg", c.primaryForeground],
-    ["--of-color-secondary", c.secondary],
-    ["--of-color-secondary-fg", c.secondaryForeground],
-    ["--of-color-accent", c.accent],
-    ["--of-color-accent-subtle", c.accentSubtle],
-    ["--of-color-electric", electricColor],
-    ["--of-color-cyan", cyanColor],
-    ["--of-color-cyan-subtle", cyanSubtle],
-    ["--of-color-bg", c.background],
-    ["--of-color-bg-tertiary", comp.tertiaryBg || c.surfaceMuted],
-    ["--of-color-surface", c.surface],
-    ["--of-color-surface-elevated", c.surfaceElevated],
-    ["--of-color-surface-muted", c.surfaceMuted],
-    ["--of-color-heading", c.heading],
-    ["--of-color-body", c.body],
-    ["--of-color-muted", c.muted],
-    ["--of-color-border", c.border],
-    ["--of-color-border-subtle", comp.borderSecondary || c.border],
-    ["--of-color-border-strong", c.borderStrong],
-    ["--of-color-link", c.link],
-    ["--of-color-link-hover", c.linkHover],
-    ["--of-color-link-active", c.linkActive],
-    ["--of-color-success", c.success],
-    ["--of-color-warning", c.warning],
-    ["--of-color-error", c.error],
-    ["--of-surface-navbar", navbarBg],
-    ["--of-border-navbar", comp.navbarBorder],
-    ["--of-text-navbar", navbarText],
-    ["--of-surface-footer", footerBg],
-    ["--of-text-footer", footerText],
-    ["--of-surface-card", cardBg],
-    ["--of-border-card", comp.cardBorder],
-    ["--of-surface-input", comp.inputBg],
-    ["--of-border-input", comp.inputBorder],
-    ["--of-ring-focus", comp.inputFocusRing],
-    ["--of-surface-dropdown", comp.dropdownBg],
-    ["--of-surface-modal", comp.modalBg],
-    ["--of-overlay-modal", comp.modalOverlay],
-    ["--of-surface-badge", badgeBg],
-    ["--of-text-badge", comp.badgeText],
-    ["--of-btn-disabled-bg", comp.buttonDisabledBg],
-    ["--of-btn-disabled-text", comp.buttonDisabledText],
-    ["--of-surface-glass", glassBg],
-    ["--of-border-glass", glassBorder],
+    ["--mt-color-primary", primaryColor],
+    ["--mt-btn-primary-bg", primaryButtonBg],
+    ["--mt-color-primary-hover", c.primaryHover],
+    ["--mt-color-primary-active", c.primaryActive],
+    ["--mt-color-primary-fg", c.primaryForeground],
+    ["--mt-color-secondary", c.secondary],
+    ["--mt-color-secondary-fg", c.secondaryForeground],
+    ["--mt-color-accent", c.accent],
+    ["--mt-color-accent-subtle", c.accentSubtle],
+    ["--mt-color-electric", electricColor],
+    ["--mt-color-cyan", cyanColor],
+    ["--mt-color-cyan-subtle", cyanSubtle],
+    ["--mt-color-bg", c.background],
+    ["--mt-color-bg-tertiary", comp.tertiaryBg || c.surfaceMuted],
+    ["--mt-color-surface", c.surface],
+    ["--mt-color-surface-elevated", c.surfaceElevated],
+    ["--mt-color-surface-muted", c.surfaceMuted],
+    ["--mt-color-heading", c.heading],
+    ["--mt-color-body", c.body],
+    ["--mt-color-muted", c.muted],
+    ["--mt-color-border", c.border],
+    ["--mt-color-border-subtle", comp.borderSecondary || c.border],
+    ["--mt-color-border-strong", c.borderStrong],
+    ["--mt-color-link", c.link],
+    ["--mt-color-link-hover", c.linkHover],
+    ["--mt-color-link-active", c.linkActive],
+    ["--mt-color-success", c.success],
+    ["--mt-color-warning", c.warning],
+    ["--mt-color-error", c.error],
+    ["--mt-surface-navbar", navbarBg],
+    ["--mt-border-navbar", comp.navbarBorder],
+    ["--mt-text-navbar", navbarText],
+    ["--mt-surface-footer", footerBg],
+    ["--mt-text-footer", footerText],
+    ["--mt-surface-card", cardBg],
+    ["--mt-border-card", comp.cardBorder],
+    ["--mt-surface-input", comp.inputBg],
+    ["--mt-border-input", comp.inputBorder],
+    ["--mt-ring-focus", comp.inputFocusRing],
+    ["--mt-surface-dropdown", comp.dropdownBg],
+    ["--mt-surface-modal", comp.modalBg],
+    ["--mt-overlay-modal", comp.modalOverlay],
+    ["--mt-surface-badge", badgeBg],
+    ["--mt-text-badge", comp.badgeText],
+    ["--mt-btn-disabled-bg", comp.buttonDisabledBg],
+    ["--mt-btn-disabled-text", comp.buttonDisabledText],
+    ["--mt-surface-glass", glassBg],
+    ["--mt-border-glass", glassBorder],
     [
-      "--of-gradient-brand",
+      "--mt-gradient-brand",
       `linear-gradient(${comp.gradientAngleDeg}deg, ${comp.gradientFrom}, ${comp.gradientVia}, ${comp.gradientTo})`,
     ],
     [
-      "--of-gradient-hero",
+      "--mt-gradient-hero",
       `radial-gradient(circle at 18% 12%, rgba(${fgRgb.r}, ${fgRgb.g}, ${fgRgb.b}, ${alpha}), transparent 50%), radial-gradient(circle at 82% 8%, rgba(${toRgb.r}, ${toRgb.g}, ${toRgb.b}, ${alpha}), transparent 46%)`,
     ],
     [
-      "--of-gradient-cta-banner",
+      "--mt-gradient-cta-banner",
       `radial-gradient(110% 95% at 50% 100%, rgba(${darkPrimaryRgb.r}, ${darkPrimaryRgb.g}, ${darkPrimaryRgb.b}, 0.22) 0%, ${dIsland.colors.surface} 46%, ${dIsland.colors.background} 100%)`,
     ],
-    ["--of-dark-island-bg", dIsland.colors.background],
-    ["--of-dark-island-surface", dIsland.colors.surface],
-    ["--of-dark-island-elevated", dIsland.colors.surfaceElevated],
-    ["--of-dark-island-muted", dIsland.colors.surfaceMuted],
-    ["--of-dark-island-heading", dIsland.colors.heading],
-    ["--of-dark-island-body", dIsland.colors.body],
-    ["--of-dark-island-text-muted", dIsland.colors.muted],
-    ["--of-dark-island-border", dIsland.colors.border],
-    ["--of-dark-island-primary", dIsland.colors.primary],
-    ["--of-dark-island-primary-hover", dIsland.colors.primaryHover],
-    ["--of-dark-island-primary-active", dIsland.colors.primaryActive],
-    ["--of-dark-island-primary-fg", dIsland.colors.primaryForeground],
+    ["--mt-dark-island-bg", dIsland.colors.background],
+    ["--mt-dark-island-surface", dIsland.colors.surface],
+    ["--mt-dark-island-elevated", dIsland.colors.surfaceElevated],
+    ["--mt-dark-island-muted", dIsland.colors.surfaceMuted],
+    ["--mt-dark-island-heading", dIsland.colors.heading],
+    ["--mt-dark-island-body", dIsland.colors.body],
+    ["--mt-dark-island-text-muted", dIsland.colors.muted],
+    ["--mt-dark-island-border", dIsland.colors.border],
+    ["--mt-dark-island-primary", dIsland.colors.primary],
+    ["--mt-dark-island-primary-hover", dIsland.colors.primaryHover],
+    ["--mt-dark-island-primary-active", dIsland.colors.primaryActive],
+    ["--mt-dark-island-primary-fg", dIsland.colors.primaryForeground],
     [
-      "--of-dark-island-btn-primary-bg",
+      "--mt-dark-island-btn-primary-bg",
       dIsland.components.primaryButtonBg || dIsland.colors.primary,
     ],
-    ["--of-dark-island-accent", dIsland.colors.accent],
-    ["--of-dark-island-accent-subtle", dIsland.colors.accentSubtle],
-    ["--of-shadow-card", comp.shadowCard],
-    ["--of-shadow-elevated", comp.shadowElevated],
-    ["--of-shadow-glow", shadowGlow],
-    ["--of-spotlight-color", `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.08)`],
+    ["--mt-dark-island-accent", dIsland.colors.accent],
+    ["--mt-dark-island-accent-subtle", dIsland.colors.accentSubtle],
+    ["--mt-shadow-card", comp.shadowCard],
+    ["--mt-shadow-elevated", comp.shadowElevated],
+    ["--mt-shadow-glow", shadowGlow],
+    ["--mt-spotlight-color", `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.08)`],
   ];
 
   const ds = sanitizeDesignSystemTokens(designSystem);
@@ -592,7 +592,7 @@ function tokenSetToCssDeclarations(
       : "var(--font-display), var(--font-sans), system-ui, sans-serif";
   const fontHeading =
     ds.headingFont === "sora"
-      ? "var(--font-neuros-sora), var(--font-sans), system-ui, sans-serif"
+      ? "var(--font-mt-sora), var(--font-sans), system-ui, sans-serif"
       : ds.headingFont === "display"
         ? "var(--font-display), var(--font-sans), system-ui, sans-serif"
         : ds.headingFont === "sans"
@@ -603,7 +603,7 @@ function tokenSetToCssDeclarations(
 
   const fontBody =
     ds.bodyFont === "manrope"
-      ? "var(--font-neuros-manrope), var(--font-sans), Inter, system-ui, sans-serif"
+      ? "var(--font-mt-manrope), var(--font-sans), Inter, system-ui, sans-serif"
       : ds.bodyFont === "system"
         ? "system-ui, -apple-system, sans-serif"
         : "var(--font-sans), Inter, system-ui, -apple-system, sans-serif";
@@ -619,30 +619,30 @@ function tokenSetToCssDeclarations(
   const pageTitleSizes = { compact: "2.25rem", referenceMobile: "2.5rem", medium: "3rem", referenceTablet: "3.75rem", referenceDesktop: "5rem" } as const;
 
   lines.push(
-    ["--of-hero-title-size-mobile", ds.heroTitleSizeMobile ? pageTitleSizes[ds.heroTitleSizeMobile] : "initial"],
-    ["--of-hero-title-size-tablet", ds.heroTitleSizeTablet ? pageTitleSizes[ds.heroTitleSizeTablet] : "initial"],
-    ["--of-hero-title-size-desktop", ds.heroTitleSizeDesktop ? pageTitleSizes[ds.heroTitleSizeDesktop] : "initial"],
-    ["--of-page-title-size-mobile", ds.pageTitleSizeMobile ? pageTitleSizes[ds.pageTitleSizeMobile] : "initial"],
-    ["--of-page-title-size-tablet", ds.pageTitleSizeTablet ? pageTitleSizes[ds.pageTitleSizeTablet] : "initial"],
-    ["--of-page-title-size-desktop", ds.pageTitleSizeDesktop ? pageTitleSizes[ds.pageTitleSizeDesktop] : "initial"],
-    ["--of-body-size-mobile", ds.bodySizeMobile ? bodySizes[ds.bodySizeMobile] : "initial"],
-    ["--of-body-size-tablet", ds.bodySizeTablet ? bodySizes[ds.bodySizeTablet] : "initial"],
-    ["--of-body-size-desktop", ds.bodySizeDesktop ? bodySizes[ds.bodySizeDesktop] : "initial"],
-    ["--of-font-heading", fontHeading],
-    ["--of-font-body", fontBody],
-    ["--of-heading-weight", headingWeight],
-    ["--of-body-leading", bodyLeading],
-    ["--of-radius-sm", radiusScale.sm],
-    ["--of-radius-control", radiusScale.control],
-    ["--of-radius-card", radiusScale.card],
-    ["--of-radius-feature", radiusScale.feature],
-    ["--of-radius-button", buttonRadius],
-    ["--of-radius-soale-btn", "1.0625rem"],
-    ["--of-radius-soale-card", "1.5rem"],
-    ["--of-radius-soale-chip", "0.875rem"],
-    ["--of-section-py", sectionPy],
-    ["--of-heading-tracking", headingTracking],
-    ["--of-motion-scale", motionScale]
+    ["--mt-hero-title-size-mobile", ds.heroTitleSizeMobile ? pageTitleSizes[ds.heroTitleSizeMobile] : "initial"],
+    ["--mt-hero-title-size-tablet", ds.heroTitleSizeTablet ? pageTitleSizes[ds.heroTitleSizeTablet] : "initial"],
+    ["--mt-hero-title-size-desktop", ds.heroTitleSizeDesktop ? pageTitleSizes[ds.heroTitleSizeDesktop] : "initial"],
+    ["--mt-page-title-size-mobile", ds.pageTitleSizeMobile ? pageTitleSizes[ds.pageTitleSizeMobile] : "initial"],
+    ["--mt-page-title-size-tablet", ds.pageTitleSizeTablet ? pageTitleSizes[ds.pageTitleSizeTablet] : "initial"],
+    ["--mt-page-title-size-desktop", ds.pageTitleSizeDesktop ? pageTitleSizes[ds.pageTitleSizeDesktop] : "initial"],
+    ["--mt-body-size-mobile", ds.bodySizeMobile ? bodySizes[ds.bodySizeMobile] : "initial"],
+    ["--mt-body-size-tablet", ds.bodySizeTablet ? bodySizes[ds.bodySizeTablet] : "initial"],
+    ["--mt-body-size-desktop", ds.bodySizeDesktop ? bodySizes[ds.bodySizeDesktop] : "initial"],
+    ["--mt-font-heading", fontHeading],
+    ["--mt-font-body", fontBody],
+    ["--mt-heading-weight", headingWeight],
+    ["--mt-body-leading", bodyLeading],
+    ["--mt-radius-sm", radiusScale.sm],
+    ["--mt-radius-control", radiusScale.control],
+    ["--mt-radius-card", radiusScale.card],
+    ["--mt-radius-feature", radiusScale.feature],
+    ["--mt-radius-button", buttonRadius],
+    ["--mt-radius-mt-btn", "1.0625rem"],
+    ["--mt-radius-mt-card", "1.5rem"],
+    ["--mt-radius-mt-chip", "0.875rem"],
+    ["--mt-section-py", sectionPy],
+    ["--mt-heading-tracking", headingTracking],
+    ["--mt-motion-scale", motionScale]
   );
 
   return lines.map(([k, v]) => `  ${k}: ${v};`).join("\n");
@@ -656,8 +656,8 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
   const activePreset = config?.publishedRender
     ? config.publishedRender.activePreset
     : allPresets.find((p) => p.id === config?.activePresetId);
-  const lightFallback = activePreset?.light ?? OMNIFLOW_LIGHT_TOKENS;
-  const darkFallback = activePreset?.dark ?? OMNIFLOW_DARK_TOKENS;
+  const lightFallback = activePreset?.light ?? MONTOLAB_LIGHT_TOKENS;
+  const darkFallback = activePreset?.dark ?? MONTOLAB_DARK_TOKENS;
 
   const safeLight = sanitizeTokenSet(config?.published?.light, lightFallback);
   const safeDark = sanitizeTokenSet(config?.published?.dark, darkFallback);
@@ -682,5 +682,5 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
     safeDark
   );
 
-  return `:root, [data-theme="light"] {\n${lightCss}\n}\n\n[data-theme="dark"], .dark {\n${darkCss}\n}\n\n.neuros-light-surface {\n${lightCss}\n}\n\n.neuros-dark-surface {\n${darkCss}\n}`;
+  return `:root, [data-theme="light"] {\n${lightCss}\n}\n\n[data-theme="dark"], .dark {\n${darkCss}\n}\n\n.mt-light-surface {\n${lightCss}\n}\n\n.mt-dark-surface {\n${darkCss}\n}`;
 }

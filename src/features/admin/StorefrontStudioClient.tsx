@@ -122,7 +122,7 @@ export function StorefrontStudioClient({
     setActiveTab("site");
     window.setTimeout(() => {
       window.dispatchEvent(
-        new CustomEvent("omniflow:open-storefront-settings", {
+        new CustomEvent("montolab:open-storefront-settings", {
           detail: element === "header" ? "navbar" : "footer",
         })
       );

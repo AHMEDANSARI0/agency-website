@@ -32,12 +32,12 @@ describe("public and diagnostics write Origin protection", () => {
     expect(verifySameOriginRequest(req({ host: "agency.invalid", origin, "x-forwarded-host": "evil.invalid" }, "POST", url))).toBe(true);
   });
   it("requires HTTPS Origin in production except the explicit localhost override", () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false");
-    vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false");
+    vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid");
     expect(verifySameOriginRequest(req({ host: "agency.invalid", origin: "http://agency.invalid" }, "POST", "http://internal:3000/api/leads"))).toBe(false);
     expect(verifySameOriginRequest(req({ host: "agency.invalid", origin: "https://agency.invalid" }, "POST", "http://internal:3000/api/leads"))).toBe(true);
     expect(verifySameOriginRequest(req({ host: "localhost:3000", origin: "http://localhost:3000" }))).toBe(false);
-    vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "true");
+    vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "true");
     expect(verifySameOriginRequest(req({ host: "localhost:3000", origin: "http://localhost:3000" }))).toBe(true);
   });
   it("rejects missing or forged Origin before touching rate-limit/database handlers", async () => {

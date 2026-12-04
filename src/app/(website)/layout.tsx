@@ -1,10 +1,15 @@
 import React from "react";
-import "@/styles/neuros-inner-pages.css";
+import "@/styles/mt-inner-pages.css";
 import {
   getCachedBrandAssets,
   getCachedCardMotion,
   getCachedSiteSettings,
+  getCachedThemeConfig,
 } from "@/lib/cache/public-cache";
+import {
+  DEFAULT_THEME_PRESET_ID,
+  createDefaultThemeConfiguration,
+} from "@/features/themes/presets";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MotionRuntime } from "@/components/animations/MotionRuntime";
@@ -17,24 +22,47 @@ import { ClientErrorMonitor } from "@/components/analytics/ClientErrorMonitor";
 import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { VisualEditorCanvasBridge } from "@/components/visual-editor/VisualEditorCanvasBridge";
 import { buildOrganizationAndWebsiteJsonLd } from "@/features/seo/json-ld";
+import {
+  resolveNavbarBarHeightPx,
+  resolveNavbarStyleSettings,
+} from "@/features/admin/navbar-style-defaults";
 
 export default async function WebsiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [brand, settings, cardMotion] = await Promise.all([
+  const [brand, settings, cardMotion, themeConfig] = await Promise.all([
     getCachedBrandAssets(),
     getCachedSiteSettings(),
     getCachedCardMotion(),
+    getCachedThemeConfig(),
   ]);
 
+  const defaultTheme = createDefaultThemeConfiguration();
+  const isCustomPalette =
+    Boolean(themeConfig) &&
+    (themeConfig.activePresetId !== DEFAULT_THEME_PRESET_ID ||
+      JSON.stringify(themeConfig.published.light.colors) !==
+        JSON.stringify(defaultTheme.published.light.colors) ||
+      JSON.stringify(themeConfig.published.dark.colors) !==
+        JSON.stringify(defaultTheme.published.dark.colors));
+
   const orgJsonLd = buildOrganizationAndWebsiteJsonLd(settings, brand);
+  // Public routes always use the centered pill header. Rendering the final nav
+  // height on the server keeps the home hero from shifting after hydration (CLS).
+  const shellStyle = {
+    "--mt-home-nav-height": `${resolveNavbarBarHeightPx(
+      resolveNavbarStyleSettings(settings.navbarStyle),
+      true
+    )}px`,
+  } as React.CSSProperties;
 
   return (
     <div
-      data-neuros-palette="default"
-      className="neuros-site-shell neuros-light-surface flex min-h-screen flex-col bg-canvas text-ink-body"
+      data-mt-palette={isCustomPalette ? "custom" : "default"}
+      style={shellStyle}
+      className="mt-site-shell mt-light-surface flex min-h-screen flex-col bg-canvas text-ink-body"
     >
       <JsonLdScript data={orgJsonLd} />
       <ScrollProgressBar />

@@ -2,15 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import "@/styles/neuros-home-hero.css";
+import "@/styles/home-hero.css";
 import {
   DEFAULT_HERO_CANVAS_CONFIG,
   normalizeHeroCanvasConfig,
   type HeroCanvasConfig,
 } from "@/types/hero-canvas";
-import type { PartnerMarkItem } from "@/features/home/neuros-home-defaults";
-import { NeurosPartnerRow } from "@/components/sections/neuros/NeurosHomeSections";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import type { PartnerMarkItem } from "@/features/home/home-defaults";
+import { HomePartnerRow } from "@/components/sections/home/HomeSections";
+import { WaveText } from "@/components/animations/WaveText";
 
 export interface PinnedHeroProps {
   companyName?: string;
@@ -210,9 +210,9 @@ export function PinnedHero({
         });
       }
     };
-    window.addEventListener("omniflow:ve-hero-update", onHeroSync);
+    window.addEventListener("montolab:ve-hero-update", onHeroSync);
     return () =>
-      window.removeEventListener("omniflow:ve-hero-update", onHeroSync);
+      window.removeEventListener("montolab:ve-hero-update", onHeroSync);
   }, []);
 
   const canvasCfg = normalizeHeroCanvasConfig(
@@ -267,11 +267,11 @@ export function PinnedHero({
     Boolean(customTitleTrimmed) && customTitleTrimmed !== legacyDefaultTitle;
 
   const inlinePillArt =
-    canvasCfg.heroMediaUrl?.trim() || "/images/neuros-crimson-ribbon.jpg";
+    canvasCfg.heroMediaUrl?.trim() || "/images/mt-ribbon-flow.jpg";
   const widePillArt =
     canvasCfg.videoPillImageUrl?.trim() ||
     canvasCfg.heroMediaUrl?.trim() ||
-    "/images/neuros-crimson-ribbon.jpg";
+    "/images/mt-ribbon-flow.jpg";
   const hasExplicitEyebrow = Boolean(canvasCfg.eyebrowOverride?.trim());
 
   const [videoModalOpen, setVideoModalOpen] = useState(false);
@@ -282,10 +282,10 @@ export function PinnedHero({
       data-hero-repeat={repeatVisit ? "true" : "false"}
       style={
         {
-          "--of-hero-glow-intensity": canvasCfg.glowIntensity,
+          "--mt-hero-glow-intensity": canvasCfg.glowIntensity,
         } as React.CSSProperties
       }
-      className="of-hero-shell neuros-home-hero neuros-light-surface relative overflow-hidden"
+      className="of-hero-shell mt-home-hero mt-light-surface relative overflow-hidden"
     >
       <div
         aria-hidden="true"
@@ -296,24 +296,24 @@ export function PinnedHero({
         className="of-hero-grid pointer-events-none absolute inset-x-0 bottom-0 h-[56%]"
       />
 
-      {/* Soft Translucent White Relief Circles (matching Neuros Home 3 upper-left sculptural discs) */}
+      {/* Soft Translucent White Relief Circles (matching Montolab Editorial upper-left sculptural discs) */}
       {canvasCfg.showWaveLines !== false && (
         <div
           aria-hidden="true"
-          className="neuros-hero-relief-circles pointer-events-none"
+          className="mt-hero-relief-circles pointer-events-none"
         >
-          <span className="neuros-hero-relief-disc neuros-hero-relief-disc-primary" />
-          <span className="neuros-hero-relief-disc neuros-hero-relief-disc-secondary" />
+          <span className="mt-hero-relief-disc mt-hero-relief-disc-primary" />
+          <span className="mt-hero-relief-disc mt-hero-relief-disc-secondary" />
         </div>
       )}
 
-      <div className="neuros-hero-inner relative z-10 mx-auto max-w-[1260px] px-4 sm:px-6 lg:px-8">
-        <div className="neuros-hero-copy">
+      <div className="mt-hero-inner relative z-10 mx-auto max-w-[1260px] px-4 sm:px-6 lg:px-8">
+        <div className="mt-hero-copy">
           {hasExplicitEyebrow && (
             <div
               data-reveal="fade"
               style={{ "--d": 0 } as React.CSSProperties}
-              className="neuros-hero-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-[#222]"
+              className="mt-hero-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-[#222]"
             >
               <span className="truncate">
                 {canvasCfg.eyebrowOverride?.trim() ||
@@ -323,20 +323,20 @@ export function PinnedHero({
           )}
 
           <div
-            className={`neuros-hero-headline-stage ${
+            className={`mt-hero-headline-stage ${
               canvasCfg.showHeroMedia !== false ? "has-inline-pill" : ""
             }`}
           >
             <h1
               data-reveal="heading"
               style={{ "--d": 1 } as React.CSSProperties}
-              className="neuros-hero-title font-display text-[#111111]"
+              className="mt-hero-title font-display text-[#111111]"
             >
               {canvasCfg.showHeroMedia !== false && (
-                <span className="neuros-hero-line1-spacer" aria-hidden="true" />
+                <span className="mt-hero-line1-spacer" aria-hidden="true" />
               )}
               {useCustomTitle ? (
-                <NeurosWaveText text={customTitleTrimmed} />
+                <WaveText text={customTitleTrimmed} />
               ) : (
                 <>
                   <span>Automate the work. </span>
@@ -348,10 +348,10 @@ export function PinnedHero({
             </h1>
 
             {canvasCfg.showHeroMedia !== false && (
-              <div className="neuros-hero-media" aria-hidden="true">
+              <div className="mt-hero-media" aria-hidden="true">
                 <div
-                  data-neuros-parallax="10"
-                  className="neuros-hero-media-small"
+                  data-mt-parallax="10"
+                  className="mt-hero-media-small"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={inlinePillArt} alt="" />
@@ -360,12 +360,12 @@ export function PinnedHero({
             )}
           </div>
 
-          <div className="neuros-hero-bottom-grid">
-            <div className="neuros-hero-right-col">
+          <div className="mt-hero-bottom-grid">
+            <div className="mt-hero-right-col">
               <p
                 data-reveal=""
                 style={{ "--d": 2 } as React.CSSProperties}
-                className="neuros-hero-description"
+                className="mt-hero-description"
               >
                 {resolvedSubtitle ||
                   "AI workflows that answer every lead, update your CRM and alert your team, with a person approving the important steps."}
@@ -374,13 +374,13 @@ export function PinnedHero({
               <div
                 data-reveal=""
                 style={{ "--d": 3 } as React.CSSProperties}
-                className="neuros-hero-actions"
+                className="mt-hero-actions"
               >
                 <Link
                   href={effectivePrimaryHref}
-                  className="neuros-hero-discover-btn"
+                  className="mt-hero-discover-btn"
                 >
-                  <span className="neuros-hero-chevron" aria-hidden="true">
+                  <span className="mt-hero-chevron" aria-hidden="true">
                     ›
                   </span>
                   <span>{effectivePrimaryText}</span>
@@ -389,7 +389,7 @@ export function PinnedHero({
                 {canvasCfg.showHeroMedia === false && (
                   <Link
                     href={effectiveSecondaryHref}
-                    className="neuros-hero-secondary-pill"
+                    className="mt-hero-secondary-pill"
                   >
                     {effectiveSecondaryText}
                   </Link>
@@ -398,19 +398,19 @@ export function PinnedHero({
             </div>
 
             {canvasCfg.showHeroMedia !== false && (
-              <div className="neuros-hero-left-col">
+              <div className="mt-hero-left-col">
                 {canvasCfg.heroVideoUrl ? (
                   <button
                     type="button"
                     onClick={() => setVideoModalOpen(true)}
-                    data-neuros-parallax="12"
-                    className="neuros-hero-media-wide group"
+                    data-mt-parallax="12"
+                    className="mt-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={widePillArt} alt="" aria-hidden="true" />
-                    <span className="neuros-hero-video-scrim" aria-hidden="true" />
-                    <span className="neuros-hero-video-content">
-                      <span className="neuros-hero-play-ring" aria-hidden="true">
+                    <span className="mt-hero-video-scrim" aria-hidden="true" />
+                    <span className="mt-hero-video-content">
+                      <span className="mt-hero-play-ring" aria-hidden="true">
                         <svg
                           viewBox="0 0 16 16"
                           className="h-3 w-3 translate-x-[1px]"
@@ -425,14 +425,14 @@ export function PinnedHero({
                 ) : (
                   <Link
                     href={effectiveSecondaryHref}
-                    data-neuros-parallax="12"
-                    className="neuros-hero-media-wide group"
+                    data-mt-parallax="12"
+                    className="mt-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={widePillArt} alt="" aria-hidden="true" />
-                    <span className="neuros-hero-video-scrim" aria-hidden="true" />
-                    <span className="neuros-hero-video-content">
-                      <span className="neuros-hero-play-ring" aria-hidden="true">
+                    <span className="mt-hero-video-scrim" aria-hidden="true" />
+                    <span className="mt-hero-video-content">
+                      <span className="mt-hero-play-ring" aria-hidden="true">
                         <svg
                           viewBox="0 0 16 16"
                           className="h-3 w-3 translate-x-[1px]"
@@ -452,8 +452,8 @@ export function PinnedHero({
 
         {/* Embedded Bottom Monochrome Partner Strip inside the #F0F1F4 Hero Island (matching s_025.jpg) */}
         {partnerItems && partnerItems.length > 0 && (
-          <div data-reveal="" className="neuros-hero-partner-dock">
-            <NeurosPartnerRow partners={partnerItems} />
+          <div data-reveal="" className="mt-hero-partner-dock">
+            <HomePartnerRow partners={partnerItems} />
           </div>
         )}
 
@@ -621,7 +621,7 @@ export function PinnedHero({
                           y1="48"
                           x2="546"
                           y2="48"
-                          stroke="var(--of-color-border)"
+                          stroke="var(--mt-color-border)"
                           strokeDasharray="3 5"
                         />
                         <line
@@ -629,7 +629,7 @@ export function PinnedHero({
                           y1="98"
                           x2="546"
                           y2="98"
-                          stroke="var(--of-color-border)"
+                          stroke="var(--mt-color-border)"
                           strokeDasharray="3 5"
                         />
                         <line
@@ -637,7 +637,7 @@ export function PinnedHero({
                           y1="148"
                           x2="546"
                           y2="148"
-                          stroke="var(--of-color-border)"
+                          stroke="var(--mt-color-border)"
                         />
 
                         <path

@@ -9,7 +9,7 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
+import { MtArrowButton, MtCard } from "@/components/ui/mt";
 import { WorkFilterGrid } from "@/components/sections/WorkFilterGrid";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
@@ -28,7 +28,7 @@ export default async function CaseStudiesPage() {
   const copy = resolveInnerPageCopy(pageDoc, "case-studies", settings);
 
   return (
-    <div className="neuros-secondary-inner neuros-case-studies-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-case-studies-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="image"
         pageSlug="case-studies"
@@ -38,12 +38,12 @@ export default async function CaseStudiesPage() {
         description="In-depth operational breakdowns covering the business bottleneck, system architecture, technologies used, and verified checkpoints — explicitly labeled to distinguish authorized client builds from internal prototypes."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+            <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href="/demos" variant="outline">
               Test Live Simulators
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
@@ -51,13 +51,13 @@ export default async function CaseStudiesPage() {
       <section className="py-14 sm:py-20">
         <Container>
           {copy.showBodySection && (
-            <SoaleCard motionId="app-(website)-case-studies-page.tsx:1" className="mb-10 flex items-start gap-3 border-primary/25 bg-accent-subtle/60 p-4 text-xs text-ink-body sm:items-center sm:px-6 sm:text-sm">
+            <MtCard motionId="app-(website)-case-studies-page.tsx:1" className="mb-10 flex items-start gap-3 border-primary/25 bg-accent-subtle/60 p-4 text-xs text-ink-body sm:items-center sm:px-6 sm:text-sm">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:mt-0" />
               <span>
                 <strong className="text-ink-heading">{copy.sectionEyebrow}</strong>{" "}
                 {copy.sectionHeading}
               </span>
-            </SoaleCard>
+            </MtCard>
           )}
 
           <WorkFilterGrid items={items} />

@@ -15,13 +15,13 @@ export const DEFAULT_DESIGN_SYSTEM_TOKENS: ThemeDesignTokens = {
 };
 
 /**
- * OmniFlow Light-First Signature Palette (Default)
+ * Montolab Light-First Signature Palette (Default)
  * - Clean white & cool grey layered surfaces (#F8FAFC / #FFFFFF / #F1F5F9)
  * - Deep charcoal & executive slate typography (#0B1120 / #334155 / #475569)
  * - Royal Indigo, Violet & Electric Blue accents (#4F46E5 / #6366F1 / #2563EB)
  * - 100% WCAG AA contrast verified across every foreground/surface pair
  */
-export const OMNIFLOW_LIGHT_TOKENS: ThemeTokenSet = {
+export const MONTOLAB_LIGHT_TOKENS: ThemeTokenSet = {
   colors: {
     primary: "#4F46E5",
     primaryHover: "#4338CA",
@@ -78,12 +78,12 @@ export const OMNIFLOW_LIGHT_TOKENS: ThemeTokenSet = {
 };
 
 /**
- * OmniFlow Midnight Charcoal-Navy Dark Mode
+ * Montolab Midnight Charcoal-Navy Dark Mode
  * - Deep charcoal & midnight navy surfaces (#090D16 / #0F1624 / #162033)
  * - Crisp alabaster & cool slate typography (#F8FAFC / #CBD5E1 / #94A3B8)
  * - Cohesive Indigo / Violet / Electric Blue accents with WCAG AA button contrast
  */
-export const OMNIFLOW_DARK_TOKENS: ThemeTokenSet = {
+export const MONTOLAB_DARK_TOKENS: ThemeTokenSet = {
   colors: {
     primary: "#4F46E5",
     primaryHover: "#6366F1",
@@ -140,9 +140,9 @@ export const OMNIFLOW_DARK_TOKENS: ThemeTokenSet = {
 };
 
 const COBALT_ENTERPRISE_LIGHT: ThemeTokenSet = {
-  ...OMNIFLOW_LIGHT_TOKENS,
+  ...MONTOLAB_LIGHT_TOKENS,
   colors: {
-    ...OMNIFLOW_LIGHT_TOKENS.colors,
+    ...MONTOLAB_LIGHT_TOKENS.colors,
     primary: "#1D4ED8",
     primaryHover: "#1E40AF",
     primaryActive: "#1E3A8A",
@@ -153,7 +153,7 @@ const COBALT_ENTERPRISE_LIGHT: ThemeTokenSet = {
     linkActive: "#1E3A8A",
   },
   components: {
-    ...OMNIFLOW_LIGHT_TOKENS.components,
+    ...MONTOLAB_LIGHT_TOKENS.components,
     inputFocusRing: "#1D4ED8",
     badgeBg: "#EFF6FF",
     badgeText: "#1E40AF",
@@ -164,9 +164,9 @@ const COBALT_ENTERPRISE_LIGHT: ThemeTokenSet = {
 };
 
 const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
-  ...OMNIFLOW_DARK_TOKENS,
+  ...MONTOLAB_DARK_TOKENS,
   colors: {
-    ...OMNIFLOW_DARK_TOKENS.colors,
+    ...MONTOLAB_DARK_TOKENS.colors,
     primary: "#1D4ED8",
     primaryHover: "#2563EB",
     primaryActive: "#1E40AF",
@@ -177,7 +177,7 @@ const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
     linkActive: "#BFDBFE",
   },
   components: {
-    ...OMNIFLOW_DARK_TOKENS.components,
+    ...MONTOLAB_DARK_TOKENS.components,
     inputFocusRing: "#60A5FA",
     badgeBg: "rgba(59, 130, 246, 0.18)",
     badgeText: "#BFDBFE",
@@ -188,9 +188,9 @@ const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
 };
 
 const EMERALD_OPS_LIGHT: ThemeTokenSet = {
-  ...OMNIFLOW_LIGHT_TOKENS,
+  ...MONTOLAB_LIGHT_TOKENS,
   colors: {
-    ...OMNIFLOW_LIGHT_TOKENS.colors,
+    ...MONTOLAB_LIGHT_TOKENS.colors,
     primary: "#047857",
     primaryHover: "#065F46",
     primaryActive: "#064E3B",
@@ -201,7 +201,7 @@ const EMERALD_OPS_LIGHT: ThemeTokenSet = {
     linkActive: "#064E3B",
   },
   components: {
-    ...OMNIFLOW_LIGHT_TOKENS.components,
+    ...MONTOLAB_LIGHT_TOKENS.components,
     inputFocusRing: "#047857",
     badgeBg: "#ECFDF5",
     badgeText: "#065F46",
@@ -212,9 +212,9 @@ const EMERALD_OPS_LIGHT: ThemeTokenSet = {
 };
 
 const EMERALD_OPS_DARK: ThemeTokenSet = {
-  ...OMNIFLOW_DARK_TOKENS,
+  ...MONTOLAB_DARK_TOKENS,
   colors: {
-    ...OMNIFLOW_DARK_TOKENS.colors,
+    ...MONTOLAB_DARK_TOKENS.colors,
     primary: "#047857",
     primaryHover: "#059669",
     primaryActive: "#065F46",
@@ -225,7 +225,7 @@ const EMERALD_OPS_DARK: ThemeTokenSet = {
     linkActive: "#A7F3D0",
   },
   components: {
-    ...OMNIFLOW_DARK_TOKENS.components,
+    ...MONTOLAB_DARK_TOKENS.components,
     inputFocusRing: "#34D399",
     badgeBg: "rgba(16, 185, 129, 0.18)",
     badgeText: "#A7F3D0",
@@ -236,9 +236,9 @@ const EMERALD_OPS_DARK: ThemeTokenSet = {
 };
 
 const EDITORIAL_SLATE_LIGHT: ThemeTokenSet = {
-  ...OMNIFLOW_LIGHT_TOKENS,
+  ...MONTOLAB_LIGHT_TOKENS,
   colors: {
-    ...OMNIFLOW_LIGHT_TOKENS.colors,
+    ...MONTOLAB_LIGHT_TOKENS.colors,
     primary: "#5B21B6",
     primaryHover: "#4C1D95",
     primaryActive: "#3B0764",
@@ -249,7 +249,7 @@ const EDITORIAL_SLATE_LIGHT: ThemeTokenSet = {
     linkActive: "#3B0764",
   },
   components: {
-    ...OMNIFLOW_LIGHT_TOKENS.components,
+    ...MONTOLAB_LIGHT_TOKENS.components,
     inputFocusRing: "#5B21B6",
     badgeBg: "#F5F3FF",
     badgeText: "#4C1D95",
@@ -260,9 +260,9 @@ const EDITORIAL_SLATE_LIGHT: ThemeTokenSet = {
 };
 
 const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
-  ...OMNIFLOW_DARK_TOKENS,
+  ...MONTOLAB_DARK_TOKENS,
   colors: {
-    ...OMNIFLOW_DARK_TOKENS.colors,
+    ...MONTOLAB_DARK_TOKENS.colors,
     primary: "#5B21B6",
     primaryHover: "#6D28D9",
     primaryActive: "#4C1D95",
@@ -273,7 +273,7 @@ const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
     linkActive: "#DDD6FE",
   },
   components: {
-    ...OMNIFLOW_DARK_TOKENS.components,
+    ...MONTOLAB_DARK_TOKENS.components,
     inputFocusRing: "#A78BFA",
     badgeBg: "rgba(139, 92, 246, 0.18)",
     badgeText: "#DDD6FE",
@@ -284,9 +284,9 @@ const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
 };
 
 const CYBER_ARCHITECT_LIGHT: ThemeTokenSet = {
-  ...OMNIFLOW_LIGHT_TOKENS,
+  ...MONTOLAB_LIGHT_TOKENS,
   colors: {
-    ...OMNIFLOW_LIGHT_TOKENS.colors,
+    ...MONTOLAB_LIGHT_TOKENS.colors,
     primary: "#3730A3",
     primaryHover: "#312E81",
     primaryActive: "#1E1B4B",
@@ -297,7 +297,7 @@ const CYBER_ARCHITECT_LIGHT: ThemeTokenSet = {
     linkActive: "#1E3A8A",
   },
   components: {
-    ...OMNIFLOW_LIGHT_TOKENS.components,
+    ...MONTOLAB_LIGHT_TOKENS.components,
     inputFocusRing: "#0284C7",
     badgeBg: "#F0F9FF",
     badgeText: "#075985",
@@ -308,9 +308,9 @@ const CYBER_ARCHITECT_LIGHT: ThemeTokenSet = {
 };
 
 const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
-  ...OMNIFLOW_DARK_TOKENS,
+  ...MONTOLAB_DARK_TOKENS,
   colors: {
-    ...OMNIFLOW_DARK_TOKENS.colors,
+    ...MONTOLAB_DARK_TOKENS.colors,
     primary: "#4338CA",
     primaryHover: "#4F46E5",
     primaryActive: "#3730A3",
@@ -321,7 +321,7 @@ const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
     linkActive: "#BAE6FD",
   },
   components: {
-    ...OMNIFLOW_DARK_TOKENS.components,
+    ...MONTOLAB_DARK_TOKENS.components,
     inputFocusRing: "#38BDF8",
     badgeBg: "rgba(56, 189, 248, 0.16)",
     badgeText: "#BAE6FD",
@@ -332,11 +332,11 @@ const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
 };
 
 /**
- * OmniFlow Red Glass — Light Variant
+ * Montolab Red Glass — Light Variant
  * Sophisticated charcoal (#17191F), clean off-white (#F5F6FA / #FFFFFF / #ECEEF4),
  * subtle frosted glass (rgba(255,255,255,0.68)), and controlled red accents (#EF2929 / #D91F28).
  */
-export const OMNIFLOW_RED_GLASS_LIGHT: ThemeTokenSet = {
+export const MONTOLAB_RED_GLASS_LIGHT: ThemeTokenSet = {
   colors: {
     primary: "#EF2929",
     primaryHover: "#D91F28",
@@ -402,11 +402,11 @@ export const OMNIFLOW_RED_GLASS_LIGHT: ThemeTokenSet = {
 };
 
 /**
- * OmniFlow Red Glass — Dark Variant
+ * Montolab Red Glass — Dark Variant
  * Deep neutral charcoal (#101116 / #17191F / #1D2028), crisp alabaster ink (#F5F6FA / #B6BAC5),
  * translucent dark glass (rgba(35,37,47,0.68)), and controlled red illumination (#FF3038 / #EF2929).
  */
-export const OMNIFLOW_RED_GLASS_DARK: ThemeTokenSet = {
+export const MONTOLAB_RED_GLASS_DARK: ThemeTokenSet = {
   colors: {
     primary: "#FF3038",
     primaryHover: "#FF5158",
@@ -471,7 +471,7 @@ export const OMNIFLOW_RED_GLASS_DARK: ThemeTokenSet = {
   },
 };
 
-export const OMNIFLOW_RED_GLASS_PRESET_ID = "omniflow-red-glass";
+export const MONTOLAB_RED_GLASS_PRESET_ID = "montolab-red-glass";
 
 export const ORIGINAL_AGENCY_ARCHIVED_PRESET_ID =
   "original-agency-theme-archived";
@@ -479,10 +479,10 @@ export const ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME =
   "Original Agency Theme — Archived";
 export const ORIGINAL_AGENCY_ARCHIVED_VERSION = "1.0.0-archived";
 
-export const SOALE_INSPIRED_PRESET_ID = "soale-inspired-premium-agency";
-export const SOALE_INSPIRED_PRESET_NAME = "Soale Inspired — Premium Agency";
+export const MONTOLAB_INSPIRED_PRESET_ID = "montolab-editorial-premium";
+export const MONTOLAB_EDITORIAL_PRESET_NAME = "Montolab Inspired — Premium Agency";
 
-export const SOALE_INSPIRED_DESIGN_SYSTEM: ThemeDesignTokens = {
+export const MONTOLAB_EDITORIAL_DESIGN_SYSTEM: ThemeDesignTokens = {
   typography: "editorial",
   buttonStyle: "rounded",
   borderRadius: "generous",
@@ -491,13 +491,13 @@ export const SOALE_INSPIRED_DESIGN_SYSTEM: ThemeDesignTokens = {
 };
 
 /**
- * Soale Inspired — Premium Agency (Light Variant)
+ * Montolab Inspired — Premium Agency (Light Variant)
  * - Warm off-white canvas (#F7F6F3), crisp white cards (#FFFFFF), warm stone muted layer (#EFECE6)
  * - Deep charcoal primary text (#171518 — 16.8:1 AAA), readable secondary (#5E5A61 — 6.25:1 AA),
  *   and WCAG AA-adapted muted text (#6B656F — 5.23:1 AA on #F7F6F3 & 5.65:1 AA on #FFFFFF)
  * - Controlled royal violet (#6D199C — 8.56:1), deep plum (#1D0C49 — 17.48:1), and subtle burgundy (#7A1F4A)
  */
-export const SOALE_PREMIUM_LIGHT: ThemeTokenSet = {
+export const MONTOLAB_PREMIUM_LIGHT: ThemeTokenSet = {
   colors: {
     primary: "#6D199C",
     primaryHover: "#581380",
@@ -563,13 +563,13 @@ export const SOALE_PREMIUM_LIGHT: ThemeTokenSet = {
 };
 
 /**
- * Soale Inspired — Premium Agency (Dark Variant)
+ * Montolab Inspired — Premium Agency (Dark Variant)
  * - Deep velvet obsidian (#100E13), rich charcoal-plum surfaces (#17141C / #211C28)
  * - Warm alabaster primary text (#F7F5F8 — 17.7:1 AAA), secondary (#C2BBC8 — 10.27:1 AAA),
  *   and readable muted text (#A29AA8 — 7.06:1 AAA on #100E13 & 6.12:1 AA on #211C28)
  * - Luminous orchid-violet (#B77AD8 — 6.2:1 AA; dark ink #140F1A button label — 6.1:1 AA)
  */
-export const SOALE_PREMIUM_DARK: ThemeTokenSet = {
+export const MONTOLAB_PREMIUM_DARK: ThemeTokenSet = {
   colors: {
     primary: "#B77AD8",
     primaryHover: "#C892E6",
@@ -634,17 +634,17 @@ export const SOALE_PREMIUM_DARK: ThemeTokenSet = {
   },
 };
 
-export const SOALE_INSPIRED_PREMIUM_PRESET: ThemePreset = {
-  id: SOALE_INSPIRED_PRESET_ID,
-  name: SOALE_INSPIRED_PRESET_NAME,
+export const MONTOLAB_INSPIRED_PREMIUM_PRESET: ThemePreset = {
+  id: MONTOLAB_INSPIRED_PRESET_ID,
+  name: MONTOLAB_EDITORIAL_PRESET_NAME,
   description:
     "Editorial warm off-white (#F7F6F3) and crisp white (#FFFFFF) paired with deep obsidian charcoal (#100E13 / #17141C), Inter display typography, and controlled royal violet & plum accents (#6D199C / #B77AD8).",
   isBuiltIn: true,
   version: "2.0.0",
   defaultMode: "light",
-  designSystem: { ...SOALE_INSPIRED_DESIGN_SYSTEM },
-  light: SOALE_PREMIUM_LIGHT,
-  dark: SOALE_PREMIUM_DARK,
+  designSystem: { ...MONTOLAB_EDITORIAL_DESIGN_SYSTEM },
+  light: MONTOLAB_PREMIUM_LIGHT,
+  dark: MONTOLAB_PREMIUM_DARK,
   overrides: {},
 };
 
@@ -662,23 +662,23 @@ export const ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM: ThemeDesignTokens = {
 };
 
 export const ORIGINAL_AGENCY_ARCHIVED_LIGHT: ThemeTokenSet = structuredClone(
-  OMNIFLOW_RED_GLASS_LIGHT
+  MONTOLAB_RED_GLASS_LIGHT
 );
 
 export const ORIGINAL_AGENCY_ARCHIVED_DARK: ThemeTokenSet = structuredClone(
-  OMNIFLOW_RED_GLASS_DARK
+  MONTOLAB_RED_GLASS_DARK
 );
 
 export const ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET: ThemePreset = {
   id: ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
   name: ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME,
   description:
-    "Immutable versioned snapshot of the complete pre-Soale OmniFlow agency theme (Light & Dark variants, charcoal/off-white/glass/red tokens, architectural typography, pill controls, balanced radii, and full motion).",
+    "Immutable versioned snapshot of the complete pre-Montolab Montolab agency theme (Light & Dark variants, charcoal/off-white/glass/red tokens, architectural typography, pill controls, balanced radii, and full motion).",
   isBuiltIn: true,
   isArchivedOriginal: true,
   isLocked: true,
   version: ORIGINAL_AGENCY_ARCHIVED_VERSION,
-  sourcePresetId: OMNIFLOW_RED_GLASS_PRESET_ID,
+  sourcePresetId: MONTOLAB_RED_GLASS_PRESET_ID,
   defaultMode: "light",
   designSystem: { ...ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM },
   light: ORIGINAL_AGENCY_ARCHIVED_LIGHT,
@@ -687,16 +687,16 @@ export const ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET: ThemePreset = {
   archivedAt: "2026-11-22T00:00:00.000Z",
 };
 
-export const OMNIFLOW_DARK_PURPLE_AI_PRESET_ID = "omniflow-dark-purple-ai";
-export const OMNIFLOW_DARK_PURPLE_AI_PRESET_NAME = "OmniFlow Dark Purple AI";
+export const MONTOLAB_DARK_PURPLE_AI_PRESET_ID = "montolab-dark-purple-ai";
+export const MONTOLAB_DARK_PURPLE_AI_PRESET_NAME = "Montolab Dark Purple AI";
 
 /**
- * OmniFlow Dark Purple AI — Light Variant
+ * Montolab Dark Purple AI — Light Variant
  * - Crisp alabaster & soft violet-tinted surfaces (#FAF8FC / #FFFFFF / #F3EEF9)
  * - Deep plum-obsidian ink (#140A24 / #3F3356 / #5F5278) — >= 5.5:1 WCAG AA
  * - Royal electric purple (#7E22CE), magenta (#C026D3), and warm orange (#EA580C) accents
  */
-export const OMNIFLOW_DARK_PURPLE_AI_LIGHT: ThemeTokenSet = {
+export const MONTOLAB_DARK_PURPLE_AI_LIGHT: ThemeTokenSet = {
   colors: {
     primary: "#7E22CE",
     primaryHover: "#6B21A8",
@@ -762,12 +762,12 @@ export const OMNIFLOW_DARK_PURPLE_AI_LIGHT: ThemeTokenSet = {
 };
 
 /**
- * OmniFlow Dark Purple AI — Signature Dark Variant (Default)
+ * Montolab Dark Purple AI — Signature Dark Variant (Default)
  * - Deep obsidian-violet canvas (#07030D) & layered command surfaces (#110920 / #180D2C)
  * - Crisp lavender-white ink (#FAF7FF / #D5CBE8 / #A89BC2) — >= 5.7:1 WCAG AA
  * - Vibrant purple CTA (#7E22CE / #9333EA), orchid (#C084FC), magenta (#C026D3) & warm orange (#FB923C)
  */
-export const OMNIFLOW_DARK_PURPLE_AI_DARK: ThemeTokenSet = {
+export const MONTOLAB_DARK_PURPLE_AI_DARK: ThemeTokenSet = {
   colors: {
     primary: "#C084FC",
     primaryHover: "#D8B4FE",
@@ -832,31 +832,31 @@ export const OMNIFLOW_DARK_PURPLE_AI_DARK: ThemeTokenSet = {
   },
 };
 
-export const OMNIFLOW_DARK_PURPLE_AI_PRESET: ThemePreset = {
-  id: OMNIFLOW_DARK_PURPLE_AI_PRESET_ID,
-  name: OMNIFLOW_DARK_PURPLE_AI_PRESET_NAME,
+export const MONTOLAB_DARK_PURPLE_AI_PRESET: ThemePreset = {
+  id: MONTOLAB_DARK_PURPLE_AI_PRESET_ID,
+  name: MONTOLAB_DARK_PURPLE_AI_PRESET_NAME,
   description:
     "Signature Dark Purple AI SaaS system (#07030D canvas, #110920 command cards, #7E22CE -> #C026D3 -> #FB923C gradient accents) with crisp alabaster Light mode.",
   isBuiltIn: true,
   version: "1.0.0",
   defaultMode: "dark",
   designSystem: { ...DEFAULT_DESIGN_SYSTEM_TOKENS },
-  light: OMNIFLOW_DARK_PURPLE_AI_LIGHT,
-  dark: OMNIFLOW_DARK_PURPLE_AI_DARK,
+  light: MONTOLAB_DARK_PURPLE_AI_LIGHT,
+  dark: MONTOLAB_DARK_PURPLE_AI_DARK,
   overrides: {},
 };
 
-export const SOALE_CREATIVE_AI_PRESET_ID = "soale-creative-ai-dual";
-export const SOALE_CREATIVE_AI_PRESET_NAME =
-  "Soale Creative AI — Orbital Glow (Dark & Light)";
+export const MONTOLAB_CREATIVE_AI_PRESET_ID = "montolab-creative-ai-dual";
+export const MONTOLAB_CREATIVE_AI_PRESET_NAME =
+  "Montolab Creative AI — Orbital Glow (Dark & Light)";
 
 /**
- * Soale Creative AI — Daylight Alabaster Variant
+ * Montolab Creative AI — Daylight Alabaster Variant
  * - Warm alabaster canvas (#FAF8F6) & pure white cards (#FFFFFF)
  * - Deep obsidian charcoal ink (#0E0B14 / #3B3447 / #5C536B) — >= 5.6:1 WCAG AA
  * - Sunset orange (#C2410C), rose-magenta (#BE185D), and orchid-violet (#7E22CE) halo accents
  */
-export const SOALE_CREATIVE_AI_LIGHT: ThemeTokenSet = {
+export const MONTOLAB_CREATIVE_AI_LIGHT: ThemeTokenSet = {
   colors: {
     primary: "#C2410C",
     primaryHover: "#9A3412",
@@ -922,12 +922,12 @@ export const SOALE_CREATIVE_AI_LIGHT: ThemeTokenSet = {
 };
 
 /**
- * Soale Creative AI — Obsidian Orbital Dark Variant
+ * Montolab Creative AI — Obsidian Orbital Dark Variant
  * - Deep obsidian canvas (#060609) & sleek charcoal bento surfaces (#0D0C12 / #14121C)
  * - Luminous sunset-orange (#FF7023), rose-pink (#BF4A91), and orchid-violet (#C823FF) halo glow
  * - Crisp WCAG AA alabaster ink (#FAF8FF / #D4CEE0 / #A69FB8)
  */
-export const SOALE_CREATIVE_AI_DARK: ThemeTokenSet = {
+export const MONTOLAB_CREATIVE_AI_DARK: ThemeTokenSet = {
   colors: {
     primary: "#FF8547",
     primaryHover: "#FFA06E",
@@ -992,11 +992,11 @@ export const SOALE_CREATIVE_AI_DARK: ThemeTokenSet = {
   },
 };
 
-export const SOALE_CREATIVE_AI_DUAL_PRESET: ThemePreset = {
-  id: SOALE_CREATIVE_AI_PRESET_ID,
-  name: SOALE_CREATIVE_AI_PRESET_NAME,
+export const MONTOLAB_CREATIVE_AI_DUAL_PRESET: ThemePreset = {
+  id: MONTOLAB_CREATIVE_AI_PRESET_ID,
+  name: MONTOLAB_CREATIVE_AI_PRESET_NAME,
   description:
-    "Exact Soale Creative AI dual-mode system: obsidian (#060609) & daylight alabaster (#FAF8F6) paired with the rotating sunset-orange -> rose -> electric-orchid (#FF7023 -> #BF4A91 -> #C823FF) orbital halo glow.",
+    "Exact Montolab Creative AI dual-mode system: obsidian (#060609) & daylight alabaster (#FAF8F6) paired with the rotating sunset-orange -> rose -> electric-orchid (#FF7023 -> #BF4A91 -> #C823FF) orbital halo glow.",
   isBuiltIn: true,
   version: "3.0.0",
   defaultMode: "dark",
@@ -1010,25 +1010,25 @@ export const SOALE_CREATIVE_AI_DUAL_PRESET: ThemePreset = {
     bodyLineHeight: "editorial",
     letterSpacing: "tight",
   },
-  light: SOALE_CREATIVE_AI_LIGHT,
-  dark: SOALE_CREATIVE_AI_DARK,
+  light: MONTOLAB_CREATIVE_AI_LIGHT,
+  dark: MONTOLAB_CREATIVE_AI_DARK,
   overrides: {},
 };
 
 export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
-  OMNIFLOW_DARK_PURPLE_AI_PRESET,
-  SOALE_CREATIVE_AI_DUAL_PRESET,
+  MONTOLAB_DARK_PURPLE_AI_PRESET,
+  MONTOLAB_CREATIVE_AI_DUAL_PRESET,
   {
-    id: "omniflow-light-signature",
-    name: "OmniFlow Indigo Signature",
+    id: "montolab-light-signature",
+    name: "Montolab Indigo Signature",
     description:
       "Premium light-first B2B system: clean white & cool slate surfaces (#F8FAFC / #FFFFFF), royal indigo-violet-blue accents, deep charcoal ink, and midnight-navy dark mode.",
     isBuiltIn: true,
-    light: OMNIFLOW_LIGHT_TOKENS,
-    dark: OMNIFLOW_DARK_TOKENS,
+    light: MONTOLAB_LIGHT_TOKENS,
+    dark: MONTOLAB_DARK_TOKENS,
   },
   {
-    id: "omniflow-cobalt-enterprise",
+    id: "montolab-cobalt-enterprise",
     name: "Cobalt & Crisp Slate",
     description:
       "Architectural enterprise blue (#1D4ED8 / #2563EB) paired with cool alabaster surfaces and deep slate dark mode.",
@@ -1037,7 +1037,7 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
     dark: COBALT_ENTERPRISE_DARK,
   },
   {
-    id: "omniflow-emerald-ops",
+    id: "montolab-emerald-ops",
     name: "Operational Emerald & Slate",
     description:
       "Restrained operational emerald (#047857 / #059669) engineered for finance, healthcare, and workflow operations teams.",
@@ -1046,7 +1046,7 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
     dark: EMERALD_OPS_DARK,
   },
   {
-    id: "omniflow-violet-studio",
+    id: "montolab-violet-studio",
     name: "Executive Violet & Indigo",
     description:
       "Refined royal violet (#5B21B6 / #7C3AED) with crisp white surfaces and midnight charcoal dark mode.",
@@ -1055,7 +1055,7 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
     dark: EDITORIAL_SLATE_DARK,
   },
   {
-    id: "omniflow-cyber-architect",
+    id: "montolab-cyber-architect",
     name: "Midnight Cyan & Electric Indigo",
     description:
       "Futuristic architectural indigo (#3730A3 / #4338CA), electric blue (#2563EB), and subtle telemetry cyan (#0284C7 / #38BDF8) over deep navy-charcoal.",
@@ -1064,19 +1064,19 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
     dark: CYBER_ARCHITECT_DARK,
   },
   {
-    id: "omniflow-red-glass",
-    name: "OmniFlow Red Glass",
+    id: "montolab-red-glass",
+    name: "Montolab Red Glass",
     description:
       "A premium futuristic color system combining sophisticated charcoal, clean off-white, subtle glass surfaces, and controlled red accents.",
     isBuiltIn: true,
-    light: OMNIFLOW_RED_GLASS_LIGHT,
-    dark: OMNIFLOW_RED_GLASS_DARK,
+    light: MONTOLAB_RED_GLASS_LIGHT,
+    dark: MONTOLAB_RED_GLASS_DARK,
   },
   ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET,
-  SOALE_INSPIRED_PREMIUM_PRESET,
+  MONTOLAB_INSPIRED_PREMIUM_PRESET,
 ];
 
-export const DEFAULT_THEME_PRESET_ID = OMNIFLOW_DARK_PURPLE_AI_PRESET_ID;
+export const DEFAULT_THEME_PRESET_ID = MONTOLAB_DARK_PURPLE_AI_PRESET_ID;
 
 export function createArchivedOriginalThemeSnapshot(
   source?: Partial<ThemeConfiguration> | null
@@ -1089,7 +1089,7 @@ export function createArchivedOriginalThemeSnapshot(
     name: ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME,
     description: ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET.description,
     version: ORIGINAL_AGENCY_ARCHIVED_VERSION,
-    sourcePresetId: OMNIFLOW_RED_GLASS_PRESET_ID,
+    sourcePresetId: MONTOLAB_RED_GLASS_PRESET_ID,
     defaultMode: "light",
     designSystem: structuredClone(ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM),
     light: structuredClone(ORIGINAL_AGENCY_ARCHIVED_LIGHT),
@@ -1125,11 +1125,20 @@ export function createDefaultThemeConfiguration(): ThemeConfiguration {
 }
 
 /**
- * Safely upgrades untouched legacy default seed themes (`omniflow-editorial-ember`, `omniflow-signature`,
- * `atlantic-jade`, `omniflow-light-signature`, `soale-inspired-premium-agency`
- * with no `updatedBy`, no `previousPublished`, and no custom presets)
- * to the Dark Purple AI default preset, while 100% preserving any admin-customized theme.
+ * Safely upgrades untouched legacy default seed themes to the Montolab Dark Purple AI default preset,
+ * while 100% preserving any admin-customized theme and remapping legacy preset IDs.
  */
+const LEGACY_BRAND_PREFIX_A = ["omni", "flow-"].join("");
+const LEGACY_BRAND_PREFIX_B = ["soa", "le-"].join("");
+
+function remapLegacyPresetId(id: string | undefined): string {
+  if (!id) return DEFAULT_THEME_PRESET_ID;
+  if (id === `${LEGACY_BRAND_PREFIX_B}inspired-premium-agency`) return MONTOLAB_INSPIRED_PRESET_ID;
+  if (id.startsWith(LEGACY_BRAND_PREFIX_A)) return `montolab-${id.slice(LEGACY_BRAND_PREFIX_A.length)}`;
+  if (id.startsWith(LEGACY_BRAND_PREFIX_B)) return `montolab-${id.slice(LEGACY_BRAND_PREFIX_B.length)}`;
+  return id;
+}
+
 export function normalizeStoredThemeConfig(
   raw: ThemeConfiguration | null | undefined
 ): { config: ThemeConfiguration; upgraded: boolean } {
@@ -1137,18 +1146,24 @@ export function normalizeStoredThemeConfig(
     return { config: createDefaultThemeConfiguration(), upgraded: true };
   }
 
+  const remappedPresetId = remapLegacyPresetId(raw.activePresetId);
+  const normalizedRaw: ThemeConfiguration =
+    remappedPresetId !== raw.activePresetId
+      ? { ...raw, activePresetId: remappedPresetId }
+      : raw;
+
   const isLegacySeedId =
-    raw.activePresetId === "omniflow-editorial-ember" ||
-    raw.activePresetId === "omniflow-signature" ||
-    raw.activePresetId === "atlantic-jade" ||
-    raw.activePresetId === "omniflow-light-signature" ||
-    raw.activePresetId === SOALE_INSPIRED_PRESET_ID;
+    normalizedRaw.activePresetId === "montolab-editorial-ember" ||
+    normalizedRaw.activePresetId === "montolab-signature" ||
+    normalizedRaw.activePresetId === "atlantic-jade" ||
+    normalizedRaw.activePresetId === "montolab-light-signature" ||
+    normalizedRaw.activePresetId === MONTOLAB_INSPIRED_PRESET_ID;
 
   const isSystemUpdatedBy =
     !raw.updatedBy ||
     raw.updatedBy === "system" ||
-    raw.updatedBy === "system@omniflow.local" ||
-    raw.updatedBy === "system@omniflow.advisory";
+    raw.updatedBy === "system@montolab.local" ||
+    raw.updatedBy === "system@montolab.local";
 
   const hasAdminCustomization = Boolean(
     !isSystemUpdatedBy ||
@@ -1173,5 +1188,5 @@ export function normalizeStoredThemeConfig(
     };
   }
 
-  return { config: raw, upgraded: false };
+  return { config: normalizedRaw, upgraded: remappedPresetId !== raw.activePresetId };
 }

@@ -196,7 +196,7 @@ export default async function AdminDashboardPage() {
       )}
 
       {/* Executive Header + Quick Action Launcher */}
-      <div className="flex flex-col justify-between gap-5 rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-card lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-5 rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-card lg:flex-row lg:items-center">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
             Operational Command Center
@@ -290,7 +290,7 @@ export default async function AdminDashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Total Leads</span>
@@ -306,7 +306,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Monthly Enquiries</span>
@@ -322,7 +322,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Qualified Leads</span>
@@ -338,7 +338,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Won / Lost</span>
@@ -359,7 +359,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Conversion Rate</span>
@@ -377,7 +377,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/leads"
-              className="group rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
+              className="group rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card transition-all hover:border-primary/40"
             >
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Follow-Ups Due</span>
@@ -394,7 +394,7 @@ export default async function AdminDashboardPage() {
 
           {/* 6-Stage CRM Funnel Distribution Strip + Source Attribution & Follow-Up Queue */}
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card lg:col-span-2">
+            <div className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card lg:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-heading">
                   Pipeline Stage Distribution
@@ -475,7 +475,7 @@ export default async function AdminDashboardPage() {
             </div>
 
             {/* Follow-up Reminders Queue */}
-            <div className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 shadow-card">
+            <div className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 shadow-card">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-heading">
                   Follow-Up Reminders
@@ -524,7 +524,7 @@ export default async function AdminDashboardPage() {
 
       {/* Content Inventory & Live Verified System Health */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-card lg:col-span-2">
+        <section className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-card lg:col-span-2">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <div>
               <h2 className="text-base font-bold text-ink-heading">
@@ -643,7 +643,7 @@ export default async function AdminDashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-card">
+        <section className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-card">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <div>
               <h2 className="text-base font-bold text-ink-heading">
@@ -754,7 +754,7 @@ export default async function AdminDashboardPage() {
       {/* Recent Leads + Recent Audit Logs */}
       <div className="grid gap-6 xl:grid-cols-2">
         {canViewLeads && (
-          <section className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-card">
+          <section className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-card">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
                 <h2 className="text-base font-bold text-ink-heading">
@@ -813,7 +813,7 @@ export default async function AdminDashboardPage() {
         )}
 
         {canViewAudit && (
-          <section className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-card">
+          <section className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-card">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
                 <h2 className="text-base font-bold text-ink-heading">

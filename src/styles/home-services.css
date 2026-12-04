@@ -1,0 +1,361 @@
+/* Montolab Editorial Minimal Giant Typographic Services + Legacy Default Services */
+.mt-services-area {
+  background: #f0f1f4;
+  color: #2c2f36;
+  border-radius: 28px;
+  padding: clamp(2.25rem, 5vw, 4.5rem);
+  border: 1px solid rgba(17, 17, 20, 0.04);
+}
+
+/* Exact Montolab Editorial Minimalist Typographic List (s_037.jpg & s_039.jpg) */
+.mt-services-minimal {
+  padding: clamp(3rem, 6vw, 5.5rem) clamp(1.75rem, 5.2vw, 5rem);
+}
+
+.mt-services-corner-waves {
+  position: absolute;
+  right: -1.25rem;
+  bottom: -1.75rem;
+  width: min(44vw, 410px);
+  height: auto;
+  opacity: 0.72;
+}
+
+.mt-services-minimal-inner {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.mt-services-minimal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.75rem;
+  margin-bottom: clamp(2.5rem, 4.5vw, 3.85rem);
+}
+
+.mt-services-minimal-list {
+  display: grid;
+  gap: clamp(0.75rem, 1.35vw, 1.15rem);
+}
+
+.mt-minimal-service-row {
+  position: relative;
+}
+
+.mt-minimal-service-link {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 2.2vw, 1.9rem);
+  padding-block: 0.2rem;
+  text-decoration: none;
+  color: #bebfc6;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mt-minimal-service-num {
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(1rem, 1.35vw, 1.3rem);
+  font-weight: 500;
+  color: #bebfc6;
+  min-width: 2.2ch;
+  transition: color 280ms ease;
+}
+
+.mt-minimal-service-title {
+  margin: 0;
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(1.65rem, 2.95vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.032em;
+  color: #bebfc6;
+  transition: color 280ms ease;
+}
+
+.mt-minimal-service-link:hover,
+.mt-minimal-service-link:focus-visible {
+  transform: translate3d(8px, 0, 0);
+}
+
+.mt-minimal-service-link:hover .mt-minimal-service-num,
+.mt-minimal-service-link:focus-visible .mt-minimal-service-num {
+  color: #273582;
+}
+
+.mt-minimal-service-link:hover .mt-minimal-service-title,
+.mt-minimal-service-link:focus-visible .mt-minimal-service-title {
+  color: #273582;
+  background-image: linear-gradient(
+    90deg,
+    #273582 0%,
+    #7b3e8e 48%,
+    #e14949 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Default / Full Services View */
+.mt-services-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 2rem;
+}
+
+.mt-services-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mt-services-filters button,
+.mt-services-pagination button {
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--mt-color-border-strong);
+  border-radius: 9999px;
+  color: var(--mt-color-heading);
+  background: var(--mt-color-surface);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+.mt-services-filters button[aria-pressed="true"] {
+  background: var(--mt-color-heading);
+  border-color: var(--mt-color-heading);
+  color: var(--mt-color-bg);
+}
+
+.mt-services-pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--mt-color-muted);
+}
+
+.mt-services-pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0.5rem;
+}
+
+.mt-services-pagination button:disabled {
+  opacity: 0.4;
+}
+
+.mt-services-pagination svg,
+.mt-service-arrow svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.mt-service-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(0.85rem, 2.5vw, 2.25rem);
+  align-items: start;
+  border-top: 1px solid var(--mt-color-border);
+  padding-block: clamp(1.6rem, 3.2vw, 2.65rem);
+  transition: border-color 260ms ease;
+}
+
+.mt-service-number {
+  font-family: var(--mt-font-heading);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 600;
+  color: var(--mt-color-muted);
+  padding-top: 0.7rem;
+  transition: color 260ms ease;
+}
+
+.mt-service-category {
+  color: var(--mt-color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.mt-service-heading {
+  font-family: var(--mt-font-heading);
+  font-size: clamp(1.85rem, 4.2vw, 3.55rem);
+  font-weight: var(--mt-heading-weight, 400);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin-top: 0.45rem;
+  color: color-mix(in srgb, var(--mt-color-heading) 68%, var(--mt-color-bg));
+}
+
+.mt-service-title-link {
+  display: inline;
+  color: inherit;
+  transition: color 260ms ease;
+}
+
+.mt-service-slash {
+  opacity: 0.85;
+  margin-inline: 0.03em;
+}
+
+.mt-service-card[data-service-active="true"] .mt-service-number,
+.mt-service-card:hover .mt-service-number,
+.mt-service-card:focus-within .mt-service-number {
+  color: #E24C4A;
+}
+
+.mt-service-card[data-service-active="true"] .mt-service-title-link,
+.mt-service-card:hover .mt-service-title-link,
+.mt-service-card:focus-within .mt-service-title-link {
+  color: var(--mt-color-heading);
+  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mt-service-summary {
+  color: var(--mt-color-body);
+  max-width: 58ch;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.mt-service-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: 0.35rem;
+  border: 1px solid var(--mt-color-border-strong);
+  border-radius: 50%;
+  color: var(--mt-color-heading);
+  background: var(--mt-color-surface);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+.mt-service-card[data-service-active="true"] .mt-service-arrow,
+.mt-service-card:hover .mt-service-arrow,
+.mt-service-arrow:focus-visible {
+  background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  border-color: transparent;
+  color: #ffffff;
+  transform: translate3d(2px, -2px, 0);
+}
+
+.mt-service-details {
+  color: var(--mt-color-body);
+  margin-top: 0.9rem;
+}
+
+.mt-service-details summary {
+  cursor: pointer;
+  color: var(--mt-color-link);
+  font-weight: 600;
+  font-size: 0.85rem;
+  width: fit-content;
+}
+
+.mt-service-details ul {
+  list-style: disc;
+  margin: 0.85rem 0 0 1.25rem;
+}
+
+.mt-service-details ol {
+  list-style: decimal;
+  margin: 0.85rem 0 0 1.25rem;
+}
+
+.mt-service-details li + li {
+  margin-top: 0.5rem;
+}
+
+.mt-service-details li span {
+  display: block;
+}
+
+.mt-services-feature {
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px;
+  background-color: #17171c;
+  background-image:
+    linear-gradient(
+      112deg,
+      rgba(14, 12, 20, 0.9) 0%,
+      rgba(18, 16, 28, 0.8) 55%,
+      rgba(22, 20, 34, 0.86) 100%
+    ),
+    url("/images/mt-workflow-tubes.jpg");
+  background-position: center;
+  background-size: cover;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 1px solid var(--mt-color-border);
+}
+
+.mt-services-feature-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .mt-services-feature-inner {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    gap: 3rem;
+  }
+}
+
+.mt-services-feature-eyebrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #f3f4f6;
+}
+
+.mt-services-feature-title {
+  margin-top: 0.85rem;
+  font-family: var(--mt-font-heading);
+  font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+  font-weight: var(--mt-heading-weight, 400);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.mt-services-feature-copy {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #e5e7eb;
+}
+
+.mt-services-area :focus-visible,
+.mt-services-feature :focus-visible {
+  outline: 2px solid var(--mt-ring-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-service-arrow,
+  .mt-service-title-link,
+  .mt-minimal-service-link,
+  .mt-services-filters button {
+    transition: none !important;
+    transform: none !important;
+  }
+}

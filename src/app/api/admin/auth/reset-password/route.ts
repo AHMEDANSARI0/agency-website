@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { db } from "@/lib/database";
 import { DatabaseUnavailableError } from "@/lib/env";
 import { verifyAdminWriteOrigin } from "@/lib/security/admin-origin";

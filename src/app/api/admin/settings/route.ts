@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { NavItem, PricingConfig, SiteSettings } from "@/types/content";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
-import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 import { DEFAULT_NAVBAR_STYLE_SETTINGS } from "@/features/admin/navbar-style-defaults";
 import { PLACEHOLDER_TOKENS } from "@/lib/placeholders";
 import { extractClientIp } from "@/lib/security/rate-limit";
@@ -115,7 +114,7 @@ const navbarStyleSchema = z.object({
   lightButtonBorderOpacity: z.number().int().min(0).max(100),
   lightButtonHoverBackground: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   lightButtonHoverText: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  headerLayout: z.enum(["neuros_centered", "classic"]).optional(),
+  headerLayout: z.preprocess((v) => (typeof v === "string" && v.endsWith("_centered") ? "centered_pill" : v), z.enum(["centered_pill", "classic"]).optional()),
   logoMode: z.enum(["symbol", "full"]).optional(),
   showHomePill: z.boolean().optional(),
   homeLinkLabel: z.string().trim().max(24).optional(),
@@ -249,7 +248,7 @@ export async function GET(request: Request) {
     typeof maybeDraftDb.getSiteSettingsDraft === "function"
       ? await maybeDraftDb.getSiteSettingsDraft()
       : auth.settings;
-  return NextResponse.json({ settings: normalizeMontolabDeep(rawSettings) });
+  return NextResponse.json({ settings: rawSettings });
 }
 
 export async function PUT(request: Request) {
@@ -337,7 +336,7 @@ export async function PUT(request: Request) {
     navbarStyle: d.navbarStyle
       ? {
           ...d.navbarStyle,
-          headerLayout: "neuros_centered" as const,
+          headerLayout: "centered_pill" as const,
           contactDrawerHeading: d.navbarStyle.contactDrawerHeading
             ? sanitizePlainText(d.navbarStyle.contactDrawerHeading, 40)
             : "Contact",

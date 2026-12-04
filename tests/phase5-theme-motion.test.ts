@@ -10,14 +10,14 @@ import { evaluateThemeContrast } from "@/features/themes/color-utils";
 import {
   BUILT_IN_THEME_PRESETS,
   DEFAULT_THEME_PRESET_ID,
-  OMNIFLOW_DARK_PURPLE_AI_LIGHT,
-  OMNIFLOW_DARK_TOKENS,
-  OMNIFLOW_LIGHT_TOKENS,
+  MONTOLAB_DARK_PURPLE_AI_LIGHT,
+  MONTOLAB_DARK_TOKENS,
+  MONTOLAB_LIGHT_TOKENS,
 } from "@/features/themes/presets";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase5-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase5-test-"));
 
 function extractCookieToken(setCookieHeader: string | null): string {
   const match = (setCookieHeader || "").match(
@@ -36,11 +36,11 @@ function makeHeaders(token: string) {
 }
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase5-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase5-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -49,12 +49,12 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
   let editorToken = "";
 
   it("1. defaults to Light-First Indigo Signature (#F8FAFC / #4F46E5) + Midnight-Navy Dark Mode (#090D16) with 0 WCAG AA warnings", async () => {
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.background).toBe("#F8FAFC");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.surface).toBe("#FFFFFF");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.primary).toBe("#4F46E5");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.heading).toBe("#0B1120");
-    expect(OMNIFLOW_DARK_TOKENS.colors.background).toBe("#090D16");
-    expect(OMNIFLOW_DARK_TOKENS.colors.heading).toBe("#F8FAFC");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.background).toBe("#F8FAFC");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.surface).toBe("#FFFFFF");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.primary).toBe("#4F46E5");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.heading).toBe("#0B1120");
+    expect(MONTOLAB_DARK_TOKENS.colors.background).toBe("#090D16");
+    expect(MONTOLAB_DARK_TOKENS.colors.heading).toBe("#F8FAFC");
 
     for (const preset of BUILT_IN_THEME_PRESETS) {
       expect(evaluateThemeContrast("dark", preset.dark)).toEqual([]);
@@ -76,7 +76,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -90,7 +90,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
         headers: makeHeaders(adminToken),
         body: JSON.stringify({
           name: "Editor User",
-          email: "editor5@omniflow.example",
+          email: "editor5@montolab.com",
           role: "EDITOR",
           password: "Editor_StrongPass_2026!",
         }),
@@ -105,7 +105,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "editor5@omniflow.example",
+          email: "editor5@montolab.com",
           password: "Editor_StrongPass_2026!",
         }),
       })
@@ -119,8 +119,8 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
         body: JSON.stringify({
           defaultMode: "light",
           activePresetId: DEFAULT_THEME_PRESET_ID,
-          light: OMNIFLOW_LIGHT_TOKENS,
-          dark: OMNIFLOW_DARK_TOKENS,
+          light: MONTOLAB_LIGHT_TOKENS,
+          dark: MONTOLAB_DARK_TOKENS,
           publish: true,
         }),
       })
@@ -128,7 +128,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
     expect(editorDenied.status).toBe(403);
 
     // Super Admin publishes custom accent & malicious injection string is sanitized out
-    const customLight = structuredClone(OMNIFLOW_LIGHT_TOKENS);
+    const customLight = structuredClone(MONTOLAB_LIGHT_TOKENS);
     customLight.colors.accent = "#2563EB";
     customLight.colors.link = "#2563EB; background:url(evil)"; // invalid -> falls back safely
 
@@ -140,7 +140,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
           defaultMode: "light",
           activePresetId: DEFAULT_THEME_PRESET_ID,
           light: customLight,
-          dark: OMNIFLOW_DARK_TOKENS,
+          dark: MONTOLAB_DARK_TOKENS,
           overrides: { light: { primaryButtonBg: "#4338CA" } },
           publish: true,
         }),
@@ -153,10 +153,10 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
         published: { light: { colors: { accent: string; link: string } } };
       };
     };
-    expect(pubData.themeConfig.updatedBy).toBe("admin@omniflow.example");
+    expect(pubData.themeConfig.updatedBy).toBe("admin@montolab.local");
     expect(pubData.themeConfig.published.light.colors.accent).toBe("#2563EB");
     expect(pubData.themeConfig.published.light.colors.link).toBe(
-      OMNIFLOW_DARK_PURPLE_AI_LIGHT.colors.link
+      MONTOLAB_DARK_PURPLE_AI_LIGHT.colors.link
     );
 
     // Save custom preset
@@ -183,7 +183,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
     expect(rollbackRes.status).toBe(200);
     const rolled = await db.getThemeConfig();
     expect(rolled.published.light.colors.accent).toBe(
-      OMNIFLOW_DARK_PURPLE_AI_LIGHT.colors.accent
+      MONTOLAB_DARK_PURPLE_AI_LIGHT.colors.accent
     );
   });
 
@@ -193,9 +193,9 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
         method: "PUT",
         headers: makeHeaders(adminToken),
         body: JSON.stringify({
-          brandName: "OmniFlow",
+          brandName: "Montolab",
           tagline: "Automate the work. Accelerate the business.",
-          altText: "OmniFlow Brand Identity",
+          altText: "Montolab Brand Identity",
           lightLogoUrl: "/uploads/logo-light.svg",
           darkLogoUrl: "javascript:alert(1)",
           symbolUrl: null,

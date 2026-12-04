@@ -37,13 +37,23 @@ export function hasConfiguredContactEmail(
   if (!email) return false;
   const trimmed = email.trim();
   if (!trimmed || isPlaceholderValue(trimmed)) return false;
-  if (trimmed.toLowerCase().endsWith(".example")) return false;
+  if (
+    trimmed.toLowerCase().endsWith(".example") ||
+    trimmed.toLowerCase().endsWith(".local")
+  ) {
+    return false;
+  }
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
 }
 
 export function normalizeLegacyContactEmail(rawEmail: string | undefined): string {
   const trimmed = (rawEmail || "").trim();
-  if (!trimmed || trimmed.toLowerCase() === "hello@omniflow.example") {
+  const lower = trimmed.toLowerCase();
+  if (
+    !trimmed ||
+    lower === "hello@montolab.local" ||
+    lower.endsWith(".example")
+  ) {
     return PLACEHOLDER_TOKENS.CONTACT_EMAIL;
   }
   return trimmed;

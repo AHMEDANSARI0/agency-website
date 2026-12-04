@@ -45,7 +45,7 @@ function FieldWrapper({
 }
 
 const CONTROL_BASE =
-  "w-full rounded-control border border-[var(--of-border-input)] bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted/70 shadow-sm transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)]/25 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-control border border-[var(--mt-border-input)] bg-surface-input px-3.5 py-2.5 text-sm text-ink-heading placeholder:text-ink-muted/70 shadow-sm transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]/25 disabled:cursor-not-allowed disabled:opacity-60";
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {

@@ -1,0 +1,622 @@
+/* ============================================================================
+ * Montolab · Canonical Locked Montolab Editorial Inner Pages & 404 Design System
+ * Unifies every public route with Homepage (`#F7F7F8` canvas, `#F0F1F4` islands,
+ * `#18181B`/`#19191B` dark showcases, `#E84C54 -> #9C36B5 -> #3B5BDB` accents,
+ * Plus Jakarta Sans 500 wave headings, and inverse concave-fillet tabs).
+ * ========================================================================== */
+
+@import "./home-sections.css";
+
+.mt-site-shell:not([data-mt-palette="custom"]),
+html.dark .mt-site-shell:not([data-mt-palette="custom"]),
+html[data-theme="dark"] .mt-site-shell:not([data-mt-palette="custom"]),
+html[data-theme="light"] .mt-site-shell:not([data-mt-palette="custom"]),
+.mt-site-shell[data-mt-palette="default"] {
+  color-scheme: light;
+  --mt-color-bg: #f7f7f8;
+  --mt-color-bg-secondary: #f0f1f4;
+  --mt-color-bg-tertiary: #e9ebef;
+  --mt-color-surface: #ffffff;
+  --mt-color-surface-elevated: #ffffff;
+  --mt-color-surface-muted: #f0f1f4;
+  --mt-color-surface-card: #ffffff;
+  --mt-color-surface-glass: rgba(255, 255, 255, 0.94);
+  --mt-color-surface-input: #ffffff;
+  --mt-color-heading: #111114;
+  --mt-color-body: #3e4047;
+  --mt-color-muted: #666973;
+  --mt-color-border: rgba(17, 17, 22, 0.085);
+  --mt-color-border-subtle: rgba(17, 17, 22, 0.055);
+  --mt-color-border-strong: rgba(17, 17, 22, 0.16);
+  --mt-border-input: rgba(17, 17, 22, 0.14);
+  --mt-color-primary: #18181b;
+  --mt-color-primary-hover: #e84c54;
+  --mt-color-primary-fg: #ffffff;
+  --mt-color-secondary: #18181b;
+  --mt-color-secondary-fg: #ffffff;
+  --mt-color-accent: #e84c54;
+  --mt-color-accent-subtle: rgba(232, 76, 84, 0.085);
+  --mt-btn-primary-bg: #18181b;
+  --mt-ring-focus: #e84c54;
+  --mt-ed-canvas: #f7f7f8;
+  --mt-ed-island-light: #f0f1f4;
+  --mt-ed-island-dark: #18181b;
+  --mt-ed-coral: #e84c54;
+  --mt-ed-violet: #9c36b5;
+  --mt-ed-indigo: #3b5bdb;
+  background-color: #f7f7f8;
+  color: #3e4047;
+}
+
+.mt-site-shell[data-mt-palette="custom"] {
+  --mt-ed-canvas: var(--mt-color-bg, #f7f7f8);
+  --mt-ed-island-light: var(--mt-color-bg-secondary, #f0f1f4);
+  --mt-ed-island-dark: #18181b;
+  --mt-ed-coral: var(--mt-color-accent, #e84c54);
+  --mt-ed-violet: #9c36b5;
+  --mt-ed-indigo: #3b5bdb;
+  background-color: var(--mt-color-bg);
+  color: var(--mt-color-body);
+}
+
+.mt-site-shell:not([data-mt-palette="custom"]) .mt-light-surface,
+html.dark .mt-site-shell:not([data-mt-palette="custom"]) .mt-light-surface,
+html[data-theme="dark"] .mt-site-shell:not([data-mt-palette="custom"]) .mt-light-surface {
+  color-scheme: light;
+  --mt-color-bg: #f7f7f8;
+  --mt-color-bg-secondary: #f0f1f4;
+  --mt-color-bg-tertiary: #e9ebef;
+  --mt-color-surface: #ffffff;
+  --mt-color-surface-elevated: #ffffff;
+  --mt-color-surface-muted: #f0f1f4;
+  --mt-color-surface-card: #ffffff;
+  --mt-color-surface-input: #ffffff;
+  --mt-color-heading: #111114;
+  --mt-color-body: #3e4047;
+  --mt-color-muted: #666973;
+  --mt-color-border: rgba(17, 17, 22, 0.085);
+  --mt-color-border-subtle: rgba(17, 17, 22, 0.055);
+  --mt-color-border-strong: rgba(17, 17, 22, 0.16);
+  --mt-color-primary: #18181b;
+  --mt-color-primary-hover: #e84c54;
+  --mt-color-primary-fg: #ffffff;
+  --mt-btn-primary-bg: #18181b;
+}
+
+.mt-dark-surface,
+html[data-theme="light"] .mt-dark-surface,
+html[data-theme="dark"] .mt-dark-surface,
+html.dark .mt-dark-surface {
+  color-scheme: dark;
+  --mt-color-bg: #18181b;
+  --mt-color-surface: #1f1f23;
+  --mt-color-surface-elevated: #25252b;
+  --mt-color-surface-muted: #202026;
+  --mt-color-surface-card: #1f1f23;
+  --mt-color-heading: #ffffff;
+  --mt-color-body: rgba(255, 255, 255, 0.78);
+  --mt-color-muted: rgba(255, 255, 255, 0.56);
+  --mt-color-border: rgba(255, 255, 255, 0.11);
+  --mt-color-border-subtle: rgba(255, 255, 255, 0.075);
+  --mt-color-border-strong: rgba(255, 255, 255, 0.22);
+  --mt-color-primary: #ffffff;
+  --mt-color-primary-fg: #111114;
+  --mt-color-secondary: #ffffff;
+  --mt-color-secondary-fg: #111114;
+  --mt-color-accent: #ff7b74;
+  --mt-color-accent-subtle: rgba(232, 76, 84, 0.18);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Canonical Montolab Typography Unification Across All Inner Routes */
+.mt-site-shell .mt-h1,
+.mt-site-shell .mt-inner-title {
+  font-family: var(--mt-font-heading, "Plus Jakarta Sans", sans-serif);
+  font-weight: 500;
+  letter-spacing: -0.036em;
+  line-height: 1.07;
+  font-size: clamp(2.35rem, 4.6vw, 4.05rem);
+}
+
+.mt-site-shell .mt-h2 {
+  font-family: var(--mt-font-heading, "Plus Jakarta Sans", sans-serif);
+  font-weight: 500;
+  letter-spacing: -0.033em;
+  line-height: 1.09;
+  font-size: clamp(1.9rem, 3.5vw, 3.15rem);
+}
+
+.mt-site-shell .mt-h3 {
+  font-family: var(--mt-font-heading, "Plus Jakarta Sans", sans-serif);
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.2;
+}
+
+.mt-site-shell .mt-lead {
+  font-family: var(--mt-font-sans, "Inter", sans-serif);
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  line-height: 1.68;
+  color: var(--mt-color-body);
+}
+
+/* Montolab Eyebrow Slash Pill Unification */
+.mt-site-shell .mt-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  border-radius: 999px;
+  padding: 0.44rem 0.92rem;
+  font-family: var(--mt-font-sans, "Inter", sans-serif);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--mt-color-border);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mt-color-heading);
+  box-shadow: 0 4px 14px rgba(17, 17, 22, 0.035);
+}
+
+.mt-dark-surface .mt-eyebrow-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* ============================================================================
+ * Inner Page Rounded-26px Hero Island (Image Dark & Editorial Light Variants)
+ * ========================================================================== */
+.mt-inner-header-shell {
+  background: #f7f7f8;
+}
+
+.mt-inner-header {
+  position: relative;
+  overflow: hidden;
+  max-width: 90rem;
+  margin-inline: auto;
+  border-radius: 26px;
+  min-height: clamp(19rem, 32vw, 25.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(2.85rem, 5.2vw, 4.4rem);
+  border: 1px solid var(--mt-color-border);
+}
+
+.mt-inner-header-image {
+  background-color: #18181b;
+  background-image:
+    radial-gradient(54% 92% at 88% 22%, rgba(232, 76, 84, 0.42) 0%, rgba(156, 54, 181, 0.24) 44%, rgba(59, 91, 219, 0.16) 68%, transparent 86%),
+    linear-gradient(104deg, rgba(19, 19, 24, 0.94) 0%, rgba(22, 20, 29, 0.84) 52%, rgba(25, 21, 32, 0.72) 100%),
+    url("/images/mt-workflow-tubes.jpg");
+  background-size: cover;
+  background-position: right center;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 56px -28px rgba(17, 17, 22, 0.42);
+}
+
+.mt-inner-header-editorial {
+  background-color: #f0f1f4;
+  background-image:
+    radial-gradient(46% 78% at 92% 16%, rgba(232, 76, 84, 0.13) 0%, rgba(59, 91, 219, 0.09) 48%, transparent 78%),
+    linear-gradient(135deg, #f3f4f7 0%, #eceef3 56%, #f5f6f9 100%);
+  border-color: rgba(17, 17, 22, 0.075);
+}
+
+/* Decorative wireframe wave mesh on editorial inner headers (matches Home / services /) */
+.mt-inner-header-editorial::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  right: -12px;
+  width: min(42vw, 440px);
+  height: min(26vw, 250px);
+  opacity: 0.45;
+  pointer-events: none;
+  background-image: repeating-radial-gradient(
+    circle at 90% 10%,
+    rgba(17, 17, 22, 0.075) 0,
+    rgba(17, 17, 22, 0.075) 1px,
+    transparent 1px,
+    transparent 16px
+  );
+  mask-image: radial-gradient(circle at 85% 20%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 85% 20%, #000 0%, transparent 72%);
+}
+
+.mt-inner-header-container {
+  padding-bottom: clamp(1.9rem, 3.6vw, 2.9rem);
+  padding-right: clamp(1.5rem, 7vw, 6.5rem);
+}
+
+.mt-inner-header-image .mt-inner-title,
+.mt-404-hero .mt-inner-title {
+  color: #ffffff !important;
+}
+
+/* Keep Montolab primary pill buttons obsidian (#1f1f1f -> #ef5f5f hover) on light surfaces instead of legacy purple */
+.mt-site-shell .mt-light-surface .mt-btn-primary,
+.mt-site-shell .mt-inner-header-editorial .mt-btn-primary {
+  background: #1f1f1f !important;
+  border-color: #1f1f1f !important;
+  color: #ffffff !important;
+}
+
+.mt-site-shell .mt-light-surface .mt-btn-primary:hover,
+.mt-site-shell .mt-inner-header-editorial .mt-btn-primary:hover,
+.mt-site-shell .mt-light-surface .mt-arrow-cta:hover .mt-btn-primary,
+.mt-site-shell .mt-inner-header-editorial .mt-arrow-cta:hover .mt-btn-primary {
+  background: #ef5f5f !important;
+  border-color: #ef5f5f !important;
+  color: #ffffff !important;
+}
+
+.mt-site-shell .mt-light-surface .mt-arrow-cta:hover .mt-arrow-disc,
+.mt-site-shell .mt-inner-header-editorial .mt-arrow-cta:hover .mt-arrow-disc {
+  background: #ef5f5f !important;
+  border-color: #ef5f5f !important;
+  color: #ffffff !important;
+}
+
+html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
+  clip-path: none !important;
+}
+
+.mt-inner-header-image .mt-inner-subtitle {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.mt-inner-watermark {
+  position: absolute;
+  right: clamp(0.75rem, 2.2vw, 1.65rem);
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-family: var(--mt-font-heading, "Plus Jakarta Sans", sans-serif);
+  font-size: clamp(2.85rem, 5.6vw, 4.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.15px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  max-height: 86%;
+  overflow: hidden;
+}
+
+.mt-inner-header-editorial .mt-inner-watermark {
+  -webkit-text-stroke: 1.15px rgba(17, 17, 22, 0.13);
+}
+
+@media (max-width: 767px) {
+  .mt-inner-watermark {
+    display: none;
+  }
+}
+
+/* ============================================================================
+ * Montolab Signature Bottom-Right Concave-Fillet Breadcrumb Tab (`Home / Page`)
+ * Matches Homepage Bento `Watch video` & Footer Legal Cutout Geometry 1:1
+ * ========================================================================== */
+.mt-breadcrumb-row {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: clamp(1.25rem, 4vw, 3.75rem);
+}
+
+.mt-breadcrumb-dock {
+  position: relative;
+  background: #f7f7f8;
+  color: #111114;
+  border-radius: 20px 20px 0 0;
+  padding: 0.82rem 1.65rem 0.74rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.mt-breadcrumb-dock::before,
+.mt-breadcrumb-dock::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.mt-breadcrumb-dock::before {
+  left: -20px;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 20px,
+    #f7f7f8 20.5px
+  );
+}
+
+.mt-breadcrumb-dock::after {
+  right: -20px;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 20px,
+    #f7f7f8 20.5px
+  );
+}
+
+.mt-breadcrumb-slash {
+  opacity: 0.55;
+  color: #e84c54;
+}
+
+/* ============================================================================
+ * Shared Rounded-26px Cards, Chips, Tabs & Dark Closing Island
+ * ========================================================================== */
+.mt-site-shell .mt-card {
+  border-radius: 26px;
+  border: 1px solid var(--mt-color-border);
+  background: #ffffff;
+  box-shadow: 0 12px 34px -24px rgba(17, 17, 22, 0.14);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mt-site-shell .mt-card.mt-dark-surface {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+.mt-site-shell .mt-card-interactive:hover,
+.mt-site-shell .mt-card-interactive:focus-within {
+  transform: translate3d(0, -4px, 0);
+  border-color: rgba(232, 76, 84, 0.34);
+  box-shadow: 0 24px 48px -24px rgba(17, 17, 22, 0.16);
+}
+
+.mt-site-shell .mt-chip {
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 22, 0.11);
+  background: #f7f7f8;
+  color: #272930;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* Montolab Dual-Capsule Button Polish on Inner Pages */
+.mt-site-shell .mt-arrow-label,
+.mt-site-shell .mt-arrow-box {
+  border-radius: 999px;
+}
+
+/* Shared #18181B Montolab Dark Conversion Island */
+.mt-closing-banner.mt-horizon-card,
+[data-theme="dark"] .mt-closing-banner.mt-horizon-card,
+[data-theme="light"] .mt-closing-banner.mt-horizon-card,
+.dark .mt-closing-banner.mt-horizon-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(58% 68% at 82% 16%, rgba(232, 76, 84, 0.28) 0%, rgba(156, 54, 181, 0.18) 42%, transparent 76%),
+    radial-gradient(52% 62% at 16% 92%, rgba(59, 91, 219, 0.22) 0%, transparent 72%),
+    #18181b !important;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 28px 64px -30px rgba(17, 17, 22, 0.45);
+}
+
+.mt-closing-banner .mt-horizon-beam {
+  background: linear-gradient(
+    96deg,
+    transparent 0%,
+    #3b5bdb 26%,
+    #9c36b5 52%,
+    #e84c54 76%,
+    transparent 100%
+  );
+}
+
+/* Signature Montolab Gradient Phrase */
+.mt-gradient-phrase {
+  color: #111114;
+  background-image: linear-gradient(96deg, #3b5bdb 0%, #9c36b5 50%, #e84c54 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mt-about-page .mt-about-main {
+  background: #f0f1f4;
+  border-color: rgba(17, 17, 22, 0.075);
+  box-shadow: none;
+}
+
+.mt-contact-form-shell {
+  border-radius: 26px;
+  background: #f0f1f4;
+  border: 1px solid rgba(17, 17, 22, 0.085);
+}
+
+.mt-contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 1.5rem 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--mt-color-border);
+}
+
+/* Services index numbered row hover highlight */
+.mt-service-index-card {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 260ms ease;
+}
+
+.mt-service-index-card:hover .mt-service-index-title,
+.mt-service-index-card:focus-within .mt-service-index-title {
+  color: #e84c54;
+  background-image: linear-gradient(96deg, #3b5bdb 0%, #9c36b5 50%, #e84c54 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Portfolio / Case Studies & Blog Filter Pills */
+.mt-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.mt-filter-pills .mt-work-tab {
+  min-height: 42px;
+  padding: 0.52rem 1.2rem !important;
+  border: 1px solid rgba(17, 17, 22, 0.14) !important;
+  border-radius: 9999px !important;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.mt-filter-pills .mt-work-tab:hover {
+  border-color: #e84c54 !important;
+  color: #e84c54;
+}
+
+.mt-filter-pills .mt-work-tab::before {
+  display: none !important;
+}
+
+.mt-filter-pills .mt-work-tab[aria-selected="true"],
+.mt-filter-pills .mt-work-tab[data-active="true"] {
+  background: #18181b;
+  border-color: #18181b !important;
+  color: #ffffff;
+}
+
+/* Case Studies Dark #19191B Showcase Cards (Matches Homepage / projects / 1:1) */
+.mt-portfolio-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px !important;
+  background: #19191b !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 300ms ease;
+}
+
+.mt-portfolio-card:hover,
+.mt-portfolio-card:focus-within {
+  transform: translate3d(0, -5px, 0);
+  border-color: rgba(232, 76, 84, 0.55) !important;
+  box-shadow: 0 28px 54px -22px rgba(17, 17, 22, 0.38);
+}
+
+.mt-portfolio-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(22, 18, 24, 0.76) 0%, rgba(19, 17, 23, 0.88) 56%, rgba(17, 16, 20, 0.95) 100%),
+    var(--mt-ed-card-bg);
+  background-position: center;
+  background-size: cover;
+  opacity: 0.34;
+  transform: scale(1.03);
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mt-portfolio-card:hover .mt-portfolio-backdrop,
+.mt-portfolio-card:focus-within .mt-portfolio-backdrop {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
+.mt-portfolio-pipeline.mt-frosted-overlay {
+  position: relative;
+  inset: auto;
+  display: block;
+  opacity: 1;
+  padding: 1rem 1.15rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(15, 15, 20, 0.74) !important;
+}
+
+/* Blog / Insights Dated Editorial Cards (Matches Homepage / blog / 1:1) */
+.mt-blog-index-card {
+  border-radius: 26px !important;
+}
+
+.mt-blog-index-card:hover .mt-blog-index-title,
+.mt-blog-index-card:focus-within .mt-blog-index-title {
+  color: #e84c54;
+}
+
+.mt-blog-index-card:hover .mt-blog-index-circle,
+.mt-blog-index-circle:focus-visible {
+  background: linear-gradient(96deg, #3b5bdb 0%, #9c36b5 50%, #e84c54 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * Montolab 404 Not Found Showcase Hero Island
+ * ========================================================================== */
+.mt-404-hero {
+  position: relative;
+  overflow: hidden;
+  max-width: 90rem;
+  margin-inline: auto;
+  border-radius: 26px;
+  background-color: #18181b;
+  background-image:
+    radial-gradient(56% 88% at 84% 26%, rgba(232, 76, 84, 0.44) 0%, rgba(156, 54, 181, 0.25) 42%, rgba(59, 91, 219, 0.16) 68%, transparent 86%),
+    linear-gradient(108deg, rgba(18, 18, 23, 0.95) 0%, rgba(21, 19, 27, 0.86) 54%, rgba(25, 20, 30, 0.74) 100%),
+    url("/images/mt-ribbon-flow.jpg");
+  background-size: cover;
+  background-position: right center;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 28px 64px -28px rgba(17, 17, 22, 0.46);
+}
+
+.mt-404-stroke-numeral {
+  font-family: var(--mt-font-heading, "Plus Jakarta Sans", sans-serif);
+  font-size: clamp(5.5rem, 13vw, 11.5rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  color: transparent;
+  -webkit-text-stroke: 2px #ff6e65;
+  filter: drop-shadow(0 14px 36px rgba(232, 76, 84, 0.25));
+  user-select: none;
+}
+
+.mt-secondary-inner section {
+  scroll-margin-top: 6rem;
+}
+
+/* Paint acceleration for deep below-the-fold sections */
+.mt-closing-banner {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-portfolio-card,
+  .mt-portfolio-backdrop,
+  .mt-site-shell .mt-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

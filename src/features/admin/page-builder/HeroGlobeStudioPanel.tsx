@@ -61,7 +61,7 @@ export function HeroGlobeStudioPanel({
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-line-subtle bg-surface-card p-3 text-xs text-ink-body">
-        Neuros Home 3 Hero Studio. Control the inline Line-1 pill artwork, the
+        Montolab Editorial Hero Studio. Control the inline Line-1 pill artwork, the
         wide Watch Video pill label/link/video, wave contour lines, optional
         eyebrow, and optional command center below.
       </div>
@@ -162,7 +162,7 @@ export function HeroGlobeStudioPanel({
             setMediaUrlDraft(e.target.value);
             setMediaError("");
           }}
-          placeholder="/images/neuros-crimson-ribbon.jpg"
+          placeholder="/images/mt-ribbon-flow.jpg"
           className="w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs text-ink-heading"
         />
 
@@ -181,7 +181,7 @@ export function HeroGlobeStudioPanel({
             setWideUrlDraft(e.target.value);
             setMediaError("");
           }}
-          placeholder="/images/neuros-crimson-ribbon.jpg"
+          placeholder="/images/mt-ribbon-flow.jpg"
           className="w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs text-ink-heading"
         />
 
@@ -223,7 +223,7 @@ export function HeroGlobeStudioPanel({
           htmlFor="hero-eyebrow"
           className="block text-xs font-semibold text-ink-muted"
         >
-          Optional Hero eyebrow badge (leave blank to hide like Neuros Home 3)
+          Optional Hero eyebrow badge (leave blank to hide like Montolab Editorial)
         </label>
         <input
           id="hero-eyebrow"
@@ -233,7 +233,7 @@ export function HeroGlobeStudioPanel({
           onChange={(e) =>
             onUpdateHeroCanvas({ eyebrowOverride: e.target.value })
           }
-          placeholder="Leave blank for clean Neuros Hero"
+          placeholder="Leave blank for clean Montolab Hero"
           className="w-full rounded-control border border-line bg-surface-input px-3 py-2 text-xs text-ink-heading"
         />
       </div>

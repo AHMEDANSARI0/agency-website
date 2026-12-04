@@ -6,9 +6,9 @@ import { LazyViewportBlock } from "@/components/ui/LazyViewportBlock";
 import type { PricingConfig } from "@/types/content";
 import type { FaqItem } from "@/types/content";
 import type { DemoTabId } from "@/features/demos/engine";
-import { SoaleProcessSection } from "@/components/sections/soale/SoaleProcessSection";
-import { SoalePricingSection } from "@/components/sections/soale/SoalePricingSection";
-import { SoaleFaqAccordion } from "@/components/sections/soale/SoaleFaqAccordion";
+import { MtProcessSection } from "@/components/sections/mt/MtProcessSection";
+import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
+import { MtFaqAccordion } from "@/components/sections/mt/MtFaqAccordion";
 
 const BeforeAfterDynamic = dynamic(
   () =>
@@ -94,29 +94,29 @@ export function LazyIntegrationEcosystemVisualizer({
   );
 }
 
-export function LazySoaleProcessSection({
+export function LazyMtProcessSection({
   className = "", title, description,
 }: {
   className?: string; title?: string; description?: string;
 }) {
   return (
     <div className={className}>
-      <SoaleProcessSection title={title} description={description} />
+      <MtProcessSection title={title} description={description} />
     </div>
   );
 }
 
-export function LazySoalePricingSection({
+export function LazyMtPricingSection({
   pricing,
 }: {
   pricing: PricingConfig;
 }) {
   return (
-    <SoalePricingSection pricing={pricing} />
+    <MtPricingSection pricing={pricing} />
   );
 }
 
-export function LazySoaleFaqAccordion({
+export function LazyMtFaqAccordion({
   faqs,
   contactEmail, title, description,
 }: {
@@ -124,7 +124,7 @@ export function LazySoaleFaqAccordion({
   contactEmail: string; title?: string; description?: string;
 }) {
   return (
-    <SoaleFaqAccordion faqs={faqs} contactEmail={contactEmail} title={title} description={description} />
+    <MtFaqAccordion faqs={faqs} contactEmail={contactEmail} title={title} description={description} />
   );
 }
 

@@ -17,7 +17,7 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
+import { MtArrowButton, MtCard } from "@/components/ui/mt";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
@@ -41,7 +41,7 @@ export default async function ContactPage() {
   }));
 
   return (
-    <div className="neuros-contact-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-contact-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         pageSlug="contact"
         variant="image"
@@ -51,7 +51,7 @@ export default async function ContactPage() {
         description="Tell us where slow lead follow-ups, repeat inbox questions, or disconnected tools cost your team hours. You get a clear, plain-English recommendation within one business day."
       />
 
-      <section className="neuros-contact-content py-16 sm:py-24">
+      <section className="mt-contact-content py-16 sm:py-24">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
           <aside className="space-y-8 lg:col-span-5">
             <div>
@@ -64,7 +64,7 @@ export default async function ContactPage() {
               >
                 {copy.sectionHeading}{" "}
                 {copy.accentPhrase && (
-                  <span className="neuros-gradient-phrase">
+                  <span className="mt-gradient-phrase">
                     {copy.accentPhrase}
                   </span>
                 )}{" "}
@@ -77,7 +77,7 @@ export default async function ContactPage() {
               )}
             </div>
 
-            <div className="neuros-contact-info-grid">
+            <div className="mt-contact-info-grid">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                   Direct Email
@@ -130,7 +130,7 @@ export default async function ContactPage() {
               </div>
             </div>
 
-            <SoaleCard
+            <MtCard
               motionId="app-(website)-contact-page.tsx:1"
               className="p-6 sm:p-7"
             >
@@ -159,11 +159,11 @@ export default async function ContactPage() {
                   </span>
                 </li>
               </ul>
-            </SoaleCard>
+            </MtCard>
 
-            <SoaleCard
+            <MtCard
               motionId="app-(website)-contact-page.tsx:2"
-              className="neuros-dark-surface !border-white/10 !bg-[#1F1F1F] p-6 sm:p-7"
+              className="mt-dark-surface !border-white/10 !bg-[#1F1F1F] p-6 sm:p-7"
             >
               <div className="flex items-center gap-2 text-slate-200">
                 <Sparkles className="h-4 w-4 text-[#ff856d]" />
@@ -180,15 +180,15 @@ export default async function ContactPage() {
                 a call.
               </p>
               <div className="mt-5">
-                <SoaleArrowButton href="/demos" variant="surface" size="sm">
+                <MtArrowButton href="/demos" variant="surface" size="sm">
                   Explore Live Demos
-                </SoaleArrowButton>
+                </MtArrowButton>
               </div>
-            </SoaleCard>
+            </MtCard>
           </aside>
 
-          {/* Right Column: Neuros rounded pale-gray Contact Form shell */}
-          <div className="neuros-contact-form-shell p-3 sm:p-5 lg:col-span-7">
+          {/* Right Column: Montolab rounded pale-gray Contact Form shell */}
+          <div className="mt-contact-form-shell p-3 sm:p-5 lg:col-span-7">
             <ContactForm
               externalBookingUrl={settings.bookingUrl}
               serviceOptions={serviceOptions}

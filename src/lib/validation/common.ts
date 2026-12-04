@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 
 export function sanitizePlainText(input: string, maxLength = 2000): string {
   return input

@@ -7,9 +7,9 @@ import type { ThemeDesignTokens, ThemeBundleState } from "@/types/theme";
 
 interface VeSyncPayload {
   type:
-    | "OMNIFLOW_VE_SYNC"
-    | "OMNIFLOW_NAVBAR_PREVIEW"
-    | "OMNIFLOW_THEME_PREVIEW";
+    | "MONTOLAB_VE_SYNC"
+    | "MONTOLAB_NAVBAR_PREVIEW"
+    | "MONTOLAB_THEME_PREVIEW";
   sections?: PageSectionBlock[];
   selectedSectionId?: string | null;
   scrollToSectionId?: string | null;
@@ -34,7 +34,7 @@ function syncInnerPageSectionDom(node: HTMLElement, sec: PageSectionBlock) {
   }
 
   if (sec.type === "hero") {
-    const headerEl = node.querySelector<HTMLElement>(".neuros-inner-header");
+    const headerEl = node.querySelector<HTMLElement>(".mt-inner-header");
     if (headerEl) {
       const cfgVariant = sec.config?.bannerVariant;
       const defaultVariant =
@@ -46,16 +46,16 @@ function syncInnerPageSectionDom(node: HTMLElement, sec: PageSectionBlock) {
           ? cfgVariant
           : defaultVariant;
       headerEl.classList.toggle(
-        "neuros-inner-header-image",
+        "mt-inner-header-image",
         targetVariant === "image"
       );
       headerEl.classList.toggle(
-        "neuros-inner-header-editorial",
+        "mt-inner-header-editorial",
         targetVariant === "editorial"
       );
-      headerEl.classList.toggle("neuros-dark-surface", targetVariant === "image");
+      headerEl.classList.toggle("mt-dark-surface", targetVariant === "image");
       headerEl.classList.toggle(
-        "neuros-light-surface",
+        "mt-light-surface",
         targetVariant === "editorial"
       );
     }
@@ -84,10 +84,10 @@ function syncInnerPageSectionDom(node: HTMLElement, sec: PageSectionBlock) {
   const ctaSlot = node.querySelector<HTMLElement>("[data-ve-cta-slot]");
   if (ctaSlot) {
     const primaryLink = ctaSlot.querySelector<HTMLAnchorElement>(
-      "a.soale-arrow-btn"
+      "a.mt-arrow-btn"
     );
     const labelSpan = primaryLink?.querySelector<HTMLElement>(
-      ".soale-arrow-label"
+      ".mt-arrow-label"
     );
     if (
       labelSpan &&
@@ -123,7 +123,7 @@ export function VisualEditorCanvasBridge() {
 
     if (window.parent !== window) {
       window.parent.postMessage(
-        { type: "OMNIFLOW_VE_READY", pathname },
+        { type: "MONTOLAB_VE_READY", pathname },
         window.location.origin
       );
     }
@@ -133,20 +133,20 @@ export function VisualEditorCanvasBridge() {
       const data = event.data as VeSyncPayload | undefined;
       if (!data) return;
 
-      if (data.type === "OMNIFLOW_NAVBAR_PREVIEW" && data.navbarSettings) {
+      if (data.type === "MONTOLAB_NAVBAR_PREVIEW" && data.navbarSettings) {
         window.dispatchEvent(
-          new CustomEvent("omniflow:ve-navbar-update", {
+          new CustomEvent("montolab:ve-navbar-update", {
             detail: data.navbarSettings,
           })
         );
         return;
       }
 
-      if (data.type === "OMNIFLOW_THEME_PREVIEW" && data.themePreview) {
+      if (data.type === "MONTOLAB_THEME_PREVIEW" && data.themePreview) {
         const { buildThemeCssVariables } = await import(
           "@/features/themes/color-utils"
         );
-        const previewStyleId = "omniflow-theme-live-preview";
+        const previewStyleId = "montolab-theme-live-preview";
         let previewStyle = document.getElementById(previewStyleId);
         if (!previewStyle) {
           previewStyle = document.createElement("style");
@@ -159,8 +159,8 @@ export function VisualEditorCanvasBridge() {
           designSystem: data.themePreview.designSystem,
         });
         document
-          .querySelector<HTMLElement>(".neuros-site-shell")
-          ?.setAttribute("data-neuros-palette", "custom");
+          .querySelector<HTMLElement>(".mt-site-shell")
+          ?.setAttribute("data-mt-palette", "custom");
         if (data.themeMode === "dark" || data.themeMode === "light") {
           const root = document.documentElement;
           root.setAttribute("data-theme", data.themeMode);
@@ -169,7 +169,7 @@ export function VisualEditorCanvasBridge() {
         return;
       }
 
-      if (data.type !== "OMNIFLOW_VE_SYNC") return;
+      if (data.type !== "MONTOLAB_VE_SYNC") return;
 
       if (data.themeMode === "dark" || data.themeMode === "light") {
         const root = document.documentElement;
@@ -186,7 +186,7 @@ export function VisualEditorCanvasBridge() {
         const heroSec = data.sections.find((s) => s.type === "hero");
         if (heroSec && rootContainer) {
           window.dispatchEvent(
-            new CustomEvent("omniflow:ve-hero-update", {
+            new CustomEvent("montolab:ve-hero-update", {
               detail: {
                 section: heroSec,
                 canvasPositionDragMode: Boolean(data.canvasPositionDragMode),
@@ -242,7 +242,7 @@ export function VisualEditorCanvasBridge() {
         e.stopPropagation();
         if (window.parent !== window) {
           window.parent.postMessage(
-            { type: "OMNIFLOW_VE_GLOBAL_CLICKED", element: globalElement },
+            { type: "MONTOLAB_VE_GLOBAL_CLICKED", element: globalElement },
             window.location.origin
           );
         }
@@ -254,7 +254,7 @@ export function VisualEditorCanvasBridge() {
       if (sectionId && window.parent !== window) {
         setSelectedId(sectionId);
         window.parent.postMessage(
-          { type: "OMNIFLOW_VE_SECTION_CLICKED", sectionId },
+          { type: "MONTOLAB_VE_SECTION_CLICKED", sectionId },
           window.location.origin
         );
       }

@@ -3,6 +3,7 @@ import {
   getCachedPageBySlug,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { stripTrailingBrand } from "@/lib/seo/title";
 
@@ -195,10 +196,11 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
  * defaults so every page supports 1-click live SEO fixes without code changes.
  */
 export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> {
-  const [pageDoc, settings] = await Promise.all([
+  const [rawPageDoc, settings] = await Promise.all([
     getCachedPageBySlug(slug),
     getCachedSiteSettings(),
   ]);
+  const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
 
   const fallback = STATIC_ROUTE_SEO_DEFAULTS[slug] ?? {
     slug,

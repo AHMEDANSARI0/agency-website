@@ -17,8 +17,11 @@ import type { ThemeConfiguration } from "@/types/theme";
 import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { applyOwnerValues } from "@/lib/owner-config";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import { invalidateEdgeRedirectCache } from "@/lib/security/edge-redirect-cache";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
-import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
+
+export { isPageDocumentLive };
 
 export const PUBLIC_ISR_REVALIDATE_SECONDS = 600;
 
@@ -39,30 +42,10 @@ export const CACHE_TAGS = {
 
 export type PublicCacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
-interface HotCacheEntry<T> {
-  value: T;
-  expiresAt: number;
-  tags: readonly PublicCacheTag[];
-}
-
 const lastKnownGood = new Map<string, unknown>();
-const hotCache = new Map<string, HotCacheEntry<unknown>>();
-const HOT_CACHE_TTL_MS =
-  process.env.NODE_ENV === "production"
-    ? PUBLIC_ISR_REVALIDATE_SECONDS * 1000
-    : 45_000;
 
 function isTestRuntime(): boolean {
   return Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
-}
-
-function invalidateHotCache(tags: readonly PublicCacheTag[]): void {
-  const tagSet = new Set(tags);
-  for (const [key, entry] of hotCache.entries()) {
-    if (entry.tags.some((t) => tagSet.has(t))) {
-      hotCache.delete(key);
-    }
-  }
 }
 
 async function readWithLastKnownGood<T>(
@@ -71,7 +54,7 @@ async function readWithLastKnownGood<T>(
   seedFallback: () => T
 ): Promise<T> {
   try {
-    const fresh = normalizeMontolabDeep(await loader());
+    const fresh = await loader();
     lastKnownGood.set(key, fresh);
     return fresh;
   } catch (err) {
@@ -81,7 +64,7 @@ async function readWithLastKnownGood<T>(
     if (lastKnownGood.has(key)) {
       return lastKnownGood.get(key) as T;
     }
-    return normalizeMontolabDeep(seedFallback());
+    return seedFallback();
   }
 }
 
@@ -93,7 +76,7 @@ function createTaggedCachedReader<T>(
 ): () => Promise<T> {
   const nextCached = unstable_cache(
     () => readWithLastKnownGood(cacheKey, loader, seedFallback),
-    ["montolab-public-v4", cacheKey],
+    ["montolab-public-v5", cacheKey],
     {
       revalidate: PUBLIC_ISR_REVALIDATE_SECONDS,
       tags,
@@ -102,36 +85,14 @@ function createTaggedCachedReader<T>(
 
   return cache(async () => {
     if (isTestRuntime()) {
-      return normalizeMontolabDeep(await loader());
+      return loader();
     }
-
-    const now = Date.now();
-    const hotHit = hotCache.get(cacheKey) as HotCacheEntry<T> | undefined;
-    if (hotHit && hotHit.expiresAt > now) {
-      return hotHit.value;
-    }
-
     try {
       const value = await nextCached();
       lastKnownGood.set(cacheKey, value);
-      hotCache.set(cacheKey, {
-        value,
-        expiresAt: now + HOT_CACHE_TTL_MS,
-        tags,
-      });
       return value;
     } catch {
-      const fallbackVal = await readWithLastKnownGood(
-        cacheKey,
-        loader,
-        seedFallback
-      );
-      hotCache.set(cacheKey, {
-        value: fallbackVal,
-        expiresAt: now + HOT_CACHE_TTL_MS,
-        tags,
-      });
-      return fallbackVal;
+      return readWithLastKnownGood(cacheKey, loader, seedFallback);
     }
   });
 }
@@ -223,12 +184,13 @@ const getCachedRawPublishedTeamMembers = createTaggedCachedReader<
   () => createInitialSeedSnapshot().teamMembers.filter((m) => m.isPublished)
 );
 
-export const getCachedSiteSettings = cache(async () => {
+export const getCachedSiteSettings = cache(async (): Promise<SiteSettings> => {
   const settings = await getCachedRawSiteSettings();
-  return applyOwnerValues(
-    { ...settings, pricingConfig: resolvePricingConfig(settings) },
-    []
-  ).settings;
+  const merged = applyOwnerValues(settings, []).settings;
+  return {
+    ...merged,
+    pricingConfig: resolvePricingConfig(merged),
+  };
 });
 
 export const getCachedPublishedTeamMembers = cache(async () => {
@@ -283,7 +245,9 @@ export const getCachedPageBySlug = cache(
   async (slug: string): Promise<PageDocument | null> => {
     const normalized = slug.trim().toLowerCase();
     const pages = await getCachedPages();
-    return pages.find((p) => p.slug.toLowerCase() === normalized) ?? null;
+    const match =
+      pages.find((p) => p.slug.toLowerCase() === normalized) ?? null;
+    return isPageDocumentLive(match) ? match : null;
   }
 );
 
@@ -315,7 +279,9 @@ export function revalidatePublicContent(
   tags: PublicCacheTag[],
   paths: string[] = ["/"]
 ): void {
-  invalidateHotCache(tags);
+  if (tags.includes(CACHE_TAGS.redirects)) {
+    invalidateEdgeRedirectCache();
+  }
   for (const tag of tags) {
     try {
       revalidateTag(tag);
@@ -333,12 +299,14 @@ export function revalidatePublicContent(
 }
 
 export function revalidateAllPublicContent(): void {
-  hotCache.clear();
+  lastKnownGood.clear();
+  invalidateEdgeRedirectCache();
   revalidatePublicContent(Object.values(CACHE_TAGS), [
     "/",
     "/services",
     "/solutions",
     "/case-studies",
+    "/work",
     "/blog",
     "/about",
     "/team",
@@ -347,9 +315,13 @@ export function revalidateAllPublicContent(): void {
     "/demos",
     "/how-it-works",
     "/contact",
+    "/privacy-policy",
+    "/terms-of-service",
+    "/cookie-policy",
     "/sitemap.xml",
     "/robots.txt",
     "/feed.xml",
+    "/rss.xml",
   ]);
   try {
     revalidatePath("/", "layout");

@@ -1,0 +1,94 @@
+/* Editorial intro, supported tools strip & Montolab rounded dark ticker band. */
+.mt-intro-area,
+.mt-stack-area {
+  background: var(--mt-color-bg);
+  color: var(--mt-color-body);
+}
+
+.mt-stack-strip {
+  border-top: 1px solid var(--mt-color-border);
+  border-bottom: 1px solid var(--mt-color-border);
+  padding-block: 1.5rem;
+}
+
+.mt-ticker-band {
+  border-radius: 9999px;
+  background: var(--mt-color-bg, #1f1f1f);
+  border: 1px solid var(--mt-color-border);
+  padding: 0.95rem 1.25rem;
+  overflow: hidden;
+}
+
+.mt-ticker-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.mt-ticker-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+}
+
+.mt-ticker-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  padding-right: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.mt-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.85rem, 1.8vw, 1.35rem);
+  white-space: nowrap;
+  font-family: var(--mt-font-heading);
+  font-size: clamp(1.15rem, 2.2vw, 1.75rem);
+  font-weight: var(--mt-heading-weight, 400);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--mt-color-heading);
+}
+
+.mt-ticker-slash {
+  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--mt-color-primary);
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+}
+
+.mt-intro-heading h2 {
+  max-width: 22ch;
+  letter-spacing: -0.03em;
+}
+
+.mt-intro-cards .mt-intro-card {
+  border-radius: 25px;
+  background: var(--mt-color-surface-muted);
+  border-color: var(--mt-color-border);
+  box-shadow: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mt-intro-cards .mt-intro-card:hover {
+    transform: translate3d(0, -4px, 0);
+    border-color: var(--mt-color-border-strong);
+  }
+}
+
+.mt-intro-cards .mt-media-frame {
+  background: var(--mt-color-surface);
+  border-color: var(--mt-color-border);
+  border-radius: 18px;
+}
+
+.mt-intro-area :focus-visible,
+.mt-stack-area :focus-visible {
+  outline: 2px solid var(--mt-ring-focus);
+  outline-offset: 3px;
+}

@@ -4,7 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock, Search } from "lucide-react";
 import type { BlogPost } from "@/types/content";
-import { SoaleCard } from "@/components/ui/soale";
+import { MtCard } from "@/components/ui/mt";
 
 const PAGE_SIZE = 6;
 
@@ -63,7 +63,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
         <div
           role="tablist"
           aria-label="Filter articles by category"
-          className="neuros-filter-pills"
+          className="mt-filter-pills"
         >
           {categories.map((cat, idx) => {
             const active = cat === selectedCategory;
@@ -83,7 +83,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 aria-selected={active}
                 data-active={active ? "true" : "false"}
-                className="soale-work-tab text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)]"
+                className="mt-work-tab text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
               >
                 {cat}
               </button>
@@ -105,15 +105,15 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
             }}
             aria-label="Search insights articles"
             placeholder="Search guides & topics…"
-            className="w-full rounded-full border border-[var(--of-border-input)] bg-white py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-[#e84c54] focus:outline-none"
+            className="w-full rounded-full border border-[var(--mt-border-input)] bg-white py-2.5 pl-10 pr-4 text-sm text-ink-heading placeholder:text-ink-muted focus:border-[#e84c54] focus:outline-none"
           />
         </div>
       </div>
 
       {paginated.length === 0 ? (
-        <SoaleCard
+        <MtCard
           motionId="components-sections-BlogFilterList.tsx:1"
-          className="soale-filter-enter mt-10 rounded-[26px] p-10 text-center"
+          className="mt-filter-enter mt-10 rounded-[26px] p-10 text-center"
         >
           <p className="text-sm font-semibold text-ink-heading">
             No articles matched your filter.
@@ -121,7 +121,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
           <p className="mt-1.5 text-xs text-ink-muted">
             Try clearing your search query or choosing another category.
           </p>
-        </SoaleCard>
+        </MtCard>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
           {paginated.map((post, idx) => {
@@ -144,7 +144,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
               : "Guide";
 
             return (
-              <SoaleCard
+              <MtCard
                 motionId={
                   "components-sections-BlogFilterList.tsx:2:" + String(post.id)
                 }
@@ -152,7 +152,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                 as="article"
                 interactive
                 staggerIndex={idx}
-                className="neuros-blog-index-card soale-filter-enter group flex flex-col justify-between rounded-[26px] p-6 sm:p-7"
+                className="mt-blog-index-card mt-filter-enter group flex flex-col justify-between rounded-[26px] p-6 sm:p-7"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
@@ -180,7 +180,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                     </span>
                   </div>
 
-                  <h2 className="neuros-blog-index-title mt-4 font-heading text-xl font-medium leading-snug tracking-[-0.025em] text-ink-heading transition-colors">
+                  <h2 className="mt-blog-index-title mt-4 font-heading text-xl font-medium leading-snug tracking-[-0.025em] text-ink-heading transition-colors">
                     <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h2>
 
@@ -199,12 +199,12 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                   <Link
                     href={`/blog/${post.slug}`}
                     aria-label={`Read ${post.title}`}
-                    className="neuros-blog-index-circle grid h-10 w-10 place-items-center rounded-full border border-line-strong bg-surface text-ink-heading transition-all"
+                    className="mt-blog-index-circle grid h-10 w-10 place-items-center rounded-full border border-line-strong bg-surface text-ink-heading transition-all"
                   >
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
                 </div>
-              </SoaleCard>
+              </MtCard>
             );
           })}
         </div>

@@ -53,7 +53,7 @@ export function HomeAutomationLabPreview() {
   });
 
   return (
-    <div className="surface-3d rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 sm:p-8">
+    <div className="surface-3d rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 sm:p-8">
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 lg:flex-row lg:items-center">
         <div>
           <Badge variant="accent">Interactive Sandbox · Zero Paid APIs · Instant</Badge>
@@ -205,7 +205,7 @@ export function HomeAutomationLabPreview() {
                   type="checkbox"
                   checked={simulateOutage}
                   onChange={(e) => setSimulateOutage(e.target.checked)}
-                  className="h-4 w-4 rounded border-line-strong text-primary focus:ring-[var(--of-ring-focus)]"
+                  className="h-4 w-4 rounded border-line-strong text-primary focus:ring-[var(--mt-ring-focus)]"
                 />
               </label>
             </div>
@@ -291,7 +291,7 @@ export function HomeAutomationLabPreview() {
                 max={25}
                 value={teamCount}
                 onChange={(e) => setTeamCount(Number(e.target.value))}
-                className="mt-2 w-full accent-[var(--of-color-primary)]"
+                className="mt-2 w-full accent-[var(--mt-color-primary)]"
               />
             </div>
 
@@ -309,7 +309,7 @@ export function HomeAutomationLabPreview() {
                 max={20}
                 value={weeklyHours}
                 onChange={(e) => setWeeklyHours(Number(e.target.value))}
-                className="mt-2 w-full accent-[var(--of-color-primary)]"
+                className="mt-2 w-full accent-[var(--mt-color-primary)]"
               />
             </div>
           </div>

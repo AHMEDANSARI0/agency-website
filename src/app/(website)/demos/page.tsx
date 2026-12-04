@@ -8,7 +8,7 @@ import {
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SoaleArrowButton, SoaleCard } from "@/components/ui/soale";
+import { MtArrowButton, MtCard } from "@/components/ui/mt";
 import { LazyInteractiveDemosHub } from "@/components/sections/LazyClientIslands";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -37,7 +37,7 @@ export default async function DemosPage() {
   ]);
 
   return (
-    <div className="neuros-secondary-inner neuros-demos-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-demos-page mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={[demosSchema, breadcrumbSchema]} />
       <PageHeader
         variant="image"
@@ -48,12 +48,12 @@ export default async function DemosPage() {
         description="Try sample enquiries inside our live lead scorer, approved-FAQ support responder, workflow simulator, time-saved calculator, and readiness check."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+            <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/services" variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href="/services" variant="outline">
               View Services
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
@@ -64,7 +64,7 @@ export default async function DemosPage() {
           {copy.innerCards.map((item, idx) => {
             const Icon = demoIcons[idx % demoIcons.length] ?? Sparkles;
             return (
-              <SoaleCard motionId={"app-(website)-demos-page.tsx:1:" + String(item.title)}
+              <MtCard motionId={"app-(website)-demos-page.tsx:1:" + String(item.title)}
                 key={item.id || item.title}
                 className="flex items-start gap-3.5 p-4 sm:p-5"
               >
@@ -79,7 +79,7 @@ export default async function DemosPage() {
                     {item.description}
                   </p>
                 </div>
-              </SoaleCard>
+              </MtCard>
             );
           })}
         </Container>

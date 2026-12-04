@@ -17,7 +17,7 @@ function isMotionDisabled(): boolean {
   }
   const scaleRaw = window
     .getComputedStyle(document.documentElement)
-    .getPropertyValue("--of-motion-scale")
+    .getPropertyValue("--mt-motion-scale")
     .trim();
   return scaleRaw !== "" && Number(scaleRaw) <= 0;
 }
@@ -117,7 +117,7 @@ export function AnimatedStrokeCounter({
       ref={rootRef}
       data-stroke-counter=""
       data-counter-target={safeTarget}
-      className={`neuros-stroke-counter inline-flex flex-col items-start ${className}`}
+      className={`mt-stroke-counter inline-flex flex-col items-start ${className}`}
     >
       <span className="sr-only">
         {safeTarget}
@@ -126,7 +126,7 @@ export function AnimatedStrokeCounter({
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${viewBoxWidth} 88`}
-        className="neuros-stroke-counter-svg h-14 w-auto overflow-visible sm:h-16 lg:h-[4.5rem]"
+        className="mt-stroke-counter-svg h-14 w-auto overflow-visible sm:h-16 lg:h-[4.5rem]"
       >
         <text
           x="2"
@@ -134,14 +134,14 @@ export function AnimatedStrokeCounter({
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"
-          className="neuros-stroke-counter-glyphs"
+          className="mt-stroke-counter-glyphs"
         >
           {renderedText}
         </text>
       </svg>
       <span
         aria-hidden="true"
-        className="neuros-stroke-counter-label text-xs font-medium tracking-wide text-[var(--of-color-body)]"
+        className="mt-stroke-counter-label text-xs font-medium tracking-wide text-[var(--mt-color-body)]"
       >
         {label}
       </span>

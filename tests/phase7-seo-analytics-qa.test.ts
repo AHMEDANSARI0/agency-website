@@ -23,7 +23,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { db, normalizeDatabaseUrlForRuntime } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase7-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase7-test-"));
 
 function extractCookieToken(setCookieHeader: string | null): string {
   const match = (setCookieHeader || "").match(
@@ -42,12 +42,12 @@ function makeJsonHeaders(token: string) {
 }
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase7-db.json");
-  process.env.NEXT_PUBLIC_SITE_URL = "https://omniflow.example";
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase7-db.json");
+  process.env.NEXT_PUBLIC_SITE_URL = "https://montolab.com";
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   delete process.env.NEXT_PUBLIC_SITE_URL;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
@@ -60,15 +60,15 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toContain("https://omniflow.example");
-    expect(urls).toContain("https://omniflow.example/services");
-    expect(urls).toContain("https://omniflow.example/demos");
-    expect(urls).toContain("https://omniflow.example/services/lead-management");
+    expect(urls).toContain("https://montolab.com");
+    expect(urls).toContain("https://montolab.com/services");
+    expect(urls).toContain("https://montolab.com/demos");
+    expect(urls).toContain("https://montolab.com/services/lead-management");
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);
     expect(urls.some((u) => u.includes("/api"))).toBe(false);
 
     const robotsConfig = robots();
-    expect(robotsConfig.sitemap).toBe("https://omniflow.example/sitemap.xml");
+    expect(robotsConfig.sitemap).toBe("https://montolab.com/sitemap.xml");
     const rules = Array.isArray(robotsConfig.rules)
       ? robotsConfig.rules[0]
       : robotsConfig.rules;
@@ -111,7 +111,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -124,7 +124,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
         headers: makeJsonHeaders(adminToken),
         body: JSON.stringify({
           name: "SEO Editor",
-          email: "seo.editor@omniflow.example",
+          email: "seo.editor@montolab.com",
           password: "Editor_StrongPass_2026!",
           role: "EDITOR",
         }),
@@ -141,7 +141,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "seo.editor@omniflow.example",
+          email: "seo.editor@montolab.com",
           password: "Editor_StrongPass_2026!",
         }),
       })
@@ -252,7 +252,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
     );
     expect(pageSeoRes.status).toBe(200);
     const sitemapNoIndex = await sitemap();
-    expect(sitemapNoIndex.some((e) => e.url === "https://omniflow.example")).toBe(
+    expect(sitemapNoIndex.some((e) => e.url === "https://montolab.com")).toBe(
       false
     );
 
@@ -283,7 +283,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           mode: "analytics",
           analytics: {
             enabled: true,
-            ga4MeasurementId: "G-OMNIFLOW26",
+            ga4MeasurementId: "G-MONTOLAB26",
             requireCookieConsent: true,
           },
         }),
@@ -317,7 +317,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
           mode: "analytics",
           analytics: {
             enabled: true,
-            ga4MeasurementId: "G-OMNIFLOW26",
+            ga4MeasurementId: "G-MONTOLAB26",
             requireCookieConsent: true,
           },
         }),
@@ -428,10 +428,10 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
     expect(await db.findActiveRedirect("/favicon.png")).toBeNull();
     expect(await db.findActiveRedirect("/favicon.ico")).toBeNull();
 
-    // Simulate Vercel read-only /var/task runtime (OMNIFLOW_LOCAL_DB_PATH unset, VERCEL=1)
-    const prevLocalPath = process.env.OMNIFLOW_LOCAL_DB_PATH;
+    // Simulate Vercel read-only /var/task runtime (MONTOLAB_LOCAL_DB_PATH unset, VERCEL=1)
+    const prevLocalPath = process.env.MONTOLAB_LOCAL_DB_PATH;
     const prevVercel = process.env.VERCEL;
-    delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+    delete process.env.MONTOLAB_LOCAL_DB_PATH;
     process.env.VERCEL = "1";
 
     try {
@@ -444,7 +444,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
       expect(theme.defaultMode).toBe("dark");
       expect(brand.brandName).toBe("Montolab");
     } finally {
-      process.env.OMNIFLOW_LOCAL_DB_PATH = prevLocalPath;
+      process.env.MONTOLAB_LOCAL_DB_PATH = prevLocalPath;
       if (prevVercel === undefined) delete process.env.VERCEL;
       else process.env.VERCEL = prevVercel;
     }

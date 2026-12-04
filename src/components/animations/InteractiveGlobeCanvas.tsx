@@ -242,7 +242,7 @@ export function InteractiveGlobeCanvas({
     const isThemeMotionSuppressed = () => {
       const scaleRaw = window
         .getComputedStyle(document.documentElement)
-        .getPropertyValue("--of-motion-scale")
+        .getPropertyValue("--mt-motion-scale")
         .trim();
       return scaleRaw !== "" && Number(scaleRaw) <= 0;
     };

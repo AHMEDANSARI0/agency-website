@@ -16,6 +16,11 @@ const FAILURE_RETRY_MS = 2_000;
 let cached: CacheEntry | null = null;
 let pending: { origin: string; promise: Promise<CacheEntry> } | null = null;
 
+export function invalidateEdgeRedirectCache(): void {
+  cached = null;
+  pending = null;
+}
+
 export function normalizeRedirectPath(pathname: string): string {
   const trimmed = pathname.trim().replace(/\/+$/, "");
   return (trimmed || "/").toLowerCase();
@@ -28,7 +33,7 @@ async function refresh(origin: string): Promise<CacheEntry> {
     const response = await fetch(`${origin}/api/redirects`, {
       signal: controller.signal,
       cache: "no-store",
-      headers: { "x-omniflow-edge-internal": "1" },
+      headers: { "x-montolab-edge-internal": "1" },
     });
     if (!response.ok) throw new Error("Redirect rules unavailable");
     const data: unknown = await response.json();

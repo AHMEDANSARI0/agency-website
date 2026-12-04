@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { OMNIFLOW_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
+import { MONTOLAB_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
 import { db } from "@/lib/database";
 import {
   CURRENT_SEED_VERSION,
@@ -10,18 +10,18 @@ import {
 } from "@/lib/database/seed-data";
 
 describe("Phase 7 — Vitest DB Isolation & Dark-First Production Theme Seed Alignment", () => {
-  it("1. strips ambient .env DATABASE_URL and isolates OMNIFLOW_LOCAL_DB_PATH inside os.tmpdir()", () => {
+  it("1. strips ambient .env DATABASE_URL and isolates MONTOLAB_LOCAL_DB_PATH inside os.tmpdir()", () => {
     expect(process.env.DATABASE_URL).toBeUndefined();
-    expect(process.env.OMNIFLOW_LOCAL_DB_PATH).toBeTruthy();
+    expect(process.env.MONTOLAB_LOCAL_DB_PATH).toBeTruthy();
 
     const resolvedLocalPath = path.resolve(
-      process.env.OMNIFLOW_LOCAL_DB_PATH as string
+      process.env.MONTOLAB_LOCAL_DB_PATH as string
     );
     const resolvedTmpDir = path.resolve(os.tmpdir());
     const workspaceDefaultDb = path.resolve(
       process.cwd(),
       "data",
-      "omniflow-db.json"
+      "montolab-db.json"
     );
 
     expect(resolvedLocalPath.startsWith(resolvedTmpDir)).toBe(true);
@@ -33,21 +33,32 @@ describe("Phase 7 — Vitest DB Isolation & Dark-First Production Theme Seed Ali
       path.join(process.cwd(), "src/lib/database/index.ts"),
       "utf8"
     );
+    const dbRuntimeSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/database/runtime.ts"),
+      "utf8"
+    );
+    const dbConfigRepoSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/database/repositories/config-repository.ts"),
+      "utf8"
+    );
 
-    expect(dbIndexSrc).not.toContain("createSoaleProductionThemeSeed");
-    expect(dbIndexSrc).toContain("themeConfigUpgraded");
+    expect(dbIndexSrc + dbRuntimeSrc + dbConfigRepoSrc).not.toContain(
+      "createSoaleProductionThemeSeed"
+    );
+    expect(dbRuntimeSrc).toContain("themeConfigUpgraded");
+    expect(dbConfigRepoSrc).toContain("themeConfigUpgraded");
     expect(CURRENT_SEED_VERSION).toBeGreaterThanOrEqual(13);
   });
 
-  it("3. deterministically resolves defaultMode === 'dark' and omniflow-dark-purple-ai out-of-the-box", async () => {
+  it("3. deterministically resolves defaultMode === 'dark' and montolab-dark-purple-ai out-of-the-box", async () => {
     const seed = createInitialSeedSnapshot();
     expect(seed.themeConfig.activePresetId).toBe(
-      OMNIFLOW_DARK_PURPLE_AI_PRESET_ID
+      MONTOLAB_DARK_PURPLE_AI_PRESET_ID
     );
     expect(seed.themeConfig.defaultMode).toBe("dark");
 
     const runtimeTheme = await db.getThemeConfig();
-    expect(runtimeTheme.activePresetId).toBe(OMNIFLOW_DARK_PURPLE_AI_PRESET_ID);
+    expect(runtimeTheme.activePresetId).toBe(MONTOLAB_DARK_PURPLE_AI_PRESET_ID);
     expect(runtimeTheme.defaultMode).toBe("dark");
   });
 });

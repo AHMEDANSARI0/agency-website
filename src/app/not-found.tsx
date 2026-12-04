@@ -1,13 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import "@/styles/neuros-inner-pages.css";
+import "@/styles/mt-inner-pages.css";
 import { ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
-import { SoaleArrowButton, SoaleCard, SoaleEyebrow } from "@/components/ui/soale";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import { MtArrowButton, MtCard, MtEyebrow } from "@/components/ui/mt";
+import { WaveText } from "@/components/animations/WaveText";
 import { MotionRuntime } from "@/components/animations/MotionRuntime";
 import { ScrollCardChoreography } from "@/components/animations/ScrollCardChoreography";
 import {
@@ -67,15 +67,15 @@ export default async function NotFoundPage() {
 
   return (
     <div
-      className="neuros-site-shell neuros-light-surface flex min-h-screen flex-col"
-      data-neuros-palette="default"
+      className="mt-site-shell mt-light-surface flex min-h-screen flex-col"
+      data-mt-palette="default"
     >
       <Navbar settings={settings} brand={brand} />
 
       <main id="main-content" className="flex-1">
-        <section className="neuros-inner-header-shell neuros-light-surface px-3 pb-6 pt-28 sm:px-6 sm:pb-8 sm:pt-32 lg:pt-36">
-          <div className="neuros-404-hero neuros-dark-surface flex min-h-[25rem] flex-col justify-between pt-10 sm:min-h-[29rem] sm:pt-14">
-            <span aria-hidden="true" className="neuros-inner-watermark">
+        <section className="mt-inner-header-shell mt-light-surface px-3 pb-6 pt-28 sm:px-6 sm:pb-8 sm:pt-32 lg:pt-36">
+          <div className="mt-404-hero mt-dark-surface flex min-h-[25rem] flex-col justify-between pt-10 sm:min-h-[29rem] sm:pt-14">
+            <span aria-hidden="true" className="mt-inner-watermark">
               404 Error
             </span>
 
@@ -83,24 +83,24 @@ export default async function NotFoundPage() {
               <div className="grid items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <div className="mb-4">
-                    <SoaleEyebrow>{badge}</SoaleEyebrow>
+                    <MtEyebrow>{badge}</MtEyebrow>
                   </div>
                   <h1
                     data-reveal="heading"
-                    className="soale-h1 neuros-inner-title text-white"
+                    className="mt-h1 mt-inner-title text-white"
                   >
-                    <NeurosWaveText text={heading} />
+                    <WaveText text={heading} />
                   </h1>
-                  <p className="soale-lead mt-4 max-w-2xl text-white/80">
+                  <p className="mt-lead mt-4 max-w-2xl text-white/80">
                     {description}
                   </p>
                   <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                    <SoaleArrowButton href={primaryHref} variant="surface">
+                    <MtArrowButton href={primaryHref} variant="surface">
                       {primaryLabel}
-                    </SoaleArrowButton>
-                    <SoaleArrowButton href={secondaryHref} variant="outline">
+                    </MtArrowButton>
+                    <MtArrowButton href={secondaryHref} variant="outline">
                       {secondaryLabel}
-                    </SoaleArrowButton>
+                    </MtArrowButton>
                   </div>
                 </div>
 
@@ -108,7 +108,7 @@ export default async function NotFoundPage() {
                   <div className="rounded-[24px] border border-white/12 bg-black/30 px-7 py-6 backdrop-blur-sm">
                     <p
                       aria-hidden="true"
-                      className="neuros-404-stroke-numeral"
+                      className="mt-404-stroke-numeral"
                     >
                       404
                     </p>
@@ -120,8 +120,8 @@ export default async function NotFoundPage() {
               </div>
             </Container>
 
-            <div className="neuros-breadcrumb-row">
-              <div className="neuros-breadcrumb-dock neuros-light-surface">
+            <div className="mt-breadcrumb-row">
+              <div className="mt-breadcrumb-dock mt-light-surface">
                 <Breadcrumbs items={[{ label: "404 Not Found" }]} />
               </div>
             </div>
@@ -132,7 +132,7 @@ export default async function NotFoundPage() {
           <Container>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {RECOVERY_LINKS.map((item, idx) => (
-                <SoaleCard
+                <MtCard
                   key={item.href}
                   interactive
                   reveal
@@ -165,7 +165,7 @@ export default async function NotFoundPage() {
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   </div>
-                </SoaleCard>
+                </MtCard>
               ))}
             </div>
           </Container>

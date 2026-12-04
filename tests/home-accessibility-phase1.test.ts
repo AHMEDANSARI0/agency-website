@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { SoaleFaqAccordion } from "@/components/sections/soale/SoaleFaqAccordion";
-import { LazySoaleFaqAccordion, LazySoalePricingSection, LazySoaleProcessSection } from "@/components/sections/LazyClientIslands";
-import { SoaleWorkShowcase } from "@/components/sections/soale/SoaleWorkShowcase";
+import { MtFaqAccordion } from "@/components/sections/mt/MtFaqAccordion";
+import { LazyMtFaqAccordion, LazyMtPricingSection, LazyMtProcessSection } from "@/components/sections/LazyClientIslands";
+import { MtWorkShowcase } from "@/components/sections/mt/MtWorkShowcase";
 import { FooterLinkGroup } from "@/components/layout/FooterLinkGroup";
-import { SoaleArrowButton } from "@/components/ui/soale/SoaleArrowButton";
+import { MtArrowButton } from "@/components/ui/mt/MtArrowButton";
 import { DEFAULT_PRICING_CONFIG } from "@/features/pricing/default-pricing";
 import type { FaqItem } from "@/types/content";
 
@@ -15,26 +15,26 @@ const faq = [{id:"one",question:"How does this work?",answer:"It starts with a r
 const src = (name: string) => fs.readFileSync(path.join(process.cwd(), name), "utf8");
 describe("homepage progressive accessibility", () => {
   it("renders native independently operable FAQ details and answers without JavaScript", () => {
-    const html = renderToStaticMarkup(React.createElement(SoaleFaqAccordion, {faqs: faq, contactEmail: ""}));
+    const html = renderToStaticMarkup(React.createElement(MtFaqAccordion, {faqs: faq, contactEmail: ""}));
     expect(html.match(/<details/g)).toHaveLength(2);
     expect(html.match(/<summary/g)).toHaveLength(2);
     expect(html).toContain("How does this work?"); expect(html).toContain("You do.");
     expect(html).not.toContain('role="region"');
   });
   it("server-renders important homepage content instead of blank viewport placeholders", () => {
-    const html = renderToStaticMarkup(React.createElement(React.Fragment, null, React.createElement(LazySoaleFaqAccordion, {faqs: faq, contactEmail: ""}), React.createElement(LazySoaleProcessSection, {}), React.createElement(LazySoalePricingSection, {pricing: DEFAULT_PRICING_CONFIG})));
+    const html = renderToStaticMarkup(React.createElement(React.Fragment, null, React.createElement(LazyMtFaqAccordion, {faqs: faq, contactEmail: ""}), React.createElement(LazyMtProcessSection, {}), React.createElement(LazyMtPricingSection, {pricing: DEFAULT_PRICING_CONFIG})));
     expect(html).toContain("Who owns it?");
     expect(html).toContain("Four clear phases");
     expect(html).toContain(DEFAULT_PRICING_CONFIG.sectionTitle);
   });
   it("uses buttons for selectable filters, exposes empty results and hides the unfired top button from tab order", () => {
-    const work = renderToStaticMarkup(React.createElement(SoaleWorkShowcase, {caseStudies: []}));
+    const work = renderToStaticMarkup(React.createElement(MtWorkShowcase, {caseStudies: []}));
     expect(work).toContain('aria-pressed="true"');
     expect(work).toContain("No published blueprints");
     expect(work).not.toContain('role="tab"');
     const hero = src("src/components/sections/PinnedHero.tsx");
-    const pricing = src("src/components/sections/soale/SoalePricingSection.tsx");
-    const process = src("src/components/sections/soale/SoaleProcessSection.tsx");
+    const pricing = src("src/components/sections/mt/MtPricingSection.tsx");
+    const process = src("src/components/sections/mt/MtProcessSection.tsx");
     for (const text of [hero, pricing, process]) expect(text).toContain("aria-pressed=");
     expect(process).toContain("onFocusCapture={() => setUserPinned(true)}");
     const top = src("src/components/animations/ScrollProgressBar.tsx");
@@ -75,16 +75,16 @@ describe("homepage progressive accessibility", () => {
     expect(footerGroup).toContain('class="hidden lg:mt-4 lg:block"');
 
     const cta = renderToStaticMarkup(
-      React.createElement(SoaleArrowButton, {
+      React.createElement(MtArrowButton, {
         href: "/contact",
         children: "Book a free review",
       })
     );
-    expect(cta).toContain("soale-arrow-btn-md");
+    expect(cta).toContain("mt-arrow-btn-md");
     expect(src("src/styles/globals.css")).toContain(
-      ".soale-arrow-btn-md .soale-arrow-box"
+      ".mt-arrow-btn-md .mt-arrow-box"
     );
-    expect(src("src/components/ui/soale/SoaleArrowButton.tsx")).toContain(
+    expect(src("src/components/ui/mt/MtArrowButton.tsx")).toContain(
       "!h-11 !w-11"
     );
   });

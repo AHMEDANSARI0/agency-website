@@ -56,7 +56,7 @@ export function AuditLogsClient({ entries }: AuditLogsClientProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `omniflow-audit-logs-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `montolab-audit-logs-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -65,7 +65,7 @@ export function AuditLogsClient({ entries }: AuditLogsClientProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 rounded-card border border-[var(--of-border-card)] bg-surface-card p-4 shadow-card lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-card border border-[var(--mt-border-card)] bg-surface-card p-4 shadow-card lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <input
@@ -123,7 +123,7 @@ export function AuditLogsClient({ entries }: AuditLogsClientProps) {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-card border border-[var(--of-border-card)] bg-surface-card shadow-card">
+      <div className="overflow-hidden rounded-card border border-[var(--mt-border-card)] bg-surface-card shadow-card">
         {filtered.length === 0 ? (
           <p className="p-10 text-center text-sm text-ink-muted">
             No audit events match your current filter.

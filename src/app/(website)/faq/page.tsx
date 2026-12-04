@@ -9,10 +9,10 @@ import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleEyebrow,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtEyebrow,
+} from "@/components/ui/mt";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildBreadcrumbJsonLd,
@@ -35,7 +35,7 @@ export default async function FaqPage() {
   const categories = Array.from(new Set(faqs.map((f) => f.category)));
 
   const structuredData = [
-    buildFaqPageJsonLd(faqs),
+    ...(faqs.length > 0 ? [buildFaqPageJsonLd(faqs)] : []),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "FAQ", path: "/faq" },
@@ -43,7 +43,7 @@ export default async function FaqPage() {
   ];
 
   return (
-    <div className="neuros-secondary-inner neuros-faq-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-faq-page mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
         variant="image"
@@ -53,9 +53,9 @@ export default async function FaqPage() {
         title="Frequently Asked Questions"
         description="Straightforward answers on how we scope, secure, price, and hand over business automation systems."
         actions={
-          <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
             Ask a Direct Question
-          </SoaleArrowButton>
+          </MtArrowButton>
         }
       />
 
@@ -65,10 +65,10 @@ export default async function FaqPage() {
             const group = faqs.filter((f) => f.category === category);
             return (
               <div key={category} className="space-y-4">
-                <SoaleEyebrow>{category}</SoaleEyebrow>
+                <MtEyebrow>{category}</MtEyebrow>
                 <div className="space-y-3.5">
                   {group.map((faq, idx) => (
-                    <SoaleCard motionId={"app-(website)-faq-page.tsx:1" + ":" + String(faq.id)} key={faq.id} className="px-6 py-5">
+                    <MtCard motionId={"app-(website)-faq-page.tsx:1" + ":" + String(faq.id)} key={faq.id} className="px-6 py-5">
                       <details open={idx === 0} className="more">
                         <summary className="flex items-center justify-between gap-4 text-left text-base font-semibold text-ink-heading sm:text-lg">
                           <span>{faq.question}</span>
@@ -80,7 +80,7 @@ export default async function FaqPage() {
                           {faq.answer}
                         </p>
                       </details>
-                    </SoaleCard>
+                    </MtCard>
                   ))}
                 </div>
               </div>

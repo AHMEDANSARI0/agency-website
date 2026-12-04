@@ -9,10 +9,10 @@ import { afterAll, beforeEach } from "vitest";
 // Individual tests that explicitly assign process.env.DATABASE_URL inside `it(...)`
 // continue to test PostgreSQL URL normalization and fallback behavior as expected.
 delete process.env.DATABASE_URL;
-delete process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB;
+delete process.env.MONTOLAB_ALLOW_LOCAL_DEV_DB;
 
 // Clean any stale serverless /tmp fallback file left by earlier runs in os.tmpdir().
-const sharedTmpFallback = path.join(os.tmpdir(), "omniflow-data", "omniflow-db.json");
+const sharedTmpFallback = path.join(os.tmpdir(), "montolab-data", "montolab-db.json");
 try {
   if (fs.existsSync(sharedTmpFallback)) {
     fs.rmSync(sharedTmpFallback, { force: true });
@@ -22,18 +22,18 @@ try {
 }
 
 const workerTempDir = fs.mkdtempSync(
-  path.join(os.tmpdir(), "omniflow-vitest-worker-")
+  path.join(os.tmpdir(), "montolab-vitest-worker-")
 );
 
-process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(
+process.env.MONTOLAB_LOCAL_DB_PATH = path.join(
   workerTempDir,
   `seed-${crypto.randomUUID()}.json`
 );
 
 beforeEach(() => {
   delete process.env.DATABASE_URL;
-  if (!process.env.OMNIFLOW_LOCAL_DB_PATH) {
-    process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(
+  if (!process.env.MONTOLAB_LOCAL_DB_PATH) {
+    process.env.MONTOLAB_LOCAL_DB_PATH = path.join(
       workerTempDir,
       `seed-${crypto.randomUUID()}.json`
     );

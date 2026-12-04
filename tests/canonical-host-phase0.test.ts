@@ -31,7 +31,7 @@ describe("opt-in canonical website host redirect", () => {
     expect(lookup("https://www.agency.example/a", "https://agency.example", true, "production")).toBe("https://agency.example/a");
   });
   it("middleware redirects the alternate host before admin auth and emits no-store", async () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_CANONICAL_REDIRECT", "true");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_CANONICAL_REDIRECT", "true");
     vi.stubEnv("VERCEL_ENV", "production"); vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://agency.example");
     const res = await middleware(new NextRequest("https://www.agency.example/admin/login?next=%2Fadmin"));
     expect(res.status).toBe(308);
@@ -40,9 +40,9 @@ describe("opt-in canonical website host redirect", () => {
   });
   it("middleware does not redirect when disabled or on Vercel preview", async () => {
     vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://agency.example");
-    vi.stubEnv("OMNIFLOW_CANONICAL_REDIRECT", "false"); vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("MONTOLAB_CANONICAL_REDIRECT", "false"); vi.stubEnv("VERCEL_ENV", "production");
     expect((await middleware(new NextRequest("https://www.agency.example/"))).status).toBe(200);
-    vi.stubEnv("OMNIFLOW_CANONICAL_REDIRECT", "true"); vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("MONTOLAB_CANONICAL_REDIRECT", "true"); vi.stubEnv("VERCEL_ENV", "preview");
     expect((await middleware(new NextRequest("https://www.agency.example/"))).status).toBe(200);
     vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("VERCEL_ENV", "production");
     expect((await middleware(new NextRequest("https://www.agency.example/"))).status).toBe(200);

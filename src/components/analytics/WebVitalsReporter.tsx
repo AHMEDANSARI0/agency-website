@@ -6,7 +6,7 @@ import { trackAnalyticsEvent } from "@/components/analytics/AnalyticsConsentMana
 
 declare global {
   interface Window {
-    __OMNIFLOW_VITALS__?: Record<
+    __MONTOLAB_VITALS__?: Record<
       string,
       { value: number; rating: string; delta: number }
     >;
@@ -28,8 +28,8 @@ export function WebVitalsReporter() {
         .then(({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
           if (cancelled) return;
           const record = (metric: Metric) => {
-            window.__OMNIFLOW_VITALS__ = window.__OMNIFLOW_VITALS__ || {};
-            window.__OMNIFLOW_VITALS__[metric.name] = {
+            window.__MONTOLAB_VITALS__ = window.__MONTOLAB_VITALS__ || {};
+            window.__MONTOLAB_VITALS__[metric.name] = {
               value: Number(metric.value.toFixed(3)),
               rating: metric.rating,
               delta: Number(metric.delta.toFixed(3)),

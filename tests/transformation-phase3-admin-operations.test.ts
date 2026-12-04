@@ -18,7 +18,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { computeLeadDashboardMetrics, db } from "@/lib/database";
 
 const tempDir = fs.mkdtempSync(
-  path.join(os.tmpdir(), "omniflow-transformation-p3-")
+  path.join(os.tmpdir(), "montolab-transformation-p3-")
 );
 
 function extractCookieToken(setCookieHeader: string | null): string {
@@ -40,11 +40,11 @@ function makeAuthHeaders(token: string) {
 }
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase3-ops-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase3-ops-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -77,7 +77,7 @@ describe("Transformation Phase 3 — Admin Panel & Business Operations", () => {
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -230,11 +230,11 @@ describe("Transformation Phase 3 — Admin Panel & Business Operations", () => {
     });
     expect(sanitized.borderRadius).toBe("generous");
 
-    // Default CSS preserves --of-radius-card: 1rem;
+    // Default CSS preserves --mt-radius-card: 1rem;
     const defaultCss = buildThemeCssVariables(null);
-    expect(defaultCss).toContain("--of-radius-card: 1rem;");
+    expect(defaultCss).toContain("--mt-radius-card: 1rem;");
 
-    // Custom generous radius emits --of-radius-card: 1.375rem;
+    // Custom generous radius emits --mt-radius-card: 1.375rem;
     const currentTheme = await db.getThemeConfig();
     const putRes = await putThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
@@ -265,7 +265,7 @@ describe("Transformation Phase 3 — Admin Panel & Business Operations", () => {
     expect(putJson.themeConfig.designSystem?.buttonStyle).toBe("rounded");
 
     const updatedCss = buildThemeCssVariables(await db.getThemeConfig());
-    expect(updatedCss).toContain("--of-radius-card: 1.375rem;");
-    expect(updatedCss).toContain("--of-radius-button: 0.625rem;");
+    expect(updatedCss).toContain("--mt-radius-card: 1.375rem;");
+    expect(updatedCss).toContain("--mt-radius-button: 0.625rem;");
   });
 });

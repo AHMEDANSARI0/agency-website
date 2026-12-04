@@ -12,7 +12,7 @@ interface CardProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
-  default: "border border-[var(--of-border-card)] bg-surface-card shadow-card",
+  default: "border border-[var(--mt-border-card)] bg-surface-card shadow-card",
   elevated: "border border-line-strong bg-surface-elevated shadow-elevated",
   muted: "border border-line bg-surface-muted",
   glass: "border surface-glass shadow-card",

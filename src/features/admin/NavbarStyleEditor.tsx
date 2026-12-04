@@ -20,7 +20,7 @@ export function NavbarStyleEditor({ value, onChange }: NavbarStyleEditorProps) {
   ) {
     onChange({
       ...value,
-      headerLayout: "neuros_centered",
+      headerLayout: "centered_pill",
       [key]: next,
     });
   }
@@ -31,10 +31,10 @@ export function NavbarStyleEditor({ value, onChange }: NavbarStyleEditorProps) {
         <div>
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             <Lock className="h-3 w-3" />
-            Neuros Floating Pill Header · Locked Layout
+            Centered Floating Pill Header · Locked Layout
           </span>
           <p className="mt-1 text-xs text-ink-muted">
-            White floating 3-column Neuros header with centered Montolab lockup,
+            White floating 3-column Montolab header with centered Montolab lockup,
             split navigation wings, and gradient-bordered CTA pill.
           </p>
         </div>
@@ -43,7 +43,7 @@ export function NavbarStyleEditor({ value, onChange }: NavbarStyleEditorProps) {
           onClick={() =>
             onChange({
               ...DEFAULT_NAVBAR_STYLE_SETTINGS,
-              headerLayout: "neuros_centered",
+              headerLayout: "centered_pill",
               logoMode: "full",
             })
           }

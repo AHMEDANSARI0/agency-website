@@ -1,10 +1,11 @@
 import React from "react";
-import "@/styles/neuros-inner-pages.css";
+import "@/styles/mt-inner-pages.css";
 import { Container } from "@/components/ui/Container";
-import { SoaleArrowButton, SoaleCard, SoaleEyebrow } from "@/components/ui/soale";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import { MtArrowButton, MtCard, MtEyebrow } from "@/components/ui/mt";
+import { WaveText } from "@/components/animations/WaveText";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { getCachedPageBySlug } from "@/lib/cache/public-cache";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
 interface PageConversionBannerProps {
   eyebrow?: string;
@@ -29,7 +30,8 @@ export async function PageConversionBanner({
   pageSlug,
   onlyExplicitCta = false,
 }: PageConversionBannerProps) {
-  const pageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
+  const rawPageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
+  const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
   const customEditorialBlocks =
     pageDoc?.sections.filter(
       (s) => s.type === "rich_text" && s.isVisible
@@ -75,10 +77,10 @@ export async function PageConversionBanner({
             key={sec.id}
             data-ve-section-id={sec.id}
             data-ve-section-type="rich_text"
-            className="neuros-light-surface border-t border-line-subtle/60 bg-canvas py-12 sm:py-16"
+            className="mt-light-surface border-t border-line-subtle/60 bg-canvas py-12 sm:py-16"
           >
             <Container>
-              <SoaleCard
+              <MtCard
                 motionId={
                   "components-sections-PageConversionBanner.tsx:1:" +
                   String(sec.id)
@@ -88,9 +90,9 @@ export async function PageConversionBanner({
                 <h2
                   data-ve-title=""
                   data-reveal="heading"
-                  className="soale-h3 text-ink-heading"
+                  className="mt-h3 text-ink-heading"
                 >
-                  <NeurosWaveText text={sec.title} />
+                  <WaveText text={sec.title} />
                 </h2>
                 {sec.subtitle && (
                   <p data-ve-subtitle="" className="mt-2 text-sm text-ink-muted">
@@ -131,16 +133,16 @@ export async function PageConversionBanner({
                 )}
                 {blockCtaLabel && (
                   <div data-ve-cta-slot="" className="mt-6">
-                    <SoaleArrowButton
+                    <MtArrowButton
                       href={blockCtaHref || primaryHref}
                       variant="primary"
                       size="sm"
                     >
                       {blockCtaLabel}
-                    </SoaleArrowButton>
+                    </MtArrowButton>
                   </div>
                 )}
-              </SoaleCard>
+              </MtCard>
             </Container>
           </section>
         );
@@ -150,28 +152,28 @@ export async function PageConversionBanner({
         <section
           data-ve-section-id={veCtaId}
           data-ve-section-type="cta_banner"
-          className="neuros-light-surface bg-canvas py-14 sm:py-20"
+          className="mt-light-surface bg-canvas py-14 sm:py-20"
         >
           <Container>
             <div
               data-card-motion-id="shared-conversion-banner"
               data-scroll-card=""
-              className="soale-horizon-card neuros-closing-banner neuros-dark-surface rounded-[26px] px-5 py-12 text-center sm:px-14 sm:py-18"
+              className="mt-horizon-card mt-closing-banner mt-dark-surface rounded-[26px] px-5 py-12 text-center sm:px-14 sm:py-18"
             >
               <div className="relative z-10 mx-auto max-w-3xl">
-                <SoaleEyebrow className="mb-5">{eyebrow}</SoaleEyebrow>
+                <MtEyebrow className="mb-5">{eyebrow}</MtEyebrow>
 
                 <h2
                   data-ve-title=""
                   data-reveal="heading"
-                  className="soale-h2 mx-auto text-ink-heading"
+                  className="mt-h2 mx-auto text-ink-heading"
                 >
-                  <NeurosWaveText text={resolvedTitle} />
+                  <WaveText text={resolvedTitle} />
                 </h2>
 
                 <p
                   data-ve-subtitle=""
-                  className="soale-lead mx-auto mt-4 max-w-2xl text-ink-body"
+                  className="mt-lead mx-auto mt-4 max-w-2xl text-ink-body"
                 >
                   {resolvedDescription}
                 </p>
@@ -180,19 +182,19 @@ export async function PageConversionBanner({
                   data-ve-cta-slot=""
                   className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4"
                 >
-                  <SoaleArrowButton
+                  <MtArrowButton
                     href={resolvedPrimaryHref}
                     variant="secondary"
                   >
                     {resolvedPrimaryLabel}
-                  </SoaleArrowButton>
-                  <SoaleArrowButton href={secondaryHref} variant="outline">
+                  </MtArrowButton>
+                  <MtArrowButton href={secondaryHref} variant="outline">
                     {secondaryLabel}
-                  </SoaleArrowButton>
+                  </MtArrowButton>
                 </div>
               </div>
 
-              <div aria-hidden="true" className="soale-horizon-beam" />
+              <div aria-hidden="true" className="mt-horizon-beam" />
             </div>
           </Container>
         </section>

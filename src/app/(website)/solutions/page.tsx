@@ -16,10 +16,10 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+} from "@/components/ui/mt";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
 export const revalidate = 600;
@@ -129,7 +129,7 @@ export default async function SolutionsPage() {
   });
 
   return (
-    <div className="neuros-secondary-inner neuros-solutions-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-solutions-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="image"
         pageSlug="solutions"
@@ -156,13 +156,13 @@ export default async function SolutionsPage() {
               </a>
             ))}
           </div>
-          <SoaleArrowButton
+          <MtArrowButton
             href="/demos?tab=readiness-assessment"
             variant="outline"
             size="sm"
           >
             2-Min Readiness Diagnostic
-          </SoaleArrowButton>
+          </MtArrowButton>
         </Container>
       </div>
 
@@ -172,7 +172,7 @@ export default async function SolutionsPage() {
           {resolvedSegments.map((seg) => {
             const Icon = seg.icon;
             return (
-              <SoaleCard motionId={"app-(website)-solutions-page.tsx:1" + ":" + String(seg.id)}
+              <MtCard motionId={"app-(website)-solutions-page.tsx:1" + ":" + String(seg.id)}
                 key={seg.id}
                 as="article"
                 className="scroll-mt-28 p-6 sm:p-10"
@@ -185,7 +185,7 @@ export default async function SolutionsPage() {
                     <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-accent-subtle text-primary">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <SoaleChip active>{seg.badge}</SoaleChip>
+                    <MtChip active>{seg.badge}</MtChip>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -201,7 +201,7 @@ export default async function SolutionsPage() {
                   </div>
                 </div>
 
-                <h2 className="soale-h3 mt-5 text-ink-heading">{seg.title}</h2>
+                <h2 className="mt-h3 mt-5 text-ink-heading">{seg.title}</h2>
                 <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-body">
                   {seg.summary}
                 </p>
@@ -237,17 +237,17 @@ export default async function SolutionsPage() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <SoaleArrowButton
+                  <MtArrowButton
                     href={`/contact?service=${encodeURIComponent(seg.badge)}`}
                     variant="primary"
                   >
                     Discuss {seg.badge} Automation
-                  </SoaleArrowButton>
-                  <SoaleArrowButton href="/demos" variant="surface">
+                  </MtArrowButton>
+                  <MtArrowButton href="/demos" variant="surface">
                     Try Live Simulator
-                  </SoaleArrowButton>
+                  </MtArrowButton>
                 </div>
-              </SoaleCard>
+              </MtCard>
             );
           })}
         </Container>
@@ -256,7 +256,7 @@ export default async function SolutionsPage() {
       {/* Regional Alignment Block */}
       <section className="bg-canvas-tertiary/40 py-16 sm:py-20">
         <Container>
-          <SoaleCard motionId="app-(website)-solutions-page.tsx:2" className="grid items-center gap-8 p-7 sm:p-10 lg:grid-cols-12">
+          <MtCard motionId="app-(website)-solutions-page.tsx:2" className="grid items-center gap-8 p-7 sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <div className="inline-flex items-center gap-2 text-primary">
                 <Globe2 className="h-4 w-4" />
@@ -264,7 +264,7 @@ export default async function SolutionsPage() {
                   Cross-Market Delivery
                 </span>
               </div>
-              <h2 className="soale-h3 mt-3 text-ink-heading">
+              <h2 className="mt-h3 mt-3 text-ink-heading">
                 Aligned with {settings.targetMarkets.join(", ")} Business Hours
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-body sm:text-base">
@@ -274,11 +274,11 @@ export default async function SolutionsPage() {
               </p>
             </div>
             <div className="flex lg:col-span-4 lg:justify-end">
-              <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+              <MtArrowButton href={settings.primaryCtaHref} variant="primary">
                 {settings.primaryCtaLabel}
-              </SoaleArrowButton>
+              </MtArrowButton>
             </div>
-          </SoaleCard>
+          </MtCard>
         </Container>
       </section>
 

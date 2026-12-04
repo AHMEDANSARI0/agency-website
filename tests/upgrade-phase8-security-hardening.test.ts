@@ -12,14 +12,14 @@ import {
 } from "@/lib/security/request-guards";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase8-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase8-test-"));
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase8-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase8-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -130,7 +130,7 @@ describe("Upgrade Phase 8 — Security, Rate-Limiting, CSP, Idempotency & Fault 
       "x-real-ip": "203.0.113.8",
     });
     // Unconfigured proxy headers are untrusted; all clients use the shared bucket.
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "");
     try { expect(extractClientIp(spoofedHeaders)).toBe("unknown"); }
     finally { vi.unstubAllEnvs(); }
   });

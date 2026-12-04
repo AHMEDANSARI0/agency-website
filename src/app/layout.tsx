@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, Sora, Manrope } from "next/font/google";
+import { preload } from "react-dom";
+// Self-hosted fonts (Phase 6): identical Google Fonts binaries served from /fonts,
+// so `next build` never depends on fonts.googleapis.com.
+import "@/styles/fonts.css";
 import "@/styles/globals.css";
 import {
   getCachedBrandAssets,
@@ -9,39 +12,7 @@ import {
 import { ThemeStyleTag } from "@/features/themes/ThemeStyleTag";
 import { ThemeProvider } from "@/features/themes/ThemeProvider";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-  preload: true,
-  variable: "--font-sans",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-  preload: true,
-  variable: "--font-display",
-});
-
-// Reference font choices are opt-in. No preload: visitors fetch them only if used.
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  variable: "--font-neuros-sora",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  variable: "--font-neuros-manrope",
-});
+import { FONT_PRELOAD_OPTIONS, SELF_HOSTED_FONTS } from "@/lib/fonts/self-hosted-fonts";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -115,6 +86,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Preload only the latin subsets of the two always-used families (same as the
+  // former next/font `preload: true`); Sora/Manrope stay opt-in and lazy.
+  preload(SELF_HOSTED_FONTS.Inter.preloadHref, FONT_PRELOAD_OPTIONS);
+  preload(SELF_HOSTED_FONTS.Plus_Jakarta_Sans.preloadHref, FONT_PRELOAD_OPTIONS);
+
   const themeConfig = await getCachedThemeConfig();
   const publicDefaultMode = themeConfig.publishedRender?.defaultMode ?? themeConfig.defaultMode;
   const initialDataTheme =
@@ -124,9 +100,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme={initialDataTheme}
-      className={`${inter.variable} ${plusJakarta.variable} ${sora.variable} ${manrope.variable} ${
-        initialDataTheme === "dark" ? "dark" : ""
-      }`}
+      className={initialDataTheme === "dark" ? "dark" : undefined}
       suppressHydrationWarning
     >
       <head>
@@ -134,7 +108,7 @@ export default async function RootLayout({
         <script
           id="of-motion-init"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--of-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--mt-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`,
           }}
         />
       </head>

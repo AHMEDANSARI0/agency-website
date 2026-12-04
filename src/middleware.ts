@@ -1,3 +1,4 @@
+import { readMontolabEnv } from "@/lib/env-compat";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { lookupEdgeRedirect, normalizeRedirectPath } from "@/lib/security/edge-redirect-cache";
@@ -5,6 +6,7 @@ import { canonicalHostDestination } from "@/lib/security/canonical-host";
 import { safeRedirectDestination } from "@/lib/security/redirect-safety";
 
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
+import { ADMIN_CSP_NONCE_HEADER, createAdminCspHeaders } from "@/lib/security/admin-csp";
 const PUBLIC_ADMIN_PREFIXES = ["/admin/login", "/admin/setup", "/admin/recover"];
 
 const BUILTIN_ROUTE_ALIASES: Record<string, string> = {
@@ -38,15 +40,15 @@ function getEdgeSigningSecret(): string | null {
   }
 
   const strictProd =
-    process.env.OMNIFLOW_STRICT_PRODUCTION === "true" ||
+    readMontolabEnv("STRICT_PRODUCTION") === "true" ||
     (process.env.NODE_ENV === "production" &&
-      process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB !== "true");
+      readMontolabEnv("ALLOW_LOCAL_DEV_DB") !== "true");
 
   if (strictProd) {
     return null;
   }
 
-  return "dev-only-omniflow-ephemeral-secret-key-do-not-use-in-prod-2026";
+  return "dev-only-montolab-ephemeral-secret-key-do-not-use-in-prod-2026";
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -142,7 +144,7 @@ export async function middleware(request: NextRequest) {
   const canonical = canonicalHostDestination(
     request.nextUrl,
     process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.NODE_ENV === "production" && process.env.OMNIFLOW_CANONICAL_REDIRECT === "true",
+    process.env.NODE_ENV === "production" && readMontolabEnv("CANONICAL_REDIRECT") === "true",
     process.env.VERCEL_ENV,
     request.headers.get("host")
   );
@@ -192,7 +194,20 @@ export async function middleware(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-omniflow-pathname", pathname);
+  requestHeaders.set("x-montolab-pathname", pathname);
+  // Never trust client-supplied CSP/nonce request headers.
+  requestHeaders.delete("content-security-policy");
+  requestHeaders.delete("content-security-policy-report-only");
+  requestHeaders.delete(ADMIN_CSP_NONCE_HEADER);
+
+  // Phase 5: strict per-request nonce CSP for the (always dynamic) admin console.
+  // Forwarding the policy as a request header lets Next.js stamp the nonce onto
+  // its own inline framework scripts during rendering.
+  const adminCsp = isAdminRoute ? await createAdminCspHeaders() : null;
+  if (adminCsp) {
+    requestHeaders.set(adminCsp.headerName.toLowerCase(), adminCsp.policy);
+    requestHeaders.set(ADMIN_CSP_NONCE_HEADER, adminCsp.nonce);
+  }
 
   const response = NextResponse.next({
     request: {
@@ -203,6 +218,9 @@ export async function middleware(request: NextRequest) {
   if (isAdminRoute) {
     response.headers.set("Cache-Control", "no-store, max-age=0");
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    if (adminCsp) {
+      response.headers.set(adminCsp.headerName, adminCsp.policy);
+    }
   }
 
   // One-time automatic browser HTTP cache purge in local `next dev` to evict any

@@ -6,7 +6,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SoaleArrowButton } from "@/components/ui/soale";
+import { MtArrowButton } from "@/components/ui/mt";
 import { BlogFilterList } from "@/components/sections/BlogFilterList";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
@@ -23,7 +23,7 @@ export default async function BlogIndexPage() {
   ]);
 
   return (
-    <div className="neuros-secondary-inner neuros-blog-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-blog-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="image"
         pageSlug="blog"
@@ -32,9 +32,9 @@ export default async function BlogIndexPage() {
         title="Practical Guides on Reliable Business Automation"
         description="Straightforward operational advice for service business owners, consultants, and agency leaders — written without AI hype."
         actions={
-          <SoaleArrowButton href="/feed.xml" variant="outline" size="sm">
+          <MtArrowButton href="/feed.xml" variant="outline" size="sm">
             Subscribe via RSS
-          </SoaleArrowButton>
+          </MtArrowButton>
         }
       />
 

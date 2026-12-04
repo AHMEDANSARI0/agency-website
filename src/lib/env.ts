@@ -2,6 +2,9 @@
  * Centralized Runtime Environment & Production Readiness Validation
  * Never exposes secret values in returned status objects or error messages.
  */
+import { readMontolabEnv } from "./env-compat";
+
+export { readMontolabEnv };
 
 export type DeploymentEnvironment = "production" | "preview" | "development" | "test";
 
@@ -20,12 +23,12 @@ export function isServerlessRuntime(): boolean {
 /**
  * Strict production mode:
  * - Enabled automatically when NODE_ENV === "production" (outside `next build`) unless
- *   OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true" is explicitly set on a local machine.
- * - Can also be forced in automated tests via OMNIFLOW_STRICT_PRODUCTION === "true".
+ *   MONTOLAB_ALLOW_LOCAL_DEV_DB === "true" is explicitly set on a non-serverless local machine.
+ * - Can also be forced in automated tests via MONTOLAB_STRICT_PRODUCTION === "true".
  * In strict production mode, silent fallback to local JSON or temporary media storage is forbidden.
  */
 export function isProductionEnvironment(): boolean {
-  if (process.env.OMNIFLOW_STRICT_PRODUCTION === "true") {
+  if (readMontolabEnv("STRICT_PRODUCTION") === "true") {
     return true;
   }
   if (isNextBuildPhase()) {
@@ -34,7 +37,7 @@ export function isProductionEnvironment(): boolean {
   if (process.env.NODE_ENV === "production") {
     if (
       !isServerlessRuntime() &&
-      process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true"
+      readMontolabEnv("ALLOW_LOCAL_DEV_DB") === "true"
     ) {
       return false;
     }
@@ -64,8 +67,8 @@ const KNOWN_DEFAULT_OR_WEAK_PASSWORDS = new Set([
   "admin123",
   "admin123!",
   "admin12345",
-  "omniflow123",
-  "omniflow2026!",
+  "montolab123",
+  "montolab2026!",
   "12345678",
   "1234567890",
 ]);
@@ -165,7 +168,8 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
   const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim() || "";
   const bootstrapCredentialsConfigured = Boolean(
     bootstrapEmail &&
-      bootstrapEmail !== "admin@omniflow.example" &&
+      !bootstrapEmail.toLowerCase().endsWith(".example") &&
+      !bootstrapEmail.toLowerCase().endsWith(".local") &&
       bootstrapPassword
   );
   const bootstrapPasswordStrong =

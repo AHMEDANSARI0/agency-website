@@ -226,7 +226,7 @@ export function CmsWorkspaceClient({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(
-        `omniflow_cms_draft_v1_${activeTab}`
+        `montolab_cms_draft_v1_${activeTab}`
       );
       setRecoverableDraft(raw || null);
     } catch {
@@ -248,7 +248,7 @@ export function CmsWorkspaceClient({
     setIsDirty(true);
     try {
       window.localStorage.setItem(
-        `omniflow_cms_draft_v1_${tab}`,
+        `montolab_cms_draft_v1_${tab}`,
         JSON.stringify(data)
       );
     } catch {
@@ -260,7 +260,7 @@ export function CmsWorkspaceClient({
     setIsDirty(false);
     setRecoverableDraft(null);
     try {
-      window.localStorage.removeItem(`omniflow_cms_draft_v1_${tab}`);
+      window.localStorage.removeItem(`montolab_cms_draft_v1_${tab}`);
     } catch {
       // Ignore
     }

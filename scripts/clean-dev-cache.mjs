@@ -37,13 +37,13 @@ for (const relPath of LEGACY_ORPHAN_PATHS) {
 
 if (removedLegacy > 0) {
   console.log(
-    `[OmniFlow Dev] Removed ${removedLegacy} conflicting legacy path(s) (including duplicate favicon route).`
+    `[Montolab Dev] Removed ${removedLegacy} conflicting legacy path(s) (including duplicate favicon route).`
   );
 }
 
 const nextDir = path.join(cwd, ".next");
 const buildIdFile = path.join(nextDir, "BUILD_ID");
-const markerFile = path.join(nextDir, ".omniflow-dev-marker");
+const markerFile = path.join(nextDir, ".montolab-dev-marker");
 
 if (fs.existsSync(nextDir)) {
   const hasProdBuild = fs.existsSync(buildIdFile);
@@ -55,7 +55,7 @@ if (fs.existsSync(nextDir)) {
     try {
       fs.rmSync(nextDir, { recursive: true, force: true });
       console.log(
-        `[OmniFlow Dev] Cleared stale .next cache (${hasProdBuild ? "production build -> dev switch" : "updated Phase 9 module graph"}).`
+        `[Montolab Dev] Cleared stale .next cache (${hasProdBuild ? "production build -> dev switch" : "updated Phase 9 module graph"}).`
       );
     } catch {
       // Ignore Windows file-lock race; Next.js will overwrite unlocked files

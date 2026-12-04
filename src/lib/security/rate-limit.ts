@@ -1,3 +1,4 @@
+import { readMontolabEnv } from "@/lib/env-compat";
 import { isIP } from "node:net";
 import { db } from "@/lib/database";
 import { isProductionEnvironment } from "@/lib/env";
@@ -224,7 +225,7 @@ export async function checkDistributedRateLimit(
   } catch {
     // Treat unexpected storage errors exactly like an unavailable bucket.
   }
-  // Fail closed in strict production. Local dev override (`OMNIFLOW_ALLOW_LOCAL_DEV_DB=true`)
+  // Fail closed in strict production. Local dev override (`MONTOLAB_ALLOW_LOCAL_DEV_DB=true`)
   // falls back to in-memory sliding windows on non-serverless developer machines.
   if (isStrictProduction()) {
     return { allowed: false, remaining: 0, retryAfterSeconds: 60, unavailable: true };
@@ -258,7 +259,7 @@ export function sanitizeIpCandidate(raw: string | null | undefined): string {
  * No automatic Vercel/Cloudflare detection, and never parse an XFF list here.
  */
 export function extractClientIp(headers: Headers): string {
-  const configured = process.env.OMNIFLOW_TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
+  const configured = readMontolabEnv("TRUSTED_CLIENT_IP_HEADER")?.trim().toLowerCase();
   if (configured !== "x-real-ip" && configured !== "cf-connecting-ip") return "unknown";
   return sanitizeIpCandidate(headers.get(configured));
 }

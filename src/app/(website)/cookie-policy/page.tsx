@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getCachedPageBySlug, getCachedSiteSettings } from "@/lib/cache/public-cache";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SoaleCard } from "@/components/ui/soale";
+import { MtCard } from "@/components/ui/mt";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
@@ -23,7 +23,7 @@ export default async function CookiePolicyPage() {
   const copy = resolveInnerPageCopy(pageDoc, "cookie-policy", settings);
 
   return (
-    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="editorial"
         pageSlug="cookie-policy"
@@ -35,20 +35,20 @@ export default async function CookiePolicyPage() {
 
       <section className="py-16 sm:py-24">
         <Container className="max-w-3xl">
-          <SoaleCard
+          <MtCard
             motionId="app-(website)-cookie-policy-page.tsx:1"
             className="space-y-8 p-6 text-sm leading-relaxed text-ink-body sm:p-10 sm:text-base"
           >
             {copy.innerCards.map((clause) => (
               <div key={clause.id}>
-                <h2 className="soale-h4 text-ink-heading">{clause.title}</h2>
+                <h2 className="mt-h4 text-ink-heading">{clause.title}</h2>
                 <p className="mt-2.5">{clause.description}</p>
               </div>
             ))}
 
             {copy.showBodySection && (
               <div>
-                <h2 className="soale-h4 text-ink-heading">{copy.cardTitle}</h2>
+                <h2 className="mt-h4 text-ink-heading">{copy.cardTitle}</h2>
                 <p className="mt-2.5">{copy.bodyParagraph1}</p>
                 {copy.bodyParagraph2 && (
                   <p className="mt-2.5">{copy.bodyParagraph2}</p>
@@ -70,7 +70,7 @@ export default async function CookiePolicyPage() {
                 Contact {settings.companyName} →
               </Link>
             </div>
-          </SoaleCard>
+          </MtCard>
         </Container>
       </section>
 

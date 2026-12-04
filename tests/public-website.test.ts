@@ -10,14 +10,14 @@ import {
 } from "@/features/blog/markdown";
 import { POST as submitLeadPost } from "@/app/api/leads/route";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase2-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase2-test-"));
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase2-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase2-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -78,7 +78,7 @@ describe("Phase 2 — Public Routes Data & Seamless v1-to-v2 Snapshot Upgrade", 
     currentRaw.services = currentRaw.services.slice(0, 5);
     fs.writeFileSync(legacyDbPath, JSON.stringify(currentRaw, null, 2), "utf8");
 
-    process.env.OMNIFLOW_LOCAL_DB_PATH = legacyDbPath;
+    process.env.MONTOLAB_LOCAL_DB_PATH = legacyDbPath;
     const upgradedSettings = await db.getSiteSettings();
     const upgradedServices = await db.listServices(true);
 
@@ -86,7 +86,7 @@ describe("Phase 2 — Public Routes Data & Seamless v1-to-v2 Snapshot Upgrade", 
     expect(upgradedServices).toHaveLength(8);
 
     // Restore test DB path
-    process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase2-db.json");
+    process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase2-db.json");
   });
 });
 

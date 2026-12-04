@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { LeadPriority, LeadStatus } from "@/types/content";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";

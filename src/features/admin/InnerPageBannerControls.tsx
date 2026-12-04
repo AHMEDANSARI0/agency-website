@@ -165,7 +165,7 @@ export function InnerPageBannerControls({
             type="text"
             value={bannerImageUrl}
             onChange={(e) => patch({ bannerImageUrl: e.target.value })}
-            placeholder="/images/neuros-crimson-ribbon.jpg"
+            placeholder="/images/mt-ribbon-flow.jpg"
             className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
           />
         </div>

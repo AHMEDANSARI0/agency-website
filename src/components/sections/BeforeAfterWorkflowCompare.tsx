@@ -251,7 +251,7 @@ export function BeforeAfterWorkflowCompare() {
   }
 
   return (
-    <div className="surface-3d rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 sm:p-8">
+    <div className="surface-3d rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 sm:p-8">
       {/* Top Scenario Tabs + Before/After View Switcher */}
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 xl:flex-row xl:items-center">
         <div
@@ -377,7 +377,7 @@ export function BeforeAfterWorkflowCompare() {
           </div>
         )}
 
-        {/* AFTER — AUTOMATED OMNIFLOW ARCHITECTURE COLUMN */}
+        {/* AFTER — AUTOMATED MONTOLAB ARCHITECTURE COLUMN */}
         {(viewMode === "split" || viewMode === "after") && (
           <div className="relative overflow-hidden rounded-2xl border border-primary/35 bg-surface p-5 shadow-card sm:p-6">
             {/* Subtle Animated Signal Conduit */}

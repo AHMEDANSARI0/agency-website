@@ -209,7 +209,7 @@ export function UsersManagerClient({
                   editorCanPublish: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-line text-primary focus:ring-[var(--of-ring-focus)]"
+              className="mt-1 h-4 w-4 rounded border-line text-primary focus:ring-[var(--mt-ring-focus)]"
             />
           </label>
 
@@ -232,7 +232,7 @@ export function UsersManagerClient({
                   editorCanManageTheme: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-line text-primary focus:ring-[var(--of-ring-focus)]"
+              className="mt-1 h-4 w-4 rounded border-line text-primary focus:ring-[var(--mt-ring-focus)]"
             />
           </label>
         </div>

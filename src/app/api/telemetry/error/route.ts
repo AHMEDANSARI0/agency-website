@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { db } from "@/lib/database";
 import { checkDistributedRateLimit, checkRateLimit } from "@/lib/security/rate-limit";
 

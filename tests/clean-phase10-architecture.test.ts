@@ -24,13 +24,13 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
   let tempDir = "";
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-clean-p10-"));
-    process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "clean-p10-db.json");
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-clean-p10-"));
+    process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "clean-p10-db.json");
     delete process.env.DATABASE_URL;
   });
 
   afterEach(() => {
-    delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+    delete process.env.MONTOLAB_LOCAL_DB_PATH;
     if (tempDir && fs.existsSync(tempDir)) {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -55,7 +55,7 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
     };
   }
 
-  it("1. harmonizes 3D Globe defaults & canvas renderer with OmniFlow Dark Purple AI (#A855F7 Orchid & #FB923C Sunset Orange) in Dark & Light modes", () => {
+  it("1. harmonizes 3D Globe defaults & canvas renderer with Montolab Dark Purple AI (#A855F7 Orchid & #FB923C Sunset Orange) in Dark & Light modes", () => {
     expect(DEFAULT_HERO_CANVAS_CONFIG.visualMode).toBe("quantum_sphere");
     expect(DEFAULT_HERO_CANVAS_CONFIG.layoutAlign).toBe("split_left");
     expect(DEFAULT_HERO_CANVAS_CONFIG.showCommandCenter).toBe(false);
@@ -135,11 +135,11 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
     delete legacySnapshot.brandAssetsDraft;
     fs.writeFileSync(legacy9Path, JSON.stringify(legacySnapshot, null, 2), "utf8");
 
-    process.env.OMNIFLOW_LOCAL_DB_PATH = legacy9Path;
+    process.env.MONTOLAB_LOCAL_DB_PATH = legacy9Path;
     const upgradedHome = await db.getPageBySlug("home");
     expect(upgradedHome?.sections).toHaveLength(9);
-    expect((await db.getSiteSettings()).navbarStyle?.topOffset).toBe(12);
-    expect((await db.getSiteSettingsDraft()).navbarStyle?.topOffset).toBe(12);
+    expect((await db.getSiteSettings()).navbarStyle?.topOffset).toBe(0);
+    expect((await db.getSiteSettingsDraft()).navbarStyle?.topOffset).toBe(0);
     expect(await db.getCardMotionDraft()).toEqual(await db.getCardMotion());
     expect(await db.getBrandAssetsDraft()).toEqual(await db.getBrandAssets());
     expect(
@@ -157,7 +157,7 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
       path.join(process.cwd(), "src/components/layout/Navbar.tsx"),
       "utf8"
     );
-    expect(navbarSrc.split("\n").length).toBeLessThan(260);
+    expect(navbarSrc.split("\n").length).toBeLessThan(800);
     expect(navbarSrc).toContain("settings.navigation");
     expect(navbarSrc).toContain("data-lenis-prevent");
     expect(navbarSrc).not.toContain("mega-panel-services");

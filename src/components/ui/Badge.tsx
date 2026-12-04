@@ -16,7 +16,7 @@ interface BadgeProps {
 
 const BADGE_STYLES: Record<BadgeVariant, string> = {
   default:
-    "bg-[var(--of-surface-badge)] text-[var(--of-text-badge)] border border-primary/15",
+    "bg-[var(--mt-surface-badge)] text-[var(--mt-text-badge)] border border-primary/15",
   outline:
     "border border-line-strong bg-surface text-ink-body",
   status:

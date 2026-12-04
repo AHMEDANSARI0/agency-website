@@ -107,14 +107,8 @@ export function BrandMark({
   variant = "default",
 }: BrandMarkProps) {
   const brandAssets = brandAssetsProp ?? brandProp;
-  const rawName = brandAssets?.brandName || companyName || "Montolab";
-  const brandName = /^omniflow(\s+ai)?$/i.test(rawName.trim())
-    ? "Montolab"
-    : rawName;
-  const altText =
-    brandAssets?.altText && !/omniflow/i.test(brandAssets.altText)
-      ? brandAssets.altText
-      : `${brandName} Logo`;
+  const brandName = (brandAssets?.brandName || companyName || "Montolab").trim() || "Montolab";
+  const altText = brandAssets?.altText?.trim() || `${brandName} Logo`;
 
   const resolvedLightLogo = brandAssets?.lightLogoUrl || null;
   const resolvedDarkLogo =

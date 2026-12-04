@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 
 /**
- * GPU-composited top reading-progress hairline + Neuros-inspired vertical pill Back-to-Top trigger.
+ * GPU-composited top reading-progress hairline + Montolab-inspired vertical pill Back-to-Top trigger.
  * Uses transform: scaleX() via ref to avoid React re-renders on every scroll frame.
  */
 export function ScrollProgressBar() {
@@ -58,7 +58,7 @@ export function ScrollProgressBar() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scale = window
       .getComputedStyle(document.documentElement)
-      .getPropertyValue("--of-motion-scale")
+      .getPropertyValue("--mt-motion-scale")
       .trim();
     const motionDisabled = scale !== "" && Number(scale) <= 0;
     window.scrollTo({
@@ -86,7 +86,7 @@ export function ScrollProgressBar() {
         aria-label="Scroll back to top"
         aria-hidden={!showTopBtn}
         tabIndex={showTopBtn ? 0 : -1}
-        className={`neuros-back-to-top group fixed bottom-5 right-5 z-40 inline-flex h-[54px] w-[42px] items-center justify-center rounded-full border border-transparent bg-[var(--of-btn-primary-bg,var(--of-color-primary))] text-primary-foreground shadow-elevated transition-all duration-300 ease-[var(--of-ease-balance)] hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        className={`mt-back-to-top group fixed bottom-5 right-5 z-40 inline-flex h-[54px] w-[42px] items-center justify-center rounded-full border border-transparent bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-elevated transition-all duration-300 ease-[var(--mt-ease-balance)] hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
           showTopBtn
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"

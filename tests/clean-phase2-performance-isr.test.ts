@@ -135,7 +135,7 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
     expect(Array.isArray(redirects)).toBe(true);
 
     const dbSource = fs.readFileSync(
-      path.join(ROOT, "src/lib/database/index.ts"),
+      path.join(ROOT, "src/lib/database/runtime.ts"),
       "utf8"
     );
     expect(dbSource).toContain("revalidateTag");
@@ -194,7 +194,7 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
     expect(consentMgr).toContain('strategy="lazyOnload"');
 
     const eyebrow = fs.readFileSync(
-      path.join(ROOT, "src/components/ui/soale/SoaleEyebrow.tsx"),
+      path.join(ROOT, "src/components/ui/mt/MtEyebrow.tsx"),
       "utf8"
     );
     expect(eyebrow).not.toContain("backdrop-blur");

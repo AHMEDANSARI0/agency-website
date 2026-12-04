@@ -13,7 +13,7 @@ import {
 
 beforeEach(() => {
   vi.stubEnv("NODE_ENV", "test");
-  vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "false");
+  vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "false");
   vi.spyOn(db, "getAdminLoginLockoutState").mockResolvedValue(null);
   vi.spyOn(db, "recordAdminLoginFailure").mockResolvedValue(null);
   vi.spyOn(db, "clearAdminLoginFailures").mockResolvedValue(null);
@@ -99,7 +99,7 @@ describe("progressive admin login lockout", () => {
 
   it("rejects a locked client before looking up credentials and returns Retry-After", async () => {
     vi.stubEnv("AUTH_SECRET", "test-auth-secret-that-is-long-enough-123456");
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
     vi.spyOn(db, "getAdminLoginLockoutState").mockResolvedValue({
       failedAttempts: 0,
       lockoutCount: 1,
@@ -132,7 +132,7 @@ describe("progressive admin login lockout", () => {
 
   it("returns 401 for the first four bad passwords and locks on the fifth", async () => {
     vi.stubEnv("AUTH_SECRET", "test-auth-secret-that-is-long-enough-123456");
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
     vi.spyOn(db, "countUsers").mockResolvedValue(1);
     vi.spyOn(db, "findUserByEmail").mockResolvedValue(null);
     vi.spyOn(db, "recordAuditLog").mockResolvedValue(undefined as never);
@@ -184,7 +184,7 @@ describe("progressive admin login lockout", () => {
 
   it("fails closed when the distributed lockout store is unavailable in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "true");
+    vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "true");
 
     expect(await getAdminLoginLockout(`device-${crypto.randomUUID()}`)).toMatchObject({
       locked: true,

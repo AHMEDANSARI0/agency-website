@@ -1,3 +1,4 @@
+import { readMontolabEnv } from "@/lib/env-compat";
 import { isAllowedProductionWriteHost } from "@/lib/security/write-host";
 
 function isLoopbackHost(hostname: string): boolean {
@@ -11,12 +12,12 @@ function isLoopbackHost(hostname: string): boolean {
 }
 
 function isLocalLoopbackModeAllowed(): boolean {
-  if (process.env.OMNIFLOW_STRICT_PRODUCTION === "true") return false;
+  if (readMontolabEnv("STRICT_PRODUCTION") === "true") return false;
   if (process.env.NODE_ENV !== "production") return true;
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) return false;
-  if (process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "false") return false;
-  if (process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true") return true;
-  return !process.env.OMNIFLOW_ALLOWED_WRITE_HOSTS?.trim();
+  if (readMontolabEnv("ALLOW_LOCAL_DEV_DB") === "false") return false;
+  if (readMontolabEnv("ALLOW_LOCAL_DEV_DB") === "true") return true;
+  return !readMontolabEnv("ALLOWED_WRITE_HOSTS")?.trim();
 }
 
 /** Strict Origin gate for browser-facing admin writes. Never trusts X-Forwarded-Host. */
@@ -89,7 +90,7 @@ export function verifyAdminWriteOrigin(request: Request): boolean {
         !localDev &&
         !isAllowedProductionWriteHost(
           request.headers.get("host"),
-          process.env.OMNIFLOW_ALLOWED_WRITE_HOSTS
+          readMontolabEnv("ALLOWED_WRITE_HOSTS")
         )
       ) {
         return false;

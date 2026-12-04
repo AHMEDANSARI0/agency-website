@@ -41,7 +41,7 @@ export const DEFAULT_HOME_SECTIONS: PageSectionBlock[] = [
 ];
 
 export interface StoredDatabaseBackup extends DatabaseBackupSummary {
-  snapshot: Omit<OmniFlowDatabaseSnapshot, "databaseBackups">;
+  snapshot: Omit<MontolabDatabaseSnapshot, "databaseBackups">;
 }
 
 export interface SiteErrorIncident {
@@ -57,7 +57,7 @@ export interface SiteErrorIncident {
   resolved: boolean;
 }
 
-export interface OmniFlowDatabaseSnapshot {
+export interface MontolabDatabaseSnapshot {
   schemaVersion: number;
   users: UserRecord[];
   auditLogs: AuditLogEntry[];
@@ -95,7 +95,7 @@ export function buildBootstrapSuperAdmin(nowIso = new Date().toISOString()): Use
 
   if (strictProd) {
     // Production NEVER permits missing, placeholder, or known default passwords.
-    if (!rawEmail || rawEmail === "admin@omniflow.example" || !rawPassword) {
+    if (!rawEmail || rawEmail === "admin@montolab.local" || !rawPassword) {
       return null;
     }
     const strength = validatePasswordStrength(rawPassword, {
@@ -123,7 +123,7 @@ export function buildBootstrapSuperAdmin(nowIso = new Date().toISOString()): Use
   }
 
   // Local development & automated tests ONLY
-  const devEmail = rawEmail || "admin@omniflow.example";
+  const devEmail = rawEmail || "admin@montolab.local";
   const devPassword =
     rawPassword.length >= 10 &&
     validatePasswordStrength(rawPassword).valid
@@ -148,7 +148,7 @@ export function buildBootstrapSuperAdmin(nowIso = new Date().toISOString()): Use
   };
 }
 
-export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
+export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
   const now = "2026-11-22T12:00:00.000Z";
   const bootstrapAdmin = buildBootstrapSuperAdmin(now);
 
@@ -962,7 +962,7 @@ export function createInitialSeedSnapshot(): OmniFlowDatabaseSnapshot {
       {
         id: "aud_initial_seed",
         actorId: "system",
-        actorEmail: "system@omniflow.local",
+        actorEmail: "system@montolab.local",
         actorRole: "SUPER_ADMIN",
         action: "SYSTEM_BOOTSTRAP",
         entityType: "database",

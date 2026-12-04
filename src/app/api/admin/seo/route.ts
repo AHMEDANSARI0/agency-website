@@ -1,11 +1,12 @@
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import type { RedirectRule } from "@/types/content";
+import { z } from "@/lib/validation/zod";
+import type { PageDocument, RedirectRule } from "@/types/content";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
+import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { isSafeRedirectSource, safeRedirectDestination, safeRedirectPathname } from "@/lib/security/redirect-safety";
 import { sanitizePlainText, sanitizeSafeUrl } from "@/lib/validation/common";
@@ -288,22 +289,46 @@ export async function PUT(request: Request) {
   // page_seo update
   const { pageSlug, seoTitle, seoDescription, canonicalUrl, noIndex } =
     parsed.data.pageSeo;
-  const page = await db.getPageBySlug(pageSlug);
-  if (!page) {
+  const existingPage = await db.getPageBySlug(pageSlug);
+  const routeDefault = STATIC_ROUTE_SEO_DEFAULTS[pageSlug];
+  if (!existingPage && pageSlug !== "home" && !routeDefault) {
     return NextResponse.json({ error: "Page not found." }, { status: 404 });
   }
 
+  const nextSeo = {
+    ...(existingPage?.seo ?? {}),
+    seoTitle: seoTitle ? sanitizePlainText(seoTitle, 120) : undefined,
+    seoDescription: seoDescription
+      ? sanitizePlainText(seoDescription, 240)
+      : undefined,
+    canonicalUrl: canonicalUrl
+      ? sanitizeSafeUrl(canonicalUrl) ?? undefined
+      : undefined,
+    noIndex: noIndex ?? existingPage?.seo.noIndex ?? false,
+  };
+
+  const baseDoc: PageDocument = existingPage ?? {
+    id: `page_${randomBytes(6).toString("hex")}`,
+    slug: pageSlug,
+    title: routeDefault?.label ?? (pageSlug === "home" ? "Home" : pageSlug),
+    status: "published",
+    scheduledFor: null,
+    sections: [],
+    draftSections: [],
+    seo: nextSeo,
+    draftSeo: nextSeo,
+    updatedAt: new Date().toISOString(),
+    updatedBy: auth.user.name,
+  };
+
   const savedPage = await db.savePage({
-    ...page,
-    seo: {
-      ...page.seo,
-      seoTitle: seoTitle ? sanitizePlainText(seoTitle, 120) : undefined,
-      seoDescription: seoDescription
-        ? sanitizePlainText(seoDescription, 240)
-        : undefined,
-      canonicalUrl: canonicalUrl ? sanitizeSafeUrl(canonicalUrl) ?? undefined : undefined,
-      noIndex: noIndex ?? page.seo.noIndex ?? false,
+    ...baseDoc,
+    seo: nextSeo,
+    draftSeo: {
+      ...(baseDoc.draftSeo ?? {}),
+      ...nextSeo,
     },
+    updatedAt: new Date().toISOString(),
     updatedBy: auth.user.name,
   });
 

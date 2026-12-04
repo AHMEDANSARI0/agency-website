@@ -20,11 +20,11 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-  SoaleSectionHeader,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+  MtSectionHeader,
+} from "@/components/ui/mt";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
 export const revalidate = 600;
@@ -46,7 +46,7 @@ export default async function ServicesIndexPage() {
   const deliverableIcons = [FileCheck2, ShieldCheck, Workflow, Database] as const;
 
   return (
-    <div className="neuros-services-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-services-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         pageSlug="services"
         variant="image"
@@ -56,28 +56,28 @@ export default async function ServicesIndexPage() {
         description="Start with one daily bottleneck or connect your wider stack. Every workflow includes strict validation rules, human sign-off on important steps, and 100% client ownership."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+            <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href="/demos" variant="outline">
               See live demo
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
 
       {copy.showBodySection && (
-      <section className="neuros-services-detail-list border-b border-line py-20 sm:py-28">
+      <section className="mt-services-detail-list border-b border-line py-20 sm:py-28">
         <Container>
-          <SoaleSectionHeader
+          <MtSectionHeader
             align="split"
             eyebrow={copy.sectionEyebrow}
             title={copy.sectionHeading}
             description={copy.bodyParagraph1}
             action={
-              <SoaleArrowButton href="/pricing" variant="outline" size="sm">
+              <MtArrowButton href="/pricing" variant="outline" size="sm">
                 View Engagement Scopes
-              </SoaleArrowButton>
+              </MtArrowButton>
             }
           />
 
@@ -97,13 +97,13 @@ export default async function ServicesIndexPage() {
                   }
                   className="lg:sticky lg:[top:var(--service-sticky-top)]"
                 >
-                  <SoaleCard
+                  <MtCard
                     motionId={
                       "app-(website)-services-page.tsx:1:" + String(service.id)
                     }
                     as="article"
                     elevated={service.isFlagshipPriority}
-                    className="neuros-service-index-card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[0.75fr_1fr] lg:gap-10 lg:p-10"
+                    className="mt-service-index-card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[0.75fr_1fr] lg:gap-10 lg:p-10"
                   >
                     <div className="flex flex-col justify-between">
                       <div>
@@ -121,10 +121,10 @@ export default async function ServicesIndexPage() {
                           </span>
                         </div>
 
-                        <h2 className="soale-h3 mt-5 text-ink-heading">
+                        <h2 className="mt-h3 mt-5 text-ink-heading">
                           <Link
                             href={`/services/${service.slug}`}
-                            className="neuros-service-index-title transition-colors"
+                            className="mt-service-index-title transition-colors"
                           >
                             <span aria-hidden="true">/</span>
                             {service.title}
@@ -138,7 +138,7 @@ export default async function ServicesIndexPage() {
                       </div>
 
                       <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-                        <SoaleArrowButton
+                        <MtArrowButton
                           href={`/services/${service.slug}`}
                           variant={
                             service.isFlagshipPriority ? "primary" : "surface"
@@ -146,7 +146,7 @@ export default async function ServicesIndexPage() {
                           size="sm"
                         >
                           Full Specification
-                        </SoaleArrowButton>
+                        </MtArrowButton>
                         <Link
                           href={`/contact?service=${encodeURIComponent(
                             service.slug
@@ -160,7 +160,7 @@ export default async function ServicesIndexPage() {
                       </div>
                     </div>
 
-                    <div className="soale-media-frame flex flex-col justify-between border border-line bg-surface-muted/60 p-5 sm:p-7">
+                    <div className="mt-media-frame flex flex-col justify-between border border-line bg-surface-muted/60 p-5 sm:p-7">
                       <div>
                         <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                           Operational Outcomes &amp; Guardrails
@@ -181,16 +181,16 @@ export default async function ServicesIndexPage() {
 
                       <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
                         {service.processSteps.slice(0, 4).map((step, sIdx) => (
-                          <SoaleChip key={step.title} className="!bg-surface">
+                          <MtChip key={step.title} className="!bg-surface">
                             <span className="font-mono text-[0.68rem] text-ink-muted">
                               0{sIdx + 1}
                             </span>
                             <span>{step.title}</span>
-                          </SoaleChip>
+                          </MtChip>
                         ))}
                       </div>
                     </div>
-                  </SoaleCard>
+                  </MtCard>
                 </div>
               );
             })}
@@ -202,7 +202,7 @@ export default async function ServicesIndexPage() {
       {copy.showSecondarySection && (
       <section className="py-20 sm:py-24">
         <Container>
-          <SoaleSectionHeader
+          <MtSectionHeader
             eyebrow={copy.secondaryEyebrow}
             title={copy.secondaryHeading}
             description={copy.secondaryDescription}
@@ -216,7 +216,7 @@ export default async function ServicesIndexPage() {
                   key={item.id || item.title}
                   style={{ "--d": idx } as React.CSSProperties}
                 >
-                  <SoaleCard
+                  <MtCard
                     motionId={
                       "app-(website)-services-page.tsx:2:" + String(item.title)
                     }
@@ -231,7 +231,7 @@ export default async function ServicesIndexPage() {
                     <p className="mt-2 text-xs leading-relaxed text-ink-body sm:text-sm">
                       {item.description}
                     </p>
-                  </SoaleCard>
+                  </MtCard>
                 </div>
               );
             })}

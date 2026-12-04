@@ -12,14 +12,14 @@ import {
 } from "@/features/demos/engine";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase3-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase3-test-"));
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase3-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase3-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 

@@ -9,7 +9,7 @@ import {
   isValidCssColor,
   sanitizeTokenSet,
 } from "@/features/themes/color-utils";
-import { OMNIFLOW_DARK_TOKENS, OMNIFLOW_LIGHT_TOKENS } from "@/features/themes/presets";
+import { MONTOLAB_DARK_TOKENS, MONTOLAB_LIGHT_TOKENS } from "@/features/themes/presets";
 import { hashPassword, validatePasswordStrength, verifyPassword } from "@/lib/security/password";
 import { createSessionToken, verifySessionToken } from "@/lib/auth/session";
 import { canEditContentEntity, hasPermission } from "@/lib/auth/rbac";
@@ -17,14 +17,14 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSafeUrl } from "@/lib/validation/common";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-test-"));
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "test-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "test-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -38,9 +38,9 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
     expect(isValidCssColor("")).toBe(false);
   });
 
-  it("maintains WCAG AA contrast across default OmniFlow light and dark presets", () => {
-    const lightWarnings = evaluateThemeContrast("light", OMNIFLOW_LIGHT_TOKENS);
-    const darkWarnings = evaluateThemeContrast("dark", OMNIFLOW_DARK_TOKENS);
+  it("maintains WCAG AA contrast across default Montolab light and dark presets", () => {
+    const lightWarnings = evaluateThemeContrast("light", MONTOLAB_LIGHT_TOKENS);
+    const darkWarnings = evaluateThemeContrast("dark", MONTOLAB_DARK_TOKENS);
     expect(lightWarnings).toEqual([]);
     expect(darkWarnings).toEqual([]);
   });
@@ -53,12 +53,12 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
     const brokenSet = sanitizeTokenSet(
       {
         colors: {
-          ...OMNIFLOW_LIGHT_TOKENS.colors,
+          ...MONTOLAB_LIGHT_TOKENS.colors,
           body: "#CBD5E1",
           background: "#FFFFFF",
         },
       },
-      OMNIFLOW_LIGHT_TOKENS
+      MONTOLAB_LIGHT_TOKENS
     );
     const warnings = evaluateThemeContrast("light", brokenSet);
     expect(warnings.some((w) => w.pairLabel.includes("Body Text"))).toBe(true);
@@ -66,7 +66,7 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
 
   it("falls back safely when malformed theme config is supplied", () => {
     const css = buildThemeCssVariables(null);
-    expect(css).toContain(`--of-color-primary: ${OMNIFLOW_LIGHT_TOKENS.colors.primary};`);
+    expect(css).toContain(`--mt-color-primary: ${MONTOLAB_LIGHT_TOKENS.colors.primary};`);
     expect(css).toContain('[data-theme="dark"]');
   });
 
@@ -78,16 +78,16 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
       css.match(/\[data-theme="dark"\], \.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
 
     expect(lightTokens).toContain(
-      `--of-surface-footer: ${OMNIFLOW_LIGHT_TOKENS.colors.surfaceMuted};`
+      `--mt-surface-footer: ${MONTOLAB_LIGHT_TOKENS.colors.surfaceMuted};`
     );
     expect(lightTokens).toContain(
-      `--of-text-footer: ${OMNIFLOW_LIGHT_TOKENS.colors.body};`
+      `--mt-text-footer: ${MONTOLAB_LIGHT_TOKENS.colors.body};`
     );
     expect(darkTokens).toContain(
-      `--of-surface-footer: ${OMNIFLOW_DARK_TOKENS.components.footerBg};`
+      `--mt-surface-footer: ${MONTOLAB_DARK_TOKENS.components.footerBg};`
     );
     expect(darkTokens).toContain(
-      `--of-text-footer: ${OMNIFLOW_DARK_TOKENS.components.footerText};`
+      `--mt-text-footer: ${MONTOLAB_DARK_TOKENS.components.footerText};`
     );
   });
 });
@@ -108,7 +108,7 @@ describe("Phase 1 — Security, Auth & RBAC Boundaries", () => {
     const token = createSessionToken(
       {
         id: "usr_1",
-        email: "admin@omniflow.example",
+        email: "admin@montolab.local",
         name: "Ahmed Ansari",
         role: "SUPER_ADMIN",
         isActive: true,
@@ -168,7 +168,7 @@ describe("Phase 1 — Security, Auth & RBAC Boundaries", () => {
 
     expect(sanitizePlainText("<script>alert(1)</script>Hello")).toBe("alert(1)Hello");
     expect(sanitizeSafeUrl("javascript:alert(1)")).toBeNull();
-    expect(sanitizeSafeUrl("https://omniflow.example/contact")).toBe("https://omniflow.example/contact");
+    expect(sanitizeSafeUrl("https://montolab.com/contact")).toBe("https://montolab.com/contact");
   });
 });
 
@@ -191,7 +191,7 @@ describe("Phase 1 — Seeded Database Integrity & Honest Content Rules", () => {
 
     const log = await db.recordAuditLog({
       actorId: "usr_founder_admin",
-      actorEmail: "admin@omniflow.example",
+      actorEmail: "admin@montolab.local",
       actorRole: "SUPER_ADMIN",
       action: "TEST_AUDIT",
       entityType: "system",

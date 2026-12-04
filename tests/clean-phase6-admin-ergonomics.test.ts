@@ -81,7 +81,7 @@ describe("Phase 6 — Admin CMS, Theme Studio, Pricing & {{PLACEHOLDER}} Ergonom
     expect(pricingEditorSrc).not.toContain("Published Rate Coming Soon");
   });
 
-  it("3. initializes ThemeManagerClient in dark mode when defaultMode is dark and badges OmniFlow Dark Purple AI as Default SaaS", () => {
+  it("3. initializes ThemeManagerClient in dark mode when defaultMode is dark and badges Montolab Dark Purple AI as Default SaaS", () => {
     const themeClientSrc = fs.readFileSync(
       path.join(process.cwd(), "src/features/admin/ThemeManagerClient.tsx"),
       "utf8"
@@ -92,7 +92,7 @@ describe("Phase 6 — Admin CMS, Theme Studio, Pricing & {{PLACEHOLDER}} Ergonom
     );
     expect(themeClientSrc).toContain("Dark Mode First (Dark Purple AI — Default)");
     expect(themeClientSrc).toContain("Default SaaS");
-    expect(themeClientSrc).toContain("OMNIFLOW_DARK_PURPLE_AI_PRESET_ID");
+    expect(themeClientSrc).toContain("MONTOLAB_DARK_PURPLE_AI_PRESET_ID");
   });
 
   it("4. keeps PageBuilderClient CLEAN_HOME_9_SECTIONS in 1:1 parity with DEFAULT_HOME_SECTIONS and exposes Core 01..09 + Restore Default 9-Section Home", () => {

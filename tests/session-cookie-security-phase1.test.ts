@@ -5,29 +5,29 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.resetModules(); }
 
 describe("admin cookie policy", () => {
   it("keeps normal local HTTP development usable", async () => {
-    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "false"); vi.resetModules();
+    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "false"); vi.resetModules();
     const cfg = await import("@/lib/auth/session-cookie");
-    expect(cfg.SESSION_COOKIE_NAME).toBe("omniflow_session");
+    expect(cfg.SESSION_COOKIE_NAME).toBe("montolab_session");
     expect(cfg.getSessionCookieOptions()).toMatchObject({ httpOnly: true, secure: false, sameSite: "lax", path: "/" });
     expect(cfg.getSessionCookieOptions()).not.toHaveProperty("domain");
   });
   it("uses __Host- invariants in strict mode even outside production", async () => {
-    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "true"); vi.resetModules();
+    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "true"); vi.resetModules();
     const cfg = await import("@/lib/auth/session-cookie");
-    expect(cfg.SESSION_COOKIE_NAME).toBe("__Host-omniflow_session");
+    expect(cfg.SESSION_COOKIE_NAME).toBe("__Host-montolab_session");
     const response = NextResponse.json({ ok: true });
     response.cookies.set(cfg.SESSION_COOKIE_NAME, "token", cfg.getSessionCookieOptions());
     const header = response.headers.get("set-cookie")!;
-    expect(header).toContain("__Host-omniflow_session=token");
+    expect(header).toContain("__Host-montolab_session=token");
     expect(header).toContain("Secure"); expect(header).toContain("HttpOnly");
     expect(header).toContain("Path=/"); expect(header).toContain("SameSite=lax");
     expect(header.toLowerCase()).not.toContain("domain=");
   });
   it("issues, checks and deletes production cookie consistently; old name alone is ignored", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "false");
+    vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "false");
     vi.stubEnv("AUTH_SECRET", "synthetic-strong-random-signing-key-value-123456789");
-    vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid");
+    vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid");
     vi.resetModules();
     const { db } = await import("@/lib/database");
     const { hashPassword } = await import("@/lib/security/password");
@@ -54,21 +54,21 @@ describe("admin cookie policy", () => {
     const res = await login(new Request("https://agency.invalid/api/admin/auth/login", { method: "POST", headers: { "content-type": "application/json", host: "agency.invalid", origin: "https://agency.invalid" }, body: JSON.stringify({ email: user.email, password: "SyntheticPassword9!" }) }));
     expect(res.status).toBe(200);
     const setCookie = res.headers.get("set-cookie")!;
-    expect(SESSION_COOKIE_NAME).toBe("__Host-omniflow_session");
-    expect(setCookie).toContain("__Host-omniflow_session=");
+    expect(SESSION_COOKIE_NAME).toBe("__Host-montolab_session");
+    expect(setCookie).toContain("__Host-montolab_session=");
     for (const text of ["Secure", "HttpOnly", "Path=/", "SameSite=lax"]) expect(setCookie).toContain(text);
     expect(setCookie.toLowerCase()).not.toContain("domain=");
     const token = extractSessionTokenFromCookieHeader(setCookie)!;
     expect(token).toBeTruthy();
-    expect(extractSessionTokenFromCookieHeader(`omniflow_session=${token}`)).toBeNull();
+    expect(extractSessionTokenFromCookieHeader(`montolab_session=${token}`)).toBeNull();
     const correct = new NextRequest("https://agency.invalid/admin", { headers: { host: "agency.invalid", cookie: `${SESSION_COOKIE_NAME}=${token}` } });
     expect((await middleware(correct)).headers.get("x-middleware-next")).toBe("1");
-    const legacy = new NextRequest("https://agency.invalid/admin", { headers: { host: "agency.invalid", cookie: `omniflow_session=${createSessionToken(user)}` } });
+    const legacy = new NextRequest("https://agency.invalid/admin", { headers: { host: "agency.invalid", cookie: `montolab_session=${createSessionToken(user)}` } });
     expect((await middleware(legacy)).status).toBe(307);
     const signout = await logout(new Request("https://agency.invalid/api/admin/auth/logout", { method: "POST", headers: { host: "agency.invalid", origin: "https://agency.invalid", cookie: `${SESSION_COOKIE_NAME}=${token}` } }));
     expect(signout.status).toBe(200);
     const clear = signout.headers.get("set-cookie")!;
-    expect(clear).toContain("__Host-omniflow_session="); expect(clear).toContain("Max-Age=0"); expect(clear).toContain("Secure");
+    expect(clear).toContain("__Host-montolab_session="); expect(clear).toContain("Max-Age=0"); expect(clear).toContain("Secure");
     expect(clear.toLowerCase()).not.toContain("domain=");
   });
 });

@@ -7,14 +7,14 @@ import { createInitialSeedSnapshot, CURRENT_SEED_VERSION } from "@/lib/database/
 import { getServiceConversionBlueprint } from "@/features/services/blueprint";
 import { POST as submitLeadPost } from "@/app/api/leads/route";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-trans-p1-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-trans-p1-"));
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "trans-p1-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "trans-p1-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -39,13 +39,13 @@ describe("Transformation Phase 1 — Brand Positioning, Hero Command Center & Co
     };
     fs.writeFileSync(legacyPath, JSON.stringify(legacySnap, null, 2), "utf8");
 
-    process.env.OMNIFLOW_LOCAL_DB_PATH = legacyPath;
+    process.env.MONTOLAB_LOCAL_DB_PATH = legacyPath;
     const upgraded = await db.getSiteSettings();
     expect(upgraded.primaryCtaLabel).toBe("Book a free workflow review");
     expect(upgraded.primaryCtaHref).toBe("/contact?intent=call");
     expect(upgraded.secondaryCtaLabel).toBe("See live demo");
 
-    process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "trans-p1-db.json");
+    process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "trans-p1-db.json");
   });
 
   it("2. renders the Reference Dark Purple AI Hero & Workflow Command Center with Sample data badge", () => {

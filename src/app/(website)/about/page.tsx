@@ -8,12 +8,12 @@ import {
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import { WaveText } from "@/components/animations/WaveText";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleEyebrow,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtEyebrow,
+} from "@/components/ui/mt";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
 export const revalidate = 600;
@@ -32,7 +32,7 @@ export default async function AboutPage() {
   const copy = resolveInnerPageCopy(pageDoc, "about", settings);
 
   return (
-    <div className="neuros-about-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-about-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         pageSlug="about"
         variant="editorial"
@@ -42,12 +42,12 @@ export default async function AboutPage() {
         description="Montolab was founded on a straightforward premise: growing service teams don’t need flashy AI gimmicks — they need dependable workflows that capture leads, answer routine questions accurately, and eliminate manual copy-paste."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="primary">
+            <MtArrowButton href={settings.primaryCtaHref} variant="primary">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/team" variant="surface">
+            </MtArrowButton>
+            <MtArrowButton href="/team" variant="surface">
               Meet Leadership &amp; Team
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
@@ -61,12 +61,12 @@ export default async function AboutPage() {
               </p>
               <h2
                 data-reveal="heading"
-                className="soale-h2 mt-3 text-ink-heading"
+                className="mt-h2 mt-3 text-ink-heading"
               >
-                <NeurosWaveText text={copy.sectionHeading} />{" "}
+                <WaveText text={copy.sectionHeading} />{" "}
                 {copy.accentPhrase && (
                   <>
-                    <span className="neuros-gradient-phrase">
+                    <span className="mt-gradient-phrase">
                       {copy.accentPhrase}
                     </span>{" "}
                   </>
@@ -76,12 +76,12 @@ export default async function AboutPage() {
             </div>
 
             <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-              <SoaleCard
+              <MtCard
                 motionId="app-(website)-about-page.tsx:1"
-                className="neuros-about-main p-7 sm:p-10 lg:col-span-7"
+                className="mt-about-main p-7 sm:p-10 lg:col-span-7"
               >
-                <SoaleEyebrow className="mb-5">{copy.cardEyebrow}</SoaleEyebrow>
-                <h3 className="soale-h2 text-ink-heading">{copy.cardTitle}</h3>
+                <MtEyebrow className="mb-5">{copy.cardEyebrow}</MtEyebrow>
+                <h3 className="mt-h2 text-ink-heading">{copy.cardTitle}</h3>
                 <div className="mt-6 space-y-5 text-base leading-relaxed text-ink-body">
                   {copy.bodyParagraph1 && <p>{copy.bodyParagraph1}</p>}
                   {copy.bodyParagraph2 && <p>{copy.bodyParagraph2}</p>}
@@ -89,17 +89,17 @@ export default async function AboutPage() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3.5 border-t border-line pt-6">
-                  <SoaleArrowButton href="/how-it-works" variant="surface">
+                  <MtArrowButton href="/how-it-works" variant="surface">
                     See 4-Phase Process
-                  </SoaleArrowButton>
-                  <SoaleArrowButton href="/case-studies" variant="outline">
+                  </MtArrowButton>
+                  <MtArrowButton href="/case-studies" variant="outline">
                     Workflow Blueprints
-                  </SoaleArrowButton>
+                  </MtArrowButton>
                 </div>
-              </SoaleCard>
+              </MtCard>
 
               {copy.showSecondarySection && (
-                <div className="neuros-dark-surface flex flex-col justify-between rounded-[26px] border border-white/12 bg-[radial-gradient(56%_68%_at_86%_18%,rgba(232,76,84,0.26)_0%,rgba(59,91,219,0.16)_46%,transparent_78%),#18181b] p-7 text-white sm:p-10 lg:col-span-5">
+                <div className="mt-dark-surface flex flex-col justify-between rounded-[26px] border border-white/12 bg-[radial-gradient(56%_68%_at_86%_18%,rgba(232,76,84,0.26)_0%,rgba(59,91,219,0.16)_46%,transparent_78%),#18181b] p-7 text-white sm:p-10 lg:col-span-5">
                   <div>
                     <p className="font-mono text-xs tracking-[0.08em] text-[#ff8a84]">
                       {copy.secondaryEyebrow}
@@ -116,9 +116,9 @@ export default async function AboutPage() {
                     <p>Regions: {settings.targetMarkets.join(" · ")}</p>
                     <p>Schedule: {settings.supportHours}</p>
                     <div className="pt-2">
-                      <SoaleArrowButton href="/demos" variant="surface" size="sm">
+                      <MtArrowButton href="/demos" variant="surface" size="sm">
                         Inspect Live Sandboxes
-                      </SoaleArrowButton>
+                      </MtArrowButton>
                     </div>
                   </div>
                 </div>
@@ -126,7 +126,7 @@ export default async function AboutPage() {
             </div>
 
             {copy.innerCards.length > 0 && (
-              <div className="neuros-about-principles mt-16 border-b border-line">
+              <div className="mt-about-principles mt-16 border-b border-line">
                 {copy.innerCards.map((principle, pIdx) => {
                   const Icon =
                     PRINCIPLE_ICONS[pIdx % PRINCIPLE_ICONS.length] ?? ShieldCheck;

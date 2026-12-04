@@ -1,6 +1,6 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
-import "@/styles/neuros-home-intro.css";
+import "@/styles/home-intro.css";
 
 const STACK_TOOLS: Array<{
   name: string;
@@ -126,10 +126,10 @@ export function StackLogoBar() {
   return (
     <section
       aria-label="Supported business tools"
-      className="neuros-stack-area neuros-light-surface pb-12 pt-2 sm:pb-16"
+      className="mt-stack-area mt-light-surface pb-12 pt-2 sm:pb-16"
     >
       <Container>
-        <div className="neuros-stack-strip">
+        <div className="mt-stack-strip">
           <p className="text-center font-mono text-[0.72rem] font-medium uppercase tracking-[0.14em] text-ink-muted">
             Works with your stack
           </p>
@@ -137,7 +137,7 @@ export function StackLogoBar() {
             {STACK_TOOLS.map((tool) => (
               <li
                 key={tool.name}
-                className="neuros-stack-pill inline-flex items-center gap-2.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink-heading"
+                className="mt-stack-pill inline-flex items-center gap-2.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink-heading"
               >
                 <span className="opacity-80">{tool.icon}</span>
                 <span>{tool.name}</span>
@@ -147,17 +147,17 @@ export function StackLogoBar() {
         </div>
 
         {/* Reference-inspired dark rounded statement ticker band (honest Montolab capabilities only) */}
-        <div className="neuros-ticker-band neuros-dark-surface mt-10 sm:mt-12">
+        <div className="mt-ticker-band mt-dark-surface mt-10 sm:mt-12">
           <p className="sr-only">
             {STATEMENT_TICKER_ITEMS.join(" · ")}
           </p>
-          <div aria-hidden="true" className="neuros-ticker-viewport">
-            <div className="neuros-ticker-track animate-marquee">
+          <div aria-hidden="true" className="mt-ticker-viewport">
+            <div className="mt-ticker-track animate-marquee">
               {[0, 1].map((copyIdx) => (
-                <div key={copyIdx} className="neuros-ticker-group">
+                <div key={copyIdx} className="mt-ticker-group">
                   {STATEMENT_TICKER_ITEMS.map((phrase) => (
-                    <span key={`${copyIdx}-${phrase}`} className="neuros-ticker-item">
-                      <span className="neuros-ticker-slash">/</span>
+                    <span key={`${copyIdx}-${phrase}`} className="mt-ticker-item">
+                      <span className="mt-ticker-slash">/</span>
                       <span>{phrase}</span>
                     </span>
                   ))}

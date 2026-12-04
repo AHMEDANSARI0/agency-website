@@ -1,0 +1,325 @@
+/* Montolab Editorial Exact Hero Geometry, Soft White Relief Circles & Embedded Partner Strip */
+.mt-home-hero {
+  background: linear-gradient(135deg, #eeeff3 0%, #f1f2f5 52%, #f6f7f9 100%);
+  border-radius: 28px;
+  padding-top: clamp(2.6rem, 5.8vw, 5.35rem);
+  padding-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
+}
+
+.mt-home-hero .of-hero-glow,
+.mt-home-hero .of-hero-grid {
+  display: none;
+}
+
+/* Soft Translucent Sculptural White Relief Discs at Upper-Left (matching s_007.jpg & s_023.jpg) */
+.mt-hero-relief-circles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.mt-hero-relief-disc {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.mt-hero-relief-disc-primary {
+  left: -6%;
+  top: -12%;
+  width: clamp(320px, 44vw, 620px);
+  height: clamp(320px, 44vw, 620px);
+  background: radial-gradient(
+    circle at 65% 58%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 54%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+.mt-hero-relief-disc-secondary {
+  left: 16%;
+  top: 22%;
+  width: clamp(220px, 30vw, 430px);
+  height: clamp(220px, 30vw, 430px);
+  background: radial-gradient(
+    circle at 42% 45%,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.34) 62%,
+    rgba(255, 255, 255, 0) 80%
+  );
+}
+
+.mt-home-hero .mt-hero-copy {
+  max-width: 1140px;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.mt-hero-headline-stage {
+  position: relative;
+  max-width: 1050px;
+}
+
+.mt-home-hero .mt-hero-title {
+  margin: 0;
+  font-size: var(--mt-hero-title-size-mobile, 40px);
+  line-height: 1.14;
+  letter-spacing: -0.032em;
+  font-weight: 400;
+  color: #111111;
+}
+
+@media (min-width: 768px) {
+  .mt-home-hero .mt-hero-title {
+    font-size: var(
+      --mt-hero-title-size-tablet,
+      var(--mt-hero-title-size-mobile, 60px)
+    );
+  }
+}
+
+@media (min-width: 992px) {
+  .mt-home-hero .mt-hero-title {
+    font-size: clamp(
+      3.15rem,
+      4.65vw,
+      var(
+        --mt-hero-title-size-desktop,
+        var(--mt-hero-title-size-tablet, var(--mt-hero-title-size-mobile, 80px))
+      )
+    );
+  }
+}
+
+.mt-hero-line1-spacer {
+  display: none;
+}
+
+.mt-home-hero .mt-hero-media {
+  margin-top: 1.1rem;
+}
+
+.mt-home-hero .mt-hero-media-small {
+  width: 152px;
+  height: 58px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #141418;
+  box-shadow: 0 14px 32px rgba(15, 18, 28, 0.15);
+  transform: translate3d(0, var(--mt-ed-parallax-y, 0px), 0);
+}
+
+.mt-home-hero .mt-hero-media-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  display: block;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .mt-hero-headline-stage.has-inline-pill .mt-hero-line1-spacer {
+    display: block;
+    float: right;
+    width: 240px;
+    height: 62px;
+    margin-left: 16px;
+  }
+
+  .mt-hero-headline-stage.has-inline-pill .mt-hero-media {
+    position: absolute;
+    top: 6px;
+    right: 48px;
+    margin-top: 0;
+  }
+
+  .mt-home-hero .mt-hero-media-small {
+    width: 164px;
+    height: 60px;
+  }
+}
+
+.mt-hero-bottom-grid {
+  display: grid;
+  gap: 1.85rem;
+  margin-top: 1.85rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .mt-hero-bottom-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 410px);
+    gap: 2.5rem;
+    margin-top: 2.25rem;
+    align-items: end;
+  }
+
+  .mt-hero-left-col {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .mt-hero-right-col {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: -1.85rem;
+  }
+}
+
+.mt-home-hero .mt-hero-description {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: #2c2f36;
+  max-width: 38ch;
+}
+
+.mt-home-hero .mt-hero-actions {
+  margin-top: 1.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.mt-hero-discover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0 32px;
+  border-radius: 9999px;
+  background: #2b2b2e;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.mt-hero-discover-btn:hover,
+.mt-hero-discover-btn:focus-visible {
+  background: linear-gradient(95deg, #2d3a9d 0%, #863e92 50%, #e24c4a 100%);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(134, 62, 146, 0.24);
+}
+
+.mt-hero-chevron {
+  font-size: 1.05rem;
+  line-height: 1;
+  opacity: 0.92;
+  transition: transform 200ms ease;
+}
+
+.mt-hero-discover-btn:hover .mt-hero-chevron {
+  transform: translateX(2px);
+}
+
+.mt-hero-secondary-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(90deg, #2947a9 0%, #8b3a8e 52%, #e04848 100%) border-box;
+  color: #141416;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.mt-home-hero .mt-hero-media-wide {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: min(100%, 348px);
+  height: 76px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #141418;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 18px 40px rgba(15, 18, 28, 0.16);
+  transform: translate3d(0, var(--mt-ed-parallax-y, 0px), 0);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
+}
+
+.mt-home-hero .mt-hero-media-wide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mt-hero-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 14, 20, 0.56) 0%,
+    rgba(16, 14, 20, 0.24) 60%,
+    rgba(16, 14, 20, 0.36) 100%
+  );
+}
+
+.mt-hero-video-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-inline: 1.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.mt-hero-play-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.25px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mt-home-hero .mt-hero-media-wide:hover,
+  .mt-home-hero .mt-hero-media-small:hover {
+    transform: translate3d(0, calc(var(--mt-ed-parallax-y, 0px) - 2px), 0);
+    box-shadow: 0 22px 46px rgba(15, 18, 28, 0.22);
+  }
+  .mt-home-hero .mt-hero-media-wide:hover img,
+  .mt-home-hero .mt-hero-media-small:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.mt-home-hero .of-hero-gradient-text {
+  color: #111111;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.mt-hero-partner-dock {
+  margin-top: clamp(3.15rem, 5.8vw, 4.9rem);
+  padding-top: 0.75rem;
+}

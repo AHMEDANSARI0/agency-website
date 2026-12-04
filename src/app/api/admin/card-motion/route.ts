@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";

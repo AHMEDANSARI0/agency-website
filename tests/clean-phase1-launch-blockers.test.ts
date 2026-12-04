@@ -22,13 +22,13 @@ import { buildHomeAbsoluteTitle, stripTrailingBrand } from "@/lib/seo/title";
 let tempDir = "";
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-clean-p1-"));
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "clean-p1-db.json");
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-clean-p1-"));
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "clean-p1-db.json");
   delete process.env.DATABASE_URL;
 });
 
 afterEach(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   if (tempDir && fs.existsSync(tempDir)) {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -48,22 +48,22 @@ describe("Phase 1 — Launch Blockers, Placeholders, Admin Hardening & Brand Ass
 
     const aboutMeta = await generateAboutMetadata();
     const howItWorksMeta = await generateHowItWorksMetadata();
-    expect(String(aboutMeta.title)).not.toMatch(/Montolab|OmniFlow/i);
-    expect(String(howItWorksMeta.title)).not.toMatch(/Montolab|OmniFlow/i);
+    expect(String(aboutMeta.title)).not.toMatch(/Montolab|Montolab/i);
+    expect(String(howItWorksMeta.title)).not.toMatch(/Montolab|Montolab/i);
 
     expect(
-      stripTrailingBrand("Lead Management Systems | OmniFlow", "OmniFlow")
+      stripTrailingBrand("Lead Management Systems | Montolab", "Montolab")
     ).toBe("Lead Management Systems");
     expect(
       buildHomeAbsoluteTitle(
-        "OmniFlow | AI Automation | OmniFlow",
-        "OmniFlow",
+        "Montolab | AI Automation | Montolab",
+        "Montolab",
         "Operations Partner"
       )
-    ).toBe("OmniFlow — AI Automation");
+    ).toBe("Montolab — AI Automation");
   });
 
-  it("2. replaces hello@omniflow.example with {{CONTACT_EMAIL}}, upgrades legacy DB defaults, and surfaces Admin Dashboard warnings", () => {
+  it("2. replaces hello@montolab.local with {{CONTACT_EMAIL}}, upgrades legacy DB defaults, and surfaces Admin Dashboard warnings", () => {
     const seed = createInitialSeedSnapshot();
     expect(seed.siteSettings.contactEmail).toBe(
       PLACEHOLDER_TOKENS.CONTACT_EMAIL
@@ -71,9 +71,9 @@ describe("Phase 1 — Launch Blockers, Placeholders, Admin Hardening & Brand Ass
     expect(hasConfiguredContactEmail(seed.siteSettings.contactEmail)).toBe(
       false
     );
-    expect(hasConfiguredContactEmail("hello@omniflow.example")).toBe(false);
+    expect(hasConfiguredContactEmail("hello@montolab.local")).toBe(false);
     expect(hasConfiguredContactEmail("hello@yourdomain.com")).toBe(true);
-    expect(normalizeLegacyContactEmail("hello@omniflow.example")).toBe(
+    expect(normalizeLegacyContactEmail("hello@montolab.local")).toBe(
       PLACEHOLDER_TOKENS.CONTACT_EMAIL
     );
 
@@ -165,7 +165,7 @@ describe("Phase 1 — Launch Blockers, Placeholders, Admin Hardening & Brand Ass
     );
     expect(handover).toContain("0001_omniflow_schema.sql");
     expect(handover).toContain("0004_security_and_performance.sql");
-    expect(handover).toContain("omniflow-media");
+    expect(handover).toContain("montolab-media");
     expect(handover).toContain("/admin/setup");
     expect(handover).toContain("Rollback");
     // Must not document env values / connection strings

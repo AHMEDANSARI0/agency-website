@@ -152,7 +152,7 @@ export function ThemeLivePreviewStage({
           </span>
         </div>
 
-        {/* Real Soale 100px Eyebrow Pill */}
+        {/* Real Montolab 100px Eyebrow Pill */}
         <div
           className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em]"
           style={{
@@ -162,7 +162,7 @@ export function ThemeLivePreviewStage({
           }}
         >
           <Sparkles className="h-3 w-3" />
-          <span>01 — Soale Component Stage</span>
+          <span>01 — Montolab Component Stage</span>
         </div>
 
         {/* Inter Display Headline with Live Weight & Tracking */}
@@ -190,7 +190,7 @@ export function ThemeLivePreviewStage({
           publishing live.
         </p>
 
-        {/* Real Soale Interactive Card + Capability Chips + Dual-Arrow CTA */}
+        {/* Real Montolab Interactive Card + Capability Chips + Dual-Arrow CTA */}
         <div
           className="mt-5 border p-4 transition-all"
           style={{

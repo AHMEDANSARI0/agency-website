@@ -14,7 +14,7 @@ import { escapeCsvCell } from "@/features/leads/csv";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase4-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase4-test-"));
 
 function extractCookieToken(setCookieHeader: string | null): string {
   expect(setCookieHeader).toBeTruthy();
@@ -35,11 +35,11 @@ function makeAuthHeaders(token: string) {
 }
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase4-db.json");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase4-db.json");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -60,7 +60,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "WrongPassword123!",
         }),
       })
@@ -76,7 +76,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -103,7 +103,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
         headers: makeAuthHeaders(superAdminToken),
         body: JSON.stringify({
           name: "Emma Editor",
-          email: "editor@omniflow.example",
+          email: "editor@montolab.com",
           role: "EDITOR",
           password: "Editor_StrongPass_2026!",
         }),
@@ -118,7 +118,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
         headers: makeAuthHeaders(superAdminToken),
         body: JSON.stringify({
           name: "Alex Author",
-          email: "author@omniflow.example",
+          email: "author@montolab.com",
           role: "AUTHOR",
           password: "Author_StrongPass_2026!",
         }),
@@ -149,7 +149,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "editor@omniflow.example",
+          email: "editor@montolab.com",
           password: "Editor_StrongPass_2026!",
         }),
       })
@@ -165,7 +165,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "author@omniflow.example",
+          email: "author@montolab.com",
           password: "Author_StrongPass_2026!",
         }),
       })
@@ -219,7 +219,7 @@ describe("Phase 4 — Admin Auth, Server-Side RBAC, Users, Audit Logs & Lead CRM
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "author@omniflow.example",
+          email: "author@montolab.com",
           password: "Author_StrongPass_2026!",
         }),
       })

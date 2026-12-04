@@ -21,28 +21,28 @@ describe("preflight operational accuracy", () => {
     expect(r.text).toContain("does not verify migrations, CMS values");
   });
   it("warns or fails on unsafe production host, setup and proxy configuration without logging values", () => {
-    const env = { NEXT_PUBLIC_SITE_URL: "https://agency.invalid", DATABASE_URL: "postgres://SYNTHETIC_SECRET@invalid/db", AUTH_SECRET: "a".repeat(64), SESSION_SECRET: "", ADMIN_SETUP_TOKEN: "", OMNIFLOW_ALLOWED_WRITE_HOSTS: "", OMNIFLOW_TRUSTED_CLIENT_IP_HEADER: "", OMNIFLOW_ALLOW_LOCAL_DEV_DB: "false" };
+    const env = { NEXT_PUBLIC_SITE_URL: "https://agency.invalid", DATABASE_URL: "postgres://SYNTHETIC_SECRET@invalid/db", AUTH_SECRET: "a".repeat(64), SESSION_SECRET: "", ADMIN_SETUP_TOKEN: "", MONTOLAB_ALLOWED_WRITE_HOSTS: "", MONTOLAB_TRUSTED_CLIENT_IP_HEADER: "", MONTOLAB_ALLOW_LOCAL_DEV_DB: "false" };
     const missing = run(env, root, ["--mode=production"]);
     const guardInstalled = fs.existsSync(path.join(root, "src/lib/security/write-host.ts")) && fs.readFileSync(path.join(root, "src/lib/security/admin-origin.ts"), "utf8").includes("isAllowedProductionWriteHost");
-    expect(missing.text).toContain(guardInstalled ? "OMNIFLOW_ALLOWED_WRITE_HOSTS missing or invalid" : "Write-host protection not detected");
+    expect(missing.text).toContain(guardInstalled ? "MONTOLAB_ALLOWED_WRITE_HOSTS missing or invalid" : "Write-host protection not detected");
     expect(missing.text).toContain("ADMIN_SETUP_TOKEN absent");
     expect(missing.text).toContain("shared rate limits");
     expect(missing.text).not.toContain("SYNTHETIC_SECRET");
-    const wrong = run({ ...env, OMNIFLOW_ALLOWED_WRITE_HOSTS: "agency.invalid,*.invalid", ADMIN_SETUP_TOKEN: "a".repeat(64), OMNIFLOW_TRUSTED_CLIENT_IP_HEADER: "x-forwarded-for", OMNIFLOW_ALLOW_LOCAL_DEV_DB: "true" }, root, ["--mode=production"]);
-    expect(wrong.text).toContain(guardInstalled ? "OMNIFLOW_ALLOWED_WRITE_HOSTS missing or invalid" : "Write-host protection not detected");
+    const wrong = run({ ...env, MONTOLAB_ALLOWED_WRITE_HOSTS: "agency.invalid,*.invalid", ADMIN_SETUP_TOKEN: "a".repeat(64), MONTOLAB_TRUSTED_CLIENT_IP_HEADER: "x-forwarded-for", MONTOLAB_ALLOW_LOCAL_DEV_DB: "true" }, root, ["--mode=production"]);
+    expect(wrong.text).toContain(guardInstalled ? "MONTOLAB_ALLOWED_WRITE_HOSTS missing or invalid" : "Write-host protection not detected");
     expect(wrong.text).toContain("ADMIN_SETUP_TOKEN must be a separate");
     expect(wrong.text).toContain("Unsupported trusted client IP header");
     expect(wrong.text).toContain("override must not be enabled");
-    const good = run({ ...env, OMNIFLOW_ALLOWED_WRITE_HOSTS: "www.agency.invalid,agency.invalid:443", ADMIN_SETUP_TOKEN: "b".repeat(64), OMNIFLOW_TRUSTED_CLIENT_IP_HEADER: "x-real-ip" }, root, ["--mode=production"]);
+    const good = run({ ...env, MONTOLAB_ALLOWED_WRITE_HOSTS: "www.agency.invalid,agency.invalid:443", ADMIN_SETUP_TOKEN: "b".repeat(64), MONTOLAB_TRUSTED_CLIENT_IP_HEADER: "x-real-ip" }, root, ["--mode=production"]);
     expect(good.text).toContain(guardInstalled ? "canonical-host inclusion checked" : "Write-host protection not detected");
     expect(good.text).toContain("randomness not verified");
     expect(good.text).toContain("this script cannot verify trust");
-    const secretUrl = run({ ...env, NEXT_PUBLIC_SITE_URL: "https://LEAKME:pass@agency.invalid", OMNIFLOW_ALLOWED_WRITE_HOSTS: "agency.invalid" }, root, ["--mode=production"]);
+    const secretUrl = run({ ...env, NEXT_PUBLIC_SITE_URL: "https://LEAKME:pass@agency.invalid", MONTOLAB_ALLOWED_WRITE_HOSTS: "agency.invalid" }, root, ["--mode=production"]);
     expect(secretUrl.text).not.toContain("LEAKME");
     expect(secretUrl.text).toContain(guardInstalled ? "must be a clean HTTPS origin" : "Write-host protection not detected");
   });
   it("reports missing migration 0005 and handles truncated OG image without crashing", () => {
-    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-preflight-test-"));
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-preflight-test-"));
     try {
       for (const name of ["src", "public", "supabase", "scripts"]) fs.cpSync(path.join(root, name), path.join(temp, name), {recursive:true});
       for (const name of ["package.json", "package-lock.json", "DEPLOYMENT_AND_HANDOVER.md", "README.md", "next.config.ts"]) fs.copyFileSync(path.join(root, name), path.join(temp, name));

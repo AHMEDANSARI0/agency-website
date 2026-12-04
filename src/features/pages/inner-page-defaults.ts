@@ -1,10 +1,12 @@
 import type { PageDocument, SiteSettings } from "@/types/content";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
 export interface InnerPageCardItem {
   id: string;
   tag: string;
   title: string;
   description: string;
+  bullets?: string[];
 }
 
 export interface InnerPageDefaults {
@@ -494,7 +496,7 @@ export function getInnerPageDefaults(
           {
             id: "ck_1",
             tag: "Essential",
-            title: "1. Theme Preference (`omniflow-theme-mode`)",
+            title: "1. Theme Preference (`montolab-theme-mode`)",
             description: `${company} uses minimal browser storage strictly required for core functionality — remembering whether you selected Light, Dark, or System display mode.`,
           },
           {
@@ -502,7 +504,7 @@ export function getInnerPageDefaults(
             tag: "Security",
             title: "2. Admin Session Cookie",
             description:
-              "Used exclusively for authenticated administrators (`HttpOnly`, `SameSite=Lax`). Production uses a Secure, host-only `__Host-omniflow_session` cookie; local development uses `omniflow_session`. Regular public visitors do not receive authentication cookies.",
+              "Used exclusively for authenticated administrators (`HttpOnly`, `SameSite=Lax`). Production uses a Secure, host-only `__Host-montolab_session` cookie; local development uses `montolab_session`. Regular public visitors do not receive authentication cookies.",
           },
         ],
       };
@@ -533,11 +535,12 @@ function pickStr(val: unknown, fallback: string): string {
 }
 
 export function resolveInnerPageCopy(
-  pageDoc: PageDocument | null | undefined,
+  rawPageDoc: PageDocument | null | undefined,
   slug: string,
   settings?: Partial<SiteSettings>
 ): InnerPageDefaults {
   const defaults = getInnerPageDefaults(slug, settings);
+  const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
   const heroBlock = pageDoc?.sections.find((s) => s.type === "hero");
   const cfg = (heroBlock?.config ?? {}) as Record<string, unknown>;
 
@@ -549,6 +552,11 @@ export function resolveInnerPageCopy(
             string,
             unknown
           >;
+          const bullets = Array.isArray(obj.bullets)
+            ? obj.bullets
+                .map((b) => (typeof b === "string" ? b.trim() : ""))
+                .filter((b) => b.length > 0)
+            : undefined;
           return {
             id:
               typeof obj.id === "string" && obj.id.trim()
@@ -558,6 +566,7 @@ export function resolveInnerPageCopy(
             title: typeof obj.title === "string" ? obj.title.trim() : "",
             description:
               typeof obj.description === "string" ? obj.description.trim() : "",
+            ...(bullets && bullets.length > 0 ? { bullets } : {}),
           };
         })
         .filter((c) => c.title.length > 0)

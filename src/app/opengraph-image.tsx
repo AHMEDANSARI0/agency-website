@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/database";
-import { normalizeMontolabDeep } from "@/lib/brand-rebrand";
 
 export const runtime = "nodejs";
 export const alt = "Montolab — Future Tech & Automation";
@@ -11,7 +10,7 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
-  const settings = normalizeMontolabDeep(await db.getSiteSettings());
+  const settings = await db.getSiteSettings();
 
   return new ImageResponse(
     (

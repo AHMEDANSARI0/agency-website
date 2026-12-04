@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { parseLeadsCsv } from "@/features/leads/csv";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";

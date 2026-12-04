@@ -1,6 +1,6 @@
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
 import { DatabaseUnavailableError } from "@/lib/env";
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
           status: 200,
           headers: {
             "Content-Type": "application/json; charset=utf-8",
-            "Content-Disposition": `attachment; filename="omniflow-backup-${dateSlug}.json"`,
+            "Content-Disposition": `attachment; filename="montolab-backup-${dateSlug}.json"`,
             "Cache-Control": "no-store, max-age=0",
           },
         }

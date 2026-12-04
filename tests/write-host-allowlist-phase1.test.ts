@@ -23,17 +23,17 @@ describe("production write host allowlist", () => {
     expect(isAllowedProductionWriteHost(null, "agency.invalid")).toBe(false);
   });
   it("fails closed in production when unset or invalid and rejects attacker-controlled Host+Origin pairs", () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false");
-    vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false");
+    vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "");
     expect(verifyAdminWriteOrigin(req("/api/leads", "agency.invalid", "https://agency.invalid"))).toBe(false);
-    vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid,www.agency.invalid");
+    vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid,www.agency.invalid");
     expect(verifyAdminWriteOrigin(req("/api/leads", "agency.invalid", "https://agency.invalid"))).toBe(true);
     expect(verifyAdminWriteOrigin(req("/api/leads", "www.agency.invalid", "https://www.agency.invalid"))).toBe(true);
     expect(verifyAdminWriteOrigin(req("/api/leads", "attacker.invalid", "https://attacker.invalid", { "x-forwarded-host": "agency.invalid" }))).toBe(false);
     expect(verifyAdminWriteOrigin(req("/api/leads", "internal:3000", "https://agency.invalid", { "x-forwarded-host": "agency.invalid" }))).toBe(false);
   });
   it("blocks public lead and login before invoking limiters unless allowed", async () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid");
     const limiter = vi.spyOn(rate, "checkDistributedRateLimit").mockResolvedValue({ allowed: false, remaining: 0, retryAfterSeconds: 60, unavailable: true });
     expect((await leads(req("/api/leads", "attacker.invalid", "https://attacker.invalid"))).status).toBe(403);
     expect((await login(req("/api/admin/auth/login", "attacker.invalid", "https://attacker.invalid"))).status).toBe(403);
@@ -42,9 +42,9 @@ describe("production write host allowlist", () => {
     expect(limiter).toHaveBeenCalledOnce();
   });
   it("preserves non-production local dev; explicit local HTTP override works in production mode", () => {
-    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "");
+    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "");
     expect(verifyAdminWriteOrigin(new Request("http://localhost:3000/api", { method: "POST", headers: { host: "localhost:3000", origin: "http://localhost:3000" } }))).toBe(true);
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "true");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "true");
     expect(verifyAdminWriteOrigin(new Request("http://localhost:3000/api", { method: "POST", headers: { host: "localhost:3000", origin: "http://localhost:3000" } }))).toBe(true);
   });
 });

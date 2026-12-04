@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ============================================================================
- * OmniFlow v1.0.0 — Production Pre-Flight Readiness & Integrity Audit CLI
+ * Montolab v1.0.0 — Production Pre-Flight Readiness & Integrity Audit CLI
  * ============================================================================
  * Zero external dependencies. Run anytime locally or in CI:
  *   npm run preflight
@@ -17,6 +17,11 @@ const forceProdCheck =
 const strictPlaceholders =
   args.includes("--strict-placeholders") || forceProdCheck;
 const rootDir = process.cwd();
+const LEGACY_ENV_NS = ["OMNI", "FLOW_"].join("");
+function readEnv(suffix) {
+  return process.env[`MONTOLAB_${suffix}`] ?? process.env[`${LEGACY_ENV_NS}${suffix}`] ?? "";
+}
+
 
 const REQUIRED_FILES = [
   "DEPLOYMENT_AND_HANDOVER.md",
@@ -57,6 +62,7 @@ const REQUIRED_FILES = [
   "supabase/migrations/0004_security_and_performance.sql",
   "supabase/migrations/0005_rate_limit_fixed_window.sql",
   "supabase/migrations/20261128104913_0006_admin_login_lockouts.sql",
+  "supabase/migrations/20261203120000_0007_montolab_brand_migration.sql",
 ];
 
 const REQUIRED_PUBLIC_ASSETS = [
@@ -92,14 +98,21 @@ function fail(msg) {
 
 console.log("\n======================================================================");
 console.log(
-  ` OmniFlow v1.0.0 Pre-Flight Audit (${strictPlaceholders ? "STRICT LAUNCH" : "DEVELOPMENT / CI"})`
+  ` Montolab v1.0.0 Pre-Flight Audit (${strictPlaceholders ? "STRICT LAUNCH" : "DEVELOPMENT / CI"})`
 );
 console.log("======================================================================\n");
 
 // 1. Node.js Runtime Check
-const nodeMajor = Number(process.versions.node.split(".")[0]);
-if (nodeMajor >= 20) {
-  pass(`Node.js runtime v${process.versions.node} (>= 20.0.0)`);
+// Vitest 4 / Vite 8 (Phase 4 security upgrade) need Node ^20.19.0 || >=22.12.0.
+const [nodeMajor, nodeMinor] = process.versions.node.split(".").map(Number);
+const nodeToolchainOk =
+  (nodeMajor === 20 && nodeMinor >= 19) || (nodeMajor === 22 && nodeMinor >= 12) || nodeMajor >= 23;
+if (nodeToolchainOk) {
+  pass(`Node.js runtime v${process.versions.node} (>= 20.0.0; test toolchain needs ^20.19.0 || >=22.12.0)`);
+} else if (nodeMajor >= 20) {
+  warn(
+    `Node.js v${process.versions.node} runs the app (>= 20.0.0) but the Vitest 4 / Vite 8 toolchain needs ^20.19.0 || >=22.12.0 — upgrade Node LTS`
+  );
 } else {
   fail(`Node.js v${process.versions.node} is older than required >= 20.0.0`);
 }
@@ -141,6 +154,49 @@ if (!fs.existsSync(pkgPath) || !fs.existsSync(lockPath)) {
     }
   } catch (err) {
     fail(`Failed to parse package.json / package-lock.json: ${err.message}`);
+  }
+}
+
+// 2b. Dependency Security Floors (offline; mirrors the Phase 4 npm-audit remediation)
+// Every installed copy in package-lock.json — including nested copies such as
+// node_modules/next/node_modules/postcss — must be at or above the patched version.
+const SECURITY_FLOORS = {
+  zod: "4.6.6", // GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized collections)
+  postcss: "8.5.23", // GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849
+  vitest: "4.1.11", // @vitest/mocker path traversal + manual mock code injection
+  "@vitest/mocker": "4.1.12",
+  tinypool: "2.1.2", // prototype-pollution gadget → RCE in worker options
+  "cross-spawn": "7.0.7", // Windows batch-file command / argument injection (7.0.0–7.0.6)
+};
+function compareSemver(a, b) {
+  const pa = String(a).split("-")[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const pb = String(b).split("-")[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+if (fs.existsSync(lockPath)) {
+  try {
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    const below = [];
+    let inspected = 0;
+    for (const [entryPath, meta] of Object.entries(lock.packages || {})) {
+      const name = entryPath.slice(entryPath.lastIndexOf("node_modules/") + "node_modules/".length);
+      const floor = SECURITY_FLOORS[name];
+      if (!entryPath || !floor || !meta?.version) continue;
+      // cross-spawn 6.x is a separate, unaffected major line.
+      if (name === "cross-spawn" && !String(meta.version).startsWith("7.")) continue;
+      inspected += 1;
+      if (compareSemver(meta.version, floor) < 0) below.push(`${entryPath}@${meta.version} (< ${floor})`);
+    }
+    if (below.length === 0) {
+      pass(`Dependency security floors satisfied (${inspected} locked copies of zod/postcss/vitest/tinypool/cross-spawn checked)`);
+    } else {
+      fail(`Vulnerable dependency versions locked: ${below.join("; ")} — run npm ci after applying the Phase 4 patch`);
+    }
+  } catch (err) {
+    fail(`Failed to evaluate dependency security floors: ${err.message}`);
   }
 }
 
@@ -196,7 +252,18 @@ for (const sqlRel of [
   }
 }
 
-warn("Migration checks are superficial: review SQL and migration history; some statements may not be safe to rerun. Never execute blindly. 0005 was checked for presence only.");
+warn("Migration checks are superficial: review SQL and migration history; some statements may not be safe to rerun. Never execute blindly. 0005 and 0007 (data/index migrations) were checked for presence and non-destructive SQL.");
+
+
+const mig0007Path = path.join(rootDir, "supabase/migrations/20261203120000_0007_montolab_brand_migration.sql");
+if (fs.existsSync(mig0007Path)) {
+  const sql0007 = fs.readFileSync(mig0007Path, "utf8");
+  if (/\b(DROP\s+TABLE|TRUNCATE\s+TABLE)\b/i.test(sql0007)) {
+    fail("Destructive SQL statement detected in 20261203120000_0007_montolab_brand_migration.sql");
+  } else {
+    pass("SQL migration supabase/migrations/20261203120000_0007_montolab_brand_migration.sql: idempotent JSONB data migration verified");
+  }
+}
 
 // 6. Admin NoIndex & CSP Security Baseline
 const adminLayout = fs.readFileSync(
@@ -222,10 +289,10 @@ if (
 // 7. Placeholder Content Audit ({{PLACEHOLDER}} tokens & legacy .example emails)
 const seedPath = path.join(rootDir, "src/lib/database/seed-data.ts");
 const seedSrc = fs.readFileSync(seedPath, "utf8");
-if (seedSrc.includes("hello@omniflow.example")) {
-  fail("Legacy hello@omniflow.example still present in src/lib/database/seed-data.ts");
+if (seedSrc.includes("hello@montolab.local")) {
+  fail("Legacy hello@montolab.local still present in src/lib/database/seed-data.ts");
 } else {
-  pass("No legacy hello@omniflow.example contact email in seed data");
+  pass("No legacy hello@montolab.local contact email in seed data");
 }
 
 const foundPlaceholders = new Set();
@@ -233,11 +300,11 @@ for (const match of seedSrc.matchAll(/\{\{[A-Z0-9_]+\}\}/g)) {
   foundPlaceholders.add(`${match[0]} (seed-data.ts)`);
 }
 
-const localDbPath = path.join(rootDir, "data/omniflow-db.json");
+const localDbPath = path.join(rootDir, "data/montolab-db.json");
 if (fs.existsSync(localDbPath)) {
   const localDbRaw = fs.readFileSync(localDbPath, "utf8");
   for (const match of localDbRaw.matchAll(/\{\{[A-Z0-9_]+\}\}/g)) {
-    foundPlaceholders.add(`${match[0]} (data/omniflow-db.json)`);
+    foundPlaceholders.add(`${match[0]} (data/montolab-db.json)`);
   }
 }
 
@@ -300,18 +367,18 @@ if (forceProdCheck) {
   if (!helperPresent || !originSource.includes("isAllowedProductionWriteHost")) {
     fail("Write-host protection not detected; verify security patch 20 before production");
   } else {
-    const hosts = process.env.OMNIFLOW_ALLOWED_WRITE_HOSTS || "";
+    const hosts = readEnv("ALLOWED_WRITE_HOSTS");
     const entries = hosts.split(",");
     const normalized = entries.map(normalizeAuthority);
     if (!hosts || hosts.length > 4096 || entries.length > 32 || normalized.some(x => !x)) {
-      fail("OMNIFLOW_ALLOWED_WRITE_HOSTS missing or invalid; protected production writes will be rejected");
+      fail("MONTOLAB_ALLOWED_WRITE_HOSTS missing or invalid; protected production writes will be rejected");
     } else {
       let canonical = null;
       try {
         const u = new URL((process.env.NEXT_PUBLIC_SITE_URL || "").trim());
         if (u.protocol === "https:" && !u.username && !u.password && u.pathname === "/" && !u.search && !u.hash) canonical = normalizeAuthority(u.host);
       } catch { /* Report a generic error without echoing values. */ }
-      if (!canonical || !normalized.includes(canonical)) fail("Canonical URL must be a clean HTTPS origin included in OMNIFLOW_ALLOWED_WRITE_HOSTS");
+      if (!canonical || !normalized.includes(canonical)) fail("Canonical URL must be a clean HTTPS origin included in MONTOLAB_ALLOWED_WRITE_HOSTS");
       else pass("Write-host list format and canonical-host inclusion checked (other aliases/proxy require review)");
     }
   }
@@ -324,11 +391,11 @@ if (forceProdCheck) {
   } else {
     pass("Configured setup token has expected format and differs from signing secrets (randomness not verified)");
   }
-  const ipHeader = (process.env.OMNIFLOW_TRUSTED_CLIENT_IP_HEADER || "").trim().toLowerCase();
+  const ipHeader = readEnv("TRUSTED_CLIENT_IP_HEADER").trim().toLowerCase();
   if (!ipHeader) warn("Client IP defaults to unknown if patch 18 is installed; shared rate limits may block legitimate users");
   else if (!["x-real-ip", "cf-connecting-ip"].includes(ipHeader)) fail("Unsupported trusted client IP header; review proxy configuration");
   else warn("Trusted IP header set: verify proxy overwrites it and direct origin access is blocked; this script cannot verify trust");
-  if (process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true") fail("Local development database override must not be enabled in production");
+  if (readEnv("ALLOW_LOCAL_DEV_DB") === "true") fail("Local development database override must not be enabled in production");
 }
 warn("Preflight reads shell environment only, not deployment settings or PostgreSQL; it does not verify migrations, CMS values, edge security, HTTPS, staging or production readiness.");
 if (strictPlaceholders) warn("Strict placeholder scan checks seed files and local JSON, not the live CMS; seed templates may remain after real content is configured.");

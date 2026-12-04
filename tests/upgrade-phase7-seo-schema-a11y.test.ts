@@ -17,13 +17,13 @@ import { db } from "@/lib/database";
 let tempDir = "";
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-upg-p7-"));
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "upg-p7-db.json");
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-upg-p7-"));
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "upg-p7-db.json");
   delete process.env.DATABASE_URL;
 });
 
 afterEach(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   if (tempDir && fs.existsSync(tempDir)) {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -56,7 +56,7 @@ describe("Upgrade Phase 7 — Technical SEO, RSS 2.0, OpenGraph, Truthful Schema
     const orgGraph = buildOrganizationAndWebsiteJsonLd(
       settings,
       brand,
-      "https://omniflow.example"
+      "https://montolab.com"
     );
     const orgSerialized = serializeJsonLd(orgGraph);
     expect(orgSerialized).toContain("ContactPoint");
@@ -69,14 +69,14 @@ describe("Upgrade Phase 7 — Technical SEO, RSS 2.0, OpenGraph, Truthful Schema
       sampleStudy!,
       WORK_TYPE_META[sampleStudy!.workType].label,
       settings,
-      "https://omniflow.example"
+      "https://montolab.com"
     );
     expect(csSchema["@type"]).toBe("TechArticle");
     expect(JSON.stringify(csSchema)).not.toContain("aggregateRating");
 
     const demoSchema = buildInteractiveDemosJsonLd(
       settings,
-      "https://omniflow.example"
+      "https://montolab.com"
     );
     expect(demoSchema["@type"]).toBe("WebApplication");
     expect(demoSchema.offers.price).toBe("0");
@@ -97,7 +97,7 @@ describe("Upgrade Phase 7 — Technical SEO, RSS 2.0, OpenGraph, Truthful Schema
       ),
       "utf8"
     );
-    expect(consentSrc).toContain("omniflow:open-cookie-preferences");
+    expect(consentSrc).toContain("montolab:open-cookie-preferences");
     expect(consentSrc).toContain("ad_storage: 'denied'");
     expect(consentSrc).toContain("ad_personalization: 'denied'");
 

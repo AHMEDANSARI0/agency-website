@@ -113,7 +113,7 @@ export function PricingSettingsEditor({
             type="checkbox"
             checked={pricing.comingSoonMode}
             onChange={(e) => updateField("comingSoonMode", e.target.checked)}
-            className="h-4 w-4 accent-[var(--of-color-primary)]"
+            className="h-4 w-4 accent-[var(--mt-color-primary)]"
           />
           <Clock className="h-3.5 w-3.5 text-primary" />
           <span>

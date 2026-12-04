@@ -11,11 +11,11 @@ import {
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-  SoaleEyebrow,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+  MtEyebrow,
+} from "@/components/ui/mt";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildArticleJsonLd,
@@ -121,7 +121,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   ];
 
   return (
-    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
         variant="editorial"
@@ -134,7 +134,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       <section className="border-b border-line py-14 sm:py-22">
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Editorial Article Reader Card */}
-          <SoaleCard motionId="app-(website)-blog-slug-page.tsx:1" as="article" className="p-6 sm:p-10 lg:col-span-8">
+          <MtCard motionId="app-(website)-blog-slug-page.tsx:1" as="article" className="p-6 sm:p-10 lg:col-span-8">
             <div className="mb-8 flex flex-wrap items-center gap-4 border-b border-line pb-5 text-xs text-ink-muted">
               <span>
                 By{" "}
@@ -163,7 +163,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                     <h2
                       key={index}
                       id={block.id}
-                      className="soale-h3 scroll-mt-28 pt-5 text-ink-heading"
+                      className="mt-h3 scroll-mt-28 pt-5 text-ink-heading"
                     >
                       {block.text}
                     </h2>
@@ -174,7 +174,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                     <h3
                       key={index}
                       id={block.id}
-                      className="soale-h4 scroll-mt-28 pt-3 text-ink-heading"
+                      className="mt-h4 scroll-mt-28 pt-3 text-ink-heading"
                     >
                       {block.text}
                     </h3>
@@ -218,7 +218,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                   Topics:
                 </span>
                 {post.tags.map((tag) => (
-                  <SoaleChip key={tag}>{tag}</SoaleChip>
+                  <MtChip key={tag}>{tag}</MtChip>
                 ))}
               </div>
             )}
@@ -232,13 +232,13 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 Back to all insights
               </Link>
             </div>
-          </SoaleCard>
+          </MtCard>
 
           {/* Table of Contents & Conversion Sidebar */}
           <aside className="space-y-6 lg:col-span-4">
             <div className="sticky top-28 space-y-6">
               {post.showTableOfContents && headings.length > 0 && (
-                <SoaleCard motionId="app-(website)-blog-slug-page.tsx:2" className="p-6">
+                <MtCard motionId="app-(website)-blog-slug-page.tsx:2" className="p-6">
                   <nav aria-label="Table of contents">
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                       On This Page
@@ -256,12 +256,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                       ))}
                     </ul>
                   </nav>
-                </SoaleCard>
+                </MtCard>
               )}
 
-              <SoaleCard motionId="app-(website)-blog-slug-page.tsx:3" elevated className="p-6">
-                <SoaleEyebrow className="mb-4">Practical Next Step</SoaleEyebrow>
-                <h2 className="soale-h4 text-ink-heading">
+              <MtCard motionId="app-(website)-blog-slug-page.tsx:3" elevated className="p-6">
+                <MtEyebrow className="mb-4">Practical Next Step</MtEyebrow>
+                <h2 className="mt-h4 text-ink-heading">
                   Want to Apply This to Your Workflow?
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-body">
@@ -269,24 +269,24 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                   and receive a tailored scoping response.
                 </p>
                 <div className="mt-6 flex flex-col gap-3">
-                  <SoaleArrowButton
+                  <MtArrowButton
                     href={settings.primaryCtaHref}
                     variant="primary"
                     size="sm"
                     className="w-full justify-between"
                   >
                     {settings.primaryCtaLabel}
-                  </SoaleArrowButton>
-                  <SoaleArrowButton
+                  </MtArrowButton>
+                  <MtArrowButton
                     href="/demos"
                     variant="surface"
                     size="sm"
                     className="w-full justify-between"
                   >
                     Try Interactive Demos
-                  </SoaleArrowButton>
+                  </MtArrowButton>
                 </div>
-              </SoaleCard>
+              </MtCard>
             </div>
           </aside>
         </Container>
@@ -295,21 +295,21 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       {relatedPosts.length > 0 && (
         <section className="bg-canvas-tertiary/40 py-16">
           <Container>
-            <h2 className="soale-h3 text-ink-heading">
+            <h2 className="mt-h3 text-ink-heading">
               Further Engineering Reading
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
               {relatedPosts.map((rel) => (
                 <Link key={rel.id} href={`/blog/${rel.slug}`} className="group">
-                  <SoaleCard motionId={"app-(website)-blog-slug-page.tsx:4" + ":" + String(rel.id)} interactive className="h-full p-6">
-                    <SoaleChip>{rel.category}</SoaleChip>
+                  <MtCard motionId={"app-(website)-blog-slug-page.tsx:4" + ":" + String(rel.id)} interactive className="h-full p-6">
+                    <MtChip>{rel.category}</MtChip>
                     <h3 className="mt-3 text-lg font-semibold text-ink-heading group-hover:text-primary">
                       {rel.title}
                     </h3>
                     <p className="mt-2 line-clamp-2 text-sm text-ink-body">
                       {rel.excerpt}
                     </p>
-                  </SoaleCard>
+                  </MtCard>
                 </Link>
               ))}
             </div>

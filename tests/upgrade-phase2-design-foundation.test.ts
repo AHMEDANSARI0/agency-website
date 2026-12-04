@@ -10,8 +10,8 @@ import {
 import {
   BUILT_IN_THEME_PRESETS,
   DEFAULT_THEME_PRESET_ID,
-  OMNIFLOW_DARK_TOKENS,
-  OMNIFLOW_LIGHT_TOKENS,
+  MONTOLAB_DARK_TOKENS,
+  MONTOLAB_LIGHT_TOKENS,
   createDefaultThemeConfiguration,
   normalizeStoredThemeConfig,
 } from "@/features/themes/presets";
@@ -25,35 +25,35 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     expect(defaultConfig.published.dark.colors.background).toBe("#07030D");
 
     // Light surfaces: clean white + cool grey
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.background).toBe("#F8FAFC");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.surface).toBe("#FFFFFF");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.surfaceMuted).toBe("#F1F5F9");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.background).toBe("#F8FAFC");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.surface).toBe("#FFFFFF");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.surfaceMuted).toBe("#F1F5F9");
 
     // Light typography: deep charcoal & executive slate (>= 4.5:1 WCAG AA)
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.heading).toBe("#0B1120");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.body).toBe("#334155");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.heading).toBe("#0B1120");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.body).toBe("#334155");
     expect(
       getContrastRatio(
-        OMNIFLOW_LIGHT_TOKENS.colors.heading,
-        OMNIFLOW_LIGHT_TOKENS.colors.background
+        MONTOLAB_LIGHT_TOKENS.colors.heading,
+        MONTOLAB_LIGHT_TOKENS.colors.background
       )
     ).toBeGreaterThan(15);
     expect(
       getContrastRatio(
-        OMNIFLOW_LIGHT_TOKENS.colors.muted,
-        OMNIFLOW_LIGHT_TOKENS.colors.background
+        MONTOLAB_LIGHT_TOKENS.colors.muted,
+        MONTOLAB_LIGHT_TOKENS.colors.background
       )
     ).toBeGreaterThanOrEqual(4.5);
 
     // Brand accents: Indigo / Violet / Electric Blue
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.primary).toBe("#4F46E5");
-    expect(OMNIFLOW_LIGHT_TOKENS.colors.accent).toBe("#6366F1");
-    expect(OMNIFLOW_LIGHT_TOKENS.components.gradientTo).toBe("#2563EB");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.primary).toBe("#4F46E5");
+    expect(MONTOLAB_LIGHT_TOKENS.colors.accent).toBe("#6366F1");
+    expect(MONTOLAB_LIGHT_TOKENS.components.gradientTo).toBe("#2563EB");
 
     // Dark mode: deep midnight charcoal-navy (#090D16 / #0F1624)
-    expect(OMNIFLOW_DARK_TOKENS.colors.background).toBe("#090D16");
-    expect(OMNIFLOW_DARK_TOKENS.colors.surface).toBe("#0F1624");
-    expect(OMNIFLOW_DARK_TOKENS.colors.heading).toBe("#F8FAFC");
+    expect(MONTOLAB_DARK_TOKENS.colors.background).toBe("#090D16");
+    expect(MONTOLAB_DARK_TOKENS.colors.surface).toBe("#0F1624");
+    expect(MONTOLAB_DARK_TOKENS.colors.heading).toBe("#F8FAFC");
   });
 
   it("2. verifies 0 WCAG AA contrast warnings across every built-in preset in both Light and Dark mode", () => {
@@ -70,14 +70,14 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     const css = buildThemeCssVariables(createDefaultThemeConfiguration());
     expect(css).toContain(':root, [data-theme="light"] {');
     expect(css).toContain('[data-theme="dark"], .dark {');
-    expect(css).toContain("--of-color-primary: #7E22CE;");
-    expect(css).toContain("--of-color-bg: #FAF8FC;");
-    expect(css).toContain("--of-color-bg: #07030D;");
-    expect(css).toContain("--of-text-navbar: #140A24;");
-    expect(css).toContain("--of-text-navbar: #FAF7FF;");
-    expect(css).toContain("--of-surface-glass:");
-    expect(css).toContain("--of-shadow-glow:");
-    expect(css).toContain("--of-radius-card: 1rem;");
+    expect(css).toContain("--mt-color-primary: #7E22CE;");
+    expect(css).toContain("--mt-color-bg: #FAF8FC;");
+    expect(css).toContain("--mt-color-bg: #07030D;");
+    expect(css).toContain("--mt-text-navbar: #140A24;");
+    expect(css).toContain("--mt-text-navbar: #FAF7FF;");
+    expect(css).toContain("--mt-surface-glass:");
+    expect(css).toContain("--mt-shadow-glow:");
+    expect(css).toContain("--mt-radius-card: 1rem;");
 
     // Blocks CSS injection payloads
     expect(isValidCssColor("#4F46E5; position:fixed")).toBe(false);
@@ -86,10 +86,10 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
 
   it("4. non-destructively migrates untouched legacy seeds to Dark Purple AI while preserving admin customizations", () => {
     const untouchedLegacySeed: ThemeConfiguration = {
-      activePresetId: "omniflow-editorial-ember",
+      activePresetId: "montolab-editorial-ember",
       defaultMode: "dark",
-      published: { light: OMNIFLOW_LIGHT_TOKENS, dark: OMNIFLOW_DARK_TOKENS },
-      draft: { light: OMNIFLOW_LIGHT_TOKENS, dark: OMNIFLOW_DARK_TOKENS },
+      published: { light: MONTOLAB_LIGHT_TOKENS, dark: MONTOLAB_DARK_TOKENS },
+      draft: { light: MONTOLAB_LIGHT_TOKENS, dark: MONTOLAB_DARK_TOKENS },
       previousPublished: null,
       customPresets: [],
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -98,13 +98,13 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     const migrated = normalizeStoredThemeConfig(untouchedLegacySeed);
     expect(migrated.upgraded).toBe(true);
     expect(migrated.config.defaultMode).toBe("dark");
-    expect(migrated.config.activePresetId).toBe("omniflow-dark-purple-ai");
+    expect(migrated.config.activePresetId).toBe("montolab-dark-purple-ai");
 
     // Admin-customized config (updatedBy set) is strictly preserved
     const adminCustomized: ThemeConfiguration = {
       ...untouchedLegacySeed,
       defaultMode: "light",
-      updatedBy: "admin@omniflow.example",
+      updatedBy: "admin@montolab.local",
     };
     const preserved = normalizeStoredThemeConfig(adminCustomized);
     expect(preserved.upgraded).toBe(false);

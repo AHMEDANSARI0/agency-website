@@ -30,7 +30,7 @@ export function ThemeToggle() {
             aria-label={label}
             aria-pressed={active}
             title={label}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-[calc(var(--of-radius-control)-3px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--of-ring-focus)] ${
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-[calc(var(--mt-radius-control)-3px)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] ${
               active
                 ? "bg-surface text-ink-heading shadow-sm"
                 : "text-ink-muted hover:text-ink-heading"

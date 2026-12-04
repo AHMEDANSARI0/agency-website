@@ -108,7 +108,7 @@ export function LiveSiteReportClient({
         const next = (await res.json()) as LiveSiteDiagnosticsReport;
         setReport(next);
         await runPublicRouteProbes(next.publicRoutesToProbe);
-        window.dispatchEvent(new CustomEvent("omniflow:refresh-live-alert"));
+        window.dispatchEvent(new CustomEvent("montolab:refresh-live-alert"));
         setFeedback("Completed fresh live diagnostics scan across all site modules.");
       }
     } finally {
@@ -127,7 +127,7 @@ export function LiveSiteReportClient({
       if (res.ok) {
         const json = (await res.json()) as { report: LiveSiteDiagnosticsReport };
         setReport(json.report);
-        window.dispatchEvent(new CustomEvent("omniflow:refresh-live-alert"));
+        window.dispatchEvent(new CustomEvent("montolab:refresh-live-alert"));
       }
     } finally {
       setBusyIncidentId(null);
@@ -145,7 +145,7 @@ export function LiveSiteReportClient({
       if (res.ok) {
         const json = (await res.json()) as { report: LiveSiteDiagnosticsReport };
         setReport(json.report);
-        window.dispatchEvent(new CustomEvent("omniflow:refresh-live-alert"));
+        window.dispatchEvent(new CustomEvent("montolab:refresh-live-alert"));
         setFeedback("Cleared runtime error incident log.");
       }
     } finally {

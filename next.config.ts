@@ -1,3 +1,4 @@
+import { readMontolabEnv } from "./src/lib/env-compat";
 import type { NextConfig } from "next";
 import createBundleAnalyzer from "@next/bundle-analyzer";
 
@@ -6,8 +7,8 @@ const withBundleAnalyzer = createBundleAnalyzer({
 });
 
 const isLocalHttpDevOverride =
-  process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB === "true" &&
-  process.env.OMNIFLOW_STRICT_PRODUCTION !== "true" &&
+  readMontolabEnv("ALLOW_LOCAL_DEV_DB") === "true" &&
+  readMontolabEnv("STRICT_PRODUCTION") !== "true" &&
   !process.env.VERCEL;
 const isProd = process.env.NODE_ENV === "production" && !isLocalHttpDevOverride;
 const strictFrameHeaders = isProd || process.env.ENABLE_STRICT_FRAME_HEADERS === "true";
@@ -100,6 +101,19 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/images/:path*",
+        headers: [
+          ...baseHeaders,
+          {
+            key: "Cache-Control",
+            value: isProd
+              ? "public, max-age=31536000, immutable"
+              : "public, max-age=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        // Self-hosted fonts use content-hashed filenames, so they are safe to cache forever.
+        source: "/fonts/:path*",
         headers: [
           ...baseHeaders,
           {

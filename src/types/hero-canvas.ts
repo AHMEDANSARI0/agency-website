@@ -35,7 +35,7 @@ export interface HeroCanvasConfig {
 
 /**
  * Default Signature Hero Configuration:
- * - Harmonized 1:1 with OmniFlow Dark Purple AI (`#07030D` obsidian canvas,
+ * - Harmonized 1:1 with Montolab Dark Purple AI (`#07030D` obsidian canvas,
  *   `#A855F7` royal electric orchid rim, `#FB923C` warm sunset-orange beacons)
  * - Clean split-left executive typography + right-hand interactive 3D sphere
  * - `showCommandCenter: false` by default so zero bulky UI competes with the primary CTA
@@ -68,8 +68,8 @@ export interface HeroCanvasPreset {
 
 export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
   {
-    id: "soale-orbital-default",
-    name: "Soale Orbital Halo Ring",
+    id: "mt-orbital-default",
+    name: "Montolab Orbital Halo Ring",
     badge: "Minimal · Ambient Ring",
     description:
       "Centered executive hero framed by Montolab's warm Sunset-Orange to Electric-Orchid ambient light ring.",
@@ -132,7 +132,7 @@ export const HERO_CANVAS_PRESETS: HeroCanvasPreset[] = [
     },
   },
   {
-    id: "omniflow-orbital-globe-hybrid",
+    id: "montolab-orbital-globe-hybrid",
     name: "Ambient Halo + 3D Quantum Globe",
     badge: "Hybrid · Full Depth",
     description:

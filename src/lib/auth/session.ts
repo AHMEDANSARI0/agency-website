@@ -20,7 +20,7 @@ export function getSigningSecret(): string {
     );
   }
 
-  return "dev-only-omniflow-ephemeral-secret-key-do-not-use-in-prod-2026";
+  return "dev-only-montolab-ephemeral-secret-key-do-not-use-in-prod-2026";
 }
 
 function base64UrlEncode(input: string): string {

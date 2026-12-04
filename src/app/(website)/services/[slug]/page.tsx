@@ -21,11 +21,11 @@ import {
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-  SoaleEyebrow,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+  MtEyebrow,
+} from "@/components/ui/mt";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildBreadcrumbJsonLd,
@@ -156,7 +156,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
   ];
 
   return (
-    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
       <PageHeader
         variant="image"
@@ -169,12 +169,12 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
         description={blueprint.outcomeHeadline || service.shortSummary}
         actions={
           <>
-            <SoaleArrowButton href={discoveryCtaHref} variant="surface">
+            <MtArrowButton href={discoveryCtaHref} variant="surface">
               Book a Free Discovery Call
-            </SoaleArrowButton>
-            <SoaleArrowButton href={demoHref} variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href={demoHref} variant="outline">
               {blueprint.demo.ctaLabel}
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
@@ -184,11 +184,11 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
           {/* Main 10-Part Business & Implementation Breakdown */}
           <div className="space-y-8 lg:col-span-8">
             {/* 1. Business Problem & Proposed Solution */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:1" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:1" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">
                 01 · Business Problem &amp; Proposed Solution
-              </SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+              </MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 The Business Problem We Eliminate
               </h2>
               <p className="mt-3 text-base leading-relaxed text-ink-body">
@@ -203,14 +203,14 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   {service.solutionOverview}
                 </p>
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* 2. What Gets Automated vs. What Stays With Your Team */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:2" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:2" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">
                 02 · Automation Scope &amp; Human Control
-              </SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+              </MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 What Gets Automated vs. What Stays With Your Team
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
@@ -260,12 +260,12 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   </ul>
                 </div>
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* 3. Step-by-Step System Operation */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:3" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">03 · How It Works</SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:3" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">03 · How It Works</MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 Step-by-Step System Operation
               </h2>
               <ol className="mt-6 space-y-3.5">
@@ -288,14 +288,14 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   </li>
                 ))}
               </ol>
-            </SoaleCard>
+            </MtCard>
 
             {/* 4. Relevant Integrations */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:4" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:4" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">
                 04 · Connected Business Systems
-              </SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+              </MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 Relevant Integrations &amp; Software Ecosystem
               </h2>
               <p className="mt-2 text-sm text-ink-body">
@@ -315,22 +315,22 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {group.tools.map((tool) => (
-                        <SoaleChip key={tool} className="!bg-surface">
+                        <MtChip key={tool} className="!bg-surface">
                           {tool}
-                        </SoaleChip>
+                        </MtChip>
                       ))}
                     </div>
                   </div>
                 ))}
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* 5. Implementation Process */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:5" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:5" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">
                 05 · Implementation Process
-              </SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+              </MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 How We Scope, Test, and Hand Over Your System
               </h2>
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -359,11 +359,11 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   </div>
                 ))}
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* 6. Expected Outcomes & Sector Use Cases */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <SoaleCard motionId="app-(website)-services-slug-page.tsx:6" className="p-6">
+              <MtCard motionId="app-(website)-services-slug-page.tsx:6" className="p-6">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                   06 · Expected Outcomes
                 </p>
@@ -381,9 +381,9 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     </li>
                   ))}
                 </ul>
-              </SoaleCard>
+              </MtCard>
 
-              <SoaleCard motionId="app-(website)-services-slug-page.tsx:7" className="p-6">
+              <MtCard motionId="app-(website)-services-slug-page.tsx:7" className="p-6">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                   Industry Fit
                 </p>
@@ -407,33 +407,33 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     </li>
                   ))}
                 </ul>
-              </SoaleCard>
+              </MtCard>
             </div>
 
             {/* 7. Live Interactive Demo Card */}
-            <SoaleCard motionId="app-(website)-services-slug-page.tsx:8" elevated className="border-primary/30 p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">{blueprint.demo.badge}</SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+            <MtCard motionId="app-(website)-services-slug-page.tsx:8" elevated className="border-primary/30 p-6 sm:p-9">
+              <MtEyebrow className="mb-4">{blueprint.demo.badge}</MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 {blueprint.demo.title}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-body sm:text-base">
                 {blueprint.demo.description}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3.5">
-                <SoaleArrowButton href={demoHref} variant="primary">
+                <MtArrowButton href={demoHref} variant="primary">
                   {blueprint.demo.ctaLabel}
-                </SoaleArrowButton>
-                <SoaleArrowButton href={discoveryCtaHref} variant="surface">
+                </MtArrowButton>
+                <MtArrowButton href={discoveryCtaHref} variant="surface">
                   Book a Free Discovery Call
-                </SoaleArrowButton>
+                </MtArrowButton>
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* 8. Service-Specific FAQs */}
             {service.faqs.length > 0 && (
-              <SoaleCard motionId="app-(website)-services-slug-page.tsx:9" className="p-6 sm:p-9">
-                <SoaleEyebrow className="mb-4">07 · Service FAQ</SoaleEyebrow>
-                <h2 className="soale-h3 text-ink-heading">
+              <MtCard motionId="app-(website)-services-slug-page.tsx:9" className="p-6 sm:p-9">
+                <MtEyebrow className="mb-4">07 · Service FAQ</MtEyebrow>
+                <h2 className="mt-h3 text-ink-heading">
                   Common Questions About {service.title}
                 </h2>
                 <div className="mt-6 space-y-3">
@@ -454,16 +454,16 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     </details>
                   ))}
                 </div>
-              </SoaleCard>
+              </MtCard>
             )}
           </div>
 
           {/* Right Sticky Sidebar */}
           <aside className="space-y-6 lg:col-span-4">
             <div className="sticky top-28 space-y-6">
-              <SoaleCard motionId="app-(website)-services-slug-page.tsx:10" elevated className="p-6 sm:p-7">
-                <SoaleChip active>{service.categoryName}</SoaleChip>
-                <h2 className="soale-h4 mt-4 text-ink-heading">
+              <MtCard motionId="app-(website)-services-slug-page.tsx:10" elevated className="p-6 sm:p-7">
+                <MtChip active>{service.categoryName}</MtChip>
+                <h2 className="mt-h4 mt-4 text-ink-heading">
                   Book a Free Discovery Call for {service.title}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
@@ -472,21 +472,21 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                 </p>
 
                 <div className="mt-6 flex flex-col gap-3">
-                  <SoaleArrowButton
+                  <MtArrowButton
                     href={discoveryCtaHref}
                     variant="primary"
                     className="w-full justify-between"
                   >
                     Book a Free Discovery Call
-                  </SoaleArrowButton>
-                  <SoaleArrowButton
+                  </MtArrowButton>
+                  <MtArrowButton
                     href={demoHref}
                     variant="surface"
                     size="sm"
                     className="w-full justify-between"
                   >
                     {blueprint.demo.ctaLabel}
-                  </SoaleArrowButton>
+                  </MtArrowButton>
                 </div>
 
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-xs text-ink-body">
@@ -524,7 +524,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     </ul>
                   </div>
                 )}
-              </SoaleCard>
+              </MtCard>
             </div>
           </aside>
         </Container>
@@ -535,26 +535,26 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
         <section className="bg-canvas-tertiary/40 py-16 sm:py-20">
           <Container>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="soale-h3 text-ink-heading">
+              <h2 className="mt-h3 text-ink-heading">
                 Complementary Automation Services
               </h2>
-              <SoaleArrowButton href="/services" variant="outline" size="sm">
+              <MtArrowButton href="/services" variant="outline" size="sm">
                 All 8 Services
-              </SoaleArrowButton>
+              </MtArrowButton>
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
               {relatedServices.map((rel) => (
                 <Link key={rel.id} href={`/services/${rel.slug}`} className="group">
-                  <SoaleCard motionId={"app-(website)-services-slug-page.tsx:11" + ":" + String(rel.id)} interactive className="h-full p-6">
-                    <SoaleChip>{rel.badgeLabel}</SoaleChip>
+                  <MtCard motionId={"app-(website)-services-slug-page.tsx:11" + ":" + String(rel.id)} interactive className="h-full p-6">
+                    <MtChip>{rel.badgeLabel}</MtChip>
                     <h3 className="mt-4 text-base font-semibold text-ink-heading group-hover:text-primary">
                       {rel.title}
                     </h3>
                     <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink-body">
                       {rel.shortSummary}
                     </p>
-                  </SoaleCard>
+                  </MtCard>
                 </Link>
               ))}
             </div>

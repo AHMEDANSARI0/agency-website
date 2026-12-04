@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="omniflow-leads-${dateStamp}.csv"`,
+      "Content-Disposition": `attachment; filename="montolab-leads-${dateStamp}.csv"`,
       "Cache-Control": "no-store",
     },
   });

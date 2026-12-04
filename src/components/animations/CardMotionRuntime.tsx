@@ -11,7 +11,7 @@ export function CardMotionRuntime({ settings }: { settings: unknown }) {
   const preference = useReducedMotionChange();
   useEffect(() => {
     const config = normalizeCardMotion(settings);
-    const scale = getComputedStyle(document.documentElement).getPropertyValue("--of-motion-scale").trim();
+    const scale = getComputedStyle(document.documentElement).getPropertyValue("--mt-motion-scale").trim();
     if (!config.enabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         (scale !== "" && Number(scale) <= 0) || typeof IntersectionObserver === "undefined") return;
     const observed = new WeakSet<Element>();

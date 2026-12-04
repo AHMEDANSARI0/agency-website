@@ -32,7 +32,7 @@ export function CookiePreferencesButton({
     <button
       type="button"
       onClick={openPreferences}
-      className="text-left text-[var(--of-color-body)] transition-colors hover:text-[var(--of-color-heading)] hover:underline"
+      className="text-left text-[var(--mt-color-body)] transition-colors hover:text-[var(--mt-color-heading)] hover:underline"
     >
       Cookie Preferences
     </button>

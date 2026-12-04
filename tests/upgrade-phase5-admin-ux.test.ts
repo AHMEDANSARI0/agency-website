@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasPermission } from "@/lib/auth/rbac";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { getContrastRatio } from "@/features/themes/color-utils";
-import { OMNIFLOW_DARK_TOKENS, OMNIFLOW_LIGHT_TOKENS } from "@/features/themes/presets";
+import { MONTOLAB_DARK_TOKENS, MONTOLAB_LIGHT_TOKENS } from "@/features/themes/presets";
 import { escapeCsvCell } from "@/features/leads/csv";
 import type { RolePolicyConfig } from "@/types/auth";
 
@@ -52,16 +52,16 @@ describe("Upgrade Phase 5 — Admin Console, CRM, CMS & Theme Studio UX", () => 
 
   it("computes WCAG AA/AAA live contrast ratios for Theme Studio light and dark presets", () => {
     const lightHeadingRatio = getContrastRatio(
-      OMNIFLOW_LIGHT_TOKENS.colors.heading,
-      OMNIFLOW_LIGHT_TOKENS.colors.background
+      MONTOLAB_LIGHT_TOKENS.colors.heading,
+      MONTOLAB_LIGHT_TOKENS.colors.background
     );
     const lightButtonRatio = getContrastRatio(
-      OMNIFLOW_LIGHT_TOKENS.colors.primaryForeground,
-      OMNIFLOW_LIGHT_TOKENS.colors.primary
+      MONTOLAB_LIGHT_TOKENS.colors.primaryForeground,
+      MONTOLAB_LIGHT_TOKENS.colors.primary
     );
     const darkHeadingRatio = getContrastRatio(
-      OMNIFLOW_DARK_TOKENS.colors.heading,
-      OMNIFLOW_DARK_TOKENS.colors.background
+      MONTOLAB_DARK_TOKENS.colors.heading,
+      MONTOLAB_DARK_TOKENS.colors.background
     );
 
     expect(lightHeadingRatio).not.toBeNull();

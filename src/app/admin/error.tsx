@@ -16,7 +16,7 @@ export default function AdminWorkspaceError({
       role="alert"
       className="flex min-h-[65vh] flex-col items-center justify-center px-4 py-12 text-center"
     >
-      <div className="mx-auto max-w-md rounded-card border border-[var(--of-border-card)] bg-surface-card p-7 shadow-elevated">
+      <div className="mx-auto max-w-md rounded-card border border-[var(--mt-border-card)] bg-surface-card p-7 shadow-elevated">
         <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-status-warning/15 text-status-warning">
           <AlertTriangle className="h-5 w-5" />
         </div>

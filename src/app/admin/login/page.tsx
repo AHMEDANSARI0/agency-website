@@ -34,7 +34,7 @@ export default async function AdminLoginPage() {
     : undefined;
   const localDevEmail = localDevAdmin?.email;
   const localDevDefaultPass =
-    localDevEmail === "admin@omniflow.example" &&
+    localDevEmail === "admin@montolab.local" &&
     !localDevAdmin?.passwordChangedAt
       ? "ChangeMe_StrongPass_2026!"
       : undefined;
@@ -53,7 +53,7 @@ export default async function AdminLoginPage() {
       </div>
 
       <main className="mx-auto my-auto w-full max-w-md py-10">
-        <div className="rounded-card border border-[var(--of-border-card)] bg-surface-card p-6 shadow-elevated sm:p-8">
+        <div className="rounded-card border border-[var(--mt-border-card)] bg-surface-card p-6 shadow-elevated sm:p-8">
           <div className="mb-6 space-y-2">
             <BrandMark brand={brand} href="/" />
             <h1 className="pt-2 text-2xl font-bold tracking-tight text-ink-heading">

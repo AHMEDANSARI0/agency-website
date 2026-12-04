@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { sendPasswordRecoveryEmail } from "@/features/leads/notify";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { db } from "@/lib/database";

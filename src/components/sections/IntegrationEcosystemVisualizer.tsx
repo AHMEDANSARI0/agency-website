@@ -107,7 +107,7 @@ export function IntegrationEcosystemVisualizer() {
     ECOSYSTEM_NODES.find((n) => n.id === selectedId) ?? ECOSYSTEM_NODES[0];
 
   return (
-    <div className="surface-3d relative overflow-hidden rounded-card border border-[var(--of-border-card)] bg-surface-card p-5 sm:p-8">
+    <div className="surface-3d relative overflow-hidden rounded-card border border-[var(--mt-border-card)] bg-surface-card p-5 sm:p-8">
       {/* Subtle Perspective Architectural Grid */}
       <div
         aria-hidden="true"

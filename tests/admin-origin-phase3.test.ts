@@ -33,11 +33,11 @@ describe("admin write origin verification", () => {
     expect(verifyAdminWriteOrigin(req("POST", { origin, host: "localhost:3000,evil.example" }))).toBe(false);
   });
   it("requires HTTPS in production except explicitly enabled loopback development", () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false");
     expect(verifyAdminWriteOrigin(req("POST", { origin, host: "localhost:3000" }))).toBe(false);
-    vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "true");
+    vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "true");
     expect(verifyAdminWriteOrigin(req("POST", { origin, host: "localhost:3000" }))).toBe(true);
-    vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.example");
+    vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.example");
     const localUrl = new Request("http://internal:3000/api", { method: "POST", headers: { host: "agency.example", origin: "https://agency.example" } });
     expect(verifyAdminWriteOrigin(localUrl)).toBe(true);
     const httpPublic = new Request("http://internal:3000/api", { method: "POST", headers: { host: "agency.example", origin: "http://agency.example" } });
@@ -52,7 +52,7 @@ describe("admin write origin verification", () => {
     expect(badLogin.status).toBe(400);
   });
   it("protects a real authenticated CMS write while allowing matching browser Origin", async () => {
-    const existing = await db.findUserByEmail("admin@omniflow.example"); expect(existing).not.toBeNull();
+    const existing = await db.findUserByEmail("admin@montolab.local"); expect(existing).not.toBeNull();
     const user = await db.updateUser(existing!.id, { mustChangePassword: false }); expect(user).not.toBeNull();
     const token = createSessionToken(user!);
     const headers = { "content-type": "application/json", host: "localhost:3000", cookie: `${SESSION_COOKIE_NAME}=${token}` };

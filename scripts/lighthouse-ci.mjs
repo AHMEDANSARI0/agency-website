@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OmniFlow Performance & Core Web Vitals Budget Auditor (`npm run perf:audit`)
+ * Montolab Performance & Core Web Vitals Budget Auditor (`npm run perf:audit`)
  *
  * Works cross-platform (Windows cmd/PowerShell, macOS, Linux, GitHub Actions):
  * - If a server is already running at AUDIT_BASE_URL (default http://127.0.0.1:3000),
@@ -105,8 +105,8 @@ async function startTempNextServer() {
       env: {
         ...process.env,
         NODE_ENV: "production",
-        OMNIFLOW_ALLOW_LOCAL_DEV_DB:
-          process.env.OMNIFLOW_ALLOW_LOCAL_DEV_DB || "true",
+        MONTOLAB_ALLOW_LOCAL_DEV_DB:
+          process.env.MONTOLAB_ALLOW_LOCAL_DEV_DB || "true",
       },
     }
   );
@@ -142,7 +142,7 @@ async function startTempNextServer() {
 
 async function auditLiveHttpBudgets(baseUrl) {
   const failures = [];
-  console.log(`\nAuditing OmniFlow HTTP & CWV budgets against ${baseUrl} ...`);
+  console.log(`\nAuditing Montolab HTTP & CWV budgets against ${baseUrl} ...`);
 
   for (const route of ROUTES) {
     const url = `${baseUrl}${route}`;

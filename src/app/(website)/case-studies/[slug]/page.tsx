@@ -12,11 +12,11 @@ import {
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleChip,
-  SoaleEyebrow,
-} from "@/components/ui/soale";
+  MtArrowButton,
+  MtCard,
+  MtChip,
+  MtEyebrow,
+} from "@/components/ui/mt";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -96,7 +96,7 @@ export default async function CaseStudyDetailPage({
   ]);
 
   return (
-    <div className="neuros-secondary-inner neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={[caseStudySchema, breadcrumbSchema]} />
       <PageHeader
         variant="image"
@@ -109,12 +109,12 @@ export default async function CaseStudyDetailPage({
         description={study.problemSummary}
         actions={
           <>
-            <SoaleArrowButton href="/contact?intent=call" variant="surface">
+            <MtArrowButton href="/contact?intent=call" variant="surface">
               Implement Similar Workflow
-            </SoaleArrowButton>
-            <SoaleArrowButton href="/demos" variant="outline">
+            </MtArrowButton>
+            <MtArrowButton href="/demos" variant="outline">
               Test Live Simulator
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
@@ -123,17 +123,17 @@ export default async function CaseStudyDetailPage({
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-8">
             {/* Transparency Disclosure Box */}
-            <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:1" className="flex items-start gap-3 border-primary/25 bg-accent-subtle/60 p-5 text-xs text-ink-body sm:text-sm">
+            <MtCard motionId="app-(website)-case-studies-slug-page.tsx:1" className="flex items-start gap-3 border-primary/25 bg-accent-subtle/60 p-5 text-xs text-ink-body sm:text-sm">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <div>
                 <strong className="text-ink-heading">{meta.label}: </strong>
                 <span>{meta.disclosure}</span>
               </div>
-            </SoaleCard>
+            </MtCard>
 
             {/* Manual Before vs Automated After */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:2" className="p-6">
+              <MtCard motionId="app-(website)-case-studies-slug-page.tsx:2" className="p-6">
                 <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Manual Process Before
                 </h2>
@@ -148,9 +148,9 @@ export default async function CaseStudyDetailPage({
                     </li>
                   ))}
                 </ul>
-              </SoaleCard>
+              </MtCard>
 
-              <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:3" className="border-primary/30 p-6">
+              <MtCard motionId="app-(website)-case-studies-slug-page.tsx:3" className="border-primary/30 p-6">
                 <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                   Automated Workflow After
                 </h2>
@@ -165,23 +165,23 @@ export default async function CaseStudyDetailPage({
                     </li>
                   ))}
                 </ul>
-              </SoaleCard>
+              </MtCard>
             </div>
 
-            <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:4" className="p-6 sm:p-9">
-              <SoaleEyebrow className="mb-4">System Architecture</SoaleEyebrow>
-              <h2 className="soale-h3 text-ink-heading">
+            <MtCard motionId="app-(website)-case-studies-slug-page.tsx:4" className="p-6 sm:p-9">
+              <MtEyebrow className="mb-4">System Architecture</MtEyebrow>
+              <h2 className="mt-h3 text-ink-heading">
                 Proposed &amp; Engineered Automation
               </h2>
               <p className="mt-3 text-base leading-relaxed text-ink-body">
                 {study.proposedAutomation}
               </p>
-            </SoaleCard>
+            </MtCard>
 
             {study.verifiedResults.length > 0 && (
-              <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:5" className="p-6 sm:p-9">
-                <SoaleEyebrow className="mb-4">Operational Impact</SoaleEyebrow>
-                <h2 className="soale-h3 text-ink-heading">
+              <MtCard motionId="app-(website)-case-studies-slug-page.tsx:5" className="p-6 sm:p-9">
+                <MtEyebrow className="mb-4">Operational Impact</MtEyebrow>
+                <h2 className="mt-h3 text-ink-heading">
                   Operational Outcomes &amp; Checkpoints
                 </h2>
                 <ul className="mt-4 space-y-3">
@@ -195,11 +195,11 @@ export default async function CaseStudyDetailPage({
                     </li>
                   ))}
                 </ul>
-              </SoaleCard>
+              </MtCard>
             )}
 
             {authorizedTestimonial && (
-              <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:6" className="border-primary/30 bg-accent-subtle/50 p-6 sm:p-8">
+              <MtCard motionId="app-(website)-case-studies-slug-page.tsx:6" className="border-primary/30 bg-accent-subtle/50 p-6 sm:p-8">
                 <blockquote className="text-base italic leading-relaxed text-ink-heading">
                   &ldquo;{authorizedTestimonial.quote}&rdquo;
                 </blockquote>
@@ -208,13 +208,13 @@ export default async function CaseStudyDetailPage({
                   {authorizedTestimonial.authorRole},{" "}
                   {authorizedTestimonial.companyName}
                 </footer>
-              </SoaleCard>
+              </MtCard>
             )}
           </div>
 
           <aside className="space-y-6 lg:col-span-4">
-            <SoaleCard motionId="app-(website)-case-studies-slug-page.tsx:7" elevated className="sticky top-28 p-6 sm:p-7">
-              <h2 className="soale-h4 text-ink-heading">System Profile</h2>
+            <MtCard motionId="app-(website)-case-studies-slug-page.tsx:7" elevated className="sticky top-28 p-6 sm:p-7">
+              <h2 className="mt-h4 text-ink-heading">System Profile</h2>
               <dl className="mt-4 space-y-3.5 text-sm">
                 <div>
                   <dt className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
@@ -253,7 +253,7 @@ export default async function CaseStudyDetailPage({
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {study.technologiesUsed.map((tech) => (
-                    <SoaleChip key={tech}>{tech}</SoaleChip>
+                    <MtChip key={tech}>{tech}</MtChip>
                   ))}
                 </div>
               </div>
@@ -279,24 +279,24 @@ export default async function CaseStudyDetailPage({
               )}
 
               <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
-                <SoaleArrowButton
+                <MtArrowButton
                   href="/contact?intent=call"
                   variant="primary"
                   size="sm"
                   className="w-full justify-between"
                 >
                   Implement Similar Workflow
-                </SoaleArrowButton>
-                <SoaleArrowButton
+                </MtArrowButton>
+                <MtArrowButton
                   href="/demos"
                   variant="surface"
                   size="sm"
                   className="w-full justify-between"
                 >
                   Test Live Simulator
-                </SoaleArrowButton>
+                </MtArrowButton>
               </div>
-            </SoaleCard>
+            </MtCard>
           </aside>
         </Container>
       </section>
@@ -304,7 +304,7 @@ export default async function CaseStudyDetailPage({
       {otherBlueprints.length > 0 && (
         <section className="bg-canvas-tertiary/40 py-16">
           <Container>
-            <h2 className="soale-h3 text-ink-heading">
+            <h2 className="mt-h3 text-ink-heading">
               More Reference Architectures
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -314,15 +314,15 @@ export default async function CaseStudyDetailPage({
                   href={`/case-studies/${other.slug}`}
                   className="group"
                 >
-                  <SoaleCard motionId={"app-(website)-case-studies-slug-page.tsx:8" + ":" + String(other.id)} interactive className="h-full p-6">
-                    <SoaleChip>{WORK_TYPE_META[other.workType].label}</SoaleChip>
+                  <MtCard motionId={"app-(website)-case-studies-slug-page.tsx:8" + ":" + String(other.id)} interactive className="h-full p-6">
+                    <MtChip>{WORK_TYPE_META[other.workType].label}</MtChip>
                     <h3 className="mt-3 text-lg font-semibold text-ink-heading group-hover:text-primary">
                       {other.title}
                     </h3>
                     <p className="mt-2 line-clamp-2 text-sm text-ink-body">
                       {other.problemSummary}
                     </p>
-                  </SoaleCard>
+                  </MtCard>
                 </Link>
               ))}
             </div>

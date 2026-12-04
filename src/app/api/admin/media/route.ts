@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { MediaAsset } from "@/types/content";
 import {
   ALLOWED_MEDIA_EXTENSIONS,
@@ -12,6 +12,7 @@ import {
   validateMediaUpload,
 } from "@/features/media/storage";
 import { requireAdminApiAuth } from "@/lib/auth/server";
+import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
 import { DatabaseUnavailableError, StorageUnavailableError } from "@/lib/env";
 import {
@@ -186,6 +187,7 @@ export async function POST(request: Request) {
     };
 
     const saved = await db.saveMediaAsset(asset);
+    revalidateAllPublicContent();
 
     await db.recordAuditLog({
       actorId: auth.user.id,
@@ -241,6 +243,19 @@ export async function PATCH(request: Request) {
       );
     }
 
+    revalidateAllPublicContent();
+
+    await db.recordAuditLog({
+      actorId: auth.user.id,
+      actorEmail: auth.user.email,
+      actorRole: auth.user.role,
+      action: "media.updated",
+      entityType: "media",
+      entityId: updated.id,
+      summary: `Updated metadata for media "${updated.originalName}".`,
+      ipAddress: extractClientIp(request.headers),
+    });
+
     return NextResponse.json({ ok: true, asset: updated });
   } catch (err) {
     return handleStorageOrDbError(err);
@@ -292,6 +307,8 @@ export async function DELETE(request: Request) {
         { status: 404 }
       );
     }
+
+    revalidateAllPublicContent();
 
     await db.recordAuditLog({
       actorId: auth.user.id,

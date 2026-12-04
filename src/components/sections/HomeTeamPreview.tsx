@@ -1,13 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Globe2, ShieldCheck } from "lucide-react";
 import type { TeamMember } from "@/types/content";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
-import { NeurosGradientOutlinePill } from "@/components/sections/neuros/NeurosHomeSections";
-import { SoaleArrowButton } from "@/components/ui/soale";
+import { WaveText } from "@/components/animations/WaveText";
+import { HomeGradientOutlinePill } from "@/components/sections/home/HomeSections";
 import { sanitizeSafeUrl } from "@/lib/validation/common";
-import "@/styles/neuros-home-team.css";
+import "@/styles/home-team.css";
 
 interface HomeTeamPreviewProps {
   members: TeamMember[];
@@ -19,63 +18,39 @@ interface HomeTeamPreviewProps {
   counterValueOverride?: number;
   counterSuffixOverride?: string;
   counterLabelOverride?: string;
-  variant?: "default" | "neuros-home";
+  variant?: "default" | "editorial-home";
 }
 
-interface NeurosMasonrySlot {
-  id: string;
-  name: string;
-  role: string;
-  photoUrl: string;
-  edgeWord: string;
-  linkedinHref: string;
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "ML";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-const FALLBACK_MASONRY_SLOTS: NeurosMasonrySlot[] = [
-  {
-    id: "slot-1",
-    name: "Ahmed Ansari",
-    role: "Principal Architect",
-    photoUrl: "/images/neuros-team-1.jpg",
-    edgeWord: "Neural",
-    linkedinHref: "/team",
-  },
-  {
-    id: "slot-2",
-    name: "Elena Vance",
-    role: "AI Solutions",
-    photoUrl: "/images/neuros-team-2.jpg",
-    edgeWord: "Solution",
-    linkedinHref: "/team",
-  },
-  {
-    id: "slot-3",
-    name: "Marcus Thorne",
-    role: "Workflow Systems",
-    photoUrl: "/images/neuros-team-3.jpg",
-    edgeWord: "Future",
-    linkedinHref: "/team",
-  },
-  {
-    id: "slot-4",
-    name: "Sara Malik",
-    role: "Knowledge Grounding",
-    photoUrl: "/images/neuros-team-4.jpg",
-    edgeWord: "Digital",
-    linkedinHref: "/team",
-  },
-  {
-    id: "slot-5",
-    name: "Omar Farooq",
-    role: "Cloud Integrations",
-    photoUrl: "/images/neuros-team-5.jpg",
-    edgeWord: "Learning",
-    linkedinHref: "/team",
-  },
-];
+function resolveRealPhotoUrl(
+  avatarUrl: string | null | undefined
+): string | null {
+  if (
+    !avatarUrl ||
+    avatarUrl.includes("{{") ||
+    avatarUrl.endsWith("logo-mark.svg") ||
+    avatarUrl.endsWith("logo-symbol.svg")
+  ) {
+    return null;
+  }
+  const safe = sanitizeSafeUrl(avatarUrl);
+  if (safe && (safe.startsWith("/") || /^https?:\/\//i.test(safe))) {
+    return safe;
+  }
+  return null;
+}
 
-const EDGE_WORDS = ["Neural", "Solution", "Future", "Digital", "Learning"];
-
+/**
+ * Montolab Leadership & Principal Accountability section.
+ * Strictly renders ONLY real published TeamMember records from the database.
+ * Never fabricates extra team members or stock portraits; hides cleanly if empty.
+ */
 export function HomeTeamPreview({
   members,
   title,
@@ -86,263 +61,203 @@ export function HomeTeamPreview({
   counterValueOverride,
   counterSuffixOverride,
   counterLabelOverride,
-  variant = "default",
 }: HomeTeamPreviewProps) {
   const published = members
     .filter((member) => member.isPublished)
     .sort((a, b) => a.order - b.order);
+
   if (!published.length) return null;
 
-  if (variant === "neuros-home") {
-    const slots: NeurosMasonrySlot[] = [];
-    for (let i = 0; i < 5; i++) {
-      const cmsMember = published[i];
-      if (cmsMember) {
-        const safeUrl = cmsMember.avatarUrl
-          ? sanitizeSafeUrl(cmsMember.avatarUrl)
-          : null;
-        const validPhoto =
-          safeUrl &&
-          (safeUrl.startsWith("/") || /^https?:\/\//i.test(safeUrl))
-            ? safeUrl
-            : `/images/neuros-team-${(i % 5) + 1}.jpg`;
-        const safeLinkedin = cmsMember.linkedinUrl
-          ? sanitizeSafeUrl(cmsMember.linkedinUrl)
-          : null;
-        slots.push({
-          id: cmsMember.id,
-          name: cmsMember.name,
-          role: cmsMember.role,
-          photoUrl: validPhoto,
-          edgeWord: EDGE_WORDS[i % EDGE_WORDS.length],
-          linkedinHref: safeLinkedin || "/team",
-        });
-      } else {
-        slots.push(FALLBACK_MASONRY_SLOTS[i]);
-      }
-    }
-
-    const topRow = slots.slice(0, 2);
-    const bottomRow = slots.slice(2, 5);
-    const resolvedHeading =
-      title?.trim() ||
-      "The Neural Network\nexperts: uniting\ntalent for intelligent\nsolutions";
-    const resolvedCounterVal =
-      typeof counterValueOverride === "number" && counterValueOverride > 0
-        ? counterValueOverride
-        : published.length;
-    const resolvedCounterSuffix =
-      typeof counterSuffixOverride === "string"
-        ? counterSuffixOverride
-        : typeof counterValueOverride === "number" && counterValueOverride >= 50
-          ? "+"
-          : "";
-    const resolvedCounterLabel =
-      counterLabelOverride?.trim() || "Awesome team members";
-
-    const renderMasonryCard = (slot: NeurosMasonrySlot, idx: number) => (
-      <article
-        key={slot.id}
-        data-reveal="card"
-        style={{ "--d": idx } as React.CSSProperties}
-        className={`neuros-team-masonry-card neuros-team-masonry-pos-${idx + 1} group`}
-      >
-        <div className="neuros-team-masonry-stage">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={slot.photoUrl} alt={slot.name} loading="lazy" />
-
-          {/* Warm Coral Bottom-Up Glow on Hover (matching t=70.6s..71.4s) */}
-          <span
-            className="neuros-team-masonry-coral-glow"
-            aria-hidden="true"
-          />
-
-          {/* Vertical -90deg White Edge Wordmark */}
-          <span className="neuros-team-masonry-edge-word" aria-hidden="true">
-            {slot.edgeWord}
-          </span>
-        </div>
-
-        <div className="neuros-team-masonry-meta">
-          {/* Expanding Vertical Dark Social Pill overlapping the seam */}
-          <div className="neuros-team-social-pill">
-            <div className="neuros-team-social-icons">
-              <a
-                href={slot.linkedinHref}
-                aria-label={`${slot.name} LinkedIn or profile`}
-              >
-                in
-              </a>
-              <Link href="/contact" aria-label={`Contact ${slot.name}`}>
-                𝕏
-              </Link>
-              <Link href="/demos" aria-label="View live demos">
-                ▶
-              </Link>
-            </div>
-            <Link
-              href="/team"
-              className="neuros-team-social-trigger"
-              aria-label={`Explore ${slot.name}`}
-            >
-              <span aria-hidden="true">›</span>
-            </Link>
-          </div>
-
-          <h3>
-            <Link href="/team">{slot.name}</Link>
-          </h3>
-          <p className="neuros-team-masonry-role">/ {slot.role} /</p>
-        </div>
-      </article>
-    );
-
-    return (
-      <div className="neuros-team-area neuros-team-home-masonry neuros-light-surface">
-        <div className="neuros-team-masonry-split">
-          <div className="neuros-team-masonry-left">
-            <p className="neuros-slash-eyebrow">
-              {eyebrow?.trim() || "/ team /"}
-            </p>
-            <h2 data-reveal="heading" className="neuros-editorial-h2">
-              <NeurosWaveText text={resolvedHeading} />
-            </h2>
-            {description?.trim() ? (
-              <p className="neuros-team-description">{description.trim()}</p>
-            ) : null}
-
-            <div className="neuros-team-masonry-counter">
-              <AnimatedStrokeCounter
-                value={resolvedCounterVal}
-                suffix={resolvedCounterSuffix}
-                label={resolvedCounterLabel}
-              />
-            </div>
-
-            <div className="mt-8">
-              <NeurosGradientOutlinePill
-                href={ctaHref?.trim() || "/team"}
-                label={ctaLabel?.trim() || "More about"}
-              />
-            </div>
-          </div>
-
-          <div className="neuros-team-masonry-right">
-            <div className="neuros-team-masonry-row-top">
-              {topRow.map((slot, idx) => renderMasonryCard(slot, idx))}
-            </div>
-            <div className="neuros-team-masonry-row-bottom">
-              {bottomRow.map((slot, idx) => renderMasonryCard(slot, idx + 2))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const resolvedHeading =
+    title?.trim() ||
+    "Direct principal ownership\non every workflow\narchitecture";
+  const resolvedCounterVal =
+    typeof counterValueOverride === "number" && counterValueOverride > 0
+      ? counterValueOverride
+      : published.length;
+  const resolvedCounterSuffix =
+    typeof counterSuffixOverride === "string" ? counterSuffixOverride : "";
+  const resolvedCounterLabel =
+    counterLabelOverride?.trim() ||
+    (published.length === 1 ? "Published specialist" : "Published specialists");
 
   return (
-    <div className="neuros-team-area neuros-light-surface">
-      <div className="neuros-team-split">
-        <div className="neuros-team-intro">
-          <div>
-            <p className="neuros-team-eyebrow">/ team /</p>
-            <h2 data-reveal="heading" className="neuros-team-heading">
-              {title?.trim() || "Meet the people behind the work."}
-            </h2>
-            {description?.trim() ? (
-              <p className="neuros-team-description">{description.trim()}</p>
-            ) : null}
-            <div className="neuros-team-cta">
-              <SoaleArrowButton href="/team" variant="outline">
-                More team members
-              </SoaleArrowButton>
-            </div>
+    <div className="mt-team-area mt-team-home-masonry mt-light-surface">
+      <div className="mt-team-masonry-split mt-team-split">
+        <div className="mt-team-masonry-left mt-team-intro">
+          <p className="mt-slash-eyebrow">
+            {eyebrow?.trim() || "/ leadership /"}
+          </p>
+          <h2 data-reveal="heading" className="mt-editorial-h2">
+            <WaveText text={resolvedHeading} />
+          </h2>
+          {description?.trim() ? (
+            <p className="mt-team-description">{description.trim()}</p>
+          ) : null}
+
+          <div className="mt-team-masonry-counter">
+            <AnimatedStrokeCounter
+              value={resolvedCounterVal}
+              suffix={resolvedCounterSuffix}
+              label={resolvedCounterLabel}
+            />
           </div>
 
-          <div className="neuros-team-counter-wrap">
-            <AnimatedStrokeCounter
-              value={published.length}
-              label={
-                published.length === 1
-                  ? "Published specialist"
-                  : "Published specialists"
-              }
+          <div className="mt-8">
+            <HomeGradientOutlinePill
+              href={ctaHref?.trim() || "/team"}
+              label={ctaLabel?.trim() || "Meet leadership"}
             />
           </div>
         </div>
 
-        <div className="neuros-team-grid">
-          {published.slice(0, 4).map((member, index) => {
-            const safeUrl = member.avatarUrl
-              ? sanitizeSafeUrl(member.avatarUrl)
-              : null;
-            const photo =
-              safeUrl &&
-              (safeUrl.startsWith("/") || /^https?:\/\//i.test(safeUrl))
-                ? safeUrl
-                : null;
-            return (
-              <article
-                key={member.id}
-                className="neuros-team-card"
-                data-reveal="card"
-                data-stagger-index={index}
-              >
-                <div className="neuros-team-portrait">
-                  {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo} alt={member.name} loading="lazy" />
-                  ) : (
-                    <div className="neuros-team-monogram" aria-hidden="true">
-                      <span>
-                        {member.name.trim().slice(0, 1).toUpperCase()}
-                      </span>
+        <div className="mt-team-masonry-right">
+          {published.length === 1 ? (
+            (() => {
+              const founder = published[0];
+              const realPhoto = resolveRealPhotoUrl(founder.avatarUrl);
+              const initials = getInitials(founder.name);
+              const focusAreas = founder.focusAreas?.length
+                ? founder.focusAreas.slice(0, 4)
+                : [
+                    "Lead Qualification & CRM Architecture",
+                    "Policy-Grounded AI Customer Support",
+                    "Cross-System Operational Workflows",
+                  ];
+              return (
+                <article
+                  data-reveal="card"
+                  className="rounded-[28px] border border-line bg-white p-7 shadow-sm sm:p-9"
+                >
+                  <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
+                    <div className="shrink-0">
+                      {realPhoto ? (
+                        <div className="h-32 w-32 overflow-hidden rounded-[22px] border border-line bg-[#f0f1f4]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={realPhoto}
+                            alt={`${founder.name} — ${founder.role}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          aria-label={`${founder.name} monogram`}
+                          className="grid h-32 w-32 place-items-center rounded-[22px] border border-line bg-[#18181b] font-heading text-3xl font-semibold tracking-tight text-white shadow-inner"
+                        >
+                          {initials}
+                        </div>
+                      )}
                     </div>
-                  )}
-                  <Link
-                    href="/team"
-                    className="neuros-team-action"
-                    aria-label={`Meet ${member.name} and the team`}
+
+                    <div className="min-w-0 flex-1 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <h3 className="font-heading text-2xl font-semibold tracking-tight text-ink-heading">
+                              <Link
+                                href="/team"
+                                className="hover:text-[#e84c54]"
+                              >
+                                {founder.name}
+                              </Link>
+                            </h3>
+                            {founder.isFounder && (
+                              <span className="rounded-full border border-[#e84c54]/25 bg-[#e84c54]/8 px-3 py-0.5 font-mono text-[11px] font-medium text-[#e84c54]">
+                                Founder & Principal
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 font-mono text-xs text-ink-muted">
+                            / {founder.role} /
+                          </p>
+                        </div>
+
+                        <Link
+                          href="/team"
+                          aria-label={`View ${founder.name} profile`}
+                          className="mt-team-action grid h-10 w-10 place-items-center rounded-full border border-line-strong text-ink-heading transition-colors hover:border-[#18181b] hover:bg-[#18181b] hover:text-white"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-ink-body">
+                        {founder.bio}
+                      </p>
+
+                      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+                        {focusAreas.map((area: string) => (
+                          <div
+                            key={area}
+                            className="flex items-center gap-2 text-xs font-medium text-ink-heading"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#e84c54]" />
+                            <span>{area}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4 text-xs text-ink-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Globe2 className="h-3.5 w-3.5 text-[#3b5bdb]" />
+                          Serving US · UK · Canada
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#e84c54]" />
+                          Direct principal delivery — no anonymous handoffs
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })()
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {published.map((member, idx) => {
+                const realPhoto = resolveRealPhotoUrl(member.avatarUrl);
+                const initials = getInitials(member.name);
+                return (
+                  <article
+                    key={member.id}
+                    data-reveal="card"
+                    style={{ "--d": idx % 4 } as React.CSSProperties}
+                    className="rounded-[24px] border border-line bg-white p-6 shadow-sm"
                   >
-                    <ArrowUpRight aria-hidden="true" />
-                  </Link>
-                </div>
-
-                <div className="neuros-team-copy">
-                  <h3>{member.name}</h3>
-                  <p className="neuros-team-role">/ {member.role} /</p>
-                  {member.focusAreas.length > 0 ? (
-                    <div className="neuros-team-focus">
-                      {member.focusAreas.slice(0, 2).map((focus) => (
-                        <span key={focus}>{focus}</span>
-                      ))}
+                    <div className="flex items-center gap-4">
+                      {realPhoto ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={realPhoto}
+                          alt={`${member.name} — ${member.role}`}
+                          loading="lazy"
+                          className="h-16 w-16 rounded-2xl object-cover"
+                        />
+                      ) : (
+                        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[#18181b] font-heading text-lg font-semibold text-white">
+                          {initials}
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="font-heading text-lg font-semibold text-ink-heading">
+                          <Link href="/team">{member.name}</Link>
+                        </h3>
+                        <p className="font-mono text-xs text-[#e84c54]">
+                          / {member.role} /
+                        </p>
+                      </div>
                     </div>
-                  ) : null}
-                </div>
-              </article>
-            );
-          })}
-
-          {published.length === 1 && published[0] ? (
-            <aside
-              className="neuros-team-card neuros-team-bio-card neuros-dark-surface"
-              data-reveal="card"
-              data-stagger-index={1}
-            >
-              <div>
-                <p className="neuros-team-bio-eyebrow">/ direct architecture /</p>
-                <p className="neuros-team-bio-copy">{published[0].bio}</p>
-              </div>
-              {published[0].regionsServed.length > 0 ? (
-                <div className="neuros-team-regions">
-                  <span className="neuros-team-regions-label">
-                    Regions served
-                  </span>
-                  <p>{published[0].regionsServed.join(" · ")}</p>
-                </div>
-              ) : null}
-            </aside>
-          ) : null}
+                    <p className="mt-4 text-sm leading-relaxed text-ink-body">
+                      {member.bio}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,11 +1,11 @@
-# OmniFlow v1.0.0 — AI Automation & Business Solutions Platform
+# Montolab v1.0.0 — AI Automation & Business Solutions Platform
 
 **Positioning:** AI Automation & Business Solutions  
 **Tagline:** Automate the work. Accelerate the business.  
 **Principal Architect & Founder:** Ahmed Ansari  
 **Target Markets:** United States (USD), United Kingdom (GBP), Canada (CAD)
 
-OmniFlow is a production-hardened Next.js 15 agency website, interactive workflow & ROI lab, and executive RBAC CRM/CMS back-office engineered to run on **100% free-tier cloud infrastructure** (Vercel Hobby + Supabase PostgreSQL `:6543` + Supabase Storage + Resend Free Tier) with **zero paid Redis, VPS, or dedicated background VMs required**.
+Montolab is a production-hardened Next.js 15 agency website, interactive workflow & ROI lab, and executive RBAC CRM/CMS back-office engineered to run on **100% free-tier cloud infrastructure** (Vercel Hobby + Supabase PostgreSQL `:6543` + Supabase Storage + Resend Free Tier) with **zero paid Redis, VPS, or dedicated background VMs required**.
 
 ---
 
@@ -45,4 +45,4 @@ npm run dev
 
 See **[`DEPLOYMENT_AND_HANDOVER.md`](./DEPLOYMENT_AND_HANDOVER.md)** for complete Supabase SQL migrations (`0001`–`0006`), Storage bucket setup, Vercel environment variables, Resend DNS authentication, and custom domain launch instructions.
 
-Apply the new `20261128104913_0006_admin_login_lockouts.sql` migration before deploying this login update. Configure `OMNIFLOW_TRUSTED_CLIENT_IP_HEADER` only for a proxy header that your hosting provider overwrites (supported values: `x-real-ip` or `cf-connecting-ip`); without a trusted client IP, login lockouts fall back to the submitted account to avoid locking out every admin behind an unknown shared address.
+Apply the new `20261128104913_0006_admin_login_lockouts.sql` migration before deploying this login update. Configure `MONTOLAB_TRUSTED_CLIENT_IP_HEADER` only for a proxy header that your hosting provider overwrites (supported values: `x-real-ip` or `cf-connecting-ip`); without a trusted client IP, login lockouts fall back to the submitted account to avoid locking out every admin behind an unknown shared address.

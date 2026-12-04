@@ -1,10 +1,11 @@
 import React from "react";
-import "@/styles/neuros-inner-pages.css";
+import "@/styles/mt-inner-pages.css";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/layout/Breadcrumbs";
-import { SoaleArrowButton, SoaleEyebrow } from "@/components/ui/soale";
-import { NeurosWaveText } from "@/components/animations/NeurosWaveText";
+import { MtArrowButton, MtEyebrow } from "@/components/ui/mt";
+import { WaveText } from "@/components/animations/WaveText";
 import { getCachedPageBySlug } from "@/lib/cache/public-cache";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
 export type InnerHeaderVariant = "default" | "editorial" | "image";
 
@@ -38,7 +39,8 @@ export async function PageHeader({
   pageSlug,
   variant = "default",
 }: PageHeaderProps) {
-  const pageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
+  const rawPageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
+  const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
   const headerBlock = pageDoc?.sections.find((s) => s.type === "hero") ?? null;
 
   if (headerBlock && !headerBlock.isVisible) {
@@ -107,15 +109,15 @@ export async function PageHeader({
     <section
       data-ve-section-id={veSectionId}
       data-ve-section-type="hero"
-      className="neuros-inner-header-shell neuros-light-surface px-3 pb-4 pt-28 sm:px-6 sm:pb-6 sm:pt-32 lg:pt-36"
+      className="mt-inner-header-shell mt-light-surface px-3 pb-4 pt-28 sm:px-6 sm:pb-6 sm:pt-32 lg:pt-36"
     >
       <div
         data-default-banner-variant={defaultBannerVariant}
         style={customBannerStyle}
-        className={`neuros-inner-header neuros-inner-header-${effectiveVariant} ${
+        className={`mt-inner-header mt-inner-header-${effectiveVariant} ${
           effectiveVariant === "image"
-            ? "neuros-dark-surface"
-            : "neuros-light-surface"
+            ? "mt-dark-surface"
+            : "mt-light-surface"
         }`}
       >
         {watermarkText ? (
@@ -123,33 +125,33 @@ export async function PageHeader({
             aria-hidden="true"
             data-ve-watermark=""
             data-default-watermark={defaultWatermark}
-            className="neuros-inner-watermark"
+            className="mt-inner-watermark"
           >
             {watermarkText}
           </span>
         ) : null}
 
-        <Container className="neuros-inner-header-container relative z-10">
-          <div className="neuros-inner-header-content max-w-3xl">
+        <Container className="mt-inner-header-container relative z-10">
+          <div className="mt-inner-header-content max-w-3xl">
             {resolvedBadge && (
               <div className="mb-4">
-                <SoaleEyebrow>
+                <MtEyebrow>
                   <span data-ve-badge="" data-default-badge={badge || ""}>
                     {resolvedBadge}
                   </span>
-                </SoaleEyebrow>
+                </MtEyebrow>
               </div>
             )}
             <h1
               data-ve-title=""
               data-reveal="heading"
-              className="soale-h1 neuros-inner-title text-ink-heading"
+              className="mt-h1 mt-inner-title text-ink-heading"
             >
-              <NeurosWaveText text={resolvedTitle} />
+              <WaveText text={resolvedTitle} />
             </h1>
             <p
               data-ve-subtitle=""
-              className="soale-lead neuros-inner-subtitle mt-4 max-w-2xl"
+              className="mt-lead mt-inner-subtitle mt-4 max-w-2xl"
             >
               {resolvedDescription}
             </p>
@@ -161,22 +163,22 @@ export async function PageHeader({
                 {customCtaLabel || secondaryCtaLabel ? (
                   <>
                     {customCtaLabel && (
-                      <SoaleArrowButton
+                      <MtArrowButton
                         href={customCtaHref || "/contact?intent=call"}
                         variant={
                           effectiveVariant === "image" ? "surface" : "primary"
                         }
                       >
                         {customCtaLabel}
-                      </SoaleArrowButton>
+                      </MtArrowButton>
                     )}
                     {secondaryCtaLabel && (
-                      <SoaleArrowButton
+                      <MtArrowButton
                         href={secondaryCtaHref || "/demos"}
                         variant="outline"
                       >
                         {secondaryCtaLabel}
-                      </SoaleArrowButton>
+                      </MtArrowButton>
                     )}
                   </>
                 ) : (
@@ -187,8 +189,8 @@ export async function PageHeader({
           </div>
         </Container>
 
-        <div className="neuros-breadcrumb-row">
-          <div className="neuros-breadcrumb-dock neuros-light-surface">
+        <div className="mt-breadcrumb-row">
+          <div className="mt-breadcrumb-dock mt-light-surface">
             <Breadcrumbs items={breadcrumbs} />
           </div>
         </div>

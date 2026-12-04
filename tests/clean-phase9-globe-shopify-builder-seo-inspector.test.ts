@@ -42,13 +42,13 @@ async function buildSuperAdminHeaders(): Promise<HeadersInit> {
 }
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-clean-p9-"));
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "clean-p9-db.json");
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-clean-p9-"));
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "clean-p9-db.json");
   delete process.env.DATABASE_URL;
 });
 
 afterEach(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   if (tempDir && fs.existsSync(tempDir)) {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -189,10 +189,10 @@ describe("Phase 9 — 3D Interactive Globe Studio, Shopify Live Customizer & Eve
     expect(globeSrc).not.toContain("three");
     expect(globeSrc).not.toContain("framer-motion");
 
-    expect(bridgeSrc).toContain("OMNIFLOW_VE_SYNC");
-    expect(bridgeSrc).toContain("OMNIFLOW_VE_SECTION_CLICKED");
+    expect(bridgeSrc).toContain("MONTOLAB_VE_SYNC");
+    expect(bridgeSrc).toContain("MONTOLAB_VE_SECTION_CLICKED");
 
-    expect(builderSrc).toContain("OMNIFLOW_VE_GLOBE_DRAGGED");
+    expect(builderSrc).toContain("MONTOLAB_VE_GLOBE_DRAGGED");
     expect(builderSrc).toContain("onDragStart");
     expect(builderSrc).toContain("?ve=1");
   });

@@ -12,7 +12,7 @@ const request = (setupToken?: string) => new Request("https://agency.invalid/api
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 describe("dedicated production setup token", () => {
   it("fails closed without a valid separate setup token and never accepts signing keys", async () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid");
     vi.spyOn(rate, "checkDistributedRateLimit").mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 0 });
     const count = vi.spyOn(db, "countUsers").mockResolvedValue(1);
     vi.stubEnv("AUTH_SECRET", valid); vi.stubEnv("SESSION_SECRET", other);
@@ -28,7 +28,7 @@ describe("dedicated production setup token", () => {
     expect(count).toHaveBeenCalledOnce();
   });
   it("permits a properly authorized first setup", async () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("OMNIFLOW_ALLOWED_WRITE_HOSTS", "agency.invalid");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_ALLOW_LOCAL_DEV_DB", "false"); vi.stubEnv("MONTOLAB_ALLOWED_WRITE_HOSTS", "agency.invalid");
     vi.stubEnv("ADMIN_SETUP_TOKEN", valid); vi.stubEnv("AUTH_SECRET", "test-signing-secret-distinct-from-the-setup-token-123456"); vi.stubEnv("SESSION_SECRET", "");
     vi.spyOn(rate, "checkDistributedRateLimit").mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 0 });
     vi.spyOn(db, "countUsers").mockResolvedValue(0);
@@ -40,7 +40,7 @@ describe("dedicated production setup token", () => {
     expect(result.headers.get("set-cookie")).toContain("HttpOnly");
   });
   it("retains local development setup behavior", async () => {
-    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("OMNIFLOW_STRICT_PRODUCTION", "false"); vi.stubEnv("ADMIN_SETUP_TOKEN", "");
+    vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "false"); vi.stubEnv("ADMIN_SETUP_TOKEN", "");
     vi.spyOn(rate, "checkDistributedRateLimit").mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 0 });
     const count = vi.spyOn(db, "countUsers").mockResolvedValue(1);
     const r = new Request("http://localhost:3000/api/admin/auth/setup", {method: "POST", headers: {host: "localhost:3000", origin: "http://localhost:3000", "content-type": "application/json"}, body: JSON.stringify({ name: "Test Admin", email: "admin@invalid.test", password: "SyntheticPassword9!" })});

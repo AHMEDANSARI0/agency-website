@@ -60,13 +60,13 @@ export function FooterSubscribeForm({
         action={fallbackAction}
         method="get"
         onSubmit={handleSubmit}
-        className="neuros-footer-subscribe-card"
+        className="mt-footer-subscribe-card"
       >
-        <label htmlFor="neuros-footer-email" className="sr-only">
+        <label htmlFor="mt-footer-email" className="sr-only">
           Work email
         </label>
         <input
-          id="neuros-footer-email"
+          id="mt-footer-email"
           name="email"
           type="email"
           required
@@ -76,12 +76,12 @@ export function FooterSubscribeForm({
             if (status !== "idle") setStatus("idle");
           }}
           placeholder={placeholder}
-          className="neuros-footer-subscribe-input"
+          className="mt-footer-subscribe-input"
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="neuros-footer-subscribe-btn disabled:opacity-60"
+          className="mt-footer-subscribe-btn disabled:opacity-60"
         >
           <span aria-hidden="true">›</span>
           <span>

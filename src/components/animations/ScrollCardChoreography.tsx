@@ -6,7 +6,7 @@ import { useReducedMotionChange } from "@/components/animations/useReducedMotion
 
 /**
  * Drives scroll-linked hero halo drift, 3D command-card settle,
- * Neuros 3D artwork depth parallax (`[data-neuros-parallax]`),
+ * Montolab 3D artwork depth parallax (`[data-mt-parallax]`),
  * sticky card deck depth (`--deck-covered`), and `[data-scroll-card]` active glow
  * using passive scroll + single-RAF batching. Automatically disabled when
  * `prefers-reduced-motion: reduce` is active.
@@ -28,7 +28,7 @@ export function ScrollCardChoreography() {
 
       // 1. Hero Orbital Halo Ring & Command Center 3D settle
       const heroHalo = document.querySelector<HTMLElement>(
-        ".soale-hero-circle-wrapper"
+        ".mt-hero-circle-wrapper"
       );
       if (heroHalo) {
         const progress = Math.min(1, Math.max(0, scrollY / (vh * 0.85)));
@@ -50,25 +50,25 @@ export function ScrollCardChoreography() {
         );
       }
 
-      // 2. Neuros 3D Surface & Media Scroll Parallax
+      // 2. Montolab 3D Surface & Media Scroll Parallax
       const parallaxNodes = document.querySelectorAll<HTMLElement>(
-        "[data-neuros-parallax]"
+        "[data-mt-parallax]"
       );
       parallaxNodes.forEach((el) => {
         const r = el.getBoundingClientRect();
         if (r.bottom < -120 || r.top > vh + 120) return;
-        const rawStrength = Number(el.dataset.neurosParallax || "18");
+        const rawStrength = Number(el.dataset.mtParallax || "18");
         const strength = Number.isFinite(rawStrength) ? rawStrength : 18;
         const centerProgress = ((r.top + r.height * 0.5) / vh - 0.5) * 2;
         const clamped = Math.max(-1, Math.min(1, centerProgress));
         const shiftPx = clamped * strength;
-        el.style.setProperty("--neuros-parallax-y", `${shiftPx.toFixed(2)}px`);
+        el.style.setProperty("--mt-ed-parallax-y", `${shiftPx.toFixed(2)}px`);
       });
 
       // 3. Sticky Stacking Deck Cards (desktop >= 1024px)
       if (window.innerWidth >= 1024) {
         const deckCards = Array.from(
-          document.querySelectorAll<HTMLElement>(".soale-sticky-deck-card")
+          document.querySelectorAll<HTMLElement>(".mt-sticky-deck-card")
         );
         for (let i = 0; i < deckCards.length; i++) {
           const current = deckCards[i];

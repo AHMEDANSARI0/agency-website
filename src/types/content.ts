@@ -104,7 +104,7 @@ export interface NavbarStyleSettings {
   lightButtonBorderOpacity: number;
   lightButtonHoverBackground: string;
   lightButtonHoverText: string;
-  headerLayout?: "neuros_centered" | "classic";
+  headerLayout?: "centered_pill" | "classic";
   logoMode?: "symbol" | "full";
   showHomePill?: boolean;
   homeLinkLabel?: string;
@@ -359,6 +359,7 @@ export interface PageDocument {
   sections: PageSectionBlock[];
   draftSections: PageSectionBlock[];
   seo: SeoMetadataFields;
+  draftSeo?: SeoMetadataFields;
   updatedAt: string;
   updatedBy?: string;
 }

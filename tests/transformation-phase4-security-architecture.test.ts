@@ -17,12 +17,12 @@ import {
 } from "@/lib/security/request-guards";
 
 const tempDir = fs.mkdtempSync(
-  path.join(os.tmpdir(), "omniflow-transformation-p4-")
+  path.join(os.tmpdir(), "montolab-transformation-p4-")
 );
 const dbFilePath = path.join(tempDir, "phase4-security-db.json");
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = dbFilePath;
+  process.env.MONTOLAB_LOCAL_DB_PATH = dbFilePath;
   // Initialize snapshot with ZERO users so we can test concurrent initial setup atomicity
   const emptyUsersSeed = createInitialSeedSnapshot();
   emptyUsersSeed.users = [];
@@ -30,7 +30,7 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -51,7 +51,7 @@ describe("Transformation Phase 4 — Security, Atomicity, Performance & Architec
         },
         body: JSON.stringify({
           name: `Concurrent Admin ${idx}`,
-          email: `founder-${idx}@omniflow.example`,
+          email: `founder-${idx}@montolab.com`,
           password: `ResilientVault#${idx}9482!`,
         }),
       });
@@ -250,7 +250,7 @@ describe("Transformation Phase 4 — Security, Atomicity, Performance & Architec
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "staff@omniflow.example",
+          email: "staff@montolab.com",
           password: "A".repeat(20 * 1024),
         }),
       })
@@ -260,30 +260,30 @@ describe("Transformation Phase 4 — Security, Atomicity, Performance & Architec
 
   it("hardens CSRF verification against null origins, cross-origin Referer, and multi-proxy X-Forwarded-Host", () => {
     // 1. Sandboxed iframe Origin: null must be rejected
-    const nullOriginReq = new Request("https://omniflow.ai/api/leads", {
+    const nullOriginReq = new Request("https://montolab.com/api/leads", {
       method: "POST",
       headers: {
-        Host: "omniflow.ai",
+        Host: "montolab.com",
         Origin: "null",
       },
     });
     expect(verifySameOriginRequest(nullOriginReq)).toBe(false);
 
     // 2. Stripped Origin with cross-origin Referer must be rejected
-    const evilRefererReq = new Request("https://omniflow.ai/api/leads", {
+    const evilRefererReq = new Request("https://montolab.com/api/leads", {
       method: "POST",
       headers: {
-        Host: "omniflow.ai",
+        Host: "montolab.com",
         Referer: "https://attacker.evil.example/phish",
       },
     });
     expect(verifySameOriginRequest(evilRefererReq)).toBe(false);
 
     // 3. Sec-Fetch-Site: cross-site must be rejected even without Origin
-    const crossSiteFetchReq = new Request("https://omniflow.ai/api/leads", {
+    const crossSiteFetchReq = new Request("https://montolab.com/api/leads", {
       method: "POST",
       headers: {
-        Host: "omniflow.ai",
+        Host: "montolab.com",
         "Sec-Fetch-Site": "cross-site",
       },
     });
@@ -294,14 +294,14 @@ describe("Transformation Phase 4 — Security, Atomicity, Performance & Architec
       method: "POST",
       headers: {
         Host: "internal:3000",
-        "X-Forwarded-Host": "omniflow.ai, proxy-edge.internal",
-        Origin: "https://omniflow.ai",
+        "X-Forwarded-Host": "montolab.com, proxy-edge.internal",
+        Origin: "https://montolab.com",
       },
     });
     expect(verifySameOriginRequest(proxyValidReq)).toBe(false);
     const proxyMatchingPublicHostReq = new Request("http://internal:3000/api/leads", {
       method: "POST",
-      headers: { Host: "omniflow.ai", Origin: "https://omniflow.ai" },
+      headers: { Host: "montolab.com", Origin: "https://montolab.com" },
     });
     expect(verifySameOriginRequest(proxyMatchingPublicHostReq)).toBe(true);
 

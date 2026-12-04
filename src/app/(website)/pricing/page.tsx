@@ -10,12 +10,12 @@ import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  SoaleArrowButton,
-  SoaleCard,
-  SoaleSectionHeader,
-} from "@/components/ui/soale";
-import { SoalePricingSection } from "@/components/sections/soale/SoalePricingSection";
-import { LazySoaleFaqAccordion } from "@/components/sections/LazyClientIslands";
+  MtArrowButton,
+  MtCard,
+  MtSectionHeader,
+} from "@/components/ui/mt";
+import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
+import { LazyMtFaqAccordion } from "@/components/sections/LazyClientIslands";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
@@ -37,7 +37,7 @@ export default async function PricingPage() {
   const factorIcons = [Layers, ShieldCheck, FileCheck2] as const;
 
   return (
-    <div className="neuros-secondary-inner neuros-pricing-page neuros-light-surface bg-canvas text-ink-body">
+    <div className="mt-secondary-inner mt-pricing-page mt-light-surface bg-canvas text-ink-body">
       <PageHeader
         variant="image"
         pageSlug="pricing"
@@ -47,29 +47,29 @@ export default async function PricingPage() {
         description="Every engagement starts with a free 25-minute workflow review and a fixed written scope — zero surprise agency retainers and 100% client ownership."
         actions={
           <>
-            <SoaleArrowButton href={settings.primaryCtaHref} variant="surface">
+            <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
-            </SoaleArrowButton>
-            <SoaleArrowButton
+            </MtArrowButton>
+            <MtArrowButton
               href="/demos?tab=savings-calculator"
               variant="outline"
             >
               Estimate Time Saved
-            </SoaleArrowButton>
+            </MtArrowButton>
           </>
         }
       />
 
       <section className="border-b border-line py-20 sm:py-28">
         <Container>
-          <SoalePricingSection pricing={pricing} />
+          <MtPricingSection pricing={pricing} />
         </Container>
       </section>
 
       {copy.showBodySection && (
       <section className="border-b border-line bg-canvas-tertiary/40 py-20 sm:py-24">
         <Container>
-          <SoaleSectionHeader
+          <MtSectionHeader
             align="center"
             eyebrow={copy.sectionEyebrow}
             title={copy.sectionHeading}
@@ -80,17 +80,17 @@ export default async function PricingPage() {
             {copy.innerCards.map((item, idx) => {
               const Icon = factorIcons[idx % factorIcons.length] ?? Layers;
               return (
-                <SoaleCard motionId={"app-(website)-pricing-page.tsx:1:" + String(item.title)} key={item.id || item.title} className="p-6 sm:p-7">
+                <MtCard motionId={"app-(website)-pricing-page.tsx:1:" + String(item.title)} key={item.id || item.title} className="p-6 sm:p-7">
                   <span className="grid h-11 w-11 place-items-center rounded-[15px] bg-accent-subtle text-primary">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h3 className="soale-h4 mt-5 text-ink-heading">
+                  <h3 className="mt-h4 mt-5 text-ink-heading">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
                     {item.description}
                   </p>
-                </SoaleCard>
+                </MtCard>
               );
             })}
           </div>
@@ -101,7 +101,7 @@ export default async function PricingPage() {
       {copy.showSecondarySection && (
       <section className="py-20 sm:py-28">
         <Container>
-          <LazySoaleFaqAccordion
+          <LazyMtFaqAccordion
             faqs={faqs.slice(0, 6)}
             contactEmail={settings.contactEmail}
           />

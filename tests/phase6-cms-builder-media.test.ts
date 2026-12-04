@@ -24,7 +24,7 @@ import { POST as createUserHandler } from "@/app/api/admin/users/route";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { db } from "@/lib/database";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-phase6-test-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-phase6-test-"));
 
 function extractCookieToken(setCookieHeader: string | null): string {
   const match = (setCookieHeader || "").match(
@@ -43,13 +43,13 @@ function makeJsonHeaders(token: string) {
 }
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "phase6-db.json");
-  process.env.OMNIFLOW_UPLOADS_DIR = path.join(tempDir, "uploads");
+  process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "phase6-db.json");
+  process.env.MONTOLAB_UPLOADS_DIR = path.join(tempDir, "uploads");
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
-  delete process.env.OMNIFLOW_UPLOADS_DIR;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_UPLOADS_DIR;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -69,7 +69,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "admin@omniflow.example",
+          email: "admin@montolab.local",
           password: "ChangeMe_StrongPass_2026!",
         }),
       })
@@ -85,7 +85,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
         headers: makeJsonHeaders(adminToken),
         body: JSON.stringify({
           name: "Sara Editor",
-          email: "editor6@omniflow.example",
+          email: "editor6@montolab.com",
           password: "Editor_StrongPass_2026!",
           role: "EDITOR",
         }),
@@ -102,7 +102,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "editor6@omniflow.example",
+          email: "editor6@montolab.com",
           password: "Editor_StrongPass_2026!",
         }),
       })
@@ -116,7 +116,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
         headers: makeJsonHeaders(adminToken),
         body: JSON.stringify({
           name: "Bilal Author",
-          email: "author6@omniflow.example",
+          email: "author6@montolab.com",
           password: "Author_StrongPass_2026!",
           role: "AUTHOR",
         }),
@@ -133,7 +133,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
           Host: "localhost:3000",
         },
         body: JSON.stringify({
-          email: "author6@omniflow.example",
+          email: "author6@montolab.com",
           password: "Author_StrongPass_2026!",
         }),
       })
@@ -489,11 +489,11 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
 
     const raster = new File(
       [Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a0sAAAAASUVORK5CYII=", "base64")],
-      "omniflow-diagram.png", { type: "image/png" }
+      "montolab-diagram.png", { type: "image/png" }
     );
     const goodForm = new FormData();
     goodForm.append("file", raster);
-    goodForm.append("altText", "OmniFlow workflow node icon");
+    goodForm.append("altText", "Montolab workflow node icon");
     goodForm.append("category", "image");
 
     const uploadRes = await postMediaHandler(
@@ -526,7 +526,7 @@ describe("Phase 6 — Full CMS Studio, Controlled Page Builder, Safe Media Libra
           category: "Systems Architecture",
           tags: ["Webhooks"],
           featuredImageUrl: uploaded.url,
-          featuredImageAlt: "OmniFlow diagram",
+          featuredImageAlt: "Montolab diagram",
           status: "published",
         }),
       })

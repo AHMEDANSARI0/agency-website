@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ResolvedThemeMode, ThemeMode } from "@/types/theme";
 
-const STORAGE_KEY = "omniflow-theme-mode";
+const STORAGE_KEY = "montolab-theme-mode";
 
 interface ThemeContextValue {
   mode: ThemeMode;

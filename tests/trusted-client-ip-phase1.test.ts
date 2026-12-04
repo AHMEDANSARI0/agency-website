@@ -13,18 +13,18 @@ function req(path: string, spoof: string) {
 }
 describe("client IP trust boundaries", () => {
   it("does not trust any forwarded IP header by default, even in production", () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "");
     expect(extractClientIp(headers("203.0.113.7"))).toBe("unknown");
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "x-forwarded-for");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "x-forwarded-for");
     expect(extractClientIp(headers("203.0.113.7"))).toBe("unknown");
   });
   it("uses only one explicitly configured exact header and rejects lists/ports", () => {
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
     expect(extractClientIp(headers("203.0.113.7"))).toBe("203.0.113.7");
     for (const invalid of ["203.0.113.7, 192.0.2.1", "203.0.113.7:3000", "[2001:db8::1]", "999.0.0.1", ":"]) {
       expect(extractClientIp(headers(invalid)), invalid).toBe("unknown");
     }
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "cf-connecting-ip");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "cf-connecting-ip");
     expect(extractClientIp(headers("203.0.113.7"))).toBe("203.0.113.44");
     expect(extractClientIp(new Headers({ "x-real-ip": "203.0.113.7" }))).toBe("unknown");
   });
@@ -36,7 +36,7 @@ describe("client IP trust boundaries", () => {
     expect(sanitizeIpCandidate("203.0.113.7".repeat(8))).toBe("unknown");
   });
   it("uses the same conservative shared bucket even as client headers are rotated", async () => {
-    vi.stubEnv("OMNIFLOW_TRUSTED_CLIENT_IP_HEADER", "");
+    vi.stubEnv("MONTOLAB_TRUSTED_CLIENT_IP_HEADER", "");
     const check = vi.spyOn(rate, "checkDistributedRateLimit").mockResolvedValue({ allowed: false, remaining: 0, retryAfterSeconds: 60, unavailable: true });
     for (const ip of ["192.0.2.10", "192.0.2.11"]) {
       expect((await leads(req("/api/leads", ip))).status).toBe(503);

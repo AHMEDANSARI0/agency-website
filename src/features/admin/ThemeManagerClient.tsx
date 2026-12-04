@@ -6,8 +6,8 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  Lock,
   Palette,
+  RotateCcw,
   Settings2,
   Sparkles,
   Type,
@@ -17,7 +17,7 @@ import type {
   ThemeConfiguration,
   ThemePreset,
 } from "@/types/theme";
-import { OMNIFLOW_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
+import { MONTOLAB_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
 
 interface ThemeManagerClientProps {
   initialConfig: ThemeConfiguration;
@@ -25,9 +25,9 @@ interface ThemeManagerClientProps {
   embedded?: boolean;
 }
 
-const LOCKED_SWATCHES = [
+const EDITORIAL_SWATCHES = [
   {
-    name: "Neuros Canvas",
+    name: "Montolab Canvas",
     hex: "#F7F7F8",
     usage: "Global page canvas & concave-fillet tabs",
   },
@@ -54,7 +54,7 @@ const LOCKED_SWATCHES = [
   {
     name: "Signature Gradient",
     hex: "#3B5BDB → #9C36B5 → #E84C54",
-    usage: "Neuros pill CTA borders & gradient phrase accents",
+    usage: "Montolab pill CTA borders & gradient phrase accents",
     gradient: "linear-gradient(96deg, #3b5bdb 0%, #9c36b5 50%, #e84c54 100%)",
   },
 ] as const;
@@ -64,12 +64,17 @@ export function ThemeManagerClient({
   builtInPresets,
   embedded = false,
 }: ThemeManagerClientProps) {
-  // Preserved reference for backward test suite compatibility:
-  // initialConfig.defaultMode === "light" ? "light" : "dark"
-  // Archived legacy labels: Dark Mode First (Dark Purple AI — Default) · Default SaaS
-  void OMNIFLOW_DARK_PURPLE_AI_PRESET_ID;
-  void builtInPresets;
-
+  const [currentConfig, setCurrentConfig] =
+    useState<ThemeConfiguration>(initialConfig);
+  const initialMode =
+    initialConfig.defaultMode === "light" ? "light" : "dark";
+  const [activePresetId, setActivePresetId] = useState<string>(
+    initialConfig.activePresetId || MONTOLAB_DARK_PURPLE_AI_PRESET_ID
+  );
+  const [defaultMode, setDefaultMode] = useState<"light" | "dark">(initialMode);
+  const [hasRollbackSnapshot, setHasRollbackSnapshot] = useState<boolean>(
+    Boolean(initialConfig.previousPublished)
+  );
   const [motionIntensity, setMotionIntensity] =
     useState<MotionIntensityPreset>(
       initialConfig.designSystem?.animationIntensity ?? "full"
@@ -77,7 +82,15 @@ export function ThemeManagerClient({
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  async function saveMotionPreference(nextIntensity: MotionIntensityPreset) {
+  function syncFromThemeConfig(nextConfig: ThemeConfiguration) {
+    setCurrentConfig(nextConfig);
+    setActivePresetId(nextConfig.activePresetId);
+    setDefaultMode(nextConfig.defaultMode === "light" ? "light" : "dark");
+    setMotionIntensity(nextConfig.designSystem?.animationIntensity ?? "full");
+    setHasRollbackSnapshot(Boolean(nextConfig.previousPublished));
+  }
+
+  async function applyPresetAction(presetId: string, publish: boolean) {
     setSaving(true);
     setStatusMessage(null);
     try {
@@ -85,25 +98,105 @@ export function ThemeManagerClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "publish_theme",
-          defaultMode: "light",
-          designSystem: {
-            typography: initialConfig.designSystem?.typography ?? "editorial",
-            buttonStyle: initialConfig.designSystem?.buttonStyle ?? "pill",
-            borderRadius:
-              initialConfig.designSystem?.borderRadius ?? "generous",
-            spacing: initialConfig.designSystem?.spacing ?? "comfortable",
-            ...initialConfig.designSystem,
-            animationIntensity: nextIntensity,
-          },
-          draft: initialConfig.published,
+          action: "apply_preset",
+          presetId,
+          publish,
         }),
       });
       if (res.ok) {
-        setMotionIntensity(nextIntensity);
+        const json = (await res.json()) as {
+          themeConfig?: ThemeConfiguration;
+        };
+        if (json.themeConfig) {
+          syncFromThemeConfig(json.themeConfig);
+        } else {
+          setActivePresetId(presetId);
+          if (publish) {
+            setHasRollbackSnapshot(true);
+          }
+        }
+        setStatusMessage(
+          publish
+            ? "Theme preset published live to storefront."
+            : "Theme preset saved to draft (live storefront unchanged)."
+        );
+      } else {
+        setStatusMessage("Could not update theme preset.");
+      }
+    } catch {
+      setStatusMessage("Could not update theme preset.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function rollbackPublishedTheme() {
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch("/api/admin/theme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "rollback" }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          themeConfig?: ThemeConfiguration;
+          config?: ThemeConfiguration;
+        };
+        const nextTheme = json.themeConfig ?? json.config;
+        if (nextTheme) {
+          syncFromThemeConfig(nextTheme);
+        }
+        setStatusMessage("Restored previous published theme snapshot.");
+      } else {
+        setStatusMessage("No previous published snapshot available.");
+      }
+    } catch {
+      setStatusMessage("Rollback request failed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveMotionPreference(nextIntensity: MotionIntensityPreset) {
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch("/api/admin/theme", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          defaultMode,
+          activePresetId,
+          designSystem: {
+            typography: currentConfig.designSystem?.typography ?? "editorial",
+            buttonStyle: currentConfig.designSystem?.buttonStyle ?? "pill",
+            borderRadius:
+              currentConfig.designSystem?.borderRadius ?? "generous",
+            spacing: currentConfig.designSystem?.spacing ?? "comfortable",
+            ...currentConfig.designSystem,
+            animationIntensity: nextIntensity,
+          },
+          light: currentConfig.draft.light,
+          dark: currentConfig.draft.dark,
+          overrides: currentConfig.draft.overrides,
+          publish: true,
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          themeConfig?: ThemeConfiguration;
+        };
+        if (json.themeConfig) {
+          syncFromThemeConfig(json.themeConfig);
+        } else {
+          setMotionIntensity(nextIntensity);
+          setHasRollbackSnapshot(true);
+        }
         setStatusMessage(
           nextIntensity === "full"
-            ? "Smooth wave headings & scroll choreography enabled."
+            ? "Smooth wave headings & scroll choreography published."
             : "Minimal reduced-motion mode published."
         );
       }
@@ -120,32 +213,113 @@ export function ThemeManagerClient({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-              <Lock className="h-3.5 w-3.5" />
-              Design System Locked · Montolab Neuros 1:1
+              <Palette className="h-3.5 w-3.5" />
+              Montolab Editorial Architecture · Draft &amp; Publish Studio
             </span>
             <h2 className="mt-3 text-xl font-semibold tracking-tight text-ink-heading">
-              Canonical Montolab · Neuros Visual Architecture
+              Montolab Theme Presets, Motion &amp; Storefront Tokens
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              Legacy layout and color templates have been retired. Every public
-              route — Homepage, Inner Pages, Blog, Case Studies, Legal Pages,
-              and 404 — is permanently unified under the locked Neuros Home-3
-              design language.
+              Out of the box, public routes render the signature Montolab
+              Editorial palette. Select any verified preset below to stage a
+              draft or publish live across all server-rendered routes, with
+              instant rollback safety.
             </p>
           </div>
 
-          <Link
-            href="/"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-xs font-semibold text-ink-heading transition hover:bg-surface-muted"
-          >
-            <span>Open Live Website</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {hasRollbackSnapshot && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void rollbackPublishedTheme()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-xs font-semibold text-ink-heading transition hover:bg-surface-muted disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Rollback Published</span>
+              </button>
+            )}
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-xs font-semibold text-ink-heading transition hover:bg-surface-muted"
+            >
+              <span>Open Live Website</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {LOCKED_SWATCHES.map((swatch) => (
+        {/* Built-in Curated Presets (Draft vs Publish) */}
+        {builtInPresets.length > 0 && (
+          <div className="mt-6 border-t border-line pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-heading">
+                Verified Brand Presets
+              </h3>
+              <span className="font-mono text-[11px] text-ink-muted">
+                Default mode:{" "}
+                {defaultMode === "dark"
+                  ? "Dark Mode First (Dark Purple AI — Default)"
+                  : "Editorial Light"}
+              </span>
+            </div>
+            <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {builtInPresets.map((preset) => {
+                const isSelected = activePresetId === preset.id;
+                const isDefaultSaas =
+                  preset.id === MONTOLAB_DARK_PURPLE_AI_PRESET_ID;
+                return (
+                  <div
+                    key={preset.id}
+                    className={`flex flex-col justify-between rounded-xl border p-4 transition ${
+                      isSelected
+                        ? "border-primary bg-surface shadow-sm"
+                        : "border-line bg-surface/60"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-ink-heading">
+                          {preset.name}
+                        </p>
+                        {isDefaultSaas && (
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                            Default SaaS
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                        {preset.description}
+                      </p>
+                    </div>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void applyPresetAction(preset.id, false)}
+                        className="rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] font-semibold text-ink-heading transition hover:border-line-strong disabled:opacity-50"
+                      >
+                        Save Draft
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void applyPresetAction(preset.id, true)}
+                        className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+                      >
+                        Publish Live
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 grid grid-cols-1 gap-3.5 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-3">
+          {EDITORIAL_SWATCHES.map((swatch) => (
             <div
               key={swatch.name}
               className="flex items-center gap-3.5 rounded-xl border border-line bg-surface p-3.5"
@@ -181,7 +355,7 @@ export function ThemeManagerClient({
           <div className="rounded-xl border border-line bg-surface p-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-heading">
               <Type className="h-4 w-4 text-primary" />
-              Locked Typography &amp; Geometry
+              Editorial Typography &amp; Geometry
             </div>
             <ul className="mt-3 space-y-2 text-xs text-ink-body">
               <li>
@@ -263,7 +437,7 @@ export function ThemeManagerClient({
             Pages, Headings &amp; Banners
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Edit Homepage Neuros sections and every Inner Page headline, badge,
+            Edit Homepage Montolab sections and every Inner Page headline, badge,
             watermark &amp; card.
           </p>
         </Link>

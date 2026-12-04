@@ -26,16 +26,16 @@ import { hashPassword } from "@/lib/security/password";
 import { middleware } from "@/middleware";
 
 const tempDir = fs.mkdtempSync(
-  path.join(os.tmpdir(), "omniflow-transformation-p5-")
+  path.join(os.tmpdir(), "montolab-transformation-p5-")
 );
 const dbFilePath = path.join(tempDir, "phase5-production-db.json");
 
 beforeAll(() => {
-  process.env.OMNIFLOW_LOCAL_DB_PATH = dbFilePath;
+  process.env.MONTOLAB_LOCAL_DB_PATH = dbFilePath;
 });
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -69,7 +69,7 @@ describe("Transformation Phase 5 — End-to-End Production Verification & Handov
     const expiredToken = createSessionToken(
       {
         id: "usr_exp",
-        email: "expired@omniflow.example",
+        email: "expired@montolab.com",
         name: "Expired Staff",
         role: "SUPER_ADMIN",
         sessionVersion: 1,
@@ -93,7 +93,7 @@ describe("Transformation Phase 5 — End-to-End Production Verification & Handov
     // 4. Valid HMAC session passes through Edge middleware cleanly
     const validToken = createSessionToken({
       id: "usr_valid",
-      email: "architect@omniflow.example",
+      email: "architect@montolab.com",
       name: "Ahmed Ansari",
       role: "SUPER_ADMIN",
       sessionVersion: 1,
@@ -109,7 +109,7 @@ describe("Transformation Phase 5 — End-to-End Production Verification & Handov
   it("verifies full E2E business journey: Discovery Call intake -> Dashboard KPIs -> CRM deal progression -> CSV export & import", async () => {
     // Provision active Super Admin without forced password rotation for admin operations
     const superAdmin = await db.createUser({
-      email: "founder.phase5@omniflow.example",
+      email: "founder.phase5@montolab.com",
       name: "Ahmed Ansari",
       role: "SUPER_ADMIN",
       passwordHash: hashPassword("Phase5Executive#2026!"),
@@ -202,14 +202,14 @@ describe("Transformation Phase 5 — End-to-End Production Verification & Handov
 
   it("enforces strict RBAC matrix across SUPER_ADMIN, EDITOR, AUTHOR, and unauthenticated callers", async () => {
     const editor = await db.createUser({
-      email: "editor.phase5@omniflow.example",
+      email: "editor.phase5@montolab.com",
       name: "Content Editor",
       role: "EDITOR",
       passwordHash: hashPassword("Phase5Editor#2026!"),
       mustChangePassword: false,
     });
     const author = await db.createUser({
-      email: "author.phase5@omniflow.example",
+      email: "author.phase5@montolab.com",
       name: "Blog Author",
       role: "AUTHOR",
       passwordHash: hashPassword("Phase5Author#2026!"),
@@ -331,7 +331,7 @@ describe("Transformation Phase 5 — End-to-End Production Verification & Handov
 
     // 3. Organization + WebSite JSON-LD contains zero fake aggregateRating or review counts
     const orgJsonLd = serializeJsonLd(
-      buildOrganizationAndWebsiteJsonLd(settings, brand, "https://omniflow.ai")
+      buildOrganizationAndWebsiteJsonLd(settings, brand, "https://montolab.com")
     );
     expect(orgJsonLd).not.toContain("aggregateRating");
     expect(orgJsonLd).not.toContain("reviewCount");

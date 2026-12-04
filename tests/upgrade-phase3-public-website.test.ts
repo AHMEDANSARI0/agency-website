@@ -9,13 +9,13 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
   let tempDir = "";
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-upg-p3-"));
-    process.env.OMNIFLOW_LOCAL_DB_PATH = path.join(tempDir, "upg-p3-db.json");
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-upg-p3-"));
+    process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "upg-p3-db.json");
     delete process.env.DATABASE_URL;
   });
 
   afterEach(() => {
-    delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+    delete process.env.MONTOLAB_LOCAL_DB_PATH;
     if (tempDir && fs.existsSync(tempDir)) {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -29,17 +29,20 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
     const sectionTypes = home!.sections.map((s) => s.type);
     expect(sectionTypes).toEqual([
       "hero",
+      "trust_strip",
+      "problems_outcomes",
       "flagship_systems",
       "interactive_demos_preview",
       "case_studies_highlight",
       "how_it_works",
+      "faq_section",
       "cta_banner",
     ]);
 
     const verifiedTestimonials = await db.listTestimonials(true);
     expect(verifiedTestimonials).toHaveLength(0);
     const activeSectionCount = home!.sections.filter((s) => s.isVisible).length;
-    expect(activeSectionCount).toBe(6);
+    expect(activeSectionCount).toBe(9);
   });
 
   it("wires accessible Admin-driven Navbar with Escape key, mobile drawer, and settings.navigation", () => {
@@ -66,9 +69,9 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
     expect(settingsSource).toContain('const previewSrc = `${previewPath}');
     expect(settingsSource).toContain("src={previewSrc}");
     expect(settingsSource).toContain('value="/pricing">Pricing</option>');
-    expect(settingsSource).toContain("OMNIFLOW_NAVBAR_PREVIEW");
-    expect(editorBridgeSource).toContain("omniflow:ve-navbar-update");
-    expect(editorBridgeSource).toContain("OMNIFLOW_THEME_PREVIEW");
+    expect(settingsSource).toContain("MONTOLAB_NAVBAR_PREVIEW");
+    expect(editorBridgeSource).toContain("montolab:ve-navbar-update");
+    expect(editorBridgeSource).toContain("MONTOLAB_THEME_PREVIEW");
   });
 
   it("eliminates legacy Phase 1 vermilion/amber hardcoded colors across public website pages", () => {

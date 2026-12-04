@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { PROCESS_PHASES_4 } from "@/components/sections/soale/SoaleProcessSection";
+import { PROCESS_PHASES_4 } from "@/components/sections/mt/MtProcessSection";
 import {
   DEFAULT_PRICING_CONFIG,
   resolvePricingConfig,
@@ -15,10 +15,10 @@ import {
 } from "@/lib/database/seed-data";
 import { PLACEHOLDER_TOKENS } from "@/lib/placeholders";
 
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniflow-clean-p4-"));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-clean-p4-"));
 
 afterAll(() => {
-  delete process.env.OMNIFLOW_LOCAL_DB_PATH;
+  delete process.env.MONTOLAB_LOCAL_DB_PATH;
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -122,7 +122,7 @@ describe("Phase 4 — Homepage Restructuring (17 -> 9 Sections) & Reference Dark
     const proofSrc = fs.readFileSync(
       path.join(
         process.cwd(),
-        "src/components/sections/soale/SoaleEditorialProof.tsx"
+        "src/components/sections/mt/MtEditorialProof.tsx"
       ),
       "utf8"
     );
@@ -198,7 +198,7 @@ describe("Phase 4 — Homepage Restructuring (17 -> 9 Sections) & Reference Dark
       "utf8"
     );
 
-    process.env.OMNIFLOW_LOCAL_DB_PATH = untouchedPath;
+    process.env.MONTOLAB_LOCAL_DB_PATH = untouchedPath;
     const upgradedHome = await db.getPageBySlug("home");
     const upgradedSettings = await db.getSiteSettings();
     const preservedLeads = await db.listLeads();

@@ -8,7 +8,7 @@ export interface BreadcrumbItem {
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="neuros-breadcrumbs">
+    <nav aria-label="Breadcrumb" className="mt-breadcrumbs">
       <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
         <li>
           <Link href="/" className="transition-colors hover:text-ink-heading">
@@ -24,7 +24,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             >
               <span
                 aria-hidden="true"
-                className="neuros-breadcrumb-slash text-ink-muted"
+                className="mt-breadcrumb-slash text-ink-muted"
               >
                 /
               </span>
