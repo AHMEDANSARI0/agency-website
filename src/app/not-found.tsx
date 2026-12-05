@@ -140,10 +140,10 @@ export default async function NotFoundPage() {
                   className="group flex flex-col justify-between p-6"
                 >
                   <div>
-                    <p className="font-mono text-xs text-[#e84c54]">
+                    <p className="font-mono text-xs text-[#c4363e]">
                       {item.tag}
                     </p>
-                    <h2 className="mt-3 font-heading text-lg font-semibold tracking-[-0.02em] text-ink-heading transition-colors group-hover:text-[#e84c54]">
+                    <h2 className="mt-3 font-heading text-lg font-semibold tracking-[-0.02em] text-ink-heading transition-colors group-hover:text-[#c4363e]">
                       <Link href={item.href}>{item.title}</Link>
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-ink-body">
@@ -153,7 +153,7 @@ export default async function NotFoundPage() {
                   <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
                     <Link
                       href={item.href}
-                      className="text-xs font-semibold text-ink-heading group-hover:text-[#e84c54]"
+                      className="text-xs font-semibold text-ink-heading group-hover:text-[#c4363e]"
                     >
                       Open destination
                     </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Image as ImageIcon, Loader2, X } from "lucide-react";
 import type { MediaAsset } from "@/types/content";
 
@@ -93,12 +94,12 @@ export function MediaPickerModal({
               </p>
               <p className="mt-1">
                 Upload images in the{" "}
-                <a
+                <Link
                   href="/admin/media"
                   className="font-semibold text-primary underline"
                 >
                   Media Library
-                </a>{" "}
+                </Link>{" "}
                 first, or paste a relative `/uploads/...` or HTTPS URL directly.
               </p>
             </div>

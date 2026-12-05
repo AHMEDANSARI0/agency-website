@@ -159,13 +159,13 @@ export function HomeTeamPreview({
                             <h3 className="font-heading text-2xl font-semibold tracking-tight text-ink-heading">
                               <Link
                                 href="/team"
-                                className="hover:text-[#e84c54]"
+                                className="hover:text-[#c4363e]"
                               >
                                 {founder.name}
                               </Link>
                             </h3>
                             {founder.isFounder && (
-                              <span className="rounded-full border border-[#e84c54]/25 bg-[#e84c54]/8 px-3 py-0.5 font-mono text-[11px] font-medium text-[#e84c54]">
+                              <span className="rounded-full border border-[#e84c54]/25 bg-[#e84c54]/8 px-3 py-0.5 font-mono text-[11px] font-medium text-[#c4363e]">
                                 Founder & Principal
                               </span>
                             )}
@@ -245,7 +245,7 @@ export function HomeTeamPreview({
                         <h3 className="font-heading text-lg font-semibold text-ink-heading">
                           <Link href="/team">{member.name}</Link>
                         </h3>
-                        <p className="font-mono text-xs text-[#e84c54]">
+                        <p className="font-mono text-xs text-[#c4363e]">
                           / {member.role} /
                         </p>
                       </div>

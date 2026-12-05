@@ -8,16 +8,20 @@
   },
   "scripts": {
     "dev": "node scripts/clean-dev-cache.mjs && next dev --hostname 0.0.0.0 --port 3000",
-    "build": "next build",
+    "build": "node scripts/build-snapshot.mjs && next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest",
     "preflight": "node scripts/preflight-check.mjs",
+    "preflight:production": "node scripts/preflight-check.mjs --mode=production",
     "analyze": "ANALYZE=true next build",
     "perf:audit": "node scripts/lighthouse-ci.mjs",
-    "verify": "npm run preflight && npm run typecheck && npm run lint && npm run test && npm run build"
+    "audit:site": "node scripts/quality/site-audit.mjs",
+    "launch:check": "node scripts/launch-check.mjs",
+    "verify": "npm run preflight && npm run typecheck && npm run lint && npm run test && npm run build",
+    "verify:ci": "npm run verify && npm run audit:site"
   },
   "dependencies": {
     "lenis": "^1.3.27",
@@ -35,14 +39,19 @@
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
     "autoprefixer": "10.4.20",
+    "axe-core": "4.14.1",
     "eslint": "8.57.1",
     "eslint-config-next": "15.5.29",
+    "playwright-core": "1.65.2",
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   },
   "overrides": {
-    "postcss": "8.5.34"
+    "postcss": "8.5.34",
+    "flat-cache": {
+      "rimraf": "6.1.4"
+    }
   }
 }

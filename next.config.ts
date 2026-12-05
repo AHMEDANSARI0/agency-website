@@ -1,4 +1,8 @@
 import { readMontolabEnv } from "./src/lib/env-compat";
+import {
+  buildPublicContentSecurityPolicy,
+  buildReportingEndpointsHeader,
+} from "./src/lib/security/public-csp";
 import type { NextConfig } from "next";
 import createBundleAnalyzer from "@next/bundle-analyzer";
 
@@ -14,28 +18,30 @@ const isProd = process.env.NODE_ENV === "production" && !isLocalHttpDevOverride;
 const strictFrameHeaders = isProd || process.env.ENABLE_STRICT_FRAME_HEADERS === "true";
 
 function buildContentSecurityPolicy(admin = false): string {
-  const scriptSrc = [
-    "script-src 'self' 'unsafe-inline'",
-    ...(isProd ? [] : ["'unsafe-eval'"]),
-    ...(admin ? [] : ["https://www.googletagmanager.com"]),
-  ].join(" ");
+  // Phase 9: the public policy lives in one module shared with tests and the
+  // /api/csp-report sink. The static admin fallback below is unchanged; the
+  // admin console itself gets a per-request nonce policy from middleware.
+  if (!admin) {
+    return buildPublicContentSecurityPolicy({
+      allowUnsafeEval: !isProd,
+      strictFrameHeaders,
+    });
+  }
 
   const directives = [
     "default-src 'self'",
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    scriptSrc,
+    ["script-src 'self' 'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"])].join(" "),
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
-    admin
-      ? "connect-src 'self'"
-      : "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.supabase.co",
+    "connect-src 'self'",
   ];
 
   if (strictFrameHeaders) {
-    directives.push(admin ? "frame-ancestors 'none'" : "frame-ancestors 'self'");
+    directives.push("frame-ancestors 'none'");
     directives.push("upgrade-insecure-requests");
   }
 
@@ -44,6 +50,10 @@ function buildContentSecurityPolicy(admin = false): string {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Phase 10.1: a fresh data-cache namespace per build (see public-cache.ts).
+  env: {
+    MONTOLAB_CACHE_EPOCH: process.env.MONTOLAB_CACHE_EPOCH || String(Date.now()),
+  },
   poweredByHeader: false,
   compress: true,
   images: {
@@ -72,6 +82,7 @@ const nextConfig: NextConfig = {
         key: "Content-Security-Policy",
         value: buildContentSecurityPolicy(),
       },
+      { key: "Reporting-Endpoints", value: buildReportingEndpointsHeader() },
     ];
 
     if (strictFrameHeaders) {

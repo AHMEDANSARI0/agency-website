@@ -22,7 +22,7 @@ const BADGE_STYLES: Record<BadgeVariant, string> = {
   status:
     "border border-line bg-surface-muted text-ink-muted",
   accent:
-    "border border-primary/20 bg-accent-subtle text-primary",
+    "mt-badge-accent-text border border-primary/20 bg-accent-subtle",
   success:
     "border border-status-success/25 bg-status-success/10 text-status-success",
   warning:

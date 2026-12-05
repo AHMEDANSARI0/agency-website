@@ -108,7 +108,11 @@ export function BrandMark({
 }: BrandMarkProps) {
   const brandAssets = brandAssetsProp ?? brandProp;
   const brandName = (brandAssets?.brandName || companyName || "Montolab").trim() || "Montolab";
-  const altText = brandAssets?.altText?.trim() || `${brandName} Logo`;
+  const linked = asLink && Boolean(href);
+  // Inside the home link the images are decorative: the link is named by the
+  // screen-reader text below (WCAG 2.5.3 — the lockup SVG contains visible
+  // tagline text, so a fixed aria-label would not include what users see).
+  const altText = linked ? "" : brandAssets?.altText?.trim() || `${brandName} Logo`;
 
   const resolvedLightLogo = brandAssets?.lightLogoUrl || null;
   const resolvedDarkLogo =
@@ -221,15 +225,18 @@ export function BrandMark({
       </span>
     );
 
-  if (!asLink || !href) return content;
+  if (!linked || !href) return content;
+
+  const showsVisibleName =
+    variant !== "symbol" && !logoImageNode && !isDefaultMontolab && showFallback;
 
   return (
     <Link
       href={href}
-      aria-label={`${brandName} Home`}
       className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {content}
+      <span className="sr-only">{showsVisibleName ? " home" : `${brandName} home`}</span>
     </Link>
   );
 }

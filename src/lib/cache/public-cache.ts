@@ -44,6 +44,15 @@ export type PublicCacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
 const lastKnownGood = new Map<string, unknown>();
 
+/**
+ * Build-scoped namespace for the Next data cache (`.next/cache/fetch-cache`
+ * locally, the Data Cache on Vercel). Entries survive across builds, and a
+ * stale entry is served once (stale-while-revalidate) — so without this an
+ * old build's content could leak into a new build: the sitemap listing slugs
+ * that the freshly rendered pages 404 on. Inlined per build by next.config.ts.
+ */
+export const PUBLIC_CACHE_EPOCH = process.env.MONTOLAB_CACHE_EPOCH || "dev";
+
 function isTestRuntime(): boolean {
   return Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
 }
@@ -76,7 +85,7 @@ function createTaggedCachedReader<T>(
 ): () => Promise<T> {
   const nextCached = unstable_cache(
     () => readWithLastKnownGood(cacheKey, loader, seedFallback),
-    ["montolab-public-v5", cacheKey],
+    ["montolab-public-v5", PUBLIC_CACHE_EPOCH, cacheKey],
     {
       revalidate: PUBLIC_ISR_REVALIDATE_SECONDS,
       tags,

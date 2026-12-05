@@ -1,14 +1,22 @@
 import { readMontolabEnv } from "@/lib/env-compat";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { SafeUser, UserRecord } from "@/types/auth";
 import type {
+  BlogPost,
+  CaseStudyItem,
+  FaqItem,
   LeadDashboardMetrics,
   LeadPriority,
   LeadRecord,
   PageDocument,
+  RedirectRule,
+  ServiceItem,
   SiteSettings,
+  TeamMember,
+  TestimonialItem,
 } from "@/types/content";
 import { normalizeCardMotion } from "@/features/card-motion/config";
 import { normalizeStoredThemeConfig } from "@/features/themes/presets";
@@ -190,7 +198,87 @@ export function upgradeSnapshotIfNeeded(
   return upgraded;
 }
 
+/**
+ * Phase 10.1: during `next build` (which never opens PostgreSQL sockets) a
+ * site backed by PostgreSQL renders from the snapshot exported just before the
+ * build by scripts/build-snapshot.mjs — so build output matches the live DB
+ * instead of the bundled seed. Used only when it belongs to the current
+ * DATABASE_URL; never written back anywhere.
+ */
+export const BUILD_SNAPSHOT_REL = path.join(".next", "cache", "montolab", "build-snapshot.json");
+
+interface BuildSnapshotFile {
+  version: number;
+  urlHash: string;
+  kv: Record<string, unknown>;
+  catalog: {
+    services: ServiceItem[];
+    caseStudies: CaseStudyItem[];
+    blogPosts: BlogPost[];
+    faqs: FaqItem[];
+    testimonials: TestimonialItem[];
+    teamMembers: TeamMember[];
+    pages: PageDocument[];
+    activeRedirects: RedirectRule[];
+  };
+}
+
+let buildSnapshotCache: { key: string; snapshot: MontolabDatabaseSnapshot } | null = null;
+
+export function applyBuildSnapshot(raw: BuildSnapshotFile): MontolabDatabaseSnapshot {
+  const base = createInitialSeedSnapshot();
+  const kv = raw.kv || {};
+  const c = raw.catalog;
+  const settings = kv.site_settings
+    ? normalizeLegacySiteSettings(kv.site_settings as SiteSettings)
+    : base.siteSettings;
+  return {
+    ...base,
+    schemaVersion: CURRENT_SEED_VERSION,
+    siteSettings: settings,
+    siteSettingsDraft: settings,
+    themeConfig: kv.theme_config
+      ? normalizeStoredThemeConfig(kv.theme_config as MontolabDatabaseSnapshot["themeConfig"]).config
+      : base.themeConfig,
+    cardMotion: normalizeCardMotion(kv.card_motion ?? base.cardMotion),
+    cardMotionDraft: normalizeCardMotion(kv.card_motion ?? base.cardMotion),
+    brandAssets: (kv.brand_assets as MontolabDatabaseSnapshot["brandAssets"]) ?? base.brandAssets,
+    servicePillars:
+      (kv.service_pillars as MontolabDatabaseSnapshot["servicePillars"]) ?? base.servicePillars,
+    services: c.services,
+    caseStudies: c.caseStudies,
+    blogPosts: c.blogPosts,
+    faqs: c.faqs,
+    testimonials: c.testimonials,
+    teamMembers: c.teamMembers,
+    pages: c.pages.map(normalizeLegacyHomePage),
+    redirects: c.activeRedirects,
+  };
+}
+
+export function readBuildSnapshotForCurrentDatabase(): MontolabDatabaseSnapshot | null {
+  if (process.env.NEXT_PHASE !== "phase-production-build") return null;
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) return null;
+  const file = path.join(process.cwd(), BUILD_SNAPSHOT_REL);
+  try {
+    const stat = fs.statSync(file);
+    const key = `${file}:${stat.mtimeMs}:${stat.size}`;
+    if (buildSnapshotCache?.key === key) return buildSnapshotCache.snapshot;
+    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as BuildSnapshotFile;
+    const urlHash = createHash("sha256").update(url).digest("hex");
+    if (raw?.version !== 1 || raw.urlHash !== urlHash || !raw.catalog) return null;
+    const snapshot = applyBuildSnapshot(raw);
+    buildSnapshotCache = { key, snapshot };
+    return snapshot;
+  } catch {
+    return null;
+  }
+}
+
 export function readLocalSnapshot(): MontolabDatabaseSnapshot {
+  const fromBuildSnapshot = readBuildSnapshotForCurrentDatabase();
+  if (fromBuildSnapshot) return fromBuildSnapshot;
   const filePath = getLocalDbFilePath();
   if (!fs.existsSync(filePath)) {
     if (
@@ -204,32 +292,44 @@ export function readLocalSnapshot(): MontolabDatabaseSnapshot {
     writeLocalSnapshot(initial);
     return initial;
   }
+  // Transient read failures happen (Windows EBUSY/EPERM while another build
+  // worker renames the file, or a half-visible write). Retry briefly, and NEVER
+  // overwrite an existing database file with seed data because one read failed.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const stat = fs.statSync(filePath);
+      if (
+        inMemoryFallbackSnapshot &&
+        inMemorySnapshotPath === filePath &&
+        inMemorySnapshotMtimeMs === stat.mtimeMs &&
+        inMemorySnapshotSize === stat.size
+      ) {
+        return inMemoryFallbackSnapshot;
+      }
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = JSON.parse(raw) as MontolabDatabaseSnapshot;
+      const ready = upgradeSnapshotIfNeeded(parsed);
+      const afterStat = fs.statSync(filePath);
+      inMemoryFallbackSnapshot = ready;
+      inMemorySnapshotPath = filePath;
+      inMemorySnapshotMtimeMs = afterStat.mtimeMs;
+      inMemorySnapshotSize = afterStat.size;
+      return ready;
+    } catch {
+      if (attempt < 3) sleepSync(40 * (attempt + 1));
+    }
+  }
+  if (inMemoryFallbackSnapshot && inMemorySnapshotPath === filePath) {
+    return inMemoryFallbackSnapshot;
+  }
+  return createInitialSeedSnapshot();
+}
+
+function sleepSync(ms: number): void {
   try {
-    const stat = fs.statSync(filePath);
-    if (
-      inMemoryFallbackSnapshot &&
-      inMemorySnapshotPath === filePath &&
-      inMemorySnapshotMtimeMs === stat.mtimeMs &&
-      inMemorySnapshotSize === stat.size
-    ) {
-      return inMemoryFallbackSnapshot;
-    }
-    const raw = fs.readFileSync(filePath, "utf8");
-    const parsed = JSON.parse(raw) as MontolabDatabaseSnapshot;
-    const ready = upgradeSnapshotIfNeeded(parsed);
-    const afterStat = fs.statSync(filePath);
-    inMemoryFallbackSnapshot = ready;
-    inMemorySnapshotPath = filePath;
-    inMemorySnapshotMtimeMs = afterStat.mtimeMs;
-    inMemorySnapshotSize = afterStat.size;
-    return ready;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   } catch {
-    if (inMemoryFallbackSnapshot && inMemorySnapshotPath === filePath) {
-      return inMemoryFallbackSnapshot;
-    }
-    const fallback = createInitialSeedSnapshot();
-    writeLocalSnapshot(fallback);
-    return fallback;
+    /* ignore: best-effort backoff */
   }
 }
 

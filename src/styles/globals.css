@@ -1441,3 +1441,10 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   [data-card-motion="done"] { opacity: 1; transform: none; }
   [data-card-motion="waiting"]:focus-within { opacity: 1; transform: none; }
 }
+
+/* Accent badge text: brand-tinted but always readable (WCAG AA 4.5:1 at text-xs)
+   for any Admin theme primary — e.g. red #EF2929 on #FFF0F0 is only ~3.5:1. */
+.mt-badge-accent-text {
+  color: var(--mt-color-heading);
+  color: color-mix(in srgb, var(--mt-color-primary) 50%, var(--mt-color-heading));
+}

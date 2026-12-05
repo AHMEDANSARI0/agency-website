@@ -55,7 +55,7 @@ export default async function TeamPage() {
           <Container className="space-y-12">
             <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
               <div className="max-w-xl">
-                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#e84c54]">
+                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#c4363e]">
                   {copy.sectionEyebrow}
                 </p>
                 <h2
@@ -136,7 +136,7 @@ export default async function TeamPage() {
                               <MtChip active>Founder & Principal</MtChip>
                             )}
                           </div>
-                          <p className="mt-1.5 font-mono text-xs text-[#e84c54]">
+                          <p className="mt-1.5 font-mono text-xs text-[#c4363e]">
                             / {member.role} /
                           </p>
                         </div>

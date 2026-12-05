@@ -14,8 +14,8 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const forceProdCheck =
   args.includes("--mode=production") || process.env.NODE_ENV === "production";
-const strictPlaceholders =
-  args.includes("--strict-placeholders") || forceProdCheck;
+const explicitStrictPlaceholders = args.includes("--strict-placeholders");
+const strictPlaceholders = explicitStrictPlaceholders || forceProdCheck;
 const rootDir = process.cwd();
 const LEGACY_ENV_NS = ["OMNI", "FLOW_"].join("");
 function readEnv(suffix) {
@@ -310,8 +310,14 @@ if (fs.existsSync(localDbPath)) {
 
 if (foundPlaceholders.size > 0) {
   const list = Array.from(foundPlaceholders).join(", ");
-  if (strictPlaceholders) {
+  if (explicitStrictPlaceholders) {
     fail(`Unfilled owner content placeholders remain: ${list}`);
+  } else if (forceProdCheck) {
+    // Production content lives in PostgreSQL / Admin Settings, and seed-data.ts keeps its
+    // {{TOKENS}} as templates forever — a source scan cannot judge the live site.
+    warn(
+      `Seed/local templates contain ${list}; production content is not visible here — verify the live HTML with: npm run launch:check -- --url https://your-domain`
+    );
   } else {
     warn(
       `Owner content placeholders awaiting customization in Admin Settings/CMS: ${list}`

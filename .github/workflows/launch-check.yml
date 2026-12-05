@@ -1,0 +1,43 @@
+name: Launch check
+
+# Manual, read-only check of the LIVE deployment (GitHub -> Actions -> Launch check -> Run workflow).
+# Uses only public GET requests; needs no secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Live site origin, e.g. https://montolab.com"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  launch-check:
+    name: Launch check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run launch check
+        env:
+          LAUNCH_URL: ${{ inputs.url }}
+        run: node scripts/launch-check.mjs
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-check-report
+          path: reports/launch-check.json
+          if-no-files-found: ignore
+          retention-days: 30

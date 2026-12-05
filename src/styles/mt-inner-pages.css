@@ -101,6 +101,9 @@ html.dark .mt-dark-surface {
   --mt-color-border-strong: rgba(255, 255, 255, 0.22);
   --mt-color-primary: #ffffff;
   --mt-color-primary-fg: #111114;
+  /* Primary buttons follow the surface pair (white pill, ink label); the theme
+     purple button bg + ink label failed WCAG AA (2.69:1). */
+  --mt-btn-primary-bg: #ffffff;
   --mt-color-secondary: #ffffff;
   --mt-color-secondary-fg: #111114;
   --mt-color-accent: #ff7b74;

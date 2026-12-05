@@ -56,7 +56,7 @@ export default async function AboutPage() {
         <section className="border-b border-line py-20 sm:py-28">
           <Container>
             <div className="max-w-4xl">
-              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#e84c54]">
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#c4363e]">
                 {copy.sectionEyebrow}
               </p>
               <h2
@@ -99,7 +99,7 @@ export default async function AboutPage() {
               </MtCard>
 
               {copy.showSecondarySection && (
-                <div className="mt-dark-surface flex flex-col justify-between rounded-[26px] border border-white/12 bg-[radial-gradient(56%_68%_at_86%_18%,rgba(232,76,84,0.26)_0%,rgba(59,91,219,0.16)_46%,transparent_78%),#18181b] p-7 text-white sm:p-10 lg:col-span-5">
+                <div className="mt-dark-surface flex flex-col justify-between rounded-[26px] border border-white/12 bg-[#18181b] bg-[radial-gradient(56%_68%_at_86%_18%,rgba(232,76,84,0.26)_0%,rgba(59,91,219,0.16)_46%,transparent_78%)] p-7 text-white sm:p-10 lg:col-span-5">
                   <div>
                     <p className="font-mono text-xs tracking-[0.08em] text-[#ff8a84]">
                       {copy.secondaryEyebrow}

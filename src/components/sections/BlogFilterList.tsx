@@ -192,7 +192,7 @@ export function BlogFilterList({ posts }: { posts: BlogPost[] }) {
                 <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-ink-heading transition-colors group-hover:text-[#e84c54]"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-ink-heading transition-colors group-hover:text-[#c4363e]"
                   >
                     <span>/ Read article /</span>
                   </Link>

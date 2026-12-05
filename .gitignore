@@ -9,6 +9,8 @@ out/
 build/
 dist/
 coverage/
+reports/
+.ci/
 
 # Local runtime data & patch backups (never commit secrets or local mutable DB)
 data/
