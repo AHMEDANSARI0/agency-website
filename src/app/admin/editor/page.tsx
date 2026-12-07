@@ -9,6 +9,7 @@ import { resolveOwnerValues } from "@/lib/owner-config";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminPageAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
+import { resolveEditorArea } from "@/features/admin/theme-editor/editor-targets";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Theme editor" };
@@ -18,7 +19,11 @@ export const metadata: Metadata = { title: "Theme editor" };
  * sidebar): layer tree · live canvas · settings, plus theme, brand, global
  * site settings and the whole content library.
  */
-export default async function ThemeEditorPage() {
+interface ThemeEditorPageProps {
+  searchParams?: Promise<{ area?: string; tab?: string }>;
+}
+
+export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageProps) {
   const { user, settings } = await requireAdminPageAuth("dashboard:view");
   const can = (permission: Parameters<typeof hasPermission>[1]) =>
     hasPermission(user.role, permission, settings.rolePolicies);
@@ -78,8 +83,16 @@ export default async function ThemeEditorPage() {
       ? JSON.stringify(settingsDraft) !== JSON.stringify(liveSettings)
       : false;
 
+  const params = await searchParams;
+  const initialArea = resolveEditorArea(params?.area, params?.tab, {
+    theme: canManageTheme,
+    brand: canManageBrand,
+    settings: canManageSettings,
+  });
+
   return (
     <ThemeEditorClient
+      initialArea={initialArea}
       initialPages={pages}
       initialSettings={editorSettings}
       settingsDraftPending={settingsDraftPending}

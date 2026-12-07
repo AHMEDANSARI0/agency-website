@@ -8,6 +8,7 @@ import {
   type HomeProjectCard,
 } from "@/features/home/project-cards";
 import { AdminImageField } from "@/features/admin/page-builder/AdminImageField";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface ProjectCardsEditorProps {
   value: unknown;
@@ -110,7 +111,7 @@ export function ProjectCardsEditor({ value, onChange }: ProjectCardsEditorProps)
           <input value={card.title} onChange={(e) => update(idx, { title: e.target.value })} placeholder="Card title" className={FIELD} aria-label="Card title" />
           <textarea rows={2} value={card.summary} onChange={(e) => update(idx, { summary: e.target.value })} placeholder="Short description shown on hover / always on mobile" className={FIELD} aria-label="Card description" />
           <div className="grid grid-cols-2 gap-2">
-            <input value={card.href} onChange={(e) => update(idx, { href: e.target.value })} placeholder="/case-studies/... or https://..." className={FIELD} aria-label="Card link" />
+            <input value={card.href} onChange={(e) => update(idx, { href: e.target.value })} list={SITE_LINKS_LIST_ID} placeholder="/case-studies/... or https://..." className={FIELD} aria-label="Card link" />
             <input value={card.linkLabel} onChange={(e) => update(idx, { linkLabel: e.target.value })} placeholder="Explore more" className={FIELD} aria-label="Card link label" />
           </div>
           <AdminImageField

@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Copy,
+  Eye,
   FileText,
   HardDrive,
   Image as ImageIcon,
   Trash2,
+  SlidersHorizontal,
   Upload,
 } from "lucide-react";
 import type { MediaAsset } from "@/types/content";
+import { ImageEditorModal } from "@/features/admin/image-editor/LazyImageEditorModal";
+import { ImagePreviewDialog } from "@/features/admin/image-editor/ImagePreviewDialog";
+import { isEditableImage } from "@/features/admin/image-editor/image-processing";
 
 interface MediaLibraryClientProps {
   initialAssets: MediaAsset[];
@@ -34,6 +39,18 @@ export function MediaLibraryClient({
   const [altText, setAltText] = useState("");
   const [category, setCategory] = useState<MediaAsset["category"]>("image");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [editorFile, setEditorFile] = useState<File | null>(null);
+  const [draftUrl, setDraftUrl] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  useEffect(() => {
+    if (!selectedFile || !isEditableImage(selectedFile)) {
+      setDraftUrl(null);
+      return undefined;
+    }
+    const url = URL.createObjectURL(selectedFile);
+    setDraftUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -172,9 +189,36 @@ export function MediaLibraryClient({
           <input
             type="file"
             accept=".png,.jpg,.jpeg,.webp,.gif,.pdf"
-            onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null;
+              setSelectedFile(file);
+              if (file && isEditableImage(file)) setEditorFile(file);
+            }}
             className="mt-1 block w-full text-xs text-ink-body file:mr-3 file:rounded-full file:border-0 file:bg-accent-subtle file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
           />
+          {selectedFile && (
+            <div className="mt-2 flex items-center gap-2" data-testid="media-upload-draft">
+              {draftUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={draftUrl} alt="" className="h-10 w-10 rounded-md border border-line object-cover" />
+              )}
+              <span className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
+                {selectedFile.name} · {formatBytes(selectedFile.size)}
+              </span>
+              {draftUrl && (
+                <>
+                  <button type="button" onClick={() => setEditorFile(selectedFile)}
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-1 text-[11px] text-ink-heading">
+                    <SlidersHorizontal className="h-3 w-3" aria-hidden="true" /> Edit
+                  </button>
+                  <button type="button" onClick={() => setPreviewOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-1 text-[11px] text-ink-heading">
+                    <Eye className="h-3 w-3" aria-hidden="true" /> Preview
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
         <div>
           <label className="block text-xs font-medium text-ink-muted">
@@ -213,6 +257,22 @@ export function MediaLibraryClient({
           <span>{uploading ? "Uploading..." : "Upload Asset"}</span>
         </button>
       </form>
+
+      {editorFile && (
+        <ImageEditorModal
+          file={editorFile}
+          confirmLabel="Use edited image"
+          originalLabel="Keep original"
+          onCancel={() => setEditorFile(null)}
+          onConfirm={(file) => {
+            setSelectedFile(file);
+            setEditorFile(null);
+          }}
+        />
+      )}
+      {previewOpen && draftUrl && (
+        <ImagePreviewDialog src={draftUrl} alt={altText} onClose={() => setPreviewOpen(false)} />
+      )}
 
       {/* Filter Bar */}
       <div className="flex flex-wrap gap-2">

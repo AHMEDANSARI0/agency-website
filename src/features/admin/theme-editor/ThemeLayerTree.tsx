@@ -32,6 +32,7 @@ interface ThemeLayerTreeProps {
   onMove: (from: number, to: number) => void;
   onToggleVisibility: (index: number) => void;
   onRemove: (index: number) => void;
+  onRemoveChild?: (childId: string) => void;
   onAdd: (type: PageSectionType) => void;
 }
 
@@ -67,6 +68,7 @@ export function ThemeLayerTree({
   onMove,
   onToggleVisibility,
   onRemove,
+  onRemoveChild,
   onAdd,
 }: ThemeLayerTreeProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -196,7 +198,7 @@ export function ThemeLayerTree({
                       type="button"
                       aria-label={`Remove ${node.label}`}
                       title="Remove section"
-                      disabled={nodes.length <= 1}
+                      disabled={nodes.length <= 1 && node.type !== "hero" && node.type !== "cta_banner"}
                       onClick={() => onRemove(node.index)}
                       className="flex h-6 w-6 items-center justify-center rounded text-[#616161] hover:bg-[#E3E3E3] disabled:opacity-40"
                     >
@@ -220,14 +222,25 @@ export function ThemeLayerTree({
                 {isOpen && node.children.length > 0 && (
                   <ul className="mb-1 ml-7 border-l border-[#E3E3E3] pl-2">
                     {node.children.map((child) => (
-                      <li key={child.id}>
+                      <li key={child.id} className="group/child flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => onSelect({ kind: "section", id: node.id })}
-                          className="block w-full truncate rounded-md px-2 py-1 text-left text-[12px] text-[#616161] hover:bg-[#F1F1F1] hover:text-[#303030]"
+                          className="block min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left text-[12px] text-[#616161] hover:bg-[#F1F1F1] hover:text-[#303030]"
                         >
                           {child.label}
                         </button>
+                        {child.removable && onRemoveChild && (
+                          <button
+                            type="button"
+                            aria-label={`Remove block ${child.label}`}
+                            title="Remove block"
+                            onClick={() => onRemoveChild(child.id)}
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#616161] opacity-0 transition-opacity hover:bg-[#E3E3E3] focus:opacity-100 group-hover/child:opacity-100"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -424,9 +424,11 @@ export function ThemeManagerClient({
         </div>
       </section>
 
+      {/* Shortcuts to the other areas — the theme editor's left rail already has them. */}
+      {!embedded && (
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
-          href="/admin/pages"
+          href="/admin/editor"
           className="group rounded-xl border border-line bg-surface-card p-4 transition hover:border-primary/40"
         >
           <div className="flex items-center justify-between">
@@ -443,7 +445,7 @@ export function ThemeManagerClient({
         </Link>
 
         <Link
-          href="/admin/storefront?tab=site"
+          href="/admin/editor?area=settings"
           className="group rounded-xl border border-line bg-surface-card p-4 transition hover:border-primary/40"
         >
           <div className="flex items-center justify-between">
@@ -460,7 +462,7 @@ export function ThemeManagerClient({
         </Link>
 
         <Link
-          href="/admin/storefront?tab=brand"
+          href="/admin/editor?area=brand"
           className="group rounded-xl border border-line bg-surface-card p-4 transition hover:border-primary/40"
         >
           <div className="flex items-center justify-between">
@@ -476,6 +478,7 @@ export function ThemeManagerClient({
           </p>
         </Link>
       </section>
+      )}
     </div>
   );
 }

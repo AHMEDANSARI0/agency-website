@@ -22,6 +22,8 @@ export type SectionToolbarAction =
 export interface LayerChildBlock {
   id: string;
   label: string;
+  /** Repeatable items (cards, logos, links…) can be removed one by one. */
+  removable?: boolean;
 }
 
 export interface LayerSectionNode {
@@ -40,10 +42,33 @@ export const INNER_PAGE_EDITOR_TYPES: PageSectionType[] = [
   "cta_banner",
 ];
 
+/**
+ * Inner pages always render their page header and closing banner from the
+ * template, so "removing" them must be stored as an explicit flag — simply
+ * dropping the block would make the template fall back to its default.
+ */
+export const SOFT_REMOVE_TYPES: PageSectionType[] = ["hero", "cta_banner"];
+
+export function isRemovedSection(section: PageSectionBlock): boolean {
+  return section.config?.removed === true;
+}
+
 const CHILD_LABEL_KEYS = ["title", "label", "name", "heading", "question"];
 const MAX_CHILDREN = 8;
 
 /** Catalog label without the "1. " ordering prefix used by the old studio. */
+/** Whether "Remove section" can act on this section (the last home section stays). */
+export function canRemoveSection(
+  sections: PageSectionBlock[],
+  index: number,
+  slug: string
+): boolean {
+  const target = sections[index];
+  if (!target) return false;
+  if (slug !== "home" && SOFT_REMOVE_TYPES.includes(target.type)) return true;
+  return sections.length > 1;
+}
+
 export function catalogLabel(type: PageSectionType): string {
   const meta = SECTION_CATALOG.find((c) => c.type === type);
   return (meta?.label ?? type.replace(/_/g, " ")).replace(/^\d+\.\s*/, "");
@@ -117,6 +142,7 @@ export function deriveChildBlocks(section: PageSectionBlock): LayerChildBlock[] 
       blocks.push({
         id: `${section.id}:${key}:${idx}`,
         label: readChildLabel(item, `Item ${idx + 1}`),
+        removable: true,
       });
     });
   }
@@ -127,14 +153,37 @@ export function buildLayerTree(
   sections: PageSectionBlock[],
   slug: string
 ): LayerSectionNode[] {
-  return sections.map((section, index) => ({
-    id: section.id,
-    index,
-    type: section.type,
-    label: sectionLayerLabel(section, slug),
-    isVisible: section.isVisible,
-    children: deriveChildBlocks(section),
-  }));
+  return sections
+    .map((section, index) => ({ section, index }))
+    .filter(({ section }) => !isRemovedSection(section))
+    .map(({ section, index }) => ({
+      id: section.id,
+      index,
+      type: section.type,
+      label: sectionLayerLabel(section, slug),
+      isVisible: section.isVisible,
+      children: deriveChildBlocks(section),
+    }));
+}
+
+/** Removes one repeatable child block (`<sectionId>:<configKey>:<index>`). */
+export function removeChildBlock(
+  sections: PageSectionBlock[],
+  childId: string
+): PageSectionBlock[] {
+  const match = /^(.*):([A-Za-z0-9_]+):(\d+)$/.exec(childId);
+  if (!match) return sections;
+  const [, sectionId, key, rawIdx] = match;
+  const idx = Number(rawIdx);
+  return sections.map((section) => {
+    if (section.id !== sectionId) return section;
+    const list = section.config?.[key];
+    if (!Array.isArray(list) || idx >= list.length) return section;
+    return {
+      ...section,
+      config: { ...section.config, [key]: list.filter((_, i) => i !== idx) },
+    };
+  });
 }
 
 function renumber(sections: PageSectionBlock[]): PageSectionBlock[] {
@@ -191,12 +240,43 @@ export function duplicateSection(
 
 export function removeSectionAt(
   sections: PageSectionBlock[],
-  index: number
+  index: number,
+  slug = "home"
 ): PageSectionBlock[] {
-  if (sections.length <= 1 || index < 0 || index >= sections.length) {
-    return sections;
+  if (index < 0 || index >= sections.length) return sections;
+  const target = sections[index];
+  if (slug !== "home" && SOFT_REMOVE_TYPES.includes(target.type)) {
+    return sections.map((s, i) =>
+      i === index ? { ...s, isVisible: false, config: { ...s.config, removed: true } } : s
+    );
   }
+  if (sections.length <= 1) return sections;
   return renumber(sections.filter((_, idx) => idx !== index));
+}
+
+/**
+ * Adds a section of `type`, or brings back a previously removed page header /
+ * closing banner instead of creating a duplicate.
+ */
+export function addSection(
+  type: PageSectionType,
+  slug: string,
+  sections: PageSectionBlock[]
+): { sections: PageSectionBlock[]; id: string } {
+  const removed = sections.find((s) => s.type === type && isRemovedSection(s));
+  if (removed) {
+    return {
+      id: removed.id,
+      sections: sections.map((s) => {
+        if (s.id !== removed.id) return s;
+        const config = { ...(s.config ?? {}) };
+        delete config.removed;
+        return { ...s, isVisible: true, config };
+      }),
+    };
+  }
+  const block = createSectionBlock(type, slug, sections);
+  return { sections: [...sections, block], id: block.id };
 }
 
 export function createSectionBlock(
@@ -229,7 +309,8 @@ export function createSectionBlock(
 export function applyToolbarAction(
   sections: PageSectionBlock[],
   sectionId: string,
-  action: SectionToolbarAction
+  action: SectionToolbarAction,
+  slug = "home"
 ): { sections: PageSectionBlock[]; selectedId: string | null } {
   const index = sections.findIndex((s) => s.id === sectionId);
   if (index < 0) return { sections, selectedId: null };
@@ -250,10 +331,12 @@ export function applyToolbarAction(
         selectedId: sectionId,
       };
     case "remove": {
-      const next = removeSectionAt(sections, index);
+      const next = removeSectionAt(sections, index, slug);
+      const remaining = next.filter((s) => !isRemovedSection(s));
       return {
         sections: next,
-        selectedId: next === sections ? sectionId : next[Math.min(index, next.length - 1)]?.id ?? null,
+        selectedId:
+          next === sections ? sectionId : remaining[Math.min(index, remaining.length - 1)]?.id ?? null,
       };
     }
     default:

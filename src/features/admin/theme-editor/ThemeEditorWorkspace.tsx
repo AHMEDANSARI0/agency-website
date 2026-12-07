@@ -89,6 +89,7 @@ export function ThemeEditorWorkspace({ workspace, data, onClose }: ThemeEditorWo
         initialTeamMembers={c.teamMembers}
         canEditAny={c.canEditAny}
         canPublish={c.canPublish}
+        embedded
       />
     );
   }

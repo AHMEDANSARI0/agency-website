@@ -5,6 +5,7 @@ import {
   normalizeHeroMediaUrl,
   type HeroCanvasConfig,
 } from "@/types/hero-canvas";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface HeroGlobeStudioPanelProps {
   selectedSlug: string;
@@ -141,7 +142,7 @@ export function HeroGlobeStudioPanel({
                   onUpdateHeroCanvas({ videoPillHref: norm });
                 }
               }}
-              placeholder="/demos"
+              list={SITE_LINKS_LIST_ID} placeholder="/demos"
               className="w-full rounded-control border border-line bg-surface-input px-2.5 py-2 text-xs text-ink-heading"
             />
           </div>

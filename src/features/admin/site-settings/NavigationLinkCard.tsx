@@ -22,6 +22,7 @@ import {
   setChildren,
   usesFooterFallback,
 } from "@/features/admin/site-settings/navigation-menu-operations";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface NavigationLinkCardProps {
   navigation: NavItem[];
@@ -129,6 +130,8 @@ export function NavigationLinkCard({
           <input
             value={item.href}
             onChange={(event) => patch({ href: event.target.value })}
+            list={SITE_LINKS_LIST_ID}
+            placeholder="/projects"
             className={`${fieldClass} font-mono`}
           />
         </label>
@@ -220,7 +223,7 @@ export function NavigationLinkCard({
                   aria-label={`Dropdown link ${sIdx + 1} URL`}
                   value={sub.href}
                   onChange={(e) => patchChild(sIdx, { href: e.target.value })}
-                  placeholder="/path"
+                  list={SITE_LINKS_LIST_ID} placeholder="/path"
                   className={`${smallField} font-mono`}
                 />
               </div>

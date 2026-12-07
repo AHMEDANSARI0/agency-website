@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { ImagePlus, Upload, X } from "lucide-react";
+import { Eye, ImagePlus, SlidersHorizontal, Upload, X } from "lucide-react";
 import { MediaPickerModal } from "@/features/admin/cms/MediaPickerModal";
+import { ImageEditorModal } from "@/features/admin/image-editor/LazyImageEditorModal";
+import { ImagePreviewDialog } from "@/features/admin/image-editor/ImagePreviewDialog";
+import { isEditableImage } from "@/features/admin/image-editor/image-processing";
 
 interface AdminImageFieldProps {
   label: string;
@@ -14,19 +17,31 @@ interface AdminImageFieldProps {
 const FIELD =
   "w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading";
 
-/** Image URL field with direct upload (JPEG/PNG/WebP) and a media-library picker. */
+/**
+ * Image URL field: upload (opens the image editor first — crop, resize,
+ * compress), edit the current image, draft preview, or pick from the library.
+ */
 export function AdminImageField({ label, value, onChange, altHint }: AdminImageFieldProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState<{ file?: File; src?: string } | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const canEditCurrent = /^\/(?!\/)/.test(value);
 
-  async function upload(event: React.ChangeEvent<HTMLInputElement>) {
+  function pick(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    if (!isEditableImage(file)) {
       setMessage("Choose a JPEG, PNG or WebP image.");
       return;
     }
+    setEditing({ file });
+  }
+
+  async function upload(file: File) {
+    setEditing(null);
     setBusy(true);
     setMessage("");
     try {
@@ -38,12 +53,11 @@ export function AdminImageField({ label, value, onChange, altHint }: AdminImageF
       const data = await response.json();
       if (!response.ok || !data.asset?.url) throw new Error(data.error || "Upload failed.");
       onChange(data.asset.url, data.asset.altText);
-      setMessage("Uploaded. Save the page to publish it.");
+      setMessage("Uploaded as a draft — check the preview, then Save / Publish.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Upload failed.");
     } finally {
       setBusy(false);
-      event.target.value = "";
     }
   }
 
@@ -81,10 +95,28 @@ export function AdminImageField({ label, value, onChange, altHint }: AdminImageF
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
-            onChange={upload}
+            onChange={pick}
             disabled={busy}
           />
         </label>
+        {value && canEditCurrent && (
+          <button
+            type="button"
+            onClick={() => setEditing({ src: value })}
+            className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2 py-1 text-[11px] text-ink-heading hover:border-primary/50"
+          >
+            <SlidersHorizontal className="h-3 w-3" aria-hidden="true" /> Edit image
+          </button>
+        )}
+        {value && (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="inline-flex items-center gap-1 rounded-md border border-line-subtle px-2 py-1 text-[11px] text-ink-heading hover:border-primary/50"
+          >
+            <Eye className="h-3 w-3" aria-hidden="true" /> Preview
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
@@ -103,6 +135,17 @@ export function AdminImageField({ label, value, onChange, altHint }: AdminImageF
         )}
         {message && <span className="text-[11px] text-ink-muted">{message}</span>}
       </div>
+      {editing && (
+        <ImageEditorModal
+          file={editing.file}
+          src={editing.src}
+          onCancel={() => setEditing(null)}
+          onConfirm={upload}
+        />
+      )}
+      {previewOpen && value && (
+        <ImagePreviewDialog src={value} onClose={() => setPreviewOpen(false)} />
+      )}
       <MediaPickerModal
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}

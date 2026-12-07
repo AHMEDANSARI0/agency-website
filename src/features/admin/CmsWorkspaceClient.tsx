@@ -54,6 +54,8 @@ interface CmsWorkspaceClientProps {
   initialTeamMembers: TeamMember[];
   canPublish: boolean;
   canEditAny: boolean;
+  /** Inside the theme editor: its left panel already switches libraries. */
+  embedded?: boolean;
 }
 
 const VALID_TABS = new Set<CmsTab>([
@@ -150,6 +152,7 @@ export function CmsWorkspaceClient({
   initialTeamMembers,
   canPublish,
   canEditAny,
+  embedded = false,
 }: CmsWorkspaceClientProps) {
   const [activeTab, setActiveTab] = useState<CmsTab>(initialTab);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
@@ -435,6 +438,7 @@ export function CmsWorkspaceClient({
   return (
     <div className="space-y-6">
       {/* Quick Cross-CMS Architecture Bar */}
+      {!embedded && (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface-card px-4 py-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-ink-heading">
@@ -449,7 +453,7 @@ export function CmsWorkspaceClient({
         <div className="flex flex-wrap items-center gap-2">
           {canEditAny && (
             <Link
-              href="/admin/storefront?tab=pages"
+              href="/admin/editor"
               className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 font-medium text-ink-heading hover:border-primary/40 hover:text-primary"
             >
               <Layers className="h-3.5 w-3.5 text-primary" />
@@ -465,7 +469,7 @@ export function CmsWorkspaceClient({
           </Link>
           {canEditAny && (
             <Link
-              href="/admin/storefront?tab=site"
+              href="/admin/editor?area=settings"
               className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 font-medium text-ink-heading hover:border-primary/40 hover:text-primary"
             >
               <Settings className="h-3.5 w-3.5 text-primary" />
@@ -474,9 +478,10 @@ export function CmsWorkspaceClient({
           )}
         </div>
       </div>
+      )}
 
       {/* Entity Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-line pb-3">
+      <div className={embedded ? "hidden" : "flex flex-wrap gap-2 border-b border-line pb-3"}>
         {visibleTabs.map((tab) => (
           <button
             key={tab.id}

@@ -74,8 +74,32 @@ export function pageContentTarget(slug: string): PageContentTarget | null {
   return PAGE_CONTENT[slug] ?? null;
 }
 
+export interface EditorArea {
+  rail: EditorRailTab;
+  workspace: EditorWorkspace | null;
+}
+
+/**
+ * Deep links into the editor (`/admin/editor?area=content&tab=blog`), used by
+ * the old Storefront / Pages / Theme / Brand / Settings URLs that now redirect here.
+ */
+export function resolveEditorArea(
+  area: string | undefined,
+  tab: string | undefined,
+  can: { theme: boolean; brand: boolean; settings: boolean }
+): EditorArea | null {
+  if (area === "theme" && can.theme) return { rail: "theme", workspace: { kind: "theme" } };
+  if (area === "brand" && can.brand) return { rail: "theme", workspace: { kind: "brand" } };
+  if (area === "settings" && can.settings) return { rail: "settings", workspace: null };
+  if (area === "content") {
+    const match = CONTENT_TABS.find((t) => t.tab === tab)?.tab ?? "service";
+    return { rail: "content", workspace: { kind: "content", tab: match } };
+  }
+  return null;
+}
+
 /** Maps a canvas pathname ("/blog") back to the editor page slug ("blog"). */
 export function slugFromPathname(pathname: string): string {
-  const clean = pathname.replace(/\/+$/, "");
+  const clean = pathname.replace(/\/+$/, "").replace(/^\/page-preview(?=\/)/, "");
   return clean === "" ? "home" : clean.replace(/^\//, "").split("/")[0];
 }

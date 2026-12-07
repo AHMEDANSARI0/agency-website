@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { PageSectionBlock, SiteSettings } from "@/types/content";
 import type { ThemeDesignTokens, ThemeBundleState } from "@/types/theme";
+import { syncEditedText } from "@/components/visual-editor/sync-edited-text";
 
 /** Theme-editor-only toolbar: never downloaded by normal visitors. */
 const VisualEditorSectionToolbar = dynamic(
@@ -62,14 +63,8 @@ interface VeSyncPayload {
 }
 
 function syncInnerPageSectionDom(node: HTMLElement, sec: PageSectionBlock) {
-  const titleEl = node.querySelector<HTMLElement>("[data-ve-title]");
-  if (titleEl && sec.title) {
-    titleEl.textContent = sec.title;
-  }
-  const subEl = node.querySelector<HTMLElement>("[data-ve-subtitle]");
-  if (subEl && typeof sec.subtitle === "string") {
-    subEl.textContent = sec.subtitle;
-  }
+  syncEditedText(node.querySelector<HTMLElement>("[data-ve-title]"), sec.title, "Title");
+  syncEditedText(node.querySelector<HTMLElement>("[data-ve-subtitle]"), sec.subtitle, "Subtitle");
 
   if (sec.type === "hero") {
     const headerEl = node.querySelector<HTMLElement>(".mt-inner-header");
@@ -155,6 +150,8 @@ export function VisualEditorCanvasBridge() {
   const [selectedGlobal, setSelectedGlobal] = useState<string | null>(null);
   /** True inside the full theme editor: clicks select, links don't navigate. */
   const editorModeRef = useRef(false);
+  /** Section ids the editor has sent before — removed ones get hidden. */
+  const knownIdsRef = useRef<Set<string>>(new Set());
   const [toolbar, setToolbar] = useState<VeToolbarState>({
     enabled: false,
     basic: false,
@@ -283,6 +280,19 @@ export function VisualEditorCanvasBridge() {
             );
           }
         }
+
+        // Sections removed in the editor (no longer in the list) disappear
+        // from the preview on inner pages too, not only on the home page.
+        const liveSectionIds = new Set(data.sections.map((s) => s.id));
+        knownIdsRef.current.forEach((id) => {
+          if (liveSectionIds.has(id)) return;
+          document
+            .querySelectorAll<HTMLElement>(`[data-ve-section-id="${CSS.escape(id)}"]`)
+            .forEach((node) => {
+              node.style.display = "none";
+            });
+        });
+        liveSectionIds.forEach((id) => knownIdsRef.current.add(id));
 
         data.sections.forEach((sec, idx) => {
           const scope: ParentNode = rootContainer ?? document;

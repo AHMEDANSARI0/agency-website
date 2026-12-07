@@ -56,6 +56,31 @@ function subtitleUnlessLegacy<T>(section: PageSectionBlock, legacy: string, fall
 export const LEGACY_HERO_SUBTITLE =
   "AI workflows that answer every lead, update your CRM and alert your team, with a person approving the important steps.";
 
+/**
+ * The same hero text/CTA resolution the server render uses, for the live
+ * theme-editor preview — otherwise legacy seed values (e.g. the old seed
+ * headline) show in the editor while visitors see the defaults.
+ */
+export function resolveHeroPreviewText(section: {
+  title?: string;
+  subtitle?: string;
+  config?: Record<string, unknown>;
+}) {
+  const defaults = HOME_SECTION_DEFAULTS.hero;
+  const block = section as PageSectionBlock;
+  const rawCtaLabel =
+    typeof section.config?.ctaLabel === "string" ? section.config.ctaLabel.trim() : "";
+  const rawCtaHref =
+    typeof section.config?.ctaHref === "string" ? section.config.ctaHref.trim() : "";
+  return {
+    headline: resolveHomeTitle(block, "hero", defaults.title),
+    subtitle: subtitleUnlessLegacy(block, LEGACY_HERO_SUBTITLE, defaults.subtitle),
+    ctaLabel:
+      !rawCtaLabel || rawCtaLabel === "Book a free workflow review" ? defaults.ctaLabel : rawCtaLabel,
+    ctaHref: !rawCtaHref || rawCtaHref === "/contact?intent=call" ? defaults.ctaHref : rawCtaHref,
+  };
+}
+
 export function resolveHeroProps(
   section: PageSectionBlock,
   settings: SiteSettings,

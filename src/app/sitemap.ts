@@ -6,6 +6,8 @@ import {
   getCachedPublishedCaseStudies,
   getCachedPublishedServices,
 } from "@/lib/cache/public-cache";
+import { isCustomPageSlug } from "@/features/pages/custom-pages";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
 export const revalidate = 600;
 
@@ -80,6 +82,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (page?.seo?.noIndex) continue;
     const url = `${baseUrl}${route.path === "/" ? "" : route.path}`;
     add(url, page?.seo?.canonicalUrl, page?.updatedAt, route.changeFrequency, route.priority);
+  }
+  // Owner-created pages (Theme editor → New page), e.g. /projects.
+  for (const page of pages) {
+    if (!isCustomPageSlug(page.slug) || !isPageDocumentLive(page) || page.seo?.noIndex) continue;
+    if (!page.sections?.length) continue;
+    add(`${baseUrl}/${page.slug}`, page.seo?.canonicalUrl, page.updatedAt, "monthly", 0.8);
   }
   const serviceSlugs = new Set<string>();
   for (const svc of services) {

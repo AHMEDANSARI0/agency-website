@@ -78,6 +78,8 @@ export const EXTRA_BOOLEAN_KEYS = [
   "showBlogSidebar",
   "showBlogSearch",
   "showFaqEmailNote",
+  // Theme editor: page header / closing banner removed from an inner page.
+  "removed",
 ] as const;
 
 export const EXTRA_ASSET_KEYS = [

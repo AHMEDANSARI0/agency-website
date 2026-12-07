@@ -185,7 +185,7 @@ export default async function AdminDashboardPage() {
               </div>
             </div>
             <Link
-              href="/admin/storefront?tab=site"
+              href="/admin/editor?area=settings"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
             >
               <span>Open Site Settings</span>
@@ -228,11 +228,11 @@ export default async function AdminDashboardPage() {
           )}
           {canEditPages && (
             <Link
-              href="/admin/storefront?tab=pages"
+              href="/admin/editor"
               className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
             >
               <Layers className="h-3.5 w-3.5 text-primary" />
-              <span>Page Builder</span>
+              <span>Theme editor</span>
             </Link>
           )}
           {canCreateDraft && (
@@ -246,11 +246,11 @@ export default async function AdminDashboardPage() {
           )}
           {canManageTheme && (
             <Link
-              href="/admin/storefront?tab=theme"
+              href="/admin/editor?area=theme"
               className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
             >
               <Palette className="h-3.5 w-3.5 text-primary" />
-              <span>Theme Studio</span>
+              <span>Theme settings</span>
             </Link>
           )}
           <Link
@@ -539,7 +539,7 @@ export default async function AdminDashboardPage() {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Link
-              href={canEditPages ? "/admin/pages" : "/admin"}
+              href={canEditPages ? "/admin/editor" : "/admin"}
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">
@@ -549,7 +549,7 @@ export default async function AdminDashboardPage() {
                 {pages.length}
               </p>
               <p className="mt-0.5 text-[11px] text-primary">
-                Homepage layout in Page Builder →
+                Homepage layout in Theme editor →
               </p>
             </Link>
 

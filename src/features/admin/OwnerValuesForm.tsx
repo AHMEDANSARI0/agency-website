@@ -3,17 +3,24 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import type { OwnerValues } from "@/lib/owner-config";
+import { ImageEditorModal } from "@/features/admin/image-editor/LazyImageEditorModal";
 
 export function OwnerValuesForm({ initial }: { initial: OwnerValues }) {
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  async function uploadPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+  const [photoDraft, setPhotoDraft] = useState<File | null>(null);
+  function pickPhoto(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setMessage("Choose a JPEG, PNG or WebP image."); return;
     }
+    setPhotoDraft(file);
+  }
+  async function uploadPhoto(file: File) {
+    setPhotoDraft(null);
     setBusy(true); setMessage("");
     try {
       const form = new FormData();
@@ -24,7 +31,7 @@ export function OwnerValuesForm({ initial }: { initial: OwnerValues }) {
       setValues(v => ({ ...v, founderPhotoUrl: data.asset.url }));
       setMessage("Photo uploaded. Save a draft or publish it to the site.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Upload failed."); }
-    finally { setBusy(false); event.target.value = ""; }
+    finally { setBusy(false); }
   }
   async function save(publish: boolean) {
     setBusy(true); setMessage("");
@@ -82,7 +89,7 @@ export function OwnerValuesForm({ initial }: { initial: OwnerValues }) {
           </label>
           <label className="text-xs font-medium text-ink-muted">
             Or upload founder photo (JPEG, PNG, WebP)
-            <input className="mt-1 block w-full text-sm text-ink-heading" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={uploadPhoto} />
+            <input className="mt-1 block w-full text-sm text-ink-heading" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={pickPhoto} />
           </label>
           <p className="text-[11px] leading-5 text-ink-muted">
             Uploads require Media Library permission and configured storage. Uploaded
@@ -95,6 +102,10 @@ export function OwnerValuesForm({ initial }: { initial: OwnerValues }) {
           {message && <p role="status" aria-live="polite" className="text-xs text-ink-heading">{message}</p>}
         </form>
       </div>
+      {photoDraft && (
+        <ImageEditorModal file={photoDraft} defaultAspect="4:5" defaultMaxSide={1200}
+          onCancel={() => setPhotoDraft(null)} onConfirm={uploadPhoto} />
+      )}
     </details>
   );
 }

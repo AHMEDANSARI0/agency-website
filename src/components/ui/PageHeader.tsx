@@ -6,6 +6,7 @@ import { MtArrowButton, MtEyebrow } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
 import { getCachedPageBySlug } from "@/lib/cache/public-cache";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import type { PageSectionBlock } from "@/types/content";
 
 export type InnerHeaderVariant = "default" | "editorial" | "image";
 
@@ -17,6 +18,8 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
   pageSlug?: string;
   variant?: InnerHeaderVariant;
+  /** Owner-created pages pass their hero block directly (also used for draft previews). */
+  block?: PageSectionBlock | null;
 }
 
 function resolveBannerVariant(
@@ -38,10 +41,11 @@ export async function PageHeader({
   actions,
   pageSlug,
   variant = "default",
+  block,
 }: PageHeaderProps) {
-  const rawPageDoc = pageSlug ? await getCachedPageBySlug(pageSlug) : null;
+  const rawPageDoc = pageSlug && !block ? await getCachedPageBySlug(pageSlug) : null;
   const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
-  const headerBlock = pageDoc?.sections.find((s) => s.type === "hero") ?? null;
+  const headerBlock = block ?? pageDoc?.sections.find((s) => s.type === "hero") ?? null;
 
   if (headerBlock && !headerBlock.isVisible) {
     return null;

@@ -11,6 +11,7 @@ import {
 import type { PartnerMarkItem } from "@/features/home/home-defaults";
 import { HomePartnerRow } from "@/components/sections/home/HomeSections";
 import { WaveText } from "@/components/animations/WaveText";
+import { resolveHeroPreviewText } from "@/features/home/home-section-props";
 
 export interface PinnedHeroProps {
   companyName?: string;
@@ -192,17 +193,12 @@ export function PinnedHero({
       ).detail;
       const sec = detail?.section;
       if (sec) {
+        const text = resolveHeroPreviewText(sec);
         setVeOverride({
-          headline: sec.title,
-          subtitle: sec.subtitle,
-          ctaLabel:
-            typeof sec.config?.ctaLabel === "string"
-              ? sec.config.ctaLabel
-              : undefined,
-          ctaHref:
-            typeof sec.config?.ctaHref === "string"
-              ? sec.config.ctaHref
-              : undefined,
+          headline: text.headline,
+          subtitle: text.subtitle,
+          ctaLabel: text.ctaLabel,
+          ctaHref: text.ctaHref,
           heroCanvas:
             (sec.config?.heroCanvas as Record<string, unknown> | undefined) ??
             undefined,

@@ -1404,6 +1404,10 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 }
 
 /* Shopify-like sidebar: soft grey rail, active item lifted onto white. */
+/* The public body uses overflow-x:hidden, which turns <body> into a scroll
+   container and breaks position:sticky. In the admin the sidebar must stay put
+   while the page scrolls, so let the viewport be the scroll container there. */
+body:has(.admin-console) { overflow-x: visible; }
 .admin-console .admin-sidebar { background: #EBEBEB; }
 .admin-console .admin-sidebar .admin-nav-active { background: #FFFFFF; }
 

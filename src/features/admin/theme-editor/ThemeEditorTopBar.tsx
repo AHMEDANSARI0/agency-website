@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ExternalLink,
   Monitor,
+  Plus,
   Redo2,
   Smartphone,
   Tablet,
@@ -36,6 +37,8 @@ interface ThemeEditorTopBarProps {
   onRedo: () => void;
   onSave: () => void;
   onPublish: () => void;
+  /** Opens "Add a new page" (hidden when the role cannot create pages). */
+  onNewPage?: () => void;
 }
 
 const VIEWPORTS: { id: StudioViewport; label: string; icon: typeof Monitor }[] = [
@@ -65,6 +68,7 @@ export function ThemeEditorTopBar({
   onRedo,
   onSave,
   onPublish,
+  onNewPage,
 }: ThemeEditorTopBarProps) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E3E3E3] bg-white px-3">
@@ -105,6 +109,19 @@ export function ThemeEditorTopBar({
             </option>
           ))}
         </select>
+        {onNewPage && (
+          <button
+            type="button"
+            onClick={onNewPage}
+            aria-label="Add a new page"
+            title="Add a new page"
+            data-testid="add-page-button"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#E3E3E3] px-2 text-[13px] font-medium text-[#303030] hover:bg-[#F1F1F1]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden xl:inline">Add page</span>
+          </button>
+        )}
         <div
           role="group"
           aria-label="Preview device"

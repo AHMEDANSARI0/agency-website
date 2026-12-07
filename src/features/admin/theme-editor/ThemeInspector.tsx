@@ -9,6 +9,7 @@ import { NavbarStyleEditor } from "@/features/admin/NavbarStyleEditor";
 import { resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
 import { HeroGlobeStudioPanel } from "@/features/admin/page-builder/HeroGlobeStudioPanel";
 import { PageSeoPanel } from "@/features/admin/page-builder/PageSeoPanel";
+import { SearchResultPreview } from "@/features/admin/pages/SearchResultPreview";
 import { SectionInlineEditor } from "@/features/admin/page-builder/SectionInlineEditor";
 import { NavigationMenuEditor } from "@/features/admin/site-settings/NavigationMenuEditor";
 import { BusinessSettingsPanel } from "@/features/admin/site-settings/BusinessSettingsPanel";
@@ -24,6 +25,7 @@ import {
   type EditorWorkspace,
 } from "@/features/admin/theme-editor/editor-targets";
 import {
+  canRemoveSection,
   sectionLayerLabel,
   type EditorSelection,
 } from "@/features/admin/theme-editor/layer-tree";
@@ -61,6 +63,10 @@ interface ThemeInspectorProps {
   onSaveAll?: (publish: boolean) => Promise<void>;
   onOpenWorkspace?: (workspace: EditorWorkspace) => void;
   onSelectSettings?: (panel: "pricing") => void;
+  /** Company name for the Google preview. */
+  brand?: string;
+  /** Set for pages the owner created (they can be deleted). */
+  onDeletePage?: () => void;
 }
 
 function PanelHeading({ title, hint }: { title: string; hint?: string }) {
@@ -97,6 +103,8 @@ export function ThemeInspector({
   onSaveAll,
   onOpenWorkspace,
   onSelectSettings,
+  brand,
+  onDeletePage,
 }: ThemeInspectorProps) {
   if (selection.kind === "settings") {
     const meta = SETTINGS_PANELS.find((p) => p.id === selection.panel);
@@ -175,7 +183,13 @@ export function ThemeInspector({
     return (
       <div>
         <PanelHeading title="Page settings & SEO" hint={routePath} />
-        <div className="p-4">
+        <div className="space-y-4 p-4">
+          <SearchResultPreview
+            path={routePath}
+            title={meta.seoTitle || meta.pageTitle}
+            description={meta.seoDescription}
+            brand={brand}
+          />
           <PageSeoPanel
             routePath={routePath}
             pageTitle={meta.pageTitle}
@@ -195,6 +209,16 @@ export function ThemeInspector({
             onChangeScheduledFor={(scheduledFor) => onChangeMeta({ scheduledFor })}
             onChangeNoIndex={(noIndex) => onChangeMeta({ noIndex })}
           />
+          {onDeletePage && (
+            <button
+              type="button"
+              onClick={onDeletePage}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#F4C7C3] px-3 py-2 text-[13px] font-medium text-[#8E1F0B] hover:bg-[#FEE9E8]"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Delete this page
+            </button>
+          )}
         </div>
       </div>
     );
@@ -304,7 +328,7 @@ export function ThemeInspector({
       <div className="border-t border-[#E3E3E3] p-3">
         <button
           type="button"
-          disabled={sections.length <= 1}
+          disabled={!canRemoveSection(sections, index, slug)}
           onClick={() => onRemoveSection(index)}
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#8E1F0B] hover:bg-[#FEE9E8] disabled:opacity-40"
         >

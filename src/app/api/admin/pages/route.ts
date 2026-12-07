@@ -4,12 +4,18 @@ import { z } from "@/lib/validation/zod";
 import type { PageDocument, PageSectionBlock, PageSectionType } from "@/types/content";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminApiAuth } from "@/lib/auth/server";
-import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
+import { revalidateAllPublicContent, revalidatePublicContent } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { sanitizeExtraSectionConfig } from "@/lib/pages/section-config-extras";
+import {
+  customPagePath,
+  isBuiltInPageSlug,
+  isCustomPageSlug,
+  stripLinksFromSettings,
+} from "@/features/pages/custom-pages";
 
 const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "hero",
@@ -125,6 +131,9 @@ export async function PUT(request: Request) {
   const cleanSlug = data.slug === "home" ? "home" : sanitizeSlug(data.slug);
   if (!cleanSlug) {
     return NextResponse.json({ error: "Invalid page slug." }, { status: 400 });
+  }
+  if (!isBuiltInPageSlug(cleanSlug) && !isCustomPageSlug(cleanSlug)) {
+    return NextResponse.json({ error: `/${cleanSlug} is reserved by the system. Choose another page URL.` }, { status: 400 });
   }
 
   const existing = await db.getPageBySlug(cleanSlug);
@@ -399,6 +408,7 @@ export async function PUT(request: Request) {
 
   if (wantsPublish) {
     revalidateAllPublicContent();
+    if (isCustomPageSlug(saved.slug)) revalidatePublicContent([], [customPagePath(saved.slug), "/sitemap.xml"]);
   }
   await db.recordAuditLog({
     actorId: auth.user.id,
@@ -413,4 +423,35 @@ export async function PUT(request: Request) {
 
 
   return NextResponse.json({ ok: true, page: saved });
+}
+
+/** Deletes an owner-created page (built-in pages can only be edited). */
+export async function DELETE(request: Request) {
+  const auth = await requireAdminApiAuth(request, "content:publish");
+  if (!auth.ok) return auth.response;
+  const slug = sanitizeSlug(new URL(request.url).searchParams.get("slug") ?? "");
+  if (!isCustomPageSlug(slug)) {
+    return NextResponse.json({ error: "Only pages you created can be deleted." }, { status: 400 });
+  }
+  const existing = await db.getPageBySlug(slug);
+  if (!existing) return NextResponse.json({ error: "Page not found." }, { status: 404 });
+  await db.deletePage(slug);
+  // Drop menu/footer links to the removed page so the live site never shows a dead link.
+  const href = customPagePath(slug);
+  const [liveSettings, draftSettings] = await Promise.all([db.getSiteSettings(), db.getSiteSettingsDraft()]);
+  await db.saveSiteSettings(stripLinksFromSettings(liveSettings, href));
+  await db.saveSiteSettingsDraft(stripLinksFromSettings(draftSettings, href));
+  revalidateAllPublicContent();
+  revalidatePublicContent([], [href, "/sitemap.xml"]);
+  await db.recordAuditLog({
+    actorId: auth.user.id,
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "page.deleted",
+    entityType: "page",
+    entityId: slug,
+    summary: `Deleted page "${existing.title}" (/${slug}).`,
+    ipAddress: extractClientIp(request.headers),
+  });
+  return NextResponse.json({ ok: true, slug });
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { redirect } from "next/navigation";
 import { AccessDeniedCard } from "@/components/admin/AccessDeniedCard";
 import { StorefrontStudioClient, type StorefrontStudioTab } from "@/features/admin/StorefrontStudioClient";
 import { BUILT_IN_THEME_PRESETS } from "@/features/themes/presets";
@@ -14,8 +15,25 @@ const VALID_TABS = new Set<StorefrontStudioTab>([
   "content",
 ]);
 
+const EDITOR_AREAS: Record<string, string> = {
+  theme: "theme",
+  brand: "brand",
+  site: "settings",
+  content: "content",
+};
+
+/** Maps old Storefront Studio links (?tab=…) to the matching theme editor area. */
+function themeEditorHref(params?: { tab?: string; type?: string }): string {
+  const area = params?.tab ? EDITOR_AREAS[params.tab] : undefined;
+  if (!area) return "/admin/editor";
+  const type = area === "content" && params?.type && /^[a-z_]{2,20}$/.test(params.type)
+    ? `&tab=${params.type}`
+    : "";
+  return `/admin/editor?area=${area}${type}`;
+}
+
 interface StorefrontPageProps {
-  searchParams?: Promise<{ tab?: string }>;
+  searchParams?: Promise<{ tab?: string; type?: string }>;
 }
 
 export default async function StorefrontPage({
@@ -67,6 +85,12 @@ export default async function StorefrontPage({
     settings.rolePolicies
   );
 
+  // Everything here also lives in the theme editor — send editors there so
+  // there is one place to customize the site (no duplicate settings).
+  if (canEditPages) {
+    redirect(themeEditorHref(await searchParams));
+  }
+
   if (
     !canEditPages &&
     !canManageTheme &&
@@ -79,7 +103,8 @@ export default async function StorefrontPage({
     );
   }
 
-  const requestedTab = (await searchParams)?.tab;
+  const rawTab = (await searchParams)?.tab;
+  const requestedTab = rawTab === "brand" ? "theme" : rawTab;
   const initialTab = requestedTab && VALID_TABS.has(requestedTab as StorefrontStudioTab)
     ? requestedTab as StorefrontStudioTab
     : "pages";

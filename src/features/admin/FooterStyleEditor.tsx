@@ -4,6 +4,7 @@ import React from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { FooterConfig, NavItem, SiteSettings } from "@/types/content";
 import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface FooterStyleEditorProps {
   settings: SiteSettings;
@@ -150,7 +151,7 @@ export function FooterStyleEditor({
                   next[index] = { ...link, href: event.target.value };
                   onLinksChange(next);
                 }}
-                placeholder="/path"
+                list={SITE_LINKS_LIST_ID} placeholder="/path"
                 className="min-w-0 rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-xs text-ink-heading"
               />
             </div>

@@ -634,6 +634,25 @@ export const catalogRepository = {
     );
   },
 
+  async deletePage(slug: string): Promise<boolean> {
+    invalidatePgPublicCatalog();
+    return runWithDbFallback(
+      async (sql) => {
+        const res = await sql`DELETE FROM pages WHERE slug = ${slug}`;
+        invalidatePgPublicCatalog();
+        return res.count > 0;
+      },
+      () => {
+        const snap = readLocalSnapshot();
+        const before = snap.pages.length;
+        snap.pages = snap.pages.filter((p) => p.slug !== slug);
+        if (snap.pages.length === before) return false;
+        writeLocalSnapshot(snap);
+        return true;
+      }
+    );
+  },
+
   async savePage(page: PageDocument): Promise<PageDocument> {
     const next: PageDocument = { ...page, updatedAt: new Date().toISOString() };
     invalidatePgPublicCatalog();

@@ -19,17 +19,13 @@ import {
   Image as ImageIcon,
   Inbox,
   KeyRound,
-  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
-  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  Settings,
   ShieldCheck,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -62,6 +58,8 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   requiredPermission?: PermissionAction;
   anyOfPermissions?: PermissionAction[];
+  /** Hide for roles that already get this inside the theme editor. */
+  hiddenWithPermission?: PermissionAction;
   badgeType?: "leads" | "alerts";
 }
 
@@ -105,20 +103,13 @@ const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "content",
-    title: "Content & SEO",
+    title: "Online store",
     items: [
       {
         href: "/admin/editor",
         label: "Theme editor",
-        shortDesc: "Shopify-style editor: section list, live preview and full settings",
+        shortDesc: "Customize everything: pages, sections, theme, brand, header, footer, settings & content",
         icon: Brush,
-        requiredPermission: "content:edit_any",
-      },
-      {
-        href: "/admin/pages",
-        label: "Pages & Live Studio",
-        shortDesc: "Shopify-grade drag-and-drop sections, 3D Globe & live preview",
-        icon: Layers,
         requiredPermission: "content:edit_any",
       },
       {
@@ -126,6 +117,7 @@ const NAV_SECTIONS: NavSection[] = [
         label: "Content Studio",
         shortDesc: "Services, Case Studies, Insights Blog, FAQs & Team",
         icon: FileEdit,
+        hiddenWithPermission: "content:edit_any",
         anyOfPermissions: [
           "content:create_draft",
           "content:edit_own",
@@ -146,33 +138,6 @@ const NAV_SECTIONS: NavSection[] = [
         shortDesc: "Every-page SEO inspector, SERP fixes, 301 redirects & GA4",
         icon: Globe,
         requiredPermission: "seo:manage",
-      },
-    ],
-  },
-  {
-    id: "appearance",
-    title: "Appearance & Settings",
-    items: [
-      {
-        href: "/admin/theme",
-        label: "Design System",
-        shortDesc: "Montolab Editorial Design System, wave typography & motion",
-        icon: Palette,
-        requiredPermission: "theme:manage",
-      },
-      {
-        href: "/admin/brand",
-        label: "Brand Identity",
-        shortDesc: "Wordmarks, SVG emblems, favicons, and social cards",
-        icon: Sparkles,
-        requiredPermission: "brand:manage",
-      },
-      {
-        href: "/admin/settings",
-        label: "Menus, Footer & 404",
-        shortDesc: "Navbar links, dropdowns, Footer subscribe, 404 & pricing",
-        icon: Settings,
-        requiredPermission: "settings:manage",
       },
     ],
   },
@@ -287,6 +252,12 @@ export function AdminShell({
     return NAV_SECTIONS.map((section) => ({
       ...section,
       items: section.items.filter((item) => {
+        if (
+          item.hiddenWithPermission &&
+          hasPermission(user.role, item.hiddenWithPermission, rolePolicies)
+        ) {
+          return false;
+        }
         if (item.requiredPermission) {
           return hasPermission(user.role, item.requiredPermission, rolePolicies);
         }

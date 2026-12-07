@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface FaqHeadingControlsProps {
   cfg: Record<string, unknown>;
@@ -47,7 +48,7 @@ export function FaqHeadingControls({ cfg, onChangeConfig }: FaqHeadingControlsPr
           <input
             value={str("ctaHref")}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/contact?intent=call"
+            list={SITE_LINKS_LIST_ID} placeholder="/contact?intent=call"
             className={FIELD}
           />
         </div>
@@ -65,7 +66,7 @@ export function FaqHeadingControls({ cfg, onChangeConfig }: FaqHeadingControlsPr
           <input
             value={str("faqSecondaryHref")}
             onChange={(e) => onChangeConfig({ faqSecondaryHref: e.target.value })}
-            placeholder="/faq"
+            list={SITE_LINKS_LIST_ID} placeholder="/faq"
             className={FIELD}
           />
         </div>

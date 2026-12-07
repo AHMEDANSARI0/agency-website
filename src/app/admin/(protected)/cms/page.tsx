@@ -1,5 +1,11 @@
 import { redirect } from "next/navigation";
 
-export default function AdminCmsRedirect() {
-  redirect("/admin/storefront?tab=content");
+interface AdminCmsRedirectProps {
+  searchParams?: Promise<{ tab?: string }>;
+}
+
+export default async function AdminCmsRedirect({ searchParams }: AdminCmsRedirectProps) {
+  const tab = (await searchParams)?.tab;
+  const type = tab && /^[a-z_]{2,20}$/.test(tab) ? `&type=${tab}` : "";
+  redirect(`/admin/storefront?tab=content${type}`);
 }

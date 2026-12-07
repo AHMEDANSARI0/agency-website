@@ -11,6 +11,7 @@ import {
   type CapabilityColumnItem,
   type PartnerMarkItem,
 } from "@/features/home/home-defaults";
+import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 const DEFAULT_BRAND_INTEGRATIONS: CapabilityColumnItem[] = [
   {
@@ -76,7 +77,7 @@ export function HomeSectionControls({
             <input
               value={(cfg.ctaHref as string) ?? ""}
               onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-              placeholder="/services"
+              list={SITE_LINKS_LIST_ID} placeholder="/services"
               className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
             />
           </label>
@@ -100,7 +101,7 @@ export function HomeSectionControls({
               onChange={(e) =>
                 onChangeConfig({ secondaryCtaHref: e.target.value })
               }
-              placeholder="/demos"
+              list={SITE_LINKS_LIST_ID} placeholder="/demos"
               className="mt-1 w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
             />
           </label>
@@ -246,7 +247,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.videoCtaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ videoCtaHref: e.target.value })}
-            placeholder="/demos"
+            list={SITE_LINKS_LIST_ID} placeholder="/demos"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -318,7 +319,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/about"
+            list={SITE_LINKS_LIST_ID} placeholder="/about"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -426,7 +427,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/services"
+            list={SITE_LINKS_LIST_ID} placeholder="/services"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -460,7 +461,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/demos"
+            list={SITE_LINKS_LIST_ID} placeholder="/demos"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -498,7 +499,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/case-studies"
+            list={SITE_LINKS_LIST_ID} placeholder="/case-studies"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -580,7 +581,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/team"
+            list={SITE_LINKS_LIST_ID} placeholder="/team"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
@@ -648,7 +649,7 @@ export function HomeSectionControls({
           <input
             value={(cfg.ctaHref as string) ?? ""}
             onChange={(e) => onChangeConfig({ ctaHref: e.target.value })}
-            placeholder="/blog"
+            list={SITE_LINKS_LIST_ID} placeholder="/blog"
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>

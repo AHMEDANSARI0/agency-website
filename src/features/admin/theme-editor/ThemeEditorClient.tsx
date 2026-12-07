@@ -5,18 +5,16 @@ import type { PageDocument, PageSectionBlock, PageSectionType, SiteSettings } fr
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 import { createSectionOperations } from "@/features/admin/page-builder/section-operations";
-import {
-  PREVIEWABLE_SITE_ROUTES,
-  buildDefaultInnerPageSections,
-  type StudioFeedback,
-  type StudioViewport,
-} from "@/features/admin/page-builder/studio-routes";
+import type { StudioFeedback, StudioViewport } from "@/features/admin/page-builder/studio-routes";
+import { isTypingTarget, readPageState } from "@/features/admin/theme-editor/editor-page-state";
 import { useEditorHistory } from "@/features/admin/theme-editor/editor-history";
 import {
   INNER_PAGE_EDITOR_TYPES,
   applyToolbarAction,
   buildLayerTree,
-  createSectionBlock,
+  addSection,
+  isRemovedSection,
+  removeChildBlock,
   moveSection,
   removeSectionAt,
   sectionLayerLabel,
@@ -31,10 +29,20 @@ import { saveThemeEditorChanges } from "@/features/admin/theme-editor/theme-edit
 import {
   pageContentTarget,
   slugFromPathname,
+  type EditorArea,
   type EditorRailTab,
   type EditorWorkspace,
 } from "@/features/admin/theme-editor/editor-targets";
 import { ThemeEditorRail } from "@/features/admin/theme-editor/ThemeEditorRail";
+import { useDraftTheme } from "@/features/admin/theme-editor/use-draft-theme";
+import { usePageManager } from "@/features/admin/theme-editor/use-page-manager";
+import { NewPageDialog } from "@/features/admin/pages/NewPageDialog";
+import { SiteLinksDatalist } from "@/features/admin/pages/SiteLinksDatalist";
+import {
+  CUSTOM_PAGE_SECTION_TYPES,
+  customPagePreviewPath,
+  isCustomPageSlug,
+} from "@/features/pages/custom-pages";
 import { ThemeGlobalNav } from "@/features/admin/theme-editor/ThemeGlobalNav";
 import {
   ThemeEditorWorkspace,
@@ -47,6 +55,7 @@ interface ThemeEditorClientProps {
   settingsDraftPending: boolean;
   canPublish: boolean;
   globalData?: ThemeEditorGlobalData;
+  initialArea?: EditorArea | null;
 }
 
 const EMPTY_GLOBAL_DATA: ThemeEditorGlobalData = {
@@ -65,34 +74,6 @@ interface EditorDoc {
 
 type MobilePane = "sections" | "preview" | "settings";
 
-function readPageState(pages: PageDocument[], slug: string) {
-  const page = pages.find((p) => p.slug === slug);
-  const route = PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug);
-  const seo = page?.draftSeo ?? page?.seo;
-  const sections =
-    page?.draftSections ?? page?.sections ?? buildDefaultInnerPageSections(slug);
-  const meta: PageMetaState = {
-    pageTitle: page?.title ?? route?.label.split(" (")[0] ?? slug,
-    seoTitle: seo?.seoTitle ?? "",
-    seoDescription: seo?.seoDescription ?? "",
-    canonicalUrl: seo?.canonicalUrl ?? "",
-    ogTitle: seo?.ogTitle ?? "",
-    ogDescription: seo?.ogDescription ?? "",
-    ogImageUrl: seo?.ogImageUrl ?? "",
-    noIndex: Boolean(seo?.noIndex),
-    scheduledFor: page?.scheduledFor ? page.scheduledFor.slice(0, 16) : "",
-  };
-  return { page, sections, meta };
-}
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-}
-
 /**
  * Shopify-style theme editor: layer tree (left) → live storefront canvas
  * (center) → full settings for the selection (right), with undo/redo.
@@ -103,6 +84,7 @@ export function ThemeEditorClient({
   settingsDraftPending,
   canPublish,
   globalData = EMPTY_GLOBAL_DATA,
+  initialArea = null,
 }: ThemeEditorClientProps) {
   const initialSlug = "home";
   const initialState = useMemo(() => readPageState(initialPages, initialSlug), [initialPages]);
@@ -131,8 +113,11 @@ export function ThemeEditorClient({
   );
   const [viewport, setViewport] = useState<StudioViewport>("desktop");
   const [pane, setPane] = useState<MobilePane>("preview");
-  const [rail, setRail] = useState<EditorRailTab>("sections");
-  const [workspace, setWorkspace] = useState<EditorWorkspace | null>(null);
+  const { preview: draftTheme, refresh: refreshDraftTheme } = useDraftTheme(globalData.theme);
+  const [rail, setRail] = useState<EditorRailTab>(initialArea?.rail ?? "sections");
+  const [workspace, setWorkspace] = useState<EditorWorkspace | null>(
+    initialArea?.workspace ?? null
+  );
   const [dragMode, setDragMode] = useState(false);
   const [frameNonce, setFrameNonce] = useState(0);
   const [ready, setReady] = useState(false);
@@ -142,14 +127,25 @@ export function ThemeEditorClient({
   /** Section to scroll the canvas to on the next sync (e.g. one just added). */
   const pendingScrollRef = useRef<string | null>(null);
 
+  const [newPageOpen, setNewPageOpen] = useState(false);
+  const isCustomPage = isCustomPageSlug(slug);
+  /** Owner-created pages remove sections for real, like the home page. */
+  const layoutSlug = isCustomPage ? "home" : slug;
+  const pageManager = usePageManager({
+    pages,
+    setPages,
+    updateSettings: (fn) =>
+      updateDoc((prev) => (prev.settings ? { ...prev, settings: fn(prev.settings) } : prev)),
+    openPage: (nextSlug, nextPages) => openPageState(nextSlug, nextPages),
+  });
   const route = useMemo(
     () =>
-      PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug) ?? {
+      pageManager.routes.find((r) => r.slug === slug) ?? {
         slug,
         label: `/${slug}`,
         path: `/${slug}`,
       },
-    [slug]
+    [slug, pageManager.routes]
   );
   const activePage = pages.find((p) => p.slug === slug) ?? null;
 
@@ -219,6 +215,9 @@ export function ThemeEditorClient({
         },
         window.location.origin
       );
+      if (draftTheme) {
+        win.postMessage({ type: "MONTOLAB_THEME_PREVIEW", ...draftTheme }, window.location.origin);
+      }
       if (settings) {
         win.postMessage(
           {
@@ -235,7 +234,7 @@ export function ThemeEditorClient({
         );
       }
     },
-    [sections, selectedSectionId, selectedGlobal, dragMode, settings, slug]
+    [sections, selectedSectionId, selectedGlobal, dragMode, settings, slug, draftTheme]
   );
 
   useEffect(() => {
@@ -251,10 +250,11 @@ export function ThemeEditorClient({
   }, []);
 
   const closeWorkspace = useCallback(() => {
+    if (workspace?.kind === "theme") void refreshDraftTheme();
     setWorkspace(null);
     setReady(false);
     setFrameNonce((n) => n + 1);
-  }, []);
+  }, [workspace, refreshDraftTheme]);
 
   /** One click on an inner page's body opens whatever that body is made of. */
   const openPageContent = useCallback(
@@ -279,11 +279,11 @@ export function ThemeEditorClient({
 
   const runToolbarAction = useCallback(
     (sectionId: string, action: SectionToolbarAction) => {
-      const result = applyToolbarAction(sections, sectionId, action);
+      const result = applyToolbarAction(sections, sectionId, action, layoutSlug);
       if (result.sections !== sections) setSections(result.sections);
       selectSectionId(result.selectedId);
     },
-    [sections, setSections, selectSectionId]
+    [sections, setSections, selectSectionId, layoutSlug]
   );
 
   useEffect(() => {
@@ -370,14 +370,14 @@ export function ThemeEditorClient({
           meta: JSON.stringify(meta),
         });
         if (result.settingsSaved) setSettingsPending(!publish);
-        if (publish) {
+        if (publish || isCustomPage) {
           setReady(false);
           setFrameNonce((n) => n + 1);
         }
       }
       setFeedback({ type: result.ok ? "success" : "error", message: result.message });
     },
-    [saving, activePage?.id, slug, sections, meta, pageDirty, settings, settingsDirty, settingsPending]
+    [saving, activePage?.id, slug, sections, meta, pageDirty, settings, settingsDirty, settingsPending, isCustomPage]
   );
 
   useEffect(() => {
@@ -425,7 +425,11 @@ export function ThemeEditorClient({
     if (pageDirty && !window.confirm("You have unsaved changes on this page. Discard them?")) {
       return;
     }
-    const next = readPageState(pages, nextSlug);
+    openPageState(nextSlug, pages);
+  };
+
+  function openPageState(nextSlug: string, sourcePages: PageDocument[]) {
+    const next = readPageState(sourcePages, nextSlug);
     setSlug(nextSlug);
     history.reset({ sections: next.sections, settings });
     setMeta(next.meta);
@@ -437,7 +441,7 @@ export function ThemeEditorClient({
     setSelection(next.sections[0] ? { kind: "section", id: next.sections[0].id } : { kind: "none" });
     setReady(false);
     setFeedback(null);
-  };
+  }
 
   const select = (next: EditorSelection) => {
     if (workspace) closeWorkspace();
@@ -450,10 +454,14 @@ export function ThemeEditorClient({
     () =>
       slug === "home"
         ? SECTION_CATALOG.map((c) => c.type)
-        : SECTION_CATALOG.map((c) => c.type).filter(
-            (t) => INNER_PAGE_EDITOR_TYPES.includes(t) && t !== "hero"
+        : isCustomPage
+          ? CUSTOM_PAGE_SECTION_TYPES
+          : SECTION_CATALOG.map((c) => c.type).filter(
+            (t) =>
+              INNER_PAGE_EDITOR_TYPES.includes(t) &&
+              (t !== "hero" || sections.some((s) => s.type === "hero" && isRemovedSection(s)))
           ),
-    [slug]
+    [slug, sections, isCustomPage]
   );
 
   const nodes = useMemo(() => buildLayerTree(sections, slug), [sections, slug]);
@@ -463,10 +471,11 @@ export function ThemeEditorClient({
   );
 
   const removeAt = (index: number) => {
-    const next = removeSectionAt(sections, index);
+    const next = removeSectionAt(sections, index, layoutSlug);
     if (next === sections) return;
     setSections(next);
-    selectSectionId(next[Math.min(index, next.length - 1)]?.id ?? null);
+    const remaining = next.filter((s) => !isRemovedSection(s));
+    selectSectionId(remaining[Math.min(index, remaining.length - 1)]?.id ?? null);
   };
 
   const availableRails: EditorRailTab[] = [
@@ -485,7 +494,11 @@ export function ThemeEditorClient({
       data-testid="theme-editor"
     >
       <ThemeEditorTopBar
-        routes={PREVIEWABLE_SITE_ROUTES}
+        routes={pageManager.routes}
+        onNewPage={() => {
+          if (pageDirty && !window.confirm("You have unsaved changes on this page. Discard them?")) return;
+          setNewPageOpen(true);
+        }}
         selectedSlug={slug}
         routePath={route.path}
         viewport={viewport}
@@ -531,7 +544,7 @@ export function ThemeEditorClient({
             pageLabel={meta.pageTitle || route.label}
             nodes={nodes}
             selection={selection}
-            canReorder={slug === "home"}
+            canReorder={slug === "home" || isCustomPage}
             canEditGlobals={Boolean(settings)}
             addableTypes={addableTypes}
             onSelect={select}
@@ -541,11 +554,15 @@ export function ThemeEditorClient({
             }}
             onToggleVisibility={toggleVisibility}
             onRemove={removeAt}
+            onRemoveChild={(childId) => {
+              const next = removeChildBlock(sections, childId);
+              if (next !== sections) setSections(next);
+            }}
             onAdd={(type) => {
-              const block = createSectionBlock(type, slug, sections);
-              setSections([...sections, block]);
-              pendingScrollRef.current = block.id;
-              setSelection({ kind: "section", id: block.id });
+              const added = addSection(type, slug, sections);
+              setSections(added.sections);
+              pendingScrollRef.current = added.id;
+              setSelection({ kind: "section", id: added.id });
               setPane("settings");
             }}
           />
@@ -557,7 +574,7 @@ export function ThemeEditorClient({
             <ThemeEditorWorkspace workspace={workspace} data={globalData} onClose={closeWorkspace} />
           ) : (
           <ThemeEditorCanvas
-            src={`${route.path}?ve=1`}
+            src={`${isCustomPage ? customPagePreviewPath(slug) : route.path}?ve=1`}
             frameKey={`${slug}-${frameNonce}`}
             viewport={viewport}
             ready={ready}
@@ -594,6 +611,20 @@ export function ThemeEditorClient({
             onSaveAll={handleSave}
             onOpenWorkspace={openWorkspace}
             onSelectSettings={(panel) => select({ kind: "settings", panel })}
+            brand={settings?.companyName}
+            onDeletePage={
+              isCustomPage && canPublish
+                ? async () => {
+                    if (!window.confirm(`Delete the page "${meta.pageTitle}" (/${slug})? This cannot be undone.`)) return;
+                    const error = await pageManager.deletePage(slug);
+                    setFeedback(
+                      error
+                        ? { type: "error", message: error }
+                        : { type: "success", message: "Page deleted. Menu links to it were removed — Publish to update the menus." }
+                    );
+                  }
+                : undefined
+            }
           />
         </aside>
       </div>
@@ -616,6 +647,23 @@ export function ThemeEditorClient({
           </button>
         ))}
       </nav>
+
+      <SiteLinksDatalist links={pageManager.siteLinks} />
+      {newPageOpen && (
+        <NewPageDialog
+          existingSlugs={pages.map((p) => p.slug)}
+          brand={settings?.companyName}
+          onCancel={() => setNewPageOpen(false)}
+          onCreate={async (input) => {
+            const error = await pageManager.createPage(input);
+            if (!error) {
+              setNewPageOpen(false);
+              setFeedback({ type: "success", message: `/${input.slug} created as a draft. Edit it, then Publish.` });
+            }
+            return error;
+          }}
+        />
+      )}
 
       {feedback && (
         <div

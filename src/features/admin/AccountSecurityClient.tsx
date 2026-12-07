@@ -366,6 +366,7 @@ export function AccountSecurityClient({
                 Create verified SHA-256 snapshots before schema or content changes, or export portable JSON archives.
               </p>
             </div>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download from an API route, not a page */}
             <a
               href="/api/admin/system/backups?download=true"
               className="inline-flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading transition-colors hover:bg-surface-muted"
