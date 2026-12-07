@@ -59,6 +59,7 @@ import {
   resolveTeamShowcaseProps,
   resolveTrustStripProps,
   resolveWorkShowcaseProps,
+  resolveFaqHeadingProps,
 } from "@/features/home/home-section-props";
 import { OUTCOME_BENTO_CARDS } from "@/features/home/home-static-content";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
@@ -638,8 +639,7 @@ export default async function HomePage() {
                   <LazyMtFaqAccordion
                     faqs={faqs.slice(0, 5)}
                     contactEmail={settings.contactEmail}
-                    title={section.title === section.type ? undefined : section.title}
-                    description={section.subtitle}
+                    {...resolveFaqHeadingProps(section)}
                   />
 
                   {!hasStandaloneCtaVisible && (

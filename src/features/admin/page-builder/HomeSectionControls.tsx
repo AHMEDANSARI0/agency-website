@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import type { PageSectionBlock } from "@/types/content";
+import { ProjectCardsEditor } from "@/features/admin/page-builder/ProjectCardsEditor";
+import { FaqHeadingControls } from "@/features/admin/page-builder/FaqHeadingControls";
 import {
   DEFAULT_PARTNER_MARKS,
   type CapabilityColumnItem,
@@ -530,8 +532,12 @@ export function HomeSectionControls({
           placeholder="Hover backdrop URL (/images/mt-ribbon-flow.jpg)"
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading"
         />
+        <ProjectCardsEditor
+          value={cfg.projectCards}
+          onChange={(projectCards) => onChangeConfig({ projectCards })}
+        />
         <p className="text-[11px] text-ink-muted">
-          Project cards come from{" "}
+          Without custom cards, cards come from{" "}
           <Link href="/admin/cms" className="text-primary underline">
             Content Studio → Case Studies
           </Link>
@@ -623,6 +629,9 @@ export function HomeSectionControls({
           </option>
           <option value="faq">FAQ Accordion (from CMS → FAQs)</option>
         </select>
+        {cfg.displayMode === "faq" ? (
+          <FaqHeadingControls cfg={cfg} onChangeConfig={onChangeConfig} />
+        ) : (
         <div className="grid grid-cols-3 gap-2">
           <input
             value={(cfg.badgeLabel as string) ?? ""}
@@ -643,6 +652,7 @@ export function HomeSectionControls({
             className="rounded-lg border border-line-subtle bg-surface-card px-2 py-1.5 text-xs text-ink-heading"
           />
         </div>
+        )}
       </div>
     );
   }

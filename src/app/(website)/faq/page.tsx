@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { Plus } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedPublishedFaqs,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveFaqListHeading } from "@/features/pages/inner-page-extras";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -27,10 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FaqPage() {
-  const [faqs, settings] = await Promise.all([
+  const [faqs, settings, pageDoc] = await Promise.all([
     getCachedPublishedFaqs(),
     getCachedSiteSettings(),
+    getCachedPageBySlug("faq"),
   ]);
+  const listHeading = resolveFaqListHeading(pageDoc);
 
   const categories = Array.from(new Set(faqs.map((f) => f.category)));
 
@@ -61,6 +65,24 @@ export default async function FaqPage() {
 
       <section className="py-16 sm:py-24">
         <Container className="max-w-4xl space-y-12">
+          <div className="text-center">
+            {listHeading.eyebrow && (
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-ink-muted">
+                {listHeading.eyebrow}
+              </p>
+            )}
+            <h2
+              data-reveal="heading"
+              className="mt-3 font-heading text-3xl font-normal leading-[1.12] tracking-[-0.035em] text-ink-heading sm:text-4xl lg:text-5xl"
+            >
+              {listHeading.heading}
+            </h2>
+            {listHeading.subtitle && (
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-body sm:text-base">
+                {listHeading.subtitle}
+              </p>
+            )}
+          </div>
           {categories.map((category) => {
             const group = faqs.filter((f) => f.category === category);
             return (

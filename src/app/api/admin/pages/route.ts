@@ -9,6 +9,7 @@ import { db } from "@/lib/database";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
+import { sanitizeExtraSectionConfig } from "@/lib/pages/section-config-extras";
 
 const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "hero",
@@ -312,6 +313,7 @@ export async function PUT(request: Request) {
         ...(partnerItems ? { partnerItems } : {}),
         ...(capabilities ? { capabilities } : {}),
         ...(innerCards ? { innerCards } : {}),
+        ...sanitizeExtraSectionConfig(rawCfg, safeAssetOrHref),
         ...(sec.type === "hero" &&
         (rawCfg.bannerVariant === "default" ||
           rawCfg.bannerVariant === "image" ||

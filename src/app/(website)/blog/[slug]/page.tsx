@@ -10,6 +10,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CoverImage } from "@/components/ui/CoverImage";
 import {
   MtArrowButton,
   MtCard,
@@ -50,6 +51,19 @@ function InlineFormatted({ text }: { text: string }) {
             <strong key={i} className="font-semibold text-ink-heading">
               {tok.value}
             </strong>
+          );
+        }
+        if (tok.kind === "link" && tok.href) {
+          const external = /^https?:\/\//i.test(tok.href);
+          return (
+            <a
+              key={i}
+              href={tok.href}
+              {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
+              className="font-medium text-primary underline underline-offset-2 hover:no-underline"
+            >
+              {tok.value}
+            </a>
           );
         }
         if (tok.kind === "code") {
@@ -155,6 +169,17 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 {post.readingTimeMinutes} min read
               </span>
             </div>
+
+            {post.featuredImageUrl && (
+              <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-[22px] bg-surface-muted">
+                <CoverImage
+                  src={post.featuredImageUrl}
+                  alt={post.featuredImageAlt || post.title}
+                  sizes="(max-width: 1023px) 92vw, 760px"
+                  priority
+                />
+              </div>
+            )}
 
             <div className="space-y-5 text-base leading-relaxed text-ink-body">
               {blocks.map((block, index) => {

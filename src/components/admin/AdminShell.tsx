@@ -8,6 +8,7 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowUpRight,
+  Brush,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -33,7 +34,6 @@ import {
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { ThemeToggle } from "@/features/themes/ThemeToggle";
 import type { LiveSiteAlertSummary } from "@/features/system/live-site-report";
 import { hasPermission } from "@/lib/auth/rbac";
 import type { DatabaseDriverMode } from "@/lib/database";
@@ -107,6 +107,13 @@ const NAV_SECTIONS: NavSection[] = [
     id: "content",
     title: "Content & SEO",
     items: [
+      {
+        href: "/admin/editor",
+        label: "Theme editor",
+        shortDesc: "Shopify-style editor: section list, live preview and full settings",
+        icon: Brush,
+        requiredPermission: "content:edit_any",
+      },
       {
         href: "/admin/pages",
         label: "Pages & Live Studio",
@@ -532,7 +539,7 @@ export function AdminShell({
                             : "justify-between gap-2.5 px-3 py-2 text-[13px] font-medium"
                         } ${
                           active
-                            ? "bg-primary text-primary-foreground shadow-xs"
+                            ? "admin-nav-active bg-surface font-semibold text-ink-heading shadow-xs"
                             : "text-ink-body hover:bg-surface-muted hover:text-ink-heading"
                         }`}
                       >
@@ -544,8 +551,8 @@ export function AdminShell({
                           <Icon
                             className={`h-4 w-4 shrink-0 ${
                               active
-                                ? "text-primary-foreground"
-                                : "text-ink-muted group-hover:text-primary"
+                                ? "text-ink-heading"
+                                : "text-ink-muted group-hover:text-ink-heading"
                             }`}
                           />
                           {!isCompactRail && (
@@ -558,7 +565,7 @@ export function AdminShell({
                           <span
                             className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
                               active
-                                ? "bg-white/20 text-primary-foreground"
+                                ? "bg-surface-muted text-ink-heading"
                                 : "bg-accent-subtle text-primary"
                             }`}
                           >
@@ -570,7 +577,7 @@ export function AdminShell({
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
                               active
-                                ? "bg-white/20 text-primary-foreground"
+                                ? "bg-surface-muted text-ink-heading"
                                 : hasCriticalAlert
                                   ? "bg-status-error/15 text-status-error"
                                   : totalAlerts > 0
@@ -676,7 +683,7 @@ export function AdminShell({
     <div className="flex min-h-screen bg-canvas text-ink-body">
       {/* Desktop Collapsible Sidebar (`260px` <-> `72px`) */}
       <aside
-        className={`hidden shrink-0 border-r border-line bg-surface transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:block lg:h-screen ${
+        className={`admin-sidebar hidden shrink-0 border-r border-line bg-surface transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:block lg:h-screen ${
           sidebarCollapsed ? "w-[72px]" : "w-[260px]"
         }`}
       >
@@ -690,7 +697,7 @@ export function AdminShell({
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-[min(86vw,300px)] flex-col border-r border-line bg-surface shadow-elevated">
+          <aside className="admin-sidebar relative z-10 flex h-full w-[min(86vw,300px)] flex-col border-r border-line bg-surface shadow-elevated">
             {renderSidebarContent(false)}
           </aside>
         </div>
@@ -832,8 +839,6 @@ export function AdminShell({
                 </span>
               </Link>
             )}
-
-            <ThemeToggle />
 
             <Link
               href="/"

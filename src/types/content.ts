@@ -35,6 +35,12 @@ export interface NavItem {
   isVisible: boolean;
   order: number;
   children?: NavItem[];
+  /** Header only: which side of the centered logo the link sits on ("auto" balances both sides). */
+  placement?: "auto" | "left" | "right";
+  /** Open the link in a new browser tab (useful for external URLs). */
+  openInNewTab?: boolean;
+  /** Header only: when false, /services and /about never borrow footer links as their dropdown. */
+  autoDropdown?: boolean;
 }
 
 export interface NavbarStyleSettings {
@@ -109,6 +115,8 @@ export interface NavbarStyleSettings {
   showHomePill?: boolean;
   homeLinkLabel?: string;
   showSearchButton?: boolean;
+  /** Left-side grid icon that opens the contact panel (hidden unless enabled). */
+  showContactPanelButton?: boolean;
   contactDrawerHeading?: string;
   contactDrawerSummary?: string;
 }
@@ -169,6 +177,11 @@ export interface FooterConfig {
   subscribeButtonLabel?: string;
   showSubscribeBox?: boolean;
   showTopCtaButtons?: boolean;
+  showServicesColumn?: boolean;
+  showSolutionsColumn?: boolean;
+  showCompanyColumn?: boolean;
+  showLegalColumn?: boolean;
+  showContactColumn?: boolean;
 }
 
 export interface SiteSettings {

@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
-import {
-  Clock,
-  FileCheck2,
-  Globe2,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import "@/styles/mt-contact-simple.css";
 import {
   getCachedPageBySlug,
-  getCachedPublishedServices,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
-import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
-import { hasConfiguredContactEmail } from "@/lib/placeholders";
+import {
+  resolveContactPageContent,
+  SOCIAL_PLATFORMS,
+} from "@/features/pages/inner-page-extras";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { MtArrowButton, MtCard } from "@/components/ui/mt";
-import { ContactForm } from "@/components/sections/ContactForm";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { SimpleContactForm } from "@/components/sections/SimpleContactForm";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 
 export const revalidate = 600;
@@ -28,17 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [settings, services, pageDoc] = await Promise.all([
+  const [settings, pageDoc] = await Promise.all([
     getCachedSiteSettings(),
-    getCachedPublishedServices(),
     getCachedPageBySlug("contact"),
   ]);
-  const copy = resolveInnerPageCopy(pageDoc, "contact", settings);
-
-  const serviceOptions = services.map((s) => ({
-    slug: s.slug,
-    title: s.title,
-  }));
+  const content = resolveContactPageContent(pageDoc, settings);
 
   return (
     <div className="mt-contact-page mt-light-surface bg-canvas text-ink-body">
@@ -52,146 +40,78 @@ export default async function ContactPage() {
       />
 
       <section className="mt-contact-content py-16 sm:py-24">
-        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          <aside className="space-y-8 lg:col-span-5">
-            <div>
-              <p className="font-mono text-xs font-medium tracking-[0.08em] text-ink-muted">
-                {copy.sectionEyebrow}
-              </p>
-              <h2
-                data-reveal="heading"
-                className="mt-3 font-heading text-3xl font-normal leading-[1.12] tracking-[-0.035em] text-ink-heading sm:text-4xl"
-              >
-                {copy.sectionHeading}{" "}
-                {copy.accentPhrase && (
-                  <span className="mt-gradient-phrase">
-                    {copy.accentPhrase}
-                  </span>
-                )}{" "}
-                {copy.sectionHeadingSuffix}
-              </h2>
-              {copy.bodyParagraph1 && (
-                <p className="mt-4 text-sm leading-relaxed text-ink-body sm:text-base">
-                  {copy.bodyParagraph1}
-                </p>
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
+          <div className="lg:col-span-6 lg:pr-8 xl:pl-6">
+            <p className="mt-contact-eyebrow">{content.eyebrow}</p>
+            <h2 data-reveal="heading" className="mt-contact-heading">
+              {content.heading}
+            </h2>
+            {content.text && <p className="mt-contact-text">{content.text}</p>}
+
+            <div className="mt-contact-details">
+              {content.phoneLines.length > 0 && (
+                <div>
+                  <h3 className="mt-contact-detail-title">{content.phoneHeading}</h3>
+                  <ul className="mt-contact-detail-lines">
+                    {content.phoneLines.map((line) => (
+                      <li key={line}>
+                        <a href={`tel:${line.replace(/[^\d+]/g, "")}`}>{line}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {content.locationLines.length > 0 && (
+                <div>
+                  <h3 className="mt-contact-detail-title">{content.locationHeading}</h3>
+                  <ul className="mt-contact-detail-lines">
+                    {content.locationLines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {content.emailLines.length > 0 && (
+                <div>
+                  <h3 className="mt-contact-detail-title">{content.emailHeading}</h3>
+                  <ul className="mt-contact-detail-lines">
+                    {content.emailLines.map((line) => (
+                      <li key={line}>
+                        {line.includes("@") ? <a href={`mailto:${line}`}>{line}</a> : line}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {content.socialLinks.length > 0 && (
+                <div>
+                  <h3 className="mt-contact-detail-title">{content.socialHeading}</h3>
+                  <ul className="mt-contact-social">
+                    {content.socialLinks.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={SOCIAL_PLATFORMS.find((p) => p.id === item.platform)?.label ?? item.platform}
+                        >
+                          <SocialIcon platform={item.platform} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
+          </div>
 
-            <div className="mt-contact-info-grid">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                  Direct Email
-                </p>
-                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-ink-heading">
-                  <Mail className="h-4 w-4 shrink-0 text-ink-heading" />
-                  {hasConfiguredContactEmail(settings.contactEmail) ? (
-                    <a
-                      href={`mailto:${settings.contactEmail}`}
-                      className="hover:underline"
-                    >
-                      {settings.contactEmail}
-                    </a>
-                  ) : (
-                    <span className="text-xs text-ink-body">
-                      Use the enquiry form for a 1-business-day reply
-                    </span>
-                  )}
-                </p>
-              </div>
-
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                  Regions Served
-                </p>
-                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-ink-heading">
-                  <Globe2 className="h-4 w-4 shrink-0 text-ink-heading" />
-                  <span>{settings.targetMarkets.join(" · ")}</span>
-                </p>
-              </div>
-
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                  Response Window
-                </p>
-                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-ink-heading">
-                  <Clock className="h-4 w-4 shrink-0 text-ink-heading" />
-                  <span>Within 1 Business Day</span>
-                </p>
-              </div>
-
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                  Ownership Standard
-                </p>
-                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-ink-heading">
-                  <FileCheck2 className="h-4 w-4 shrink-0 text-ink-heading" />
-                  <span>100% Client-Owned Systems</span>
-                </p>
-              </div>
-            </div>
-
-            <MtCard
-              motionId="app-(website)-contact-page.tsx:1"
-              className="p-6 sm:p-7"
-            >
-              <h3 className="text-base font-semibold text-ink-heading">
-                What to Expect When You Reach Out
-              </h3>
-              <ul className="mt-4 space-y-3 text-sm text-ink-body">
-                <li className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-heading" />
-                  <span>
-                    <strong className="text-ink-heading">
-                      Honest Advice First:
-                    </strong>{" "}
-                    If a simple native integration solves your problem without
-                    custom engineering, we tell you upfront.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-heading" />
-                  <span>
-                    <strong className="text-ink-heading">
-                      US, UK &amp; Canada Schedule:
-                    </strong>{" "}
-                    Calls and async walkthroughs run across overlapping EST and
-                    GMT business hours.
-                  </span>
-                </li>
-              </ul>
-            </MtCard>
-
-            <MtCard
-              motionId="app-(website)-contact-page.tsx:2"
-              className="mt-dark-surface !border-white/10 !bg-[#1F1F1F] p-6 sm:p-7"
-            >
-              <div className="flex items-center gap-2 text-slate-200">
-                <Sparkles className="h-4 w-4 text-[#ff856d]" />
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                  Prefer to Test First?
-                </span>
-              </div>
-              <h3 className="mt-2.5 text-base font-semibold text-white">
-                Explore All 5 Live Interactive Demos
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                Test lead qualification, policy-grounded support replies,
-                workflow resilience, and USD/GBP/CAD time savings before booking
-                a call.
-              </p>
-              <div className="mt-5">
-                <MtArrowButton href="/demos" variant="surface" size="sm">
-                  Explore Live Demos
-                </MtArrowButton>
-              </div>
-            </MtCard>
-          </aside>
-
-          {/* Right Column: Montolab rounded pale-gray Contact Form shell */}
-          <div className="mt-contact-form-shell p-3 sm:p-5 lg:col-span-7">
-            <ContactForm
-              externalBookingUrl={settings.bookingUrl}
-              serviceOptions={serviceOptions}
+          <div className="lg:col-span-6">
+            <SimpleContactForm
+              title={content.formTitle}
+              subtitle={content.formSubtitle}
+              buttonLabel={content.formButtonLabel}
+              successMessage={content.formSuccessMessage}
+              consentNote={content.formConsentNote}
             />
           </div>
         </Container>

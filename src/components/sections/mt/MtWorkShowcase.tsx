@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import type { HomeProjectCard } from "@/features/home/project-cards";
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import type { CaseStudyItem } from "@/types/content";
 import { MtArrowButton } from "@/components/ui/mt";
@@ -20,7 +22,44 @@ interface MtWorkShowcaseProps {
   counterValueOverride?: number;
   counterLabelOverride?: string;
   hoverImageUrl?: string;
+  /** Admin-edited project cards (Pages → Home → Projects). Empty = use case studies. */
+  cards?: HomeProjectCard[];
   variant?: "default" | "editorial-home";
+}
+
+interface DisplayCard {
+  key: string;
+  title: string;
+  summary: string;
+  href: string;
+  linkLabel: string;
+  imageUrl: string;
+  imageAlt: string;
+}
+
+/** Local images go through next/image (AVIF/WebP, responsive sizes); remote URLs load lazily as-is. */
+function CardBackdropImage({ src, alt }: { src: string; alt: string }) {
+  if (src.startsWith("/images/")) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 24vw"
+        className="mt-work-minimal-img"
+      />
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className="mt-work-minimal-img"
+    />
+  );
 }
 
 const CARD_BACKDROPS = [
@@ -40,6 +79,7 @@ export function MtWorkShowcase({
   counterValueOverride,
   counterLabelOverride,
   hoverImageUrl,
+  cards,
   variant = "default",
 }: MtWorkShowcaseProps) {
   const [selectedIndustry, setSelectedIndustry] = useState("All");
@@ -68,23 +108,40 @@ export function MtWorkShowcase({
     (caseStudies.length === 1 ? "Published blueprint" : "Published blueprints");
 
   if (variant === "editorial-home") {
-    const total = caseStudies.length;
-    const displayCards: CaseStudyItem[] = [];
-    if (total > 0) {
-      const count = total >= 3 ? 4 : total;
-      for (let i = 0; i < count; i++) {
-        const base = caseStudies[(carouselOffset + i) % total];
-        if (i === 3 && total === 3) {
-          displayCards.push({
-            ...base,
-            id: `${base.id}-orchestration`,
-            title: "Cross-CRM Pipeline Hygiene & AI Executive Digest",
-          });
-        } else {
-          displayCards.push(base);
-        }
-      }
+    const customCards = (cards ?? []).filter((card) => card.isVisible);
+    const source: DisplayCard[] =
+      customCards.length > 0
+        ? customCards.map((card, idx) => ({
+            key: card.id,
+            title: card.title,
+            summary: card.summary,
+            href: card.href,
+            linkLabel: card.linkLabel || "Explore more",
+            imageUrl:
+              card.imageUrl ||
+              hoverImageUrl?.trim() ||
+              CARD_BACKDROPS[idx % CARD_BACKDROPS.length],
+            imageAlt: card.imageAlt,
+          }))
+        : caseStudies.map((cs, idx) => ({
+            key: cs.id,
+            title: cs.title,
+            summary: cs.proposedAutomation || cs.problemSummary,
+            href: `/case-studies/${cs.slug}`,
+            linkLabel: "Explore more",
+            imageUrl:
+              hoverImageUrl?.trim() || CARD_BACKDROPS[idx % CARD_BACKDROPS.length],
+            imageAlt: "",
+          }));
+    const total = source.length;
+    const displayCards: DisplayCard[] = [];
+    for (let i = 0; i < Math.min(4, total); i++) {
+      displayCards.push(source[(carouselOffset + i) % total]);
     }
+    const homeCounter =
+      typeof counterValueOverride === "number" && counterValueOverride > 0
+        ? counterValueOverride
+        : total;
 
     const resolvedHeading =
       title?.trim() || "Pioneering projects for\nIntelligent solutions";
@@ -140,7 +197,7 @@ export function MtWorkShowcase({
 
           <div className="mt-work-home-counter">
             <AnimatedStrokeCounter
-              value={resolvedCounterNum}
+              value={homeCounter}
               label={resolvedCounterLabel}
             />
           </div>
@@ -152,41 +209,40 @@ export function MtWorkShowcase({
           </p>
         ) : (
           <div className="mt-work-home-grid">
-            {displayCards.map((cs, index) => {
-              const backdropUrl =
-                hoverImageUrl?.trim() ||
-                CARD_BACKDROPS[index % CARD_BACKDROPS.length];
-              return (
-                <article
-                  key={`${cs.id}-${index}`}
-                  data-reveal="card"
-                  data-scroll-card=""
-                  style={
-                    {
-                      "--d": index,
-                      "--mt-ed-card-bg": `url('${backdropUrl}')`,
-                    } as React.CSSProperties
-                  }
-                  className="mt-work-minimal-card group"
+            {displayCards.map((card, index) => (
+              <article
+                key={`${card.key}-${index}`}
+                data-reveal="card"
+                data-scroll-card=""
+                style={{ "--d": index } as React.CSSProperties}
+                className="mt-work-minimal-card group"
+              >
+                <div
+                  className="mt-work-minimal-backdrop"
+                  aria-hidden={card.imageAlt ? undefined : "true"}
                 >
-                  <div
-                    className="mt-work-minimal-backdrop"
-                    aria-hidden="true"
-                  />
+                  <CardBackdropImage src={card.imageUrl} alt={card.imageAlt} />
+                </div>
 
-                  <div className="mt-work-minimal-body">
-                    <h3 className="mt-work-minimal-title">
-                      <Link href={`/case-studies/${cs.slug}`}>{cs.title}</Link>
-                    </h3>
+                <div className="mt-work-minimal-body">
+                  <h3 className="mt-work-minimal-title">
+                    {card.href ? (
+                      <Link href={card.href}>{card.title}</Link>
+                    ) : (
+                      card.title
+                    )}
+                  </h3>
 
-                    <div className="mt-work-minimal-drawer">
-                      <div className="mt-work-minimal-drawer-inner">
-                        <p className="mt-work-minimal-summary">
-                          {cs.proposedAutomation || cs.problemSummary}
-                        </p>
+                  <div className="mt-work-minimal-drawer">
+                    <div className="mt-work-minimal-drawer-inner">
+                      {card.summary && (
+                        <p className="mt-work-minimal-summary">{card.summary}</p>
+                      )}
+                      {card.href && (
                         <Link
-                          href={`/case-studies/${cs.slug}`}
+                          href={card.href}
                           className="mt-work-minimal-explore"
+                          aria-label={`${card.linkLabel}: ${card.title}`}
                         >
                           <span
                             className="mt-work-minimal-chevron"
@@ -194,14 +250,14 @@ export function MtWorkShowcase({
                           >
                             ›
                           </span>
-                          <span>Explore more</span>
+                          <span>{card.linkLabel}</span>
                         </Link>
-                      </div>
+                      )}
                     </div>
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </div>

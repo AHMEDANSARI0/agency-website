@@ -39,6 +39,51 @@ export function FooterStyleEditor({
     });
   };
 
+  type ColumnKey = "services" | "solutions" | "company" | "legal";
+  const COLUMN_VISIBILITY: Record<ColumnKey, keyof FooterConfig> = {
+    services: "showServicesColumn",
+    solutions: "showSolutionsColumn",
+    company: "showCompanyColumn",
+    legal: "showLegalColumn",
+  };
+  const columnLinks = (key: ColumnKey): NavItem[] =>
+    key === "solutions" ? cfg.solutionsLinks : settings.footerLinks[key];
+  const columnTitle = (key: ColumnKey): string =>
+    ({
+      services: cfg.servicesHeading,
+      solutions: cfg.solutionsHeading,
+      company: cfg.companyHeading,
+      legal: cfg.legalHeading,
+    })[key];
+
+  /** Writes several columns in one update (needed when a link moves between columns). */
+  const writeColumns = (patch: Partial<Record<ColumnKey, NavItem[]>>) => {
+    const renumber = (links: NavItem[]) =>
+      links.map((item, idx) => ({ ...item, order: idx + 1 }));
+    onChange({
+      ...settings,
+      footerLinks: {
+        services: patch.services ? renumber(patch.services) : settings.footerLinks.services,
+        company: patch.company ? renumber(patch.company) : settings.footerLinks.company,
+        legal: patch.legal ? renumber(patch.legal) : settings.footerLinks.legal,
+      },
+      footerConfig: {
+        ...cfg,
+        ...(patch.solutions ? { solutionsLinks: renumber(patch.solutions) } : {}),
+      },
+    });
+  };
+
+  const moveLinkToColumn = (from: ColumnKey, index: number, to: ColumnKey) => {
+    const source = columnLinks(from);
+    const link = source[index];
+    if (!link || from === to) return;
+    writeColumns({
+      [from]: source.filter((_, i) => i !== index),
+      [to]: [...columnLinks(to), { ...link, children: undefined }],
+    });
+  };
+
   const moveLink = (
     links: NavItem[],
     index: number,
@@ -66,9 +111,20 @@ export function FooterStyleEditor({
     >
       <summary className="cursor-pointer text-sm font-medium text-ink-heading">
         {title}{" "}
-        <span className="text-xs text-ink-muted">· {links.length} links</span>
+        <span className="text-xs text-ink-muted">
+          · {links.length} links
+          {cfg[COLUMN_VISIBILITY[key]] === false ? " · hidden" : ""}
+        </span>
       </summary>
       <div className="mt-3 space-y-2.5">
+        <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-heading">
+          <input
+            type="checkbox"
+            checked={cfg[COLUMN_VISIBILITY[key]] !== false}
+            onChange={(e) => patchCfg({ [COLUMN_VISIBILITY[key]]: e.target.checked })}
+          />
+          Show this column in the footer
+        </label>
         {links.map((link, index) => (
           <div
             key={link.id || index}
@@ -112,6 +168,36 @@ export function FooterStyleEditor({
                 />
                 Visible in footer
               </label>
+              <label className="inline-flex items-center gap-1.5 text-xs text-ink-body">
+                <input
+                  type="checkbox"
+                  checked={link.openInNewTab === true}
+                  onChange={(e) => {
+                    const next = [...links];
+                    next[index] = { ...link, openInNewTab: e.target.checked };
+                    onLinksChange(next);
+                  }}
+                />
+                New tab
+              </label>
+              <select
+                aria-label={`Move ${link.label} to another column`}
+                value=""
+                onChange={(e) =>
+                  e.target.value &&
+                  moveLinkToColumn(key, index, e.target.value as ColumnKey)
+                }
+                className="rounded-md border border-line bg-surface px-1.5 py-1 text-[11px] text-ink-heading"
+              >
+                <option value="">Move to column…</option>
+                {(["services", "solutions", "company", "legal"] as const)
+                  .filter((col) => col !== key)
+                  .map((col) => (
+                    <option key={col} value={col}>
+                      {columnTitle(col)}
+                    </option>
+                  ))}
+              </select>
 
               <div className="flex items-center gap-1">
                 <button
@@ -398,6 +484,14 @@ export function FooterStyleEditor({
               onChange={(e) => patchCfg({ showRssLink: e.target.checked })}
             />
             Show Insights RSS Link
+          </label>
+          <label className="inline-flex items-center gap-2 text-xs text-ink-body">
+            <input
+              type="checkbox"
+              checked={cfg.showContactColumn !== false}
+              onChange={(e) => patchCfg({ showContactColumn: e.target.checked })}
+            />
+            Show Logo &amp; Contact Column
           </label>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import type { PageSectionBlock } from "@/types/content";
 import { InnerPageBannerControls } from "@/features/admin/InnerPageBannerControls";
+import { InnerPageExtrasControls } from "@/features/admin/page-builder/InnerPageExtrasControls";
 import { HomeSectionControls } from "@/features/admin/page-builder/HomeSectionControls";
 
 interface SectionInlineEditorProps {
@@ -107,6 +108,19 @@ export function SectionInlineEditor({
             onChange={(nextConfig) =>
               updateSectionField(idx, {
                 config: nextConfig,
+              })
+            }
+          />
+        )}
+
+      {section.type === "hero" &&
+        ["contact", "faq", "blog"].includes(selectedSlug) && (
+          <InnerPageExtrasControls
+            pageSlug={selectedSlug}
+            config={section.config}
+            onChange={(patch) =>
+              updateSectionField(idx, {
+                config: { ...section.config, ...patch },
               })
             }
           />

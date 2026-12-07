@@ -26,6 +26,12 @@ import {
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { NavbarSearchDialog, type QuickJumpEntry } from "./NavbarSearchDialog";
 import { useNavbarDrawers } from "./useNavbarDrawers";
+import {
+  linkTargetProps,
+  resolveDropdownChildren,
+  selectVisibleHeaderLinks,
+  splitHeaderWings,
+} from "./navbar-links";
 
 interface NavbarProps {
   brand: BrandAssetConfig;
@@ -145,22 +151,18 @@ export function Navbar({ brand, settings }: NavbarProps) {
   const navbarStyle = resolveNavbarStyleSettings(liveSettings.navbarStyle);
   const centeredMode = referenceHeader;
 
-  const configuredLinks = configuredNavigation
-    .filter(
-      (item) =>
-        item.isVisible &&
-        item.href.trim() !== "/" &&
-        item.href.trim() !== "/work" &&
-        item.href.trim() !== liveSettings.primaryCtaHref.trim()
-    )
-    .sort((a, b) => a.order - b.order);
+  const homePillShown = centeredMode && navbarStyle.showHomePill !== false;
+  const configuredLinks = selectVisibleHeaderLinks(configuredNavigation, {
+    homePillShown,
+  });
 
-  const baseLinks = configuredLinks.length
-    ? configuredLinks
-    : DEFAULT_FALLBACK_LINKS;
+  const baseLinks =
+    configuredLinks.length || homePillShown
+      ? configuredLinks
+      : DEFAULT_FALLBACK_LINKS;
 
   const homeNavItem: NavItem | null =
-    centeredMode && navbarStyle.showHomePill !== false
+    homePillShown
       ? {
           id: "nav-home-pill",
           label: navbarStyle.homeLinkLabel?.trim() || "Home",
@@ -171,9 +173,8 @@ export function Navbar({ brand, settings }: NavbarProps) {
       : null;
 
   const allDesktopLinks = homeNavItem ? [homeNavItem, ...baseLinks] : baseLinks;
-  const splitPoint = Math.ceil(allDesktopLinks.length / 2);
-  const leftLinks = allDesktopLinks.slice(0, splitPoint);
-  const rightLinks = allDesktopLinks.slice(splitPoint);
+  const { left: leftLinks, right: rightLinks } =
+    splitHeaderWings(allDesktopLinks);
 
   const primaryCtaHref =
     liveSettings.primaryCtaHref?.trim() || "/contact?intent=call";
@@ -206,29 +207,11 @@ export function Navbar({ brand, settings }: NavbarProps) {
       : pathname === clean || pathname.startsWith(`${clean}/`);
   };
 
-  const getChildren = (item: NavItem) => {
-    if (Array.isArray(item.children) && item.children.length > 0) {
-      return [...item.children]
-        .filter(
-          (entry) =>
-            entry.isVisible && entry.href.trim() && entry.href !== item.href
-        )
-        .sort((a, b) => a.order - b.order);
-    }
-    const base = item.href.split(/[?#]/)[0]?.replace(/\/$/, "");
-    const entries =
-      base === "/services"
-        ? liveSettings.footerLinks.services
-        : base === "/about"
-        ? liveSettings.footerLinks.company
-        : [];
-    return [...entries]
-      .filter(
-        (entry) =>
-          entry.isVisible && entry.href.trim() && entry.href !== item.href
-      )
-      .sort((a, b) => a.order - b.order);
-  };
+  const getChildren = (item: NavItem) =>
+    resolveDropdownChildren(item, {
+      services: liveSettings.footerLinks.services,
+      company: liveSettings.footerLinks.company,
+    });
 
   const quickJumpEntries = useMemo<QuickJumpEntry[]>(() => {
     const customSubEntries = baseLinks.flatMap((nav) =>
@@ -287,7 +270,6 @@ export function Navbar({ brand, settings }: NavbarProps) {
     const directActive = isLinkActive(item.href);
     const groupActive =
       directActive || children.some((child) => isLinkActive(child.href));
-    const showCorner = children.length > 0 || item.id === "nav-home-pill";
     return (
       <div
         key={item.id}
@@ -306,13 +288,11 @@ export function Navbar({ brand, settings }: NavbarProps) {
         >
           <Link
             href={item.href}
+            {...linkTargetProps(item)}
             aria-current={directActive ? "page" : undefined}
             className="of-nav-label"
           >
             <span>{item.label}</span>
-            {centeredMode && showCorner && children.length === 0 && (
-              <CornerMark />
-            )}
           </Link>
           {children.length > 0 && (
             <button
@@ -343,6 +323,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                 <Link
                   key={child.id}
                   href={child.href}
+                  {...linkTargetProps(child)}
                   className="of-dropdown-link"
                   onClick={() => setOpenMenu(null)}
                 >
@@ -400,20 +381,22 @@ export function Navbar({ brand, settings }: NavbarProps) {
       >
         <div className="of-floating-bar">
           <div className="mt-header-left flex items-center gap-3">
-            <button
-              type="button"
-              className="of-nav-control mt-contact-open"
-              aria-label="Open contact panel"
-              aria-expanded={contactOpen}
-              aria-controls="desktop-contact-drawer"
-              onClick={() => {
-                setMobileOpen(false);
-                setOpenMenu(null);
-                setContactOpen(true);
-              }}
-            >
-              <Grid2X2 className="h-[19px] w-[19px]" aria-hidden="true" />
-            </button>
+            {navbarStyle.showContactPanelButton === true && (
+              <button
+                type="button"
+                className="of-nav-control mt-contact-open"
+                aria-label="Open contact panel"
+                aria-expanded={contactOpen}
+                aria-controls="desktop-contact-drawer"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setOpenMenu(null);
+                  setContactOpen(true);
+                }}
+              >
+                <Grid2X2 className="h-[19px] w-[19px]" aria-hidden="true" />
+              </button>
+            )}
             {navbarStyle.showSearchButton !== false && (
               <button
                 type="button"
@@ -600,6 +583,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                         <div className="flex items-center">
                           <Link
                             href={item.href}
+                            {...linkTargetProps(item)}
                             aria-current={
                               isLinkActive(item.href) ? "page" : undefined
                             }
@@ -643,6 +627,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                               <Link
                                 key={child.id}
                                 href={child.href}
+                                {...linkTargetProps(child)}
                                 className="of-mobile-link block text-sm"
                                 onClick={closeDrawer}
                               >

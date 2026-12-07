@@ -73,6 +73,7 @@ export const DEFAULT_NAVBAR_STYLE_SETTINGS: NavbarStyleSettings = {
   showHomePill: true,
   homeLinkLabel: "Home",
   showSearchButton: true,
+  showContactPanelButton: false,
 };
 
 export function resolveNavbarStyleSettings(

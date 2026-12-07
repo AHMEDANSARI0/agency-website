@@ -118,6 +118,15 @@ export function NavbarStyleEditor({ value, onChange }: NavbarStyleEditorProps) {
             />
             Show Quick Search Icon (Magnifier)
           </label>
+
+          <label className="flex items-center gap-2 rounded-lg border border-line bg-surface p-2.5 text-xs font-medium text-ink-heading">
+            <input
+              type="checkbox"
+              checked={value.showContactPanelButton === true}
+              onChange={(e) => set("showContactPanelButton", e.target.checked)}
+            />
+            Show Left Grid Icon (opens contact panel)
+          </label>
         </div>
 
         <label className="block text-xs font-medium text-ink-muted">

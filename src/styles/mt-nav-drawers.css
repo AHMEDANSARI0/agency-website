@@ -164,12 +164,25 @@
 @media (min-width: 1280px) {
   .of-floating-header.mt-centered-bar .of-floating-bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* Equal outer columns keep the menu (and the logo inside it) on the true page centre. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(0.65rem, 1.1vw, 1.25rem);
     min-height: var(--nav-bar-height, 86px);
     padding-inline: clamp(1.15rem, 1.8vw, 2rem);
     border-radius: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .of-floating-header.mt-centered-bar .mt-header-left { justify-self: start; }
+  .of-floating-header.mt-centered-bar .mt-header-right { justify-self: end; }
+  /* Both wings get the width of the wider one, so the logo stays centred
+     no matter how many links sit on each side. */
+  .of-floating-header.mt-centered-bar .mt-center-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
   }
 }
 

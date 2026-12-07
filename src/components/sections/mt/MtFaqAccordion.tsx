@@ -16,6 +16,12 @@ interface MtFaqAccordionProps {
   contactEmail: string;
   title?: string;
   description?: string;
+  eyebrow?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  showEmailNote?: boolean;
 }
 
 export function MtFaqAccordion({
@@ -23,12 +29,18 @@ export function MtFaqAccordion({
   contactEmail,
   title,
   description,
+  eyebrow,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+  showEmailNote = true,
 }: MtFaqAccordionProps) {
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
       {/* Left Sticky Column (.faq-grid left side) */}
       <div className="lg:sticky lg:top-28 lg:col-span-5">
-        <MtEyebrow className="mb-4">Common Questions</MtEyebrow>
+        <MtEyebrow className="mb-4">{eyebrow?.trim() || "Common Questions"}</MtEyebrow>
         <h2 className="mt-h2 text-ink-heading">
           {title?.trim() || "Frequently Asked Questions"}
         </h2>
@@ -38,17 +50,18 @@ export function MtFaqAccordion({
 
         <div className="mt-7 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-3">
           <MtArrowButton
-            href="/contact?intent=call"
+            href={primaryHref?.trim() || "/contact?intent=call"}
             variant="secondary"
             size="sm"
           >
-            Ask a question
+            {primaryLabel?.trim() || "Ask a question"}
           </MtArrowButton>
-          <MtArrowButton href="/faq" variant="outline" size="sm">
-            All FAQs
+          <MtArrowButton href={secondaryHref?.trim() || "/faq"} variant="outline" size="sm">
+            {secondaryLabel?.trim() || "All FAQs"}
           </MtArrowButton>
         </div>
 
+        {showEmailNote && (
         <p className="mt-4 text-xs text-ink-muted">
           {hasConfiguredContactEmail(contactEmail) ? (
             <>
@@ -72,6 +85,7 @@ export function MtFaqAccordion({
             </>
           )}
         </p>
+        )}
       </div>
 
       {/* Right Montolab Accordion Column with Sunset-Orange Active Badge & Horizon Line */}

@@ -5,6 +5,7 @@ import {
   resolvePartnerItems,
 } from "@/features/home/home-defaults";
 import type { PageSectionBlock, SiteSettings } from "@/types/content";
+import { visibleProjectCards } from "@/features/home/project-cards";
 
 /**
  * Pure CMS-config -> component-props resolvers for the home page sections.
@@ -130,6 +131,22 @@ export function resolveWorkShowcaseProps(section: PageSectionBlock) {
       typeof cfg.counterValue === "number" ? cfg.counterValue : defaults.counterValue,
     counterLabelOverride: stringOr(cfg.counterLabel, defaults.counterLabel),
     hoverImageUrl: optionalString(cfg.hoverImageUrl),
+    cards: visibleProjectCards(cfg.projectCards),
+  };
+}
+
+/** Home FAQ accordion heading block (Admin → Pages → Home → FAQ, layout "FAQ Accordion"). */
+export function resolveFaqHeadingProps(section: PageSectionBlock) {
+  const cfg = configOf(section);
+  return {
+    title: section.title === section.type ? undefined : section.title,
+    description: section.subtitle,
+    eyebrow: optionalString(cfg.faqEyebrow),
+    primaryLabel: optionalString(cfg.ctaLabel),
+    primaryHref: optionalString(cfg.ctaHref),
+    secondaryLabel: optionalString(cfg.faqSecondaryLabel),
+    secondaryHref: optionalString(cfg.faqSecondaryHref),
+    showEmailNote: cfg.showFaqEmailNote !== false,
   };
 }
 

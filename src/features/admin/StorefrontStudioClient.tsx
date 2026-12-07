@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
-import { Layers, Palette, Settings, Store } from "lucide-react";
+import { Brush, Layers, Palette, Settings, Store } from "lucide-react";
 import { CardMotionManager } from "@/features/admin/CardMotionManager";
 import { BrandManagerClient } from "@/features/admin/BrandManagerClient";
 import { CmsWorkspaceClient } from "@/features/admin/CmsWorkspaceClient";
@@ -143,6 +143,16 @@ export function StorefrontStudioClient({
             Edit pages visually, tune the theme, and manage your header and footer here. Save drafts before publishing changes to visitors.
           </p>
         </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+        {canEditPages && (
+          <Link
+            href="/admin/editor"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
+          >
+            <Brush className="h-4 w-4" />
+            Customize in theme editor
+          </Link>
+        )}
         <Link
           href="/"
           target="_blank"
@@ -152,6 +162,7 @@ export function StorefrontStudioClient({
           <Store className="h-4 w-4" />
           View storefront
         </Link>
+        </div>
       </header>
 
       <div className="space-y-3">

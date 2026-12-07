@@ -3,7 +3,7 @@ import Link from "next/link";
 import "@/styles/mt-footer.css";
 import { Globe2, Mail, ShieldCheck } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
-import type { SiteSettings } from "@/types/content";
+import type { NavItem, SiteSettings } from "@/types/content";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Container } from "@/components/ui/Container";
 import { MtArrowButton } from "@/components/ui/mt";
@@ -13,6 +13,30 @@ import { FooterSubscribeForm } from "@/components/layout/FooterSubscribeForm";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
+
+/** Visible footer links in admin order; "open in new tab" honoured. */
+function FooterLinkItems({ items }: { items: NavItem[] }) {
+  return (
+    <>
+      {items
+        .filter((i) => i.isVisible)
+        .sort((a, b) => a.order - b.order)
+        .map((item) => (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              {...(item.openInNewTab
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+              className="mt-footer-slash-link text-[var(--mt-color-body)]"
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+    </>
+  );
+}
 
 interface FooterProps {
   brand: BrandAssetConfig;
@@ -106,6 +130,7 @@ export function Footer({ brand, settings }: FooterProps) {
 
         <Container className="pt-10 pb-0 sm:pt-14">
           <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-9 lg:grid-cols-12 lg:items-start">
+            {fc.showContactColumn !== false && (
             <div data-reveal="" className="lg:col-span-3 lg:pr-6">
               <div className="mb-5">
                 <BrandMark brand={brand} tone="inverse" />
@@ -137,94 +162,55 @@ export function Footer({ brand, settings }: FooterProps) {
                 </p>
               </div>
             </div>
+            )}
 
+            {fc.showServicesColumn !== false && (
             <div
               data-reveal=""
               className="lg:col-span-3 lg:border-l lg:border-[var(--mt-color-border)] lg:pl-6"
             >
               <FooterLinkGroup id="footer-core-systems" title={fc.servicesHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
-                  {settings.footerLinks.services
-                    .filter((i) => i.isVisible)
-                    .sort((a, b) => a.order - b.order)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={item.href}
-                          className="mt-footer-slash-link text-[var(--mt-color-body)]"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
+                  <FooterLinkItems items={settings.footerLinks.services} />
                 </ul>
               </FooterLinkGroup>
             </div>
+            )}
 
+            {fc.showSolutionsColumn !== false && (
             <div
               data-reveal=""
               className="lg:col-span-3 lg:border-l lg:border-[var(--mt-color-border)] lg:pl-6"
             >
               <FooterLinkGroup id="footer-solutions" title={fc.solutionsHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
-                  {fc.solutionsLinks
-                    .filter((i) => i.isVisible)
-                    .sort((a, b) => a.order - b.order)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={item.href}
-                          className="mt-footer-slash-link text-[var(--mt-color-body)]"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
+                  <FooterLinkItems items={fc.solutionsLinks} />
                 </ul>
               </FooterLinkGroup>
             </div>
+            )}
 
+            {(fc.showCompanyColumn !== false || fc.showLegalColumn !== false) && (
             <div
               data-reveal=""
               className="grid gap-3 border-t border-[var(--mt-color-border)] pt-4 sm:col-span-2 sm:grid-cols-2 sm:gap-8 sm:pt-8 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0"
             >
+              {fc.showCompanyColumn !== false && (
               <FooterLinkGroup id="footer-company" title={fc.companyHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
-                  {settings.footerLinks.company
-                    .filter((i) => i.isVisible)
-                    .sort((a, b) => a.order - b.order)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={item.href}
-                          className="mt-footer-slash-link text-[var(--mt-color-body)]"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
+                  <FooterLinkItems items={settings.footerLinks.company} />
                 </ul>
               </FooterLinkGroup>
+              )}
 
+              {fc.showLegalColumn !== false && (
               <FooterLinkGroup
                 id="footer-governance"
                 title={fc.legalHeading}
                 className="sm:border-l sm:border-[var(--mt-color-border)] sm:pl-6"
               >
                 <ul className="space-y-2.5 text-sm leading-5">
-                  {settings.footerLinks.legal
-                    .filter((i) => i.isVisible)
-                    .sort((a, b) => a.order - b.order)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={item.href}
-                          className="mt-footer-slash-link text-[var(--mt-color-body)]"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
+                  <FooterLinkItems items={settings.footerLinks.legal} />
                   {fc.showCookieLink && (
                     <li>
                       <CookiePreferencesButton variant="footer-link" />
@@ -242,7 +228,9 @@ export function Footer({ brand, settings }: FooterProps) {
                   )}
                 </ul>
               </FooterLinkGroup>
+              )}
             </div>
+            )}
           </div>
 
           <div

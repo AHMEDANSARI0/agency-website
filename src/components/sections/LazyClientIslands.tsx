@@ -4,7 +4,6 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { LazyViewportBlock } from "@/components/ui/LazyViewportBlock";
 import type { PricingConfig } from "@/types/content";
-import type { FaqItem } from "@/types/content";
 import type { DemoTabId } from "@/features/demos/engine";
 import { MtProcessSection } from "@/components/sections/mt/MtProcessSection";
 import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
@@ -116,16 +115,10 @@ export function LazyMtPricingSection({
   );
 }
 
-export function LazyMtFaqAccordion({
-  faqs,
-  contactEmail, title, description,
-}: {
-  faqs: FaqItem[];
-  contactEmail: string; title?: string; description?: string;
-}) {
-  return (
-    <MtFaqAccordion faqs={faqs} contactEmail={contactEmail} title={title} description={description} />
-  );
+export function LazyMtFaqAccordion(
+  props: React.ComponentProps<typeof MtFaqAccordion>
+) {
+  return <MtFaqAccordion {...props} />;
 }
 
 export function LazyWorkflowDiagram() {

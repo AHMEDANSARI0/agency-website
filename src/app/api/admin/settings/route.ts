@@ -15,6 +15,9 @@ const childNavItemSchema = z.object({
   href: z.string().trim().min(1).max(200),
   isVisible: z.boolean(),
   order: z.number().int().min(0).max(100),
+  placement: z.enum(["auto", "left", "right"]).optional(),
+  openInNewTab: z.boolean().optional(),
+  autoDropdown: z.boolean().optional(),
 });
 
 const navItemSchema = childNavItemSchema.extend({
@@ -119,6 +122,7 @@ const navbarStyleSchema = z.object({
   showHomePill: z.boolean().optional(),
   homeLinkLabel: z.string().trim().max(24).optional(),
   showSearchButton: z.boolean().optional(),
+  showContactPanelButton: z.boolean().optional(),
   contactDrawerHeading: z.string().trim().max(40).optional(),
   contactDrawerSummary: z.string().trim().max(220).optional(),
 });
@@ -184,6 +188,11 @@ const siteSettingsSchema = z.object({
       subscribeButtonLabel: z.string().max(40).optional(),
       showSubscribeBox: z.boolean().optional(),
       showTopCtaButtons: z.boolean().optional(),
+      showServicesColumn: z.boolean().optional(),
+      showSolutionsColumn: z.boolean().optional(),
+      showCompanyColumn: z.boolean().optional(),
+      showLegalColumn: z.boolean().optional(),
+      showContactColumn: z.boolean().optional(),
     })
     .optional(),
   pricingConfig: pricingConfigSchema.optional(),
@@ -194,6 +203,7 @@ function cleanHref(raw: string): string {
   const t = raw.trim();
   if (t.startsWith("/") && !t.startsWith("//")) return t;
   if (/^https?:\/\//i.test(t)) return t;
+  if (/^(mailto|tel):[^\s<>"']+$/i.test(t)) return t;
   return "/contact";
 }
 
@@ -274,6 +284,13 @@ export async function PUT(request: Request) {
   }
 
   const d = parsed.data;
+  const linkOptions = (item: z.infer<typeof childNavItemSchema>) => ({
+    ...(item.placement && item.placement !== "auto"
+      ? { placement: item.placement }
+      : {}),
+    ...(item.openInNewTab ? { openInNewTab: true } : {}),
+    ...(item.autoDropdown === false ? { autoDropdown: false } : {}),
+  });
   const cleanNav = (items: z.infer<typeof navItemSchema>[]): NavItem[] =>
     items.map((item, idx) => ({
       id: sanitizePlainText(item.id, 60) || `nav_${idx + 1}`,
@@ -281,6 +298,7 @@ export async function PUT(request: Request) {
       href: cleanHref(item.href),
       isVisible: item.isVisible,
       order: idx + 1,
+      ...linkOptions(item),
       ...(Array.isArray(item.children) && item.children.length > 0
         ? {
             children: item.children.map((child, cIdx) => ({
@@ -289,6 +307,7 @@ export async function PUT(request: Request) {
               href: cleanHref(child.href),
               isVisible: child.isVisible,
               order: cIdx + 1,
+              ...(child.openInNewTab ? { openInNewTab: true } : {}),
             })),
           }
         : {}),
@@ -408,6 +427,11 @@ export async function PUT(request: Request) {
             "Subscribe",
           showSubscribeBox: d.footerConfig.showSubscribeBox !== false,
           showTopCtaButtons: d.footerConfig.showTopCtaButtons !== false,
+          showServicesColumn: d.footerConfig.showServicesColumn !== false,
+          showSolutionsColumn: d.footerConfig.showSolutionsColumn !== false,
+          showCompanyColumn: d.footerConfig.showCompanyColumn !== false,
+          showLegalColumn: d.footerConfig.showLegalColumn !== false,
+          showContactColumn: d.footerConfig.showContactColumn !== false,
         }
       : settingsBase.footerConfig,
     pricingConfig: nextPricingConfig,

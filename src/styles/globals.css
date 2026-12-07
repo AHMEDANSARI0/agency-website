@@ -1351,8 +1351,10 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   }
 }
 
-/* Keep the admin workspace intentionally neutral, independent from storefront branding. */
+/* Keep the admin workspace intentionally neutral, independent from storefront branding.
+   Phase 12: Shopify-admin style — always light, grey canvas, white cards, no gradients. */
 .admin-console {
+  color-scheme: light;
   --mt-color-primary: #303030;
   --mt-color-primary-hover: #171717;
   --mt-color-primary-active: #090909;
@@ -1362,21 +1364,29 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   --mt-color-electric: #555555;
   --mt-color-cyan: #555555;
   --mt-color-cyan-subtle: rgba(17, 17, 17, 0.07);
-  --mt-color-bg: #F7F7F7;
+  --mt-color-bg: #F1F1F1;
   --mt-color-surface: #FFFFFF;
   --mt-color-surface-elevated: #FFFFFF;
-  --mt-color-surface-muted: #F1F1F1;
-  --mt-color-heading: #171717;
-  --mt-color-body: #3F3F3F;
-  --mt-color-muted: #737373;
-  --mt-color-border: #E5E5E5;
-  --mt-color-border-strong: #D4D4D4;
-  --mt-color-link: #303030;
-  --mt-color-link-hover: #090909;
-  --mt-color-link-active: #171717;
-  --mt-color-success: #525252;
-  --mt-color-warning: #525252;
-  --mt-color-error: #404040;
+  --mt-color-surface-muted: #F7F7F7;
+  --mt-color-heading: #303030;
+  --mt-color-body: #303030;
+  --mt-color-muted: #616161;
+  --mt-color-border: #E3E3E3;
+  --mt-color-border-subtle: #EBEBEB;
+  --mt-color-border-strong: #CCCCCC;
+  --mt-color-link: #005BD3;
+  --mt-color-link-hover: #004299;
+  --mt-color-link-active: #003A87;
+  --mt-color-success: #047B5D;
+  --mt-color-warning: #8A6116;
+  --mt-color-error: #C70A24;
+  --mt-surface-badge: #EBEBEB;
+  --mt-text-badge: #303030;
+  --mt-surface-glass: #FFFFFF;
+  --mt-border-glass: #E3E3E3;
+  --mt-ring-focus: #005BD3;
+  --mt-radius-card: 0.75rem;
+  --mt-radius-feature: 0.75rem;
   --mt-gradient-brand: linear-gradient(135deg, #303030, #737373);
   --mt-gradient-hero: none;
   --mt-spotlight-color: rgba(0, 0, 0, 0.04);
@@ -1384,15 +1394,35 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   --mt-surface-input: #FFFFFF;
   --mt-surface-dropdown: #FFFFFF;
   --mt-surface-modal: #FFFFFF;
-  --mt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --mt-shadow-card: 0 1px 0 rgba(26, 26, 26, 0.07), 0 0 0 1px rgba(26, 26, 26, 0.04);
   --mt-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.12);
   --mt-shadow-glow: 0 0 0 transparent;
+  --mt-shadow-3d: 0 1px 0 rgba(26, 26, 26, 0.07);
   background: var(--mt-color-bg);
   color: var(--mt-color-body);
+  font-size: 13px;
 }
 
-[data-theme="dark"] .admin-console,
-.dark .admin-console {
+/* Shopify-like sidebar: soft grey rail, active item lifted onto white. */
+.admin-console .admin-sidebar { background: #EBEBEB; }
+.admin-console .admin-sidebar .admin-nav-active { background: #FFFFFF; }
+
+/* No decorative gradients / glows / glass in the admin. */
+.admin-console .bg-brand-gradient,
+.admin-console .bg-hero-glow { background-image: none; background-color: var(--mt-color-primary); }
+.admin-console .backdrop-blur-md,
+.admin-console .backdrop-blur-xl { backdrop-filter: none; }
+
+/* Legacy bright status utilities → readable, calm Polaris-like tones on white. */
+.admin-console .text-emerald-300,
+.admin-console .text-emerald-400 { color: #047B5D; }
+.admin-console .text-amber-300,
+.admin-console .text-amber-400 { color: #8A6116; }
+.admin-console .text-red-300,
+.admin-console .text-red-400 { color: #C70A24; }
+
+/* Opt-in only (the admin is light by default, whatever the storefront mode). */
+.admin-console.admin-console-dark {
   --mt-color-primary: #E5E5E5;
   --mt-color-primary-hover: #FFFFFF;
   --mt-color-primary-active: #D4D4D4;

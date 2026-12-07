@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import {
+  getCachedPageBySlug,
   getCachedPublishedBlogPosts,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveBlogSidebarContent } from "@/features/pages/inner-page-extras";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MtArrowButton } from "@/components/ui/mt";
@@ -17,10 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogIndexPage() {
-  const [posts, settings] = await Promise.all([
+  const [posts, settings, pageDoc] = await Promise.all([
     getCachedPublishedBlogPosts(),
     getCachedSiteSettings(),
+    getCachedPageBySlug("blog"),
   ]);
+  const sidebar = resolveBlogSidebarContent(pageDoc);
 
   return (
     <div className="mt-secondary-inner mt-blog-page mt-light-surface bg-canvas text-ink-body">
@@ -40,7 +44,7 @@ export default async function BlogIndexPage() {
 
       <section className="py-16 sm:py-24">
         <Container>
-          <BlogFilterList posts={posts} />
+          <BlogFilterList posts={posts} sidebar={sidebar} />
         </Container>
       </section>
 

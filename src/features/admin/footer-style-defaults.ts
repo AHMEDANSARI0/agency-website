@@ -85,6 +85,11 @@ export function resolveFooterConfig(
     ),
     showSubscribeBox:
       typeof raw?.showSubscribeBox === "boolean" ? raw.showSubscribeBox : true,
+    showServicesColumn: raw?.showServicesColumn !== false,
+    showSolutionsColumn: raw?.showSolutionsColumn !== false,
+    showCompanyColumn: raw?.showCompanyColumn !== false,
+    showLegalColumn: raw?.showLegalColumn !== false,
+    showContactColumn: raw?.showContactColumn !== false,
     showTopCtaButtons:
       typeof raw?.showTopCtaButtons === "boolean"
         ? raw.showTopCtaButtons

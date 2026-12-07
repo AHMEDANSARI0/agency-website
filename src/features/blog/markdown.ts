@@ -110,14 +110,30 @@ export function parseSafeMarkdown(markdown: string): MarkdownBlock[] {
 }
 
 export interface InlineToken {
-  kind: "text" | "strong" | "code";
+  kind: "text" | "strong" | "code" | "link";
   value: string;
+  /** Only for kind "link": an http(s) URL or a same-site path. */
+  href?: string;
+}
+
+/** Link targets allowed in article text: http(s) or a same-site path. Everything else stays plain text. */
+export function safeInlineHref(raw: string): string | null {
+  const href = raw.trim();
+  if (!href || /[\s"'<>\\]/.test(href)) return null;
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  if (href.startsWith("#")) return href;
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 export function tokenizeInlineFormatting(text: string): InlineToken[] {
   const safe = stripUnsafeTags(text);
   const tokens: InlineToken[] = [];
-  const regex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const regex = /(\[[^\]\n]{1,200}\]\([^)\s]{1,500}\)|\*\*[^*]+\*\*|`[^`]+`)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -126,7 +142,12 @@ export function tokenizeInlineFormatting(text: string): InlineToken[] {
       tokens.push({ kind: "text", value: safe.slice(lastIndex, match.index) });
     }
     const tokenStr = match[0];
-    if (tokenStr.startsWith("**") && tokenStr.endsWith("**")) {
+    if (tokenStr.startsWith("[")) {
+      const split = tokenStr.indexOf("](");
+      const label = tokenStr.slice(1, split);
+      const href = safeInlineHref(tokenStr.slice(split + 2, -1));
+      tokens.push(href ? { kind: "link", value: label, href } : { kind: "text", value: label });
+    } else if (tokenStr.startsWith("**") && tokenStr.endsWith("**")) {
       tokens.push({ kind: "strong", value: tokenStr.slice(2, -2) });
     } else if (tokenStr.startsWith("`") && tokenStr.endsWith("`")) {
       tokens.push({ kind: "code", value: tokenStr.slice(1, -1) });
