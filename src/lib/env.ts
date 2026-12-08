@@ -14,6 +14,8 @@ export function isNextBuildPhase(): boolean {
 
 export function isServerlessRuntime(): boolean {
   return Boolean(
+    // Cloudflare Workers (OpenNext adapter): no writable disk, per-request DB clients.
+    (typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers") ||
     process.env.VERCEL ||
       process.env.AWS_LAMBDA_FUNCTION_NAME ||
       process.cwd().startsWith("/var/task")

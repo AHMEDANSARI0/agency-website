@@ -1,0 +1,11 @@
+# NEXT_PUBLIC_* values are baked in at BUILD time: also put them in .env.production.local (or the CI build env).
+# Local secrets for `npm run cf:preview` (Cloudflare Workers runtime).
+# Copy to .dev.vars (git-ignored). In production set these with
+#   npx wrangler secret put <NAME>   or in the Cloudflare dashboard (Worker -> Settings -> Variables).
+NEXT_PUBLIC_SITE_URL=http://localhost:8787
+AUTH_SECRET=replace-with-a-long-random-secret-at-least-32-chars
+DATABASE_URL=postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true
+DIRECT_URL=postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=replace-me
+MONTOLAB_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip

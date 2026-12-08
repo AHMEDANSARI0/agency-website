@@ -1,27 +1,43 @@
+// Cloudflare Workers deployment for Montolab (OpenNext adapter).
+// Before the first deploy, create the resources once (see docs/CLOUDFLARE_DEPLOYMENT.md):
+//   npx wrangler r2 bucket create montolab-next-cache
+//   npx wrangler d1 create montolab-next-tags   -> paste the database_id below
+//   npx wrangler hyperdrive create montolab-db --connection-string="<Supabase session pooler URL :5432>"
+//                                              -> paste the id below (optional but recommended)
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
-	"name": "montolab-platform",
-	"compatibility_date": "2026-12-03",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"global_fetch_strictly_public"
-	],
-	"assets": {
-		"directory": ".open-next/assets",
-		"binding": "ASSETS"
-	},
-	"services": [
-		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "WORKER_SELF_REFERENCE",
-			"service": "montolab-platform"
-		}
-	],
-	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
-		"binding": "IMAGES"
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "montolab",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+
+  // Lets the middleware reach /api/redirects (a Worker cannot fetch its own hostname).
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "montolab" }],
+
+  // Next.js <Image> optimization through Cloudflare Images.
+  "images": { "binding": "IMAGES" },
+
+  // ISR / data cache storage.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "montolab-next-cache" }],
+
+  // On-demand revalidation (admin Publish -> revalidateTag / revalidatePath).
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "montolab-next-tags",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+
+  // Time-based revalidation queue.
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+
+  // Optional (recommended): pooled, region-local Postgres connections to Supabase.
+  // The app picks it up automatically when the binding exists.
+  // ,"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }]
 }

@@ -3,13 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PageDocument, PageSectionBlock, PageSectionType, SiteSettings } from "@/types/content";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
-import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 import { createSectionOperations } from "@/features/admin/page-builder/section-operations";
 import type { StudioFeedback, StudioViewport } from "@/features/admin/page-builder/studio-routes";
 import { isTypingTarget, readPageState } from "@/features/admin/theme-editor/editor-page-state";
 import { useEditorHistory } from "@/features/admin/theme-editor/editor-history";
 import {
-  INNER_PAGE_EDITOR_TYPES,
   applyToolbarAction,
   buildLayerTree,
   addSection,
@@ -39,11 +37,13 @@ import { usePageManager } from "@/features/admin/theme-editor/use-page-manager";
 import { NewPageDialog } from "@/features/admin/pages/NewPageDialog";
 import { SiteLinksDatalist } from "@/features/admin/pages/SiteLinksDatalist";
 import {
-  CUSTOM_PAGE_SECTION_TYPES,
   customPagePreviewPath,
   isCustomPageSlug,
 } from "@/features/pages/custom-pages";
 import { ThemeGlobalNav } from "@/features/admin/theme-editor/ThemeGlobalNav";
+import { NEURAL_ADD_OPTIONS, addNeuralBlock, editorAddableTypes, homeFrameOverride, isHomeDesignSlug } from "@/features/admin/theme-editor/editor-page-rules";
+import { HomeDesignSwitcher } from "@/features/admin/theme-editor/HomeDesignSwitcher";
+import { NEURAL_HOME_SLUG, resolveHomeVariant } from "@/features/home-neural/neural-blocks";
 import {
   ThemeEditorWorkspace,
   type ThemeEditorGlobalData,
@@ -130,7 +130,8 @@ export function ThemeEditorClient({
   const [newPageOpen, setNewPageOpen] = useState(false);
   const isCustomPage = isCustomPageSlug(slug);
   /** Owner-created pages remove sections for real, like the home page. */
-  const layoutSlug = isCustomPage ? "home" : slug;
+  const layoutSlug = isCustomPage || isHomeDesignSlug(slug) ? "home" : slug;
+  const [liveHome, setLiveHome] = useState(() => resolveHomeVariant(initialSettings));
   const pageManager = usePageManager({
     pages,
     setPages,
@@ -211,7 +212,7 @@ export function ThemeEditorClient({
           sectionLabels: Object.fromEntries(
             sections.map((s) => [s.id, sectionLayerLabel(s, slug)])
           ),
-          sectionToolbarMode: slug === "home" ? "full" : "basic",
+          sectionToolbarMode: isHomeDesignSlug(slug) ? "full" : "basic",
         },
         window.location.origin
       );
@@ -451,16 +452,7 @@ export function ThemeEditorClient({
   };
 
   const addableTypes: PageSectionType[] = useMemo(
-    () =>
-      slug === "home"
-        ? SECTION_CATALOG.map((c) => c.type)
-        : isCustomPage
-          ? CUSTOM_PAGE_SECTION_TYPES
-          : SECTION_CATALOG.map((c) => c.type).filter(
-            (t) =>
-              INNER_PAGE_EDITOR_TYPES.includes(t) &&
-              (t !== "hero" || sections.some((s) => s.type === "hero" && isRemovedSection(s)))
-          ),
+    () => editorAddableTypes(slug, isCustomPage, sections),
     [slug, sections, isCustomPage]
   );
 
@@ -544,7 +536,8 @@ export function ThemeEditorClient({
             pageLabel={meta.pageTitle || route.label}
             nodes={nodes}
             selection={selection}
-            canReorder={slug === "home" || isCustomPage}
+            canReorder={isHomeDesignSlug(slug) || isCustomPage}
+            headerSlot={isHomeDesignSlug(slug) ? <HomeDesignSwitcher slug={slug} liveHome={liveHome} onLiveHomeChange={setLiveHome} onOpenDesign={selectPage} /> : null}
             canEditGlobals={Boolean(settings)}
             addableTypes={addableTypes}
             onSelect={select}
@@ -557,6 +550,15 @@ export function ThemeEditorClient({
             onRemoveChild={(childId) => {
               const next = removeChildBlock(sections, childId);
               if (next !== sections) setSections(next);
+            }}
+            addOptions={slug === NEURAL_HOME_SLUG ? NEURAL_ADD_OPTIONS : undefined}
+            onAddOption={(kind) => {
+              const added = addNeuralBlock(kind, sections);
+              if (!added) return;
+              setSections(added.sections);
+              pendingScrollRef.current = added.id;
+              setSelection({ kind: "section", id: added.id });
+              setPane("settings");
             }}
             onAdd={(type) => {
               const added = addSection(type, slug, sections);
@@ -574,8 +576,8 @@ export function ThemeEditorClient({
             <ThemeEditorWorkspace workspace={workspace} data={globalData} onClose={closeWorkspace} />
           ) : (
           <ThemeEditorCanvas
-            src={`${isCustomPage ? customPagePreviewPath(slug) : route.path}?ve=1`}
-            frameKey={`${slug}-${frameNonce}`}
+            src={`${isCustomPage ? customPagePreviewPath(slug) : homeFrameOverride(slug, liveHome) ?? route.path}?ve=1`}
+            frameKey={`${slug}-${frameNonce}-${liveHome}`}
             viewport={viewport}
             ready={ready}
             iframeRef={iframeRef}

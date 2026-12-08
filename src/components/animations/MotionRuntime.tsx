@@ -279,7 +279,15 @@ export function MotionRuntime() {
       raf = window.requestAnimationFrame(scanTargets);
 
       if (typeof MutationObserver !== "undefined" && document.body) {
-        mo = new MutationObserver(() => scanTargets());
+        // Coalesce DOM mutation bursts into one scan per frame (no layout thrash).
+        let moRaf = 0;
+        mo = new MutationObserver(() => {
+          if (moRaf) return;
+          moRaf = window.requestAnimationFrame(() => {
+            moRaf = 0;
+            scanTargets();
+          });
+        });
         mo.observe(document.body, { childList: true, subtree: true });
       }
     } catch {

@@ -16,6 +16,21 @@ const FAILURE_RETRY_MS = 2_000;
 let cached: CacheEntry | null = null;
 let pending: { origin: string; promise: Promise<CacheEntry> } | null = null;
 
+/** Cloudflare Workers request context set by the OpenNext adapter (absent on Vercel/Node). */
+const CLOUDFLARE_CONTEXT = Symbol.for("__cloudflare-context__");
+
+interface ServiceBinding {
+  fetch(input: string, init?: RequestInit): Promise<Response>;
+}
+
+function workerSelfReference(): ServiceBinding | null {
+  const store = (globalThis as Record<symbol, unknown>)[CLOUDFLARE_CONTEXT] as
+    | { env?: { WORKER_SELF_REFERENCE?: ServiceBinding } }
+    | undefined;
+  const binding = store?.env?.WORKER_SELF_REFERENCE;
+  return binding && typeof binding.fetch === "function" ? binding : null;
+}
+
 export function invalidateEdgeRedirectCache(): void {
   cached = null;
   pending = null;
@@ -30,11 +45,16 @@ async function refresh(origin: string): Promise<CacheEntry> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 600);
   try {
-    const response = await fetch(`${origin}/api/redirects`, {
+    const init: RequestInit = {
       signal: controller.signal,
       cache: "no-store",
       headers: { "x-montolab-edge-internal": "1" },
-    });
+    };
+    // On Cloudflare a Worker cannot fetch its own public hostname; use the self service binding.
+    const self = workerSelfReference();
+    const response = self
+      ? await self.fetch(`${origin}/api/redirects`, { ...init, cache: undefined })
+      : await fetch(`${origin}/api/redirects`, init);
     if (!response.ok) throw new Error("Redirect rules unavailable");
     const data: unknown = await response.json();
     if (!data || typeof data !== "object" || !("rules" in data) || !Array.isArray(data.rules)) {
@@ -64,7 +84,8 @@ async function refresh(origin: string): Promise<CacheEntry> {
 export async function lookupEdgeRedirect(origin: string, pathname: string): Promise<EdgeRedirect | null> {
   let entry = cached;
   if (!entry || entry.origin !== origin || Date.now() >= entry.expiresAt) {
-    if (!pending || pending.origin !== origin) {
+    // Workers forbid sharing in-flight I/O between requests, so only dedupe on Node.js.
+    if (!pending || pending.origin !== origin || workerSelfReference()) {
       const promise = refresh(origin);
       pending = { origin, promise };
     }

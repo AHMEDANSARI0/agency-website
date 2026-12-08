@@ -34,6 +34,11 @@ interface ThemeLayerTreeProps {
   onRemove: (index: number) => void;
   onRemoveChild?: (childId: string) => void;
   onAdd: (type: PageSectionType) => void;
+  /** Replaces the "Add section" list (used by the new home's block designs). */
+  addOptions?: { id: string; label: string }[];
+  onAddOption?: (id: string) => void;
+  /** Extra panel above the page label (home design switcher). */
+  headerSlot?: React.ReactNode;
 }
 
 const rowBase =
@@ -70,7 +75,11 @@ export function ThemeLayerTree({
   onRemove,
   onRemoveChild,
   onAdd,
+  addOptions,
+  onAddOption,
+  headerSlot,
 }: ThemeLayerTreeProps) {
+  const addList = addOptions ?? addableTypes.map((type) => ({ id: type, label: catalogLabel(type) }));
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -85,6 +94,7 @@ export function ThemeLayerTree({
 
   return (
     <nav aria-label="Page sections" className="flex h-full min-h-0 flex-col">
+      {headerSlot}
       <div className="border-b border-[#E3E3E3] px-3 py-3">
         <p className="text-[13px] font-semibold text-[#303030]">{pageLabel}</p>
         <button
@@ -250,7 +260,7 @@ export function ThemeLayerTree({
           })}
         </ol>
 
-        {addableTypes.length > 0 && (
+        {addList.length > 0 && (
           <div className="mt-1">
             <button
               type="button"
@@ -266,17 +276,18 @@ export function ThemeLayerTree({
                 aria-label="Sections you can add"
                 className="mx-1 mt-1 max-h-72 overflow-y-auto rounded-xl border border-[#E3E3E3] bg-white p-1 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
               >
-                {addableTypes.map((type) => (
-                  <li key={type}>
+                {addList.map((option) => (
+                  <li key={option.id}>
                     <button
                       type="button"
                       onClick={() => {
-                        onAdd(type);
+                        if (addOptions && onAddOption) onAddOption(option.id);
+                        else onAdd(option.id as PageSectionType);
                         setShowAdd(false);
                       }}
                       className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#303030] hover:bg-[#F1F1F1]"
                     >
-                      {catalogLabel(type)}
+                      {option.label}
                     </button>
                   </li>
                 ))}

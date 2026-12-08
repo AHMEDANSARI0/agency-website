@@ -9,6 +9,7 @@ import type { NavItem, PageDocument, PageSectionBlock, PageSectionType, SiteSett
 /** Pages that have their own hand-built route (edited, never created/deleted). */
 export const BUILT_IN_PAGE_SLUGS = [
   "home",
+  "home-neural",
   "services",
   "solutions",
   "case-studies",

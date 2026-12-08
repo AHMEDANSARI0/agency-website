@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { PREVIEWABLE_SITE_ROUTES } from "@/features/admin/page-builder/studio-routes";
+import { NEURAL_HOME_SLUG } from "@/features/home-neural/neural-blocks";
 import {
   buildCustomPageSections,
   buildPageNavItem,
@@ -52,7 +53,7 @@ export function usePageManager({ pages, setPages, updateSettings, openPage }: Pa
   /** Every page as a link suggestion for menu/button link fields. */
   const siteLinks = useMemo(
     () => [
-      ...routes.map((r) => ({ href: r.path, label: r.label })),
+      ...routes.filter((r) => r.slug !== NEURAL_HOME_SLUG).map((r) => ({ href: r.path, label: r.label })),
       { href: "/contact?intent=call", label: "Contact — book a call" },
     ],
     [routes]

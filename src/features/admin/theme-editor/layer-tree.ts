@@ -2,6 +2,8 @@ import type { PageSectionBlock, PageSectionType } from "@/types/content";
 import { DEFAULT_HERO_CANVAS_CONFIG } from "@/types/hero-canvas";
 import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 import type { SettingsPanel } from "@/features/admin/theme-editor/editor-targets";
+import { neuralBlockLabel } from "@/features/home-neural/neural-blocks";
+import { createNeuralBlock } from "@/features/home-neural/neural-defaults";
 
 /** What the right-hand inspector is currently editing. */
 export type EditorSelection =
@@ -70,6 +72,7 @@ export function canRemoveSection(
 }
 
 export function catalogLabel(type: PageSectionType): string {
+  if (type === "neural_block") return "New design block";
   const meta = SECTION_CATALOG.find((c) => c.type === type);
   return (meta?.label ?? type.replace(/_/g, " ")).replace(/^\d+\.\s*/, "");
 }
@@ -95,12 +98,14 @@ const SHORT_SECTION_LABELS: Record<PageSectionType, string> = {
   team_preview: "Team preview",
   testimonials: "Partner feedback",
   rich_text: "Rich text",
+  neural_block: "New design block",
 };
 
 export function sectionLayerLabel(
   section: PageSectionBlock,
   slug: string
 ): string {
+  if (section.type === "neural_block") return neuralBlockLabel(section);
   if (slug !== "home" && section.type === "hero") return "Page header";
   return SHORT_SECTION_LABELS[section.type] ?? catalogLabel(section.type);
 }
@@ -284,6 +289,9 @@ export function createSectionBlock(
   slug: string,
   sections: PageSectionBlock[]
 ): PageSectionBlock {
+  if (type === "neural_block") {
+    return createNeuralBlock("statement", uniqueSectionId("sec", sections), sections.length + 1);
+  }
   return {
     id: uniqueSectionId("sec", sections),
     type,

@@ -10,6 +10,7 @@ import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { sanitizeExtraSectionConfig } from "@/lib/pages/section-config-extras";
+import { sanitizeNeuralBlockConfig } from "@/features/home-neural/neural-sanitize";
 import {
   customPagePath,
   isBuiltInPageSlug,
@@ -37,6 +38,7 @@ const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "faq_section",
   "cta_banner",
   "rich_text",
+  "neural_block",
 ];
 
 const sectionSchema = z.object({
@@ -323,6 +325,7 @@ export async function PUT(request: Request) {
         ...(capabilities ? { capabilities } : {}),
         ...(innerCards ? { innerCards } : {}),
         ...sanitizeExtraSectionConfig(rawCfg, safeAssetOrHref),
+        ...(sec.type === "neural_block" ? sanitizeNeuralBlockConfig(rawCfg, safeAssetOrHref) : {}),
         ...(sec.type === "hero" &&
         (rawCfg.bannerVariant === "default" ||
           rawCfg.bannerVariant === "image" ||

@@ -20,6 +20,9 @@
     "perf:audit": "node scripts/lighthouse-ci.mjs",
     "audit:site": "node scripts/quality/site-audit.mjs",
     "launch:check": "node scripts/launch-check.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "verify": "npm run preflight && npm run typecheck && npm run lint && npm run test && npm run build",
     "verify:ci": "npm run verify && npm run audit:site"
   },
@@ -36,6 +39,7 @@
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^16.4.6",
+    "@opennextjs/cloudflare": "1.20.20",
     "@types/node": "^20.19.0",
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
@@ -47,12 +51,14 @@
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "wrangler": "4.171.1"
   },
   "overrides": {
     "postcss": "8.5.34",
     "flat-cache": {
       "rimraf": "6.1.4"
-    }
+    },
+    "terser": "5.51.4"
   }
 }

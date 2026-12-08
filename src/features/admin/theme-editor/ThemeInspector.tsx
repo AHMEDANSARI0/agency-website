@@ -11,6 +11,7 @@ import { HeroGlobeStudioPanel } from "@/features/admin/page-builder/HeroGlobeStu
 import { PageSeoPanel } from "@/features/admin/page-builder/PageSeoPanel";
 import { SearchResultPreview } from "@/features/admin/pages/SearchResultPreview";
 import { SectionInlineEditor } from "@/features/admin/page-builder/SectionInlineEditor";
+import { NeuralBlockInspector } from "@/features/admin/theme-editor/NeuralBlockInspector";
 import { NavigationMenuEditor } from "@/features/admin/site-settings/NavigationMenuEditor";
 import { BusinessSettingsPanel } from "@/features/admin/site-settings/BusinessSettingsPanel";
 import { NotFoundPageEditor } from "@/features/admin/site-settings/NotFoundPageEditor";
@@ -300,12 +301,16 @@ export function ThemeInspector({
       )}
 
       <div className="flex-1">
-        <SectionInlineEditor
-          section={section}
-          idx={index}
-          selectedSlug={slug}
-          updateSectionField={onUpdateSection}
-        />
+        {section.type === "neural_block" ? (
+          <NeuralBlockInspector section={section} index={index} onUpdateSection={onUpdateSection} />
+        ) : (
+          <SectionInlineEditor
+            section={section}
+            idx={index}
+            selectedSlug={slug}
+            updateSectionField={onUpdateSection}
+          />
+        )}
         {section.type === "hero" && slug === "home" && (
           <details className="border-t border-[#E3E3E3] px-4 py-3">
             <summary className="cursor-pointer text-[13px] font-semibold text-[#303030]">

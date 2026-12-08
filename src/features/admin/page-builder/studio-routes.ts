@@ -1,4 +1,6 @@
 import type { PageSectionBlock } from "@/types/content";
+import { NEURAL_HOME_SLUG } from "@/features/home-neural/neural-blocks";
+import { buildNeuralHomeSections } from "@/features/home-neural/neural-defaults";
 
 export type StudioViewport = "desktop" | "tablet" | "mobile";
 export type StudioLayoutMode = "split" | "canvas" | "inspector";
@@ -18,6 +20,7 @@ export const PREVIEWABLE_SITE_ROUTES: {
   defaultSubtitle: string;
 }[] = [
   { slug: "home", label: "Home Page (/)", path: "/", defaultTitle: "Home", defaultSubtitle: "AI workflows that answer every lead, update your CRM and alert your team." },
+  { slug: NEURAL_HOME_SLUG, label: "Home · New design (/)", path: `/page-preview/${NEURAL_HOME_SLUG}`, defaultTitle: "Home (new design)", defaultSubtitle: "" },
   { slug: "services", label: "Services (/services)", path: "/services", defaultTitle: "Workflow & AI Systems Built Around Real Business Bottlenecks", defaultSubtitle: "Explore 8 core automation services engineered with human approval gates and 100% client ownership." },
   { slug: "solutions", label: "Solutions (/solutions)", path: "/solutions", defaultTitle: "Practical Automation Playbooks by Industry", defaultSubtitle: "Tailored workflows for service businesses, consultancies, and agencies across the US, UK, and Canada." },
   { slug: "case-studies", label: "Case Studies (/case-studies)", path: "/case-studies", defaultTitle: "Case Studies, Prototypes & Workflow Blueprints", defaultSubtitle: "Transparent operational breakdowns explicitly labeled to distinguish authorized client builds from internal prototypes." },
@@ -35,6 +38,7 @@ export const PREVIEWABLE_SITE_ROUTES: {
 ];
 
 export function buildDefaultInnerPageSections(slug: string): PageSectionBlock[] {
+  if (slug === NEURAL_HOME_SLUG) return buildNeuralHomeSections();
   const meta = PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug);
   const blocks: PageSectionBlock[] = [
     {

@@ -64,6 +64,7 @@ import {
 import { OUTCOME_BENTO_CARDS } from "@/features/home/home-static-content";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import type { PageSectionBlock, PageSectionType } from "@/types/content";
+import { NeuralHomePage, shouldRenderNeuralHome } from "@/features/home-neural/home-variant-request";
 
 export const revalidate = 600;
 
@@ -137,6 +138,7 @@ export default async function HomePage() {
     getCachedSiteSettings(),
     getCachedPageBySlug("home"),
   ]);
+  if (shouldRenderNeuralHome(settings)) return <NeuralHomePage settings={settings} />;
 
   const orderedSections = normalizeHomeSections(homePage?.sections);
   const allDefinedTypes = new Set(

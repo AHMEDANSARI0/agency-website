@@ -36,6 +36,11 @@ import {
   normalizePgIsoTimestamp,
   normalizePgNullableIsoTimestamp,
 } from "./local-snapshot";
+import {
+  currentPgScope,
+  hyperdriveConnectionString,
+  isCloudflareWorkersRuntime,
+} from "./request-scope";
 
 export { normalizePgIsoTimestamp, normalizePgNullableIsoTimestamp };
 
@@ -110,13 +115,13 @@ export const REQUIRED_USER_COLUMNS = [
 ] as const;
 
 
-let cachedSqlClient: ReturnType<typeof postgres> | null = null;
-let cachedSqlUrl = "";
+// The pooled client, its URL, concurrency slots and in-flight reads live in a
+// PgScope: one shared scope on Node.js, one per request on Cloudflare Workers.
+let lastClientUrl = "";
 let postgresFallbackUntil = 0;
 let loggedFallbackNoticeForUrl = "";
 let postgresBootstrapChecked = false;
 let postgresBaselineSeeded = false;
-const inFlightReads = new Map<string, Promise<unknown>>();
 export const recentDbErrors: DatabaseErrorEvent[] = [];
 
 export function isPostgresFallbackActive(): boolean {
@@ -135,6 +140,7 @@ export function recordSanitizedDbError(code: DatabaseFailureCode, message: strin
 }
 
 export function dedupeInFlight<T>(key: string, factory: () => Promise<T>): Promise<T> {
+  const inFlightReads = currentPgScope().inFlight;
   const existing = inFlightReads.get(key) as Promise<T> | undefined;
   if (existing) return existing;
   const pending = factory().finally(() => {
@@ -307,8 +313,6 @@ export function invalidatePgPublicCatalog(): void {
  */
 const MAX_CONCURRENT_PG_OPS = 3;
 const pgSlotStorage = new AsyncLocalStorage<boolean>();
-let activePgOps = 0;
-const pgSlotWaiters: Array<() => void> = [];
 
 export async function withPgConcurrencySlot<T>(
   fn: () => Promise<T>
@@ -317,18 +321,19 @@ export async function withPgConcurrencySlot<T>(
     return fn();
   }
 
-  while (activePgOps >= MAX_CONCURRENT_PG_OPS) {
+  const scope = currentPgScope();
+  while (scope.activeOps >= MAX_CONCURRENT_PG_OPS) {
     await new Promise<void>((resolve) => {
-      pgSlotWaiters.push(resolve);
+      scope.waiters.push(resolve);
     });
   }
 
-  activePgOps += 1;
+  scope.activeOps += 1;
   try {
     return await pgSlotStorage.run(true, fn);
   } finally {
-    activePgOps = Math.max(0, activePgOps - 1);
-    const next = pgSlotWaiters.shift();
+    scope.activeOps = Math.max(0, scope.activeOps - 1);
+    const next = scope.waiters.shift();
     if (next) next();
   }
 }
@@ -336,9 +341,10 @@ export async function withPgConcurrencySlot<T>(
 export function resetCachedSqlClient(): void {
   invalidatePgKvBundle();
   invalidatePgPublicCatalog();
-  if (cachedSqlClient) {
-    const stale = cachedSqlClient;
-    cachedSqlClient = null;
+  const scope = currentPgScope();
+  if (scope.client) {
+    const stale = scope.client;
+    scope.client = null;
     stale.end({ timeout: 0 }).catch(() => undefined);
   }
 }
@@ -349,28 +355,34 @@ export function getPostgresClient(): ReturnType<typeof postgres> | null {
 
   const rawUrl = process.env.DATABASE_URL?.trim() || "";
   if (isPlaceholderDatabaseUrl(rawUrl)) return null;
-  const url = normalizeDatabaseUrlForRuntime(rawUrl);
+  // Cloudflare Hyperdrive (optional) replaces the direct Supabase URL with a pooled local one.
+  const url = hyperdriveConnectionString() ?? normalizeDatabaseUrlForRuntime(rawUrl);
+  const scope = currentPgScope();
 
   // Only suppress retries in non-production dev mode; production always surfaces accurate status
   if (
     !isProductionEnvironment() &&
     Date.now() < postgresFallbackUntil &&
-    cachedSqlUrl === url
+    scope.url === url
   ) {
     return null;
   }
 
-  if (!cachedSqlClient || cachedSqlUrl !== url) {
+  if (!scope.client || scope.url !== url) {
     resetCachedSqlClient();
-    cachedSqlUrl = url;
-    postgresBootstrapChecked = false;
-    postgresBaselineSeeded = false;
+    scope.url = url;
+    if (lastClientUrl !== url) {
+      // A different database: re-check schema/baseline (not on every per-request Workers client).
+      lastClientUrl = url;
+      postgresBootstrapChecked = false;
+      postgresBaselineSeeded = false;
+    }
     const isSupabaseHost =
       url.includes(".supabase.co") || url.includes(".supabase.com");
-    const serverless = isServerlessRuntime();
+    const serverless = isServerlessRuntime() || isCloudflareWorkersRuntime();
     const strictProd = isProductionEnvironment();
 
-    cachedSqlClient = postgres(url, {
+    scope.client = postgres(url, {
       // 6 pooled sockets paired with MAX_CONCURRENT_PG_OPS = 3 ensures postgres.js
       // always picks an `open` or `closed` socket and NEVER pipelines onto `busy`.
       max: serverless ? 6 : 8,
@@ -403,7 +415,7 @@ export function getPostgresClient(): ReturnType<typeof postgres> | null {
       ...(isSupabaseHost ? { ssl: "require" } : {}),
     });
   }
-  return cachedSqlClient;
+  return scope.client;
 }
 
 export function isDirectIpv6SupabaseHost(url: string): boolean {
@@ -459,7 +471,7 @@ export function classifyDatabaseError(err: unknown): DatabaseUnavailableError {
     code.startsWith("08") ||
     /getaddrinfo|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|CONNECT_TIMEOUT|CONNECTION_ENDED|ENETUNREACH/i.test(message)
   ) {
-    const activeUrl = cachedSqlUrl || process.env.DATABASE_URL?.trim() || "";
+    const activeUrl = currentPgScope().url || process.env.DATABASE_URL?.trim() || "";
     if (isServerlessRuntime() && isDirectIpv6SupabaseHost(activeUrl)) {
       return new DatabaseUnavailableError(
         "DB_CONNECTION_FAILED",
@@ -485,12 +497,13 @@ function isConnectivityOrSchemaError(err: unknown): boolean {
 }
 
 function tripDevCircuitBreaker(err: unknown): void {
-  const url = cachedSqlUrl || process.env.DATABASE_URL?.trim() || "";
+  const scope = currentPgScope();
+  const url = scope.url || process.env.DATABASE_URL?.trim() || "";
   postgresFallbackUntil = Date.now() + 60_000;
 
-  if (cachedSqlClient) {
-    const staleClient = cachedSqlClient;
-    cachedSqlClient = null;
+  if (scope.client) {
+    const staleClient = scope.client;
+    scope.client = null;
     staleClient.end({ timeout: 0 }).catch(() => undefined);
   }
 
@@ -794,7 +807,7 @@ export function getActiveDatabaseMode(): DatabaseDriverMode {
   if (
     !isProductionEnvironment() &&
     Date.now() < postgresFallbackUntil &&
-    cachedSqlUrl === url
+    currentPgScope().url === url
   ) {
     return "local_file_fallback";
   }
