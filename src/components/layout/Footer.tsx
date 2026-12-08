@@ -49,6 +49,13 @@ export function Footer({ brand, settings }: FooterProps) {
   const subscribeHeading =
     fc.subscribeHeading || "Subscribe for latest\nupdates & insights";
   const customSubtitle = fc.subscribeSubtitle?.trim() || "";
+  const marketsText = fc.marketsText || settings.targetMarkets.join(" · ");
+  const primaryLabel = fc.primaryCtaLabel || settings.primaryCtaLabel;
+  const secondaryLabel = fc.secondaryCtaLabel || settings.secondaryCtaLabel;
+  const hasEmail = hasConfiguredContactEmail(settings.contactEmail);
+  const contactHref = fc.contactLinkHref || (hasEmail ? `mailto:${settings.contactEmail}` : "/contact");
+  const contactLabel = fc.contactLinkLabel || (hasEmail ? settings.contactEmail : "Send an enquiry →");
+  const founderName = fc.founderNameOverride || settings.founderName;
 
   return (
     <footer
@@ -81,13 +88,13 @@ export function Footer({ brand, settings }: FooterProps) {
                 </p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--mt-color-body)]">
-                  {settings.targetMarkets.length > 0 && (
+                  {fc.showMarkets && marketsText && (
                     <span className="inline-flex items-center gap-2">
                       <Globe2 className="h-3.5 w-3.5 text-[var(--mt-color-muted)]" />
-                      {settings.targetMarkets.join(" · ")}
+                      {marketsText}
                     </span>
                   )}
-                  {fc.trustBadgeText && (
+                  {fc.showTrustBadge && fc.trustBadgeText && (
                     <span className="inline-flex items-center gap-2">
                       <ShieldCheck className="h-3.5 w-3.5 text-[var(--mt-color-muted)]" />
                       {fc.trustBadgeText}
@@ -106,21 +113,17 @@ export function Footer({ brand, settings }: FooterProps) {
                 )}
 
                 {fc.showTopCtaButtons !== false && (
-                  <div className="flex flex-wrap items-center justify-end gap-2.5">
-                    <MtArrowButton
-                      href={settings.secondaryCtaHref}
-                      variant="outline"
-                      size="sm"
-                    >
-                      {settings.secondaryCtaLabel}
-                    </MtArrowButton>
-                    <MtArrowButton
-                      href={settings.primaryCtaHref}
-                      variant="primary"
-                      size="sm"
-                    >
-                      {settings.primaryCtaLabel}
-                    </MtArrowButton>
+                  <div className="mt-footer-ctas flex flex-wrap items-center gap-2.5 lg:justify-end">
+                    {secondaryLabel && (
+                      <MtArrowButton href={fc.secondaryCtaHref || settings.secondaryCtaHref} variant="outline" size="sm">
+                        {secondaryLabel}
+                      </MtArrowButton>
+                    )}
+                    {primaryLabel && (
+                      <MtArrowButton href={fc.primaryCtaHref || settings.primaryCtaHref} variant="primary" size="sm">
+                        {primaryLabel}
+                      </MtArrowButton>
+                    )}
                   </div>
                 )}
               </div>
@@ -129,37 +132,37 @@ export function Footer({ brand, settings }: FooterProps) {
         </div>
 
         <Container className="pt-10 pb-0 sm:pt-14">
-          <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-9 lg:grid-cols-12 lg:items-start">
+          <div className="mt-footer-cols grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-9 lg:items-start">
             {fc.showContactColumn !== false && (
-            <div data-reveal="" className="lg:col-span-3 lg:pr-6">
-              <div className="mb-5">
-                <BrandMark brand={brand} tone="inverse" />
-              </div>
+            <div data-reveal="" className="mt-footer-col-brand">
+              {fc.showLogo && (
+                <div className="mb-5">
+                  <BrandMark brand={brand} tone="inverse" />
+                </div>
+              )}
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--mt-color-muted)]">
                 {fc.contactHeading}
               </p>
               <div className="mt-4 space-y-3 text-sm text-[var(--mt-color-body)]">
-                <p className="inline-flex items-center gap-2 font-medium text-[var(--mt-color-heading)]">
-                  <Mail className="h-4 w-4 text-[var(--mt-color-accent)]" />
-                  {hasConfiguredContactEmail(settings.contactEmail) ? (
-                    <a
-                      href={`mailto:${settings.contactEmail}`}
-                      className="transition-colors hover:underline"
-                    >
-                      {settings.contactEmail}
-                    </a>
-                  ) : (
-                    <Link
-                      href="/contact"
-                      className="transition-colors hover:underline"
-                    >
-                      Send an enquiry →
-                    </Link>
-                  )}
-                </p>
-                <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--mt-color-muted)]">
-                  {fc.founderPrefix} {settings.founderName}
-                </p>
+                {fc.showContactLink && (
+                  <p className="inline-flex items-center gap-2 font-medium text-[var(--mt-color-heading)]">
+                    <Mail className="h-4 w-4 shrink-0 text-[var(--mt-color-accent)]" />
+                    {contactHref.startsWith("/") ? (
+                      <Link href={contactHref} className="break-all transition-colors hover:underline">
+                        {contactLabel}
+                      </Link>
+                    ) : (
+                      <a href={contactHref} className="break-all transition-colors hover:underline">
+                        {contactLabel}
+                      </a>
+                    )}
+                  </p>
+                )}
+                {fc.showFounder && founderName && (
+                  <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--mt-color-muted)]">
+                    {fc.founderPrefix} {founderName}
+                  </p>
+                )}
               </div>
             </div>
             )}
@@ -167,7 +170,7 @@ export function Footer({ brand, settings }: FooterProps) {
             {fc.showServicesColumn !== false && (
             <div
               data-reveal=""
-              className="lg:col-span-3 lg:border-l lg:border-[var(--mt-color-border)] lg:pl-6"
+              className="mt-footer-col"
             >
               <FooterLinkGroup id="footer-core-systems" title={fc.servicesHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
@@ -180,7 +183,7 @@ export function Footer({ brand, settings }: FooterProps) {
             {fc.showSolutionsColumn !== false && (
             <div
               data-reveal=""
-              className="lg:col-span-3 lg:border-l lg:border-[var(--mt-color-border)] lg:pl-6"
+              className="mt-footer-col"
             >
               <FooterLinkGroup id="footer-solutions" title={fc.solutionsHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
@@ -193,10 +196,10 @@ export function Footer({ brand, settings }: FooterProps) {
             {(fc.showCompanyColumn !== false || fc.showLegalColumn !== false) && (
             <div
               data-reveal=""
-              className="grid gap-3 border-t border-[var(--mt-color-border)] pt-4 sm:col-span-2 sm:grid-cols-2 sm:gap-8 sm:pt-8 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0"
+              className="mt-footer-pair grid gap-3 border-t border-[var(--mt-color-border)] pt-4 sm:col-span-2 sm:grid-cols-2 sm:gap-8 sm:pt-8"
             >
               {fc.showCompanyColumn !== false && (
-              <FooterLinkGroup id="footer-company" title={fc.companyHeading}>
+              <FooterLinkGroup id="footer-company" title={fc.companyHeading} className="mt-footer-col">
                 <ul className="space-y-2.5 text-sm leading-5">
                   <FooterLinkItems items={settings.footerLinks.company} />
                 </ul>
@@ -207,7 +210,7 @@ export function Footer({ brand, settings }: FooterProps) {
               <FooterLinkGroup
                 id="footer-governance"
                 title={fc.legalHeading}
-                className="sm:border-l sm:border-[var(--mt-color-border)] sm:pl-6"
+                className="mt-footer-col sm:border-l sm:border-[var(--mt-color-border)] sm:pl-6"
               >
                 <ul className="space-y-2.5 text-sm leading-5">
                   <FooterLinkItems items={settings.footerLinks.legal} />
@@ -233,18 +236,30 @@ export function Footer({ brand, settings }: FooterProps) {
             )}
           </div>
 
-          <div
-            data-reveal=""
-            className="mt-footer-bottom-bar mt-14 flex flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center"
-          >
-            <p className="font-medium text-[#1b1d22]">
-              {fc.copyrightOverride ||
-                `© ${settings.companyName} ${year}. All rights reserved.`}
-            </p>
-            <p className="max-w-2xl text-[#4a4e58] underline decoration-black/25 underline-offset-4 sm:text-right">
-              {fc.bottomNote}
-            </p>
-          </div>
+          {fc.showBottomBar ? (
+            <div
+              data-reveal=""
+              className="mt-footer-bottom-bar mt-14 flex flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center"
+            >
+              <p className="font-medium text-[#1b1d22]">
+                {fc.copyrightOverride ||
+                  `© ${settings.companyName} ${year}. All rights reserved.`}
+              </p>
+              {fc.bottomNote && (
+                <p className="mt-footer-bottom-note max-w-2xl text-[#4a4e58] sm:text-right">
+                  {fc.bottomNoteHref ? (
+                    <a href={fc.bottomNoteHref} className="underline decoration-black/25 underline-offset-4 hover:decoration-black/60">
+                      {fc.bottomNote}
+                    </a>
+                  ) : (
+                    fc.bottomNote
+                  )}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="pb-10" />
+          )}
         </Container>
       </div>
     </footer>

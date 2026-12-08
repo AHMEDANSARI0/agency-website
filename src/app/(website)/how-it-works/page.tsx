@@ -7,7 +7,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import {
   MtArrowButton,
   MtCard,
@@ -96,6 +96,7 @@ export default async function HowItWorksPage() {
 
   return (
     <div className="mt-secondary-inner mt-how-it-works-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="how-it-works" />
       <PageHeader
         variant="image"
         pageSlug="how-it-works"

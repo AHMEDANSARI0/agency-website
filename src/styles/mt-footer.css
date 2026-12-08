@@ -173,3 +173,52 @@
   background: linear-gradient(180deg, #e24c4a 0%, #386bb7 100%) !important;
   border-color: transparent !important;
 }
+
+/* Phase 20 — footer columns share one rhythm: brand column + equal link columns,
+ * one divider + one padding rule, whatever columns are switched on in admin. */
+@media (min-width: 1024px) {
+  .mt-footer-cols {
+    grid-template-columns: minmax(220px, 1.3fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .mt-footer-cols > .mt-footer-pair { display: contents; }
+  .mt-footer-cols .mt-footer-col {
+    min-width: 0;
+    padding-inline: clamp(16px, 1.6vw, 28px);
+    border-left: 1px solid var(--mt-color-border);
+  }
+  .mt-footer-col-brand { padding-right: clamp(16px, 1.6vw, 28px); }
+  .mt-footer-cols .mt-footer-col h2 { min-height: 2.6em; }
+}
+@media (min-width: 1280px) {
+  .mt-footer-cols .mt-footer-col h2 { white-space: nowrap; min-height: 0; }
+}
+
+/* Phase 21 — footer on phones/tablets: tidy spacing, left-aligned buttons,
+ * and room on the right of the bottom bar for the floating back-to-top pill. */
+.mt-footer-ctas .mt-arrow-btn,
+.mt-footer-ctas > * { max-width: 100%; }
+.mt-footer-bottom-note { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .mt-footer-bottom-bar {
+    padding: 1.1rem 4.25rem 1.1rem 1.35rem;
+    border-radius: 18px 18px 0 0;
+    gap: 0.5rem;
+  }
+  .mt-footer-bottom-bar::before { left: -18px; width: 18px; height: 18px; background: radial-gradient(circle at 0 0, transparent 17.5px, #ffffff 18px); }
+  .mt-footer-bottom-bar::after { right: -18px; width: 18px; height: 18px; background: radial-gradient(circle at 100% 0, transparent 17.5px, #ffffff 18px); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mt-footer-cols .mt-footer-col { min-width: 0; }
+  .mt-footer-bottom-bar { padding-right: 5rem; }
+}
+/* Back-to-top pill stays above the footer's white bottom bar. */
+.mt-back-to-top { z-index: 45 !important; }
+@media (max-width: 639px) {
+  /* One divider between accordion groups (no double line + gap before Company). */
+  .mt-footer-cols { row-gap: 0; }
+  .mt-footer-cols > .mt-footer-col-brand { padding-bottom: 1.75rem; }
+  .mt-footer-cols > .mt-footer-pair { border-top: 0; padding-top: 0; gap: 0; }
+}

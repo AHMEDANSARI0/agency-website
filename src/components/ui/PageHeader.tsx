@@ -81,6 +81,8 @@ export async function PageHeader({
     typeof headerBlock?.config?.secondaryCtaHref === "string"
       ? headerBlock.config.secondaryCtaHref.trim()
       : "";
+  // Phase 22: owner can hide every header button of an inner page.
+  const hideHeaderButtons = headerBlock?.config?.hideHeaderButtons === true;
   const bannerImageUrl =
     typeof headerBlock?.config?.bannerImageUrl === "string" &&
     headerBlock.config.bannerImageUrl.trim()
@@ -159,7 +161,7 @@ export async function PageHeader({
             >
               {resolvedDescription}
             </p>
-            {(customCtaLabel || secondaryCtaLabel || actions) && (
+            {!hideHeaderButtons && (customCtaLabel || secondaryCtaLabel || actions) && (
               <div
                 data-ve-cta-slot=""
                 className="mt-7 flex flex-wrap items-center gap-3.5"
@@ -200,5 +202,24 @@ export async function PageHeader({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Phase 22.1 — when the owner hides a page header in the Theme editor the page
+ * would lose its only <h1> (SEO + screen readers). This renders a visually
+ * hidden <h1> in that case only; otherwise it renders nothing.
+ */
+export async function PageHeaderFallbackTitle({ pageSlug }: { pageSlug: string }) {
+  const rawPageDoc = await getCachedPageBySlug(pageSlug);
+  const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
+  const hero = pageDoc?.sections.find((s) => s.type === "hero");
+  if (!pageDoc || !hero || hero.isVisible) return null;
+  const text = hero.title?.trim() || pageDoc.title?.trim();
+  if (!text) return null;
+  return (
+    <h1 className="sr-only" data-page-header-hidden="">
+      {text}
+    </h1>
   );
 }

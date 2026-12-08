@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { FooterConfig, NavItem, SiteSettings } from "@/types/content";
 import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
+import { FooterExtrasEditor } from "@/features/admin/FooterExtrasEditor";
 
 interface FooterStyleEditorProps {
   settings: SiteSettings;
@@ -497,7 +498,9 @@ export function FooterStyleEditor({
         </div>
       </div>
 
-      {/* 3. All 4 Editable Link Columns */}
+      <FooterExtrasEditor cfg={cfg} settings={settings} patchCfg={patchCfg} />
+
+      {/* 4. All 4 Editable Link Columns */}
       <div className="space-y-3">
         {renderLinkColumn(
           "services",

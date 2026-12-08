@@ -49,6 +49,13 @@ export function sanitizeDesignSystemTokens(
     if (value === "compact" || value === "referenceMobile" || value === "medium" || value === "referenceTablet" || value === "referenceDesktop") base[key] = value;
   }
 
+  if (input?.headingAnimation === "wave" || input?.headingAnimation === "rise" || input?.headingAnimation === "fade" || input?.headingAnimation === "none") {
+    base.headingAnimation = input.headingAnimation;
+  }
+  if (input?.headingAnimationSpeed === "slow" || input?.headingAnimationSpeed === "normal" || input?.headingAnimationSpeed === "fast") {
+    base.headingAnimationSpeed = input.headingAnimationSpeed;
+  }
+
   if (input?.bodyFont === "sans" || input?.bodyFont === "system" || input?.bodyFont === "manrope") {
     base.bodyFont = input.bodyFont;
   }
@@ -642,10 +649,33 @@ function tokenSetToCssDeclarations(
     ["--mt-radius-mt-chip", "0.875rem"],
     ["--mt-section-py", sectionPy],
     ["--mt-heading-tracking", headingTracking],
-    ["--mt-motion-scale", motionScale]
+    ["--mt-motion-scale", motionScale],
+    ...headingAnimationVars(ds.headingAnimation, ds.headingAnimationSpeed)
   );
 
   return lines.map(([k, v]) => `  ${k}: ${v};`).join("\n");
+}
+
+/**
+ * Phase 20 — heading text animation (Admin → Theme → Heading text animation).
+ * wave = letters rise one by one (footer style), rise = whole lines rise,
+ * fade = letters fade in one by one, none = no heading animation.
+ */
+export function headingAnimationVars(
+  style: ThemeDesignTokens["headingAnimation"],
+  speed: ThemeDesignTokens["headingAnimationSpeed"]
+): Array<[string, string]> {
+  const mode = style === "rise" || style === "fade" || style === "none" ? style : "wave";
+  const pace = speed === "slow" || speed === "fast" ? speed : "normal";
+  const step = { slow: 22, normal: 14, fast: 8 }[pace];
+  const dur = { slow: 760, normal: 560, fast: 400 }[pace];
+  return [
+    ["--mt-wave-y", mode === "wave" || mode === "rise" ? "114%" : "0%"],
+    ["--mt-wave-o", mode === "none" ? "1" : "0"],
+    ["--mt-wave-step", mode === "wave" || mode === "fade" ? `${step}ms` : "0ms"],
+    ["--mt-wave-dur", mode === "none" ? "0ms" : `${dur}ms`],
+    ["--mt-wave-max", `${step * 60}ms`],
+  ];
 }
 
 export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | null): string {

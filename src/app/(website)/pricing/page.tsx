@@ -8,7 +8,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import {
   MtArrowButton,
   MtCard,
@@ -38,6 +38,7 @@ export default async function PricingPage() {
 
   return (
     <div className="mt-secondary-inner mt-pricing-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="pricing" />
       <PageHeader
         variant="image"
         pageSlug="pricing"

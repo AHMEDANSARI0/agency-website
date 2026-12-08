@@ -11,7 +11,27 @@ interface SimpleContactFormProps {
   buttonLabel: string;
   successMessage: string;
   consentNote: string;
+  /** Phase 22: editable field placeholders / small labels. */
+  labels?: Partial<SimpleContactFormLabels>;
 }
+
+export interface SimpleContactFormLabels {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  privacy: string;
+  again: string;
+}
+
+const DEFAULT_LABELS: SimpleContactFormLabels = {
+  name: "Full name",
+  email: "Email",
+  subject: "Subject",
+  message: "Message",
+  privacy: "Privacy Policy",
+  again: "Send another message",
+};
 
 const newKey = () =>
   `idem_sc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -27,7 +47,9 @@ export function SimpleContactForm({
   buttonLabel,
   successMessage,
   consentNote,
+  labels,
 }: SimpleContactFormProps) {
+  const L = { ...DEFAULT_LABELS, ...labels };
   const inFlightRef = useRef(false);
   const keyRef = useRef(newKey());
   const [submitting, setSubmitting] = useState(false);
@@ -101,7 +123,7 @@ export function SimpleContactForm({
         <div role="status" className="mt-simple-contact-success">
           <p>{successMessage}</p>
           <button type="button" onClick={() => setDone(false)} className="mt-simple-contact-again">
-            Send another message
+            {L.again}
           </button>
         </div>
       ) : (
@@ -112,20 +134,20 @@ export function SimpleContactForm({
           </div>
 
           <label className="mt-underline-field">
-            <span className="sr-only">Full name</span>
-            <input name="name" type="text" required minLength={2} maxLength={120} autoComplete="name" placeholder="Full name" />
+            <span className="sr-only">{L.name}</span>
+            <input name="name" type="text" required minLength={2} maxLength={120} autoComplete="name" placeholder={L.name} />
           </label>
           <label className="mt-underline-field">
-            <span className="sr-only">Email</span>
-            <input name="email" type="email" required maxLength={200} autoComplete="email" placeholder="Email" />
+            <span className="sr-only">{L.email}</span>
+            <input name="email" type="email" required maxLength={200} autoComplete="email" placeholder={L.email} />
           </label>
           <label className="mt-underline-field">
-            <span className="sr-only">Subject</span>
-            <input name="subject" type="text" maxLength={100} placeholder="Subject" />
+            <span className="sr-only">{L.subject}</span>
+            <input name="subject" type="text" maxLength={100} placeholder={L.subject} />
           </label>
           <label className="mt-underline-field">
-            <span className="sr-only">Message</span>
-            <textarea name="message" required minLength={12} maxLength={2000} rows={4} placeholder="Message" />
+            <span className="sr-only">{L.message}</span>
+            <textarea name="message" required minLength={12} maxLength={2000} rows={4} placeholder={L.message} />
           </label>
 
           <label className="mt-simple-contact-consent">
@@ -133,7 +155,7 @@ export function SimpleContactForm({
             <span>
               {consentNote}{" "}
               <Link href="/privacy-policy" className="underline underline-offset-2">
-                Privacy Policy
+                {L.privacy}
               </Link>
             </span>
           </label>

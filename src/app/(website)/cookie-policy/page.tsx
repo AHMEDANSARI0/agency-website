@@ -3,7 +3,7 @@ import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import Link from "next/link";
 import { getCachedPageBySlug, getCachedSiteSettings } from "@/lib/cache/public-cache";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { MtCard } from "@/components/ui/mt";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -24,6 +24,7 @@ export default async function CookiePolicyPage() {
 
   return (
     <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="cookie-policy" />
       <PageHeader
         variant="editorial"
         pageSlug="cookie-policy"

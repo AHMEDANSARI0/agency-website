@@ -1,4 +1,5 @@
 import type { FooterConfig, NavItem, SiteSettings } from "@/types/content";
+import { resolveFooterExtras } from "@/features/admin/footer-extra";
 
 export const DEFAULT_SOLUTIONS_FOOTER_LINKS: NavItem[] = [
   { id: "ft_sol_1", label: "Industry Playbooks", href: "/solutions", order: 1, isVisible: true },
@@ -46,6 +47,7 @@ export function resolveFooterConfig(
       : DEFAULT_SOLUTIONS_FOOTER_LINKS;
 
   return {
+    ...resolveFooterExtras(raw),
     trustBadgeText: pickStr(raw?.trustBadgeText, DEFAULT_FOOTER_CONFIG.trustBadgeText),
     contactHeading: pickStr(raw?.contactHeading, DEFAULT_FOOTER_CONFIG.contactHeading),
     founderPrefix: pickStr(raw?.founderPrefix, DEFAULT_FOOTER_CONFIG.founderPrefix),

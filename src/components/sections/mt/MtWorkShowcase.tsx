@@ -272,7 +272,7 @@ export function MtWorkShowcase({
             {eyebrow?.trim() || "/ projects /"}
           </p>
           <h2 data-reveal="heading" className="mt-work-title">
-            {title?.trim() || "Pioneering projects for Intelligent solutions"}
+            <WaveText text={title?.trim() || "Pioneering projects for Intelligent solutions"} />
           </h2>
           <p className="mt-work-copy">
             {description?.trim() ||

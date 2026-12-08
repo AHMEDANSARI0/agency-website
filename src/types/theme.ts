@@ -108,6 +108,9 @@ export type ButtonShapeStyle = "pill" | "rounded" | "sharp";
 export type RadiusDensityPreset = "compact" | "balanced" | "generous";
 export type SpacingDensityPreset = "compact" | "comfortable" | "spacious";
 export type MotionIntensityPreset = "full" | "subtle" | "minimal";
+/** Phase 20: how headings animate in on scroll (site-wide, incl. the new home). */
+export type HeadingAnimationStyle = "wave" | "rise" | "fade" | "none";
+export type HeadingAnimationSpeed = "slow" | "normal" | "fast";
 
 export interface ThemeDesignTokens {
   typography: TypographyScalePreset;
@@ -129,6 +132,8 @@ export interface ThemeDesignTokens {
   headingWeight?: HeadingWeightPreset;
   bodyLineHeight?: BodyLineHeightPreset;
   letterSpacing?: LetterSpacingPreset;
+  headingAnimation?: HeadingAnimationStyle;
+  headingAnimationSpeed?: HeadingAnimationSpeed;
 }
 
 export interface ThemeBundleState {

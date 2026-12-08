@@ -32,6 +32,8 @@ export const designSystemSchema = z
     borderRadius: z.enum(["compact", "balanced", "generous"]).optional(),
     spacing: z.enum(["compact", "comfortable", "spacious"]).optional(),
     animationIntensity: z.enum(["full", "subtle", "minimal"]).optional(),
+    headingAnimation: z.enum(["wave", "rise", "fade", "none"]).optional(),
+    headingAnimationSpeed: z.enum(["slow", "normal", "fast"]).optional(),
     bodyFont: z.enum(["sans", "system", "manrope"]).optional(),
     bodySizeMobile: z.enum(["sm", "md", "lg", "xl"]).optional(),
     bodySizeTablet: z.enum(["sm", "md", "lg", "xl"]).optional(),

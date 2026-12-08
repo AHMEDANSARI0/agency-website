@@ -9,7 +9,7 @@ import {
 import { resolveFaqListHeading } from "@/features/pages/inner-page-extras";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import {
   MtArrowButton,
   MtCard,
@@ -21,6 +21,7 @@ import {
   buildFaqPageJsonLd,
 } from "@/features/seo/json-ld";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { WaveText } from "@/components/animations/WaveText";
 
 export const revalidate = 600;
 
@@ -49,6 +50,7 @@ export default async function FaqPage() {
   return (
     <div className="mt-secondary-inner mt-faq-page mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={structuredData} />
+      <PageHeaderFallbackTitle pageSlug="faq" />
       <PageHeader
         variant="image"
         pageSlug="faq"
@@ -75,7 +77,7 @@ export default async function FaqPage() {
               data-reveal="heading"
               className="mt-3 font-heading text-3xl font-normal leading-[1.12] tracking-[-0.035em] text-ink-heading sm:text-4xl lg:text-5xl"
             >
-              {listHeading.heading}
+              <WaveText text={listHeading.heading} />
             </h2>
             {listHeading.subtitle && (
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-body sm:text-base">

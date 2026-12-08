@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getCachedPageBySlug, getCachedSiteSettings } from "@/lib/cache/public-cache";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { MtCard } from "@/components/ui/mt";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
@@ -24,6 +24,7 @@ export default async function TermsOfServicePage() {
 
   return (
     <div className="mt-secondary-inner mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="terms-of-service" />
       <PageHeader
         variant="editorial"
         pageSlug="terms-of-service"

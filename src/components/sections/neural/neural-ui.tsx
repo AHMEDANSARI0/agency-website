@@ -69,41 +69,70 @@ export function NxButton({
   );
 }
 
+type WaveSeg = { text: string; accent?: boolean };
+
+const ACCENT_STOPS: Array<[number, number, number]> = [
+  [242, 86, 79],
+  [210, 77, 154],
+  [139, 92, 246],
+];
+
+/** Coral → pink → purple, sampled per letter (no background-clip: stays crisp while letters move). */
+function accentColor(t: number): string {
+  const x = Math.min(1, Math.max(0, t)) * (ACCENT_STOPS.length - 1);
+  const i = Math.min(ACCENT_STOPS.length - 2, Math.floor(x));
+  const f = x - i;
+  const [r, g, b] = ACCENT_STOPS[i].map((v, k) => Math.round(v + (ACCENT_STOPS[i + 1][k] - v) * f));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 /**
- * Splits one line of heading text into word spans. The runtime measures which
- * visual line every word lands on (`--nx-l`) so headings rise line by line,
- * bottom to top, exactly like the reference. Plain text stays readable without JS.
+ * Phase 20 — the footer's letter wave on every neural heading. Same markup as
+ * WaveText (mt-wave-text / mt-wave-word / mt-wave-char + --char-i) so one
+ * admin setting (Theme → Heading text animation) drives the whole site.
+ * Screen readers and search engines get the plain sentence.
  */
-function NxWords({ text, className = "nx-w" }: { text: string; className?: string }) {
-  const parts = text.split(/(\s+)/);
+function NxWave({ segments }: { segments: WaveSeg[] }) {
+  const plain = segments.map((s) => s.text).join("").replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim();
+  if (!plain) return null;
+  const accentTotal = segments.filter((s) => s.accent).reduce((n, s) => n + s.text.replace(/\s/g, "").length, 0);
+  let charIndex = 0;
+  let accentIndex = 0;
+  const out: React.ReactNode[] = [];
+  segments.forEach((seg, si) => {
+    seg.text.split(/(\n|[ \t]+)/).forEach((token, ti) => {
+      const key = `${si}-${ti}`;
+      if (!token) return;
+      if (token === "\n") return void out.push(<br key={key} />);
+      if (!token.trim()) return void out.push(" ");
+      out.push(
+        <span key={key} className={seg.accent ? "mt-wave-word nx-gradient-text" : "mt-wave-word"}>
+          {Array.from(token).map((ch, ci) => {
+            const style: React.CSSProperties & Record<string, string | number> = { "--char-i": charIndex++ };
+            if (seg.accent) style.color = accentColor(accentTotal > 1 ? accentIndex++ / (accentTotal - 1) : 0);
+            return (
+              <span key={ci} className="mt-wave-char" style={style}>
+                {ch}
+              </span>
+            );
+          })}
+        </span>
+      );
+    });
+  });
   return (
-    <>
-      {parts.map((part, i) =>
-        part.trim() ? (
-          <span key={i} className={className}>
-            {part}
-          </span>
-        ) : part ? (
-          <React.Fragment key={i}> </React.Fragment>
-        ) : null
-      )}
-    </>
+    <span className="mt-wave-text">
+      <span className="sr-only">{plain}</span>
+      <span aria-hidden="true" className="mt-wave-visual">
+        {out}
+      </span>
+    </span>
   );
 }
 
-/** Heading text where the editor's line breaks become <br />. */
+/** Heading text where the editor's line breaks become <br />, animated letter by letter. */
 export function NxLines({ text }: { text: string }) {
-  const lines = nxLines(text);
-  return (
-    <>
-      {lines.map((line, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && <br />}
-          <NxWords text={line} />
-        </React.Fragment>
-      ))}
-    </>
-  );
+  return <NxWave segments={[{ text: nxLines(text).join("\n") }]} />;
 }
 
 /** "/ label /" eyebrow used above every heading. */
@@ -118,24 +147,12 @@ export function NxAccent({ text, accent }: { text: string; accent: string }) {
   const at = phrase ? text.indexOf(phrase) : -1;
   if (at < 0) return <NxLines text={text} />;
   return (
-    <>
-      <NxRaw text={text.slice(0, at)} />
-      <NxWords text={phrase} className="nx-w nx-gradient-text" />
-      <NxRaw text={text.slice(at + phrase.length)} />
-    </>
-  );
-}
-
-/** Keeps spaces around an accent phrase; only line breaks become <br />. */
-function NxRaw({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/\r?\n/).map((part, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && <br />}
-          <NxWords text={part} />
-        </React.Fragment>
-      ))}
-    </>
+    <NxWave
+      segments={[
+        { text: text.slice(0, at).replace(/\r/g, "") },
+        { text: phrase, accent: true },
+        { text: text.slice(at + phrase.length).replace(/\r/g, "") },
+      ]}
+    />
   );
 }

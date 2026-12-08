@@ -8,7 +8,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
 import { WaveText } from "@/components/animations/WaveText";
 import { MtArrowButton, MtCard, MtChip } from "@/components/ui/mt";
@@ -38,6 +38,7 @@ export default async function TeamPage() {
 
   return (
     <div className="mt-secondary-inner mt-team-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="team" />
       <PageHeader
         variant="editorial"
         pageSlug="team"

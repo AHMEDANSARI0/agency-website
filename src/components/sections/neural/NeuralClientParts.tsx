@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NxChevron } from "@/components/sections/neural/neural-ui";
 
 export interface NeuralQuote {
@@ -98,54 +99,6 @@ export function NeuralCountUp({ value, className }: { value: string; className?:
   );
 }
 
-/**
- * Measures the visual line of every split heading word (`--nx-l`) so lines rise
- * one after another, and keeps the gradient continuous across split words.
- * Reads first, writes after: one layout pass, no thrashing.
- */
-function measureWords(scope: ParentNode) {
-  const groups = new Map<Element, HTMLElement[]>();
-  scope.querySelectorAll<HTMLElement>(".nx-w").forEach((w) => {
-    const host = w.parentElement?.closest("h1,h2,h3,p,blockquote,span:not(.nx-w)") ?? w.parentElement;
-    if (!host) return;
-    const list = groups.get(host);
-    if (list) list.push(w);
-    else groups.set(host, [w]);
-  });
-  const writes: Array<() => void> = [];
-  groups.forEach((words) => {
-    const tops = words.map((w) => w.offsetTop);
-    const lefts = words.map((w) => w.offsetLeft);
-    const widths = words.map((w) => w.offsetWidth);
-    let line = 0;
-    let lastTop = tops[0] ?? 0;
-    const lines = tops.map((top) => {
-      if (Math.abs(top - lastTop) > 4) {
-        line += 1;
-        lastTop = top;
-      }
-      return line;
-    });
-    const grad = words.map((w, i) => (w.classList.contains("nx-gradient-text") ? i : -1)).filter((i) => i >= 0);
-    let gx = 0;
-    let gw = 0;
-    if (grad.length > 1) {
-      gx = Math.min(...grad.map((i) => lefts[i]));
-      gw = Math.max(...grad.map((i) => lefts[i] + widths[i])) - gx;
-    }
-    writes.push(() => {
-      words.forEach((w, i) => w.style.setProperty("--nx-l", String(lines[i])));
-      if (gw > 0) {
-        grad.forEach((i) => {
-          words[i].style.setProperty("--nx-gw", `${gw}px`);
-          words[i].style.setProperty("--nx-gx", `${gx - lefts[i]}px`);
-        });
-      }
-    });
-  });
-  writes.forEach((write) => write());
-}
-
 /** Scroll-reveal for [data-nx-reveal] plus the red back-to-top pill. */
 export function NeuralRuntime({ rootId }: { rootId: string }) {
   const [showTop, setShowTop] = useState(false);
@@ -175,11 +128,8 @@ export function NeuralRuntime({ rootId }: { rootId: string }) {
       // scroll path, so no layout-reading loop runs on the main thread.
       pending.forEach((el) => io.observe(el));
     };
-    measureWords(root);
     root.setAttribute("data-nx-ready", "true");
     observeAll();
-    // Fonts change word widths: re-measure once they are ready.
-    document.fonts?.ready.then(() => measureWords(root)).catch(() => undefined);
 
     // Editor live preview re-renders blocks: pick up new nodes, once per frame.
     let moFrame = 0;
@@ -187,18 +137,10 @@ export function NeuralRuntime({ rootId }: { rootId: string }) {
       if (moFrame) return;
       moFrame = requestAnimationFrame(() => {
         moFrame = 0;
-        measureWords(root);
         observeAll();
       });
     });
     mo.observe(root, { childList: true, subtree: true });
-
-    let resizeTimer = 0;
-    const onResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => measureWords(root), 180);
-    };
-    window.addEventListener("resize", onResize, { passive: true });
 
     let scrollFrame = 0;
     let lastShow: boolean | null = null;
@@ -220,13 +162,16 @@ export function NeuralRuntime({ rootId }: { rootId: string }) {
       mo.disconnect();
       cancelAnimationFrame(moFrame);
       cancelAnimationFrame(scrollFrame);
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
     };
   }, [rootId]);
 
-  return (
+  // Server/first render: inline (same markup as before). After hydration the
+  // button moves to <body> so the footer can never paint over it.
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => setPortalTarget(document.body), []);
+
+  const button = (
     <button
       type="button"
       className="nx-top"
@@ -238,4 +183,5 @@ export function NeuralRuntime({ rootId }: { rootId: string }) {
       <NxChevron dir="up" />
     </button>
   );
+  return portalTarget ? createPortal(button, portalTarget) : button;
 }

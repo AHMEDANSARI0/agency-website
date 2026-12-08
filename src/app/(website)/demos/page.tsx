@@ -7,7 +7,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { MtArrowButton, MtCard } from "@/components/ui/mt";
 import { LazyInteractiveDemosHub } from "@/components/sections/LazyClientIslands";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -39,6 +39,7 @@ export default async function DemosPage() {
   return (
     <div className="mt-secondary-inner mt-demos-page mt-light-surface bg-canvas text-ink-body">
       <JsonLdScript data={[demosSchema, breadcrumbSchema]} />
+      <PageHeaderFallbackTitle pageSlug="demos" />
       <PageHeader
         variant="image"
         pageSlug="demos"

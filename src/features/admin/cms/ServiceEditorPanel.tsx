@@ -9,6 +9,7 @@ import {
   type ServiceFormState,
 } from "./cms-helpers";
 import { SeoCompletenessBar } from "./SeoCompletenessBar";
+import { ServiceDetailFields } from "./ServiceDetailFields";
 
 interface ServiceEditorPanelProps {
   services: ServiceItem[];
@@ -242,6 +243,8 @@ export function ServiceEditorPanel({
             className="mt-1 w-full rounded-control border border-line bg-surface px-3 py-2 text-xs text-ink-heading"
           />
         </div>
+
+        <ServiceDetailFields form={svcForm} onChange={setSvcForm} />
 
         <div className="grid gap-4 sm:grid-cols-4">
           <div>

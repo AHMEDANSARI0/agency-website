@@ -334,8 +334,7 @@ export function MtServicesShowcase({
                 data-reveal="heading"
                 className="mt-services-feature-title"
               >
-                Every automated step stays grounded in your rules, with human
-                approval where judgement matters.
+                <WaveText text="Every automated step stays grounded in your rules, with human approval where judgement matters." />
               </h3>
             </div>
             <div className="mt-services-feature-side">

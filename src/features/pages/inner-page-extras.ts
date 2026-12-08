@@ -1,6 +1,7 @@
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
+import { PAGE_LABEL_HREF_KEYS, PAGE_LABEL_TEXT_LIMITS } from "@/features/pages/page-labels";
 
 /**
  * Owner-editable content for the Contact page, the FAQ list heading and the
@@ -70,6 +71,8 @@ export const EXTRA_TEXT_LIMITS: Record<string, number> = {
   blogPromoTitle: 100,
   blogPromoText: 240,
   blogPromoLabel: 40,
+  // Phase 22: fixed template labels (Blog / Contact / Services pages)
+  ...PAGE_LABEL_TEXT_LIMITS,
 };
 
 export const EXTRA_BOOLEAN_KEYS = [
@@ -80,14 +83,17 @@ export const EXTRA_BOOLEAN_KEYS = [
   "showFaqEmailNote",
   // Theme editor: page header / closing banner removed from an inner page.
   "removed",
+  // Phase 22: hide the buttons in an inner page header.
+  "hideHeaderButtons",
 ] as const;
 
-export const EXTRA_ASSET_KEYS = [
+export const EXTRA_ASSET_KEYS: readonly string[] = [
   "bentoArchitectImageUrl",
   "blogPromoImageUrl",
   "blogPromoHref",
   "faqSecondaryHref",
-] as const;
+  ...PAGE_LABEL_HREF_KEYS,
+];
 
 export const DISPLAY_MODES = ["blog", "faq", "team", "process"] as const;
 

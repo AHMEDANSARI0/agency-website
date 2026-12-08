@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   getCachedActiveRedirects,
+  getCachedPageBySlug,
   getCachedPublishedCaseStudies,
   getCachedPublishedServices,
   getCachedServiceBySlug,
@@ -34,6 +35,7 @@ import {
 } from "@/features/seo/json-ld";
 import { getServiceConversionBlueprint } from "@/features/services/blueprint";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { fillLabel, resolvePageLabels } from "@/features/pages/page-labels";
 import { isSafeRedirectRule, safeRedirectDestination } from "@/lib/security/redirect-safety";
 
 export const revalidate = 600;
@@ -133,7 +135,11 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
     notFound();
   }
 
+  const servicesPageDoc = await getCachedPageBySlug("services");
   const blueprint = getServiceConversionBlueprint(service);
+  // Phase 22: template labels are edited on the Services page (Page texts).
+  const L = resolvePageLabels(servicesPageDoc, "services");
+  const vars = { service: service.title, count: allServices.length };
   const relatedCaseStudies = caseStudies.filter((c) =>
     c.relatedServiceSlugs.includes(service.slug)
   );
@@ -150,7 +156,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
     buildServiceJsonLd(service, settings),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Services", path: "/services" },
+      { name: L.svcBreadcrumbLabel, path: "/services" },
       { name: service.title, path: `/services/${service.slug}` },
     ]),
   ];
@@ -161,7 +167,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
       <PageHeader
         variant="image"
         breadcrumbs={[
-          { label: "Services", href: "/services" },
+          { label: L.svcBreadcrumbLabel, href: "/services" },
           { label: service.title },
         ]}
         badge={service.badgeLabel}
@@ -170,7 +176,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
         actions={
           <>
             <MtArrowButton href={discoveryCtaHref} variant="surface">
-              Book a Free Discovery Call
+              {L.sdCallLabel}
             </MtArrowButton>
             <MtArrowButton href={demoHref} variant="outline">
               {blueprint.demo.ctaLabel}
@@ -186,10 +192,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             {/* 1. Business Problem & Proposed Solution */}
             <MtCard motionId="app-(website)-services-slug-page.tsx:1" className="p-6 sm:p-9">
               <MtEyebrow className="mb-4">
-                01 · Business Problem &amp; Proposed Solution
+                {L.sdS1Eyebrow}
               </MtEyebrow>
               <h2 className="mt-h3 text-ink-heading">
-                The Business Problem We Eliminate
+                {L.sdS1Title}
               </h2>
               <p className="mt-3 text-base leading-relaxed text-ink-body">
                 {service.problemStatement}
@@ -197,7 +203,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
 
               <div className="mt-6 rounded-[20px] border border-primary/25 bg-accent-subtle p-5 sm:p-6">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Proposed Montolab Architecture
+                  {L.sdS1Box}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-heading sm:text-base">
                   {service.solutionOverview}
@@ -208,15 +214,13 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             {/* 2. What Gets Automated vs. What Stays With Your Team */}
             <MtCard motionId="app-(website)-services-slug-page.tsx:2" className="p-6 sm:p-9">
               <MtEyebrow className="mb-4">
-                02 · Automation Scope &amp; Human Control
+                {L.sdS2Eyebrow}
               </MtEyebrow>
               <h2 className="mt-h3 text-ink-heading">
-                What Gets Automated vs. What Stays With Your Team
+                {L.sdS2Title}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
-                Repetitive data entry, triage, and status handoffs run
-                automatically — while commercial decisions and sensitive client
-                judgment always remain in your hands.
+                {L.sdS2Text}
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -224,7 +228,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   <div className="flex items-center gap-2 text-primary">
                     <Workflow className="h-4 w-4" />
                     <h3 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                      Automated 24/7 by Montolab
+                      {L.sdS2Auto}
                     </h3>
                   </div>
                   <ul className="mt-4 space-y-2.5">
@@ -244,7 +248,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   <div className="flex items-center gap-2 text-ink-heading">
                     <UserCheck className="h-4 w-4 text-primary" />
                     <h3 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                      Kept Human-Approved
+                      {L.sdS2Human}
                     </h3>
                   </div>
                   <ul className="mt-4 space-y-2.5">
@@ -264,9 +268,9 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
 
             {/* 3. Step-by-Step System Operation */}
             <MtCard motionId="app-(website)-services-slug-page.tsx:3" className="p-6 sm:p-9">
-              <MtEyebrow className="mb-4">03 · How It Works</MtEyebrow>
+              <MtEyebrow className="mb-4">{L.sdS3Eyebrow}</MtEyebrow>
               <h2 className="mt-h3 text-ink-heading">
-                Step-by-Step System Operation
+                {L.sdS3Title}
               </h2>
               <ol className="mt-6 space-y-3.5">
                 {service.processSteps.map((step, index) => (
@@ -293,14 +297,13 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             {/* 4. Relevant Integrations */}
             <MtCard motionId="app-(website)-services-slug-page.tsx:4" className="p-6 sm:p-9">
               <MtEyebrow className="mb-4">
-                04 · Connected Business Systems
+                {L.sdS4Eyebrow}
               </MtEyebrow>
               <h2 className="mt-h3 text-ink-heading">
-                Relevant Integrations &amp; Software Ecosystem
+                {L.sdS4Title}
               </h2>
               <p className="mt-2 text-sm text-ink-body">
-                We connect the platforms your team already relies on — avoiding
-                rip-and-replace disruptions or unnecessary SaaS subscriptions.
+                {L.sdS4Text}
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -328,10 +331,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             {/* 5. Implementation Process */}
             <MtCard motionId="app-(website)-services-slug-page.tsx:5" className="p-6 sm:p-9">
               <MtEyebrow className="mb-4">
-                05 · Implementation Process
+                {L.sdS5Eyebrow}
               </MtEyebrow>
               <h2 className="mt-h3 text-ink-heading">
-                How We Scope, Test, and Hand Over Your System
+                {L.sdS5Title}
               </h2>
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {blueprint.implementationProcess.map((milestone) => (
@@ -353,7 +356,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                       </h3>
                     </div>
                     <p className="mt-3 border-t border-line pt-3 text-xs text-ink-body">
-                      <strong className="text-ink-heading">Deliverable:</strong>{" "}
+                      <strong className="text-ink-heading">{L.sdDeliverableLabel}</strong>{" "}
                       {milestone.deliverable}
                     </p>
                   </div>
@@ -365,10 +368,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <MtCard motionId="app-(website)-services-slug-page.tsx:6" className="p-6">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  06 · Expected Outcomes
+                  {L.sdS6Eyebrow}
                 </p>
                 <h2 className="mt-2.5 text-lg font-semibold text-ink-heading">
-                  Measurable Operational Improvements
+                  {L.sdS6Title}
                 </h2>
                 <ul className="mt-4 space-y-2.5">
                   {service.benefits.map((benefit) => (
@@ -385,10 +388,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
 
               <MtCard motionId="app-(website)-services-slug-page.tsx:7" className="p-6">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Industry Fit
+                  {L.sdFitEyebrow}
                 </p>
                 <h2 className="mt-2.5 text-lg font-semibold text-ink-heading">
-                  Real-World Sector Scenarios
+                  {L.sdFitTitle}
                 </h2>
                 <ul className="mt-4 space-y-3">
                   {service.useCases.map((uc) => (
@@ -424,7 +427,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                   {blueprint.demo.ctaLabel}
                 </MtArrowButton>
                 <MtArrowButton href={discoveryCtaHref} variant="surface">
-                  Book a Free Discovery Call
+                  {L.sdCallLabel}
                 </MtArrowButton>
               </div>
             </MtCard>
@@ -432,9 +435,9 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
             {/* 8. Service-Specific FAQs */}
             {service.faqs.length > 0 && (
               <MtCard motionId="app-(website)-services-slug-page.tsx:9" className="p-6 sm:p-9">
-                <MtEyebrow className="mb-4">07 · Service FAQ</MtEyebrow>
+                <MtEyebrow className="mb-4">{L.sdFaqEyebrow}</MtEyebrow>
                 <h2 className="mt-h3 text-ink-heading">
-                  Common Questions About {service.title}
+                  {fillLabel(L.sdFaqTitle, vars)}
                 </h2>
                 <div className="mt-6 space-y-3">
                   {service.faqs.map((faq) => (
@@ -464,11 +467,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
               <MtCard motionId="app-(website)-services-slug-page.tsx:10" elevated className="p-6 sm:p-7">
                 <MtChip active>{service.categoryName}</MtChip>
                 <h2 className="mt-h4 mt-4 text-ink-heading">
-                  Book a Free Discovery Call for {service.title}
+                  {fillLabel(L.sdSideTitle, vars)}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-body">
-                  In 25 minutes we review your current process, show what can be
-                  automated reliably, and outline a clear milestone plan.
+                  {L.sdSideText}
                 </p>
 
                 <div className="mt-6 flex flex-col gap-3">
@@ -477,7 +479,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                     variant="primary"
                     className="w-full justify-between"
                   >
-                    Book a Free Discovery Call
+                    {L.sdCallLabel}
                   </MtArrowButton>
                   <MtArrowButton
                     href={demoHref}
@@ -492,22 +494,22 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-xs text-ink-body">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>100% client ownership of workflows &amp; docs</span>
+                    <span>{L.sdSidePoint1}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>Connects to your existing CRM &amp; tools</span>
+                    <span>{L.sdSidePoint2}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>Zero obligation · 1-business-day response</span>
+                    <span>{L.sdSidePoint3}</span>
                   </li>
                 </ul>
 
                 {relatedCaseStudies.length > 0 && (
                   <div className="mt-6 border-t border-line pt-5">
                     <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-ink-muted">
-                      Reference Blueprints
+                      {L.sdCasesLabel}
                     </p>
                     <ul className="mt-2.5 space-y-2">
                       {relatedCaseStudies.map((cs) => (
@@ -536,10 +538,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
           <Container>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="mt-h3 text-ink-heading">
-                Complementary Automation Services
+                {L.sdRelatedTitle}
               </h2>
               <MtArrowButton href="/services" variant="outline" size="sm">
-                All 8 Services
+                {fillLabel(L.sdAllLabel, vars)}
               </MtArrowButton>
             </div>
 
@@ -563,10 +565,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
       )}
 
       <PageConversionBanner
-        eyebrow="Ready to Automate This Workflow?"
-        title={`Eliminate manual busywork with ${service.title}`}
-        description="Book a free 25-minute discovery call to review your current tools, see what gets automated, and get a clear milestone plan with zero obligation."
-        primaryLabel="Book a Free Discovery Call"
+        eyebrow={L.sdBannerEyebrow}
+        title={fillLabel(L.sdBannerTitle, vars)}
+        description={L.sdBannerText}
+        primaryLabel={L.sdCallLabel}
         primaryHref={discoveryCtaHref}
         secondaryLabel={blueprint.demo.ctaLabel}
         secondaryHref={demoHref}

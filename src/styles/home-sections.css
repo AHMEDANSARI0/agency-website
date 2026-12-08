@@ -11,14 +11,15 @@
 
 .mt-wave-char {
   display: inline-block;
-  will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
   opacity: 1;
 }
 
+/* Phase 20: style + speed come from Admin → Theme → "Heading text animation"
+ * (--mt-wave-y / --mt-wave-o / --mt-wave-step / --mt-wave-dur on :root). */
 html[data-motion="ready"] [data-reveal]:not(.in):not(:focus-within) .mt-wave-char {
-  transform: translate3d(0, 114%, 0);
-  opacity: 0;
+  transform: translate3d(0, var(--mt-wave-y, 114%), 0);
+  opacity: var(--mt-wave-o, 0);
 }
 
 html[data-motion="ready"] [data-reveal].in .mt-wave-char,
@@ -26,8 +27,8 @@ html[data-motion="ready"] [data-reveal]:focus-within .mt-wave-char {
   transform: translate3d(0, 0, 0);
   opacity: 1;
   transition:
-    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(min(var(--char-i, 0) * 10ms, 480ms)),
-    opacity 320ms ease calc(min(var(--char-i, 0) * 10ms, 480ms));
+    transform var(--mt-wave-dur, 460ms) cubic-bezier(0.22, 1, 0.36, 1) calc(min(var(--char-i, 0) * var(--mt-wave-step, 10ms), var(--mt-wave-max, 480ms))),
+    opacity calc(var(--mt-wave-dur, 460ms) * 0.7) ease calc(min(var(--char-i, 0) * var(--mt-wave-step, 10ms), var(--mt-wave-max, 480ms)));
 }
 
 /* Override whole-heading shift when character wave is active so the line baseline stays rock-steady */

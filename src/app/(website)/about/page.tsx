@@ -7,7 +7,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { WaveText } from "@/components/animations/WaveText";
 import {
   MtArrowButton,
@@ -33,6 +33,7 @@ export default async function AboutPage() {
 
   return (
     <div className="mt-about-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="about" />
       <PageHeader
         pageSlug="about"
         variant="editorial"

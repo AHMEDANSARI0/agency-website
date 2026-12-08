@@ -2,6 +2,7 @@ import React from "react";
 import type { PageSectionBlock } from "@/types/content";
 import { InnerPageBannerControls } from "@/features/admin/InnerPageBannerControls";
 import { InnerPageExtrasControls } from "@/features/admin/page-builder/InnerPageExtrasControls";
+import { PageLabelsControls } from "@/features/admin/page-builder/PageLabelsControls";
 import { HomeSectionControls } from "@/features/admin/page-builder/HomeSectionControls";
 import { resolveHeroPreviewText } from "@/features/home/home-section-props";
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
@@ -138,6 +139,18 @@ export function SectionInlineEditor({
             }
           />
         )}
+
+      {section.type === "hero" && (
+        <PageLabelsControls
+          pageSlug={selectedSlug}
+          config={section.config}
+          onChange={(patch) =>
+            updateSectionField(idx, {
+              config: { ...section.config, ...patch },
+            })
+          }
+        />
+      )}
 
       {selectedSlug === "home" && (
         <HomeSectionControls

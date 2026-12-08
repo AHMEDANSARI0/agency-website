@@ -281,6 +281,34 @@ const BLUEPRINTS_BY_SLUG: Record<string, Omit<ServiceConversionBlueprint, "imple
 };
 
 export function getServiceConversionBlueprint(service: ServiceItem): ServiceConversionBlueprint {
+  return applyServiceDetailOverrides(getBuiltInBlueprint(service), service.detail);
+}
+
+/** Phase 22: owner edits (Admin → Content → Services) win over built-in copy. */
+function applyServiceDetailOverrides(
+  base: ServiceConversionBlueprint,
+  o: ServiceItem["detail"]
+): ServiceConversionBlueprint {
+  if (!o) return base;
+  const str = (v: string | undefined, d: string) => (v && v.trim() ? v.trim() : d);
+  const list = (v: string[] | undefined, d: string[]) => (v && v.length > 0 ? v : d);
+  return {
+    ...base,
+    outcomeHeadline: str(o.outcomeHeadline, base.outcomeHeadline),
+    whatGetsAutomated: list(o.whatGetsAutomated, base.whatGetsAutomated),
+    staysHumanControlled: list(o.staysHumanControlled, base.staysHumanControlled),
+    integrations: o.integrations && o.integrations.length > 0 ? o.integrations : base.integrations,
+    demo: {
+      ...base.demo,
+      badge: str(o.demoBadge, base.demo.badge),
+      title: str(o.demoTitle, base.demo.title),
+      description: str(o.demoDescription, base.demo.description),
+      ctaLabel: str(o.demoCtaLabel, base.demo.ctaLabel),
+    },
+  };
+}
+
+function getBuiltInBlueprint(service: ServiceItem): ServiceConversionBlueprint {
   const bySlug = BLUEPRINTS_BY_SLUG[service.slug];
   if (bySlug) {
     return {

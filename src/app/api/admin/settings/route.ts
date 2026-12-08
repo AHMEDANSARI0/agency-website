@@ -8,6 +8,7 @@ import { DEFAULT_NAVBAR_STYLE_SETTINGS } from "@/features/admin/navbar-style-def
 import { PLACEHOLDER_TOKENS } from "@/lib/placeholders";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/validation/common";
+import { footerExtraSchemaShape, sanitizeFooterExtras } from "@/features/admin/footer-extra";
 
 const childNavItemSchema = z.object({
   id: z.string().min(1).max(60),
@@ -193,6 +194,7 @@ const siteSettingsSchema = z.object({
       showCompanyColumn: z.boolean().optional(),
       showLegalColumn: z.boolean().optional(),
       showContactColumn: z.boolean().optional(),
+      ...footerExtraSchemaShape,
     })
     .optional(),
   pricingConfig: pricingConfigSchema.optional(),
@@ -432,6 +434,7 @@ export async function PUT(request: Request) {
           showCompanyColumn: d.footerConfig.showCompanyColumn !== false,
           showLegalColumn: d.footerConfig.showLegalColumn !== false,
           showContactColumn: d.footerConfig.showContactColumn !== false,
+          ...sanitizeFooterExtras(d.footerConfig as Record<string, unknown>),
         }
       : settingsBase.footerConfig,
     pricingConfig: nextPricingConfig,

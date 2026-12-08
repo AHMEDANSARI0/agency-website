@@ -43,6 +43,7 @@ import {
   type TeamFormState,
   type TestimonialFormState,
 } from "./cms/TrustAndFaqPanel";
+import { serviceDetailFormToPayload, serviceDetailToForm } from "./cms/service-detail-form";
 
 interface CmsWorkspaceClientProps {
   initialTab?: CmsTab;
@@ -139,6 +140,7 @@ function svcToForm(svc?: ServiceItem): ServiceFormState {
     status: svc?.status || "draft",
     seoTitle: svc?.seo?.seoTitle || "",
     seoDescription: svc?.seo?.seoDescription || "",
+    ...serviceDetailToForm(svc),
   };
 }
 
@@ -718,6 +720,7 @@ export function CmsWorkspaceClient({
                 solutionOverview:
                   svcForm.solutionOverview || svcForm.shortSummary,
                 benefits: linesToArray(svcForm.benefitsText),
+                ...serviceDetailFormToPayload(svcForm),
                 ctaLabel: svcForm.ctaLabel,
                 ctaHref: svcForm.ctaHref,
                 order: svcForm.order,

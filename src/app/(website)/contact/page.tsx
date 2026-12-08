@@ -10,10 +10,12 @@ import {
   SOCIAL_PLATFORMS,
 } from "@/features/pages/inner-page-extras";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { SimpleContactForm } from "@/components/sections/SimpleContactForm";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { WaveText } from "@/components/animations/WaveText";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 
 export const revalidate = 600;
 
@@ -27,13 +29,15 @@ export default async function ContactPage() {
     getCachedPageBySlug("contact"),
   ]);
   const content = resolveContactPageContent(pageDoc, settings);
+  const labels = resolvePageLabels(pageDoc, "contact");
 
   return (
     <div className="mt-contact-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="contact" />
       <PageHeader
         pageSlug="contact"
         variant="image"
-        breadcrumbs={[{ label: "Contact" }]}
+        breadcrumbs={[{ label: labels.contactBreadcrumbLabel }]}
         badge="Free 25-Minute Workflow Review"
         title="Book a Free Workflow Review or Share Your Bottleneck"
         description="Tell us where slow lead follow-ups, repeat inbox questions, or disconnected tools cost your team hours. You get a clear, plain-English recommendation within one business day."
@@ -44,7 +48,7 @@ export default async function ContactPage() {
           <div className="lg:col-span-6 lg:pr-8 xl:pl-6">
             <p className="mt-contact-eyebrow">{content.eyebrow}</p>
             <h2 data-reveal="heading" className="mt-contact-heading">
-              {content.heading}
+              <WaveText text={content.heading} />
             </h2>
             {content.text && <p className="mt-contact-text">{content.text}</p>}
 
@@ -112,6 +116,14 @@ export default async function ContactPage() {
               buttonLabel={content.formButtonLabel}
               successMessage={content.formSuccessMessage}
               consentNote={content.formConsentNote}
+              labels={{
+                name: labels.formNamePlaceholder,
+                email: labels.formEmailPlaceholder,
+                subject: labels.formSubjectPlaceholder,
+                message: labels.formMessagePlaceholder,
+                privacy: labels.formPrivacyLabel,
+                again: labels.formAgainLabel,
+              }}
             />
           </div>
         </Container>

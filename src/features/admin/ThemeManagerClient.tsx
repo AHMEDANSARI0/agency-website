@@ -18,6 +18,7 @@ import type {
   ThemePreset,
 } from "@/types/theme";
 import { MONTOLAB_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
+import { HeadingMotionControls } from "@/features/admin/theme/HeadingMotionControls";
 
 interface ThemeManagerClientProps {
   initialConfig: ThemeConfiguration;
@@ -414,6 +415,12 @@ export function ThemeManagerClient({
                 Minimal Reduced Motion
               </button>
             </div>
+            <HeadingMotionControls
+              config={currentConfig}
+              defaultMode={defaultMode}
+              activePresetId={activePresetId}
+              onSaved={(next) => next && syncFromThemeConfig(next)}
+            />
             {statusMessage && (
               <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />

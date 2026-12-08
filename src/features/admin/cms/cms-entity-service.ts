@@ -257,6 +257,13 @@ export async function saveServiceEntity(
     ? existingAll.find((s) => s.id === data.id)
     : null;
 
+  const steps = (data.processSteps ?? [])
+    .map((st) => ({
+      title: sanitizePlainText(st.title, 120),
+      description: sanitizePlainText(st.description, 400),
+    }))
+    .filter((st) => st.title);
+
   const item: ServiceItem = {
     id: existing?.id || `svc_${randomBytes(6).toString("hex")}`,
     slug: sanitizeSlug(data.slug),
@@ -268,7 +275,7 @@ export async function saveServiceEntity(
     shortSummary: sanitizePlainText(data.shortSummary, 400),
     problemStatement: sanitizePlainText(data.problemStatement, 800),
     solutionOverview: sanitizePlainText(data.solutionOverview, 800),
-    processSteps: existing?.processSteps ?? [
+    processSteps: steps.length > 0 ? steps : existing?.processSteps ?? [
       {
         title: "Workflow Discovery",
         description: "Audit current bottlenecks and define deterministic rules.",
@@ -281,8 +288,24 @@ export async function saveServiceEntity(
     benefits: data.benefits
       .map((b) => sanitizePlainText(b, 240))
       .filter(Boolean),
-    useCases: existing?.useCases ?? [],
-    faqs: existing?.faqs ?? [],
+    useCases: data.useCases
+      ? data.useCases
+          .map((u) => ({
+            industry: sanitizePlainText(u.industry, 80),
+            scenario: sanitizePlainText(u.scenario, 400),
+            outcome: sanitizePlainText(u.outcome, 200),
+          }))
+          .filter((u) => u.industry)
+      : existing?.useCases ?? [],
+    faqs: data.faqs
+      ? data.faqs
+          .map((f) => ({
+            question: sanitizePlainText(f.question, 240),
+            answer: sanitizePlainText(f.answer, 1500),
+          }))
+          .filter((f) => f.question && f.answer)
+      : existing?.faqs ?? [],
+    detail: data.detail ? sanitizeServiceDetail(data.detail) : existing?.detail,
     ctaLabel: sanitizePlainText(data.ctaLabel, 60),
     ctaHref: sanitizePlainText(data.ctaHref, 200),
     status: data.status,
@@ -473,4 +496,24 @@ await db.recordAuditLog({
 });
 
 return NextResponse.json({ ok: true });
+}
+
+/** Phase 22: plain-text sanitizing for the service detail overrides. */
+function sanitizeServiceDetail(
+  d: ServiceItem["detail"] & object
+): NonNullable<ServiceItem["detail"]> {
+  const list = (v: string[] | undefined, max: number) =>
+    (v ?? []).map((x) => sanitizePlainText(x, max)).filter(Boolean);
+  return {
+    outcomeHeadline: sanitizePlainText(d.outcomeHeadline ?? "", 300),
+    whatGetsAutomated: list(d.whatGetsAutomated, 240),
+    staysHumanControlled: list(d.staysHumanControlled, 240),
+    integrations: (d.integrations ?? [])
+      .map((g) => ({ category: sanitizePlainText(g.category, 60), tools: list(g.tools, 60) }))
+      .filter((g) => g.category && g.tools.length > 0),
+    demoBadge: sanitizePlainText(d.demoBadge ?? "", 80),
+    demoTitle: sanitizePlainText(d.demoTitle ?? "", 160),
+    demoDescription: sanitizePlainText(d.demoDescription ?? "", 400),
+    demoCtaLabel: sanitizePlainText(d.demoCtaLabel ?? "", 60),
+  };
 }

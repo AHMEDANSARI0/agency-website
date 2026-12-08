@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
 import {
+  getCachedPageBySlug,
   getCachedBlogPostBySlug,
   getCachedPublishedBlogPosts,
   getCachedSiteSettings,
@@ -29,6 +30,7 @@ import {
   tokenizeInlineFormatting,
 } from "@/features/blog/markdown";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 
 export const revalidate = 600;
 
@@ -111,11 +113,14 @@ export async function generateMetadata({
 
 export default async function BlogPostDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const [post, allPosts, settings] = await Promise.all([
+  const [post, allPosts, settings, blogPageDoc] = await Promise.all([
     getCachedBlogPostBySlug(slug),
     getCachedPublishedBlogPosts(),
     getCachedSiteSettings(),
+    getCachedPageBySlug("blog"),
   ]);
+  // Phase 22: article template labels are edited on the Blog page.
+  const L = resolvePageLabels(blogPageDoc, "blog");
 
   if (!post || post.status !== "published") {
     notFound();
@@ -129,7 +134,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     buildArticleJsonLd(post, settings),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Insights", path: "/blog" },
+      { name: L.blogBreadcrumbLabel, path: "/blog" },
       { name: post.title, path: `/blog/${post.slug}` },
     ]),
   ];
@@ -139,7 +144,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       <JsonLdScript data={structuredData} />
       <PageHeader
         variant="editorial"
-        breadcrumbs={[{ label: "Insights", href: "/blog" }, { label: post.title }]}
+        breadcrumbs={[{ label: L.blogBreadcrumbLabel, href: "/blog" }, { label: post.title }]}
         badge={post.category}
         title={post.title}
         description={post.excerpt}
@@ -151,12 +156,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           <MtCard motionId="app-(website)-blog-slug-page.tsx:1" as="article" className="p-6 sm:p-10 lg:col-span-8">
             <div className="mb-8 flex flex-wrap items-center gap-4 border-b border-line pb-5 text-xs text-ink-muted">
               <span>
-                By{" "}
+                {L.postByLabel}{" "}
                 <strong className="text-ink-heading">{post.authorName}</strong>
               </span>
               {post.publishedAt && (
                 <span>
-                  Published{" "}
+                  {L.postPublishedLabel}{" "}
                   {new Date(post.publishedAt).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "short",
@@ -166,7 +171,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
               )}
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-primary" />
-                {post.readingTimeMinutes} min read
+                {post.readingTimeMinutes} {L.blogReadTimeSuffix}
               </span>
             </div>
 
@@ -240,7 +245,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             {post.tags.length > 0 && (
               <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-line pt-6">
                 <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  Topics:
+                  {L.postTopicsLabel}
                 </span>
                 {post.tags.map((tag) => (
                   <MtChip key={tag}>{tag}</MtChip>
@@ -254,7 +259,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back to all insights
+                {L.postBackLabel}
               </Link>
             </div>
           </MtCard>
@@ -266,7 +271,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 <MtCard motionId="app-(website)-blog-slug-page.tsx:2" className="p-6">
                   <nav aria-label="Table of contents">
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                      On This Page
+                      {L.postTocTitle}
                     </p>
                     <ul className="mt-4 space-y-2.5 text-sm">
                       {headings.map((h) => (
@@ -285,13 +290,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
               )}
 
               <MtCard motionId="app-(website)-blog-slug-page.tsx:3" elevated className="p-6">
-                <MtEyebrow className="mb-4">Practical Next Step</MtEyebrow>
+                <MtEyebrow className="mb-4">{L.postCtaEyebrow}</MtEyebrow>
                 <h2 className="mt-h4 text-ink-heading">
-                  Want to Apply This to Your Workflow?
+                  {L.postCtaTitle}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-body">
-                  Share your current lead, support, or operational bottleneck
-                  and receive a tailored scoping response.
+                  {L.postCtaText}
                 </p>
                 <div className="mt-6 flex flex-col gap-3">
                   <MtArrowButton
@@ -303,12 +307,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                     {settings.primaryCtaLabel}
                   </MtArrowButton>
                   <MtArrowButton
-                    href="/demos"
+                    href={L.postCtaSecondaryHref}
                     variant="surface"
                     size="sm"
                     className="w-full justify-between"
                   >
-                    Try Interactive Demos
+                    {L.postCtaSecondaryLabel}
                   </MtArrowButton>
                 </div>
               </MtCard>
@@ -321,7 +325,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         <section className="bg-canvas-tertiary/40 py-16">
           <Container>
             <h2 className="mt-h3 text-ink-heading">
-              Further Engineering Reading
+              {L.postRelatedTitle}
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
               {relatedPosts.map((rel) => (
@@ -343,9 +347,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       )}
 
       <PageConversionBanner
-        eyebrow="Operational Assessment"
-        title="Ready to turn manual processes into reliable infrastructure?"
-        description="Speak directly with our principal architect about your firm’s intake, support, or internal operations."
+        eyebrow={L.postBannerEyebrow}
+        title={L.postBannerTitle}
+        description={L.postBannerText}
         primaryLabel={settings.primaryCtaLabel}
         primaryHref={settings.primaryCtaHref}
       />

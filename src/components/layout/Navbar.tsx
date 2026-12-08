@@ -26,6 +26,7 @@ import {
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { NavbarSearchDialog, type QuickJumpEntry } from "./NavbarSearchDialog";
 import { useNavbarDrawers } from "./useNavbarDrawers";
+import { useHeroOverlayNav } from "./useHeroOverlayNav";
 import {
   linkTargetProps,
   resolveDropdownChildren,
@@ -140,6 +141,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
     };
   }, []);
 
+  useHeroOverlayNav(headerRef, pathname);
   const { scrolled } = useNavbarDrawers({
     mobileOpen,
     contactOpen,

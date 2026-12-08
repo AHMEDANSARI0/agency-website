@@ -1,4 +1,5 @@
 import type { PublishStatus, WorkVerificationType } from "@/types/content";
+import type { ServiceDetailFormState } from "./service-detail-form";
 
 export type CmsTab =
   | "blog"
@@ -157,7 +158,7 @@ export interface CaseStudyFormState {
   seoDescription: string;
 }
 
-export interface ServiceFormState {
+export interface ServiceFormState extends ServiceDetailFormState {
   id: string;
   slug: string;
   title: string;

@@ -182,6 +182,22 @@ export interface FooterConfig {
   showCompanyColumn?: boolean;
   showLegalColumn?: boolean;
   showContactColumn?: boolean;
+  /* Phase 21: every footer text / link / switch editable (blank = site default). */
+  marketsText?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  contactLinkLabel?: string;
+  contactLinkHref?: string;
+  founderNameOverride?: string;
+  bottomNoteHref?: string;
+  showMarkets?: boolean;
+  showTrustBadge?: boolean;
+  showLogo?: boolean;
+  showFounder?: boolean;
+  showBottomBar?: boolean;
+  showContactLink?: boolean;
 }
 
 export interface SiteSettings {
@@ -230,6 +246,17 @@ export interface ServiceCategoryPillar {
   capabilities: string[];
 }
 
+export interface ServiceDetailOverrides {
+  outcomeHeadline?: string;
+  whatGetsAutomated?: string[];
+  staysHumanControlled?: string[];
+  integrations?: { category: string; tools: string[] }[];
+  demoBadge?: string;
+  demoTitle?: string;
+  demoDescription?: string;
+  demoCtaLabel?: string;
+}
+
 export interface ServiceItem {
   id: string;
   slug: string;
@@ -245,6 +272,8 @@ export interface ServiceItem {
   benefits: string[];
   useCases: { industry: string; scenario: string; outcome: string }[];
   faqs: { question: string; answer: string }[];
+  /** Phase 22: owner overrides for the service detail page (blank = built-in blueprint). */
+  detail?: ServiceDetailOverrides;
   ctaLabel: string;
   ctaHref: string;
   status: PublishStatus;

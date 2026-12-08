@@ -10,6 +10,7 @@ import {
   resolveBlogSidebarContent,
   type BlogSidebarContent,
 } from "@/features/pages/inner-page-extras";
+import { resolvePageLabels, type PageLabels } from "@/features/pages/page-labels";
 import "@/styles/mt-blog-list.css";
 
 const FALLBACK_COVERS = [
@@ -49,11 +50,14 @@ function pageList(current: number, total: number): (number | "gap")[] {
 export function BlogFilterList({
   posts,
   sidebar,
+  labels,
 }: {
   posts: BlogPost[];
   sidebar?: BlogSidebarContent;
+  labels?: PageLabels;
 }) {
   const content = sidebar ?? resolveBlogSidebarContent(null);
+  const L = labels ?? resolvePageLabels(null, "blog");
   const pageSize = content.postsPerPage;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
@@ -129,9 +133,9 @@ export function BlogFilterList({
       <div className="mt-blog-main">
         {filter.kind !== "all" && (
           <p className="mt-blog-filter-note">
-            Showing <strong>{"value" in filter ? filter.value : ""}</strong>{" "}
+            {L.blogShowingLabel} <strong>{"value" in filter ? filter.value : ""}</strong>{" "}
             <button type="button" onClick={() => applyFilter({ kind: "all" })}>
-              Clear filter
+              {L.blogClearFilterLabel}
             </button>
           </p>
         )}
@@ -141,9 +145,9 @@ export function BlogFilterList({
             motionId="components-sections-BlogFilterList.tsx:1"
             className="mt-filter-enter rounded-[26px] p-10 text-center"
           >
-            <p className="text-sm font-semibold text-ink-heading">No articles matched your filter.</p>
+            <p className="text-sm font-semibold text-ink-heading">{L.blogEmptyTitle}</p>
             <p className="mt-1.5 text-xs text-ink-muted">
-              Try clearing your search or choosing another category.
+              {L.blogEmptyText}
             </p>
           </MtCard>
         ) : (
@@ -181,7 +185,7 @@ export function BlogFilterList({
                   </Link>
                   <div className="mt-blog-index-body">
                     <span className="mt-blog-index-date">
-                      <span>{day}</span> {monthYear} · {post.readingTimeMinutes} min read
+                      <span>{day}</span> {monthYear} · {post.readingTimeMinutes} {L.blogReadTimeSuffix}
                     </span>
                     <h2 className="mt-blog-index-title">
                       <Link href={`/blog/${post.slug}`}>{post.title}</Link>
@@ -219,7 +223,7 @@ export function BlogFilterList({
             )}
             {safePage < totalPages && (
               <button type="button" onClick={() => goToPage(safePage + 1)} className="mt-blog-page-next">
-                Next <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                {L.blogNextLabel} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </nav>
@@ -239,7 +243,7 @@ export function BlogFilterList({
                   setPage(1);
                 }}
                 aria-label="Search insights articles"
-                placeholder="Search…"
+                placeholder={L.blogSearchPlaceholder}
               />
             </div>
           )}
@@ -258,7 +262,7 @@ export function BlogFilterList({
                     onClick={() => applyFilter({ kind: "all" })}
                     className="mt-work-tab mt-blog-cat-btn"
                   >
-                    All articles <span>({posts.length})</span>
+                    {L.blogAllArticlesLabel} <span>({posts.length})</span>
                   </button>
                 </li>
                 {categories.map(([cat, count]) => (

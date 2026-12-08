@@ -75,6 +75,40 @@ export const servicePayloadSchema = z.object({
   problemStatement: z.string().trim().min(10).max(800),
   solutionOverview: z.string().trim().min(10).max(800),
   benefits: z.array(z.string().max(240)).min(1).max(10),
+  // Phase 22: detail-page content (optional so older clients keep working).
+  processSteps: z
+    .array(z.object({ title: z.string().max(120), description: z.string().max(400) }))
+    .max(12)
+    .optional(),
+  useCases: z
+    .array(
+      z.object({
+        industry: z.string().max(80),
+        scenario: z.string().max(400),
+        outcome: z.string().max(200),
+      })
+    )
+    .max(10)
+    .optional(),
+  faqs: z
+    .array(z.object({ question: z.string().max(240), answer: z.string().max(1500) }))
+    .max(15)
+    .optional(),
+  detail: z
+    .object({
+      outcomeHeadline: z.string().max(300).optional(),
+      whatGetsAutomated: z.array(z.string().max(240)).max(10).optional(),
+      staysHumanControlled: z.array(z.string().max(240)).max(10).optional(),
+      integrations: z
+        .array(z.object({ category: z.string().max(60), tools: z.array(z.string().max(60)).max(12) }))
+        .max(8)
+        .optional(),
+      demoBadge: z.string().max(80).optional(),
+      demoTitle: z.string().max(160).optional(),
+      demoDescription: z.string().max(400).optional(),
+      demoCtaLabel: z.string().max(60).optional(),
+    })
+    .optional(),
   ctaLabel: z.string().trim().min(2).max(60),
   ctaHref: z.string().trim().min(1).max(200),
   order: z.number().int().min(0).max(100),

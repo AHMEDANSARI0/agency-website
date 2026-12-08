@@ -17,8 +17,9 @@ import {
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import {
   MtArrowButton,
   MtCard,
@@ -43,14 +44,16 @@ export default async function ServicesIndexPage() {
 
   const orderedServices = [...services].sort((a, b) => a.order - b.order);
   const copy = resolveInnerPageCopy(pageDoc, "services", settings);
+  const L = resolvePageLabels(pageDoc, "services");
   const deliverableIcons = [FileCheck2, ShieldCheck, Workflow, Database] as const;
 
   return (
     <div className="mt-services-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="services" />
       <PageHeader
         pageSlug="services"
         variant="image"
-        breadcrumbs={[{ label: "Services" }]}
+        breadcrumbs={[{ label: L.svcBreadcrumbLabel }]}
         badge="AI & Workflow Services"
         title="Practical AI Workflows With Human Approval Built In"
         description="Start with one daily bottleneck or connect your wider stack. Every workflow includes strict validation rules, human sign-off on important steps, and 100% client ownership."
@@ -59,8 +62,8 @@ export default async function ServicesIndexPage() {
             <MtArrowButton href={settings.primaryCtaHref} variant="surface">
               {settings.primaryCtaLabel}
             </MtArrowButton>
-            <MtArrowButton href="/demos" variant="outline">
-              See live demo
+            <MtArrowButton href={L.svcDemoHref} variant="outline">
+              {L.svcDemoLabel}
             </MtArrowButton>
           </>
         }
@@ -75,8 +78,8 @@ export default async function ServicesIndexPage() {
             title={copy.sectionHeading}
             description={copy.bodyParagraph1}
             action={
-              <MtArrowButton href="/pricing" variant="outline" size="sm">
-                View Engagement Scopes
+              <MtArrowButton href={L.svcScopesHref} variant="outline" size="sm">
+                {L.svcScopesLabel}
               </MtArrowButton>
             }
           />
@@ -116,7 +119,7 @@ export default async function ServicesIndexPage() {
                               <Sparkles className="h-3 w-3 text-[#E24C4A]" />
                             )}
                             {matchingPillar
-                              ? `Pillar 0${matchingPillar.number} · ${service.badgeLabel}`
+                              ? `${L.svcPillarPrefix} 0${matchingPillar.number} · ${service.badgeLabel}`
                               : service.badgeLabel}
                           </span>
                         </div>
@@ -145,7 +148,7 @@ export default async function ServicesIndexPage() {
                           }
                           size="sm"
                         >
-                          Full Specification
+                          {L.svcSpecLabel}
                         </MtArrowButton>
                         <Link
                           href={`/contact?service=${encodeURIComponent(
@@ -155,7 +158,7 @@ export default async function ServicesIndexPage() {
                           )}`}
                           className="px-2 font-mono text-xs font-semibold text-ink-heading hover:underline"
                         >
-                          Scope this workflow →
+                          {L.svcScopeLinkLabel}
                         </Link>
                       </div>
                     </div>
@@ -163,7 +166,7 @@ export default async function ServicesIndexPage() {
                     <div className="mt-media-frame flex flex-col justify-between border border-line bg-surface-muted/60 p-5 sm:p-7">
                       <div>
                         <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                          Operational Outcomes &amp; Guardrails
+                          {L.svcOutcomesLabel}
                         </p>
 
                         <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">

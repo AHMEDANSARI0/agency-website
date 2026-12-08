@@ -13,16 +13,17 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 const DATA: NeuralHomeData = { contactEmail: "hello@montolab.com", supportHours: "", caseStudies: [], testimonials: [] };
 
 describe("Phase 19 — neural home polish", () => {
-  it("splits headings into words so lines can rise one by one, bottom to top", () => {
+  it("animates headings letter by letter with the site-wide wave (Phase 20 replaces the word split)", () => {
     const html = renderToStaticMarkup(<NeuralHome sections={buildNeuralHomeSections()} data={DATA} />);
-    expect(html).toContain('class="nx-w"');
-    expect(html).toContain('class="nx-w nx-gradient-text"');
-    // Words keep their spaces, so the heading still reads naturally without JS.
-    expect(html).toMatch(/<span class="nx-w">Expert<\/span> <span class="nx-w">AI<\/span>/);
+    expect(html).toContain('class="mt-wave-char"');
+    expect(html).toContain('class="mt-wave-word nx-gradient-text"');
+    expect(html).not.toContain('class="nx-w"');
+    // Screen readers / no-JS get the plain sentence once.
+    expect(html).toContain('<span class="sr-only">Expert AI consulting');
     const css = read("src/styles/home-neural.css");
-    expect(css).toContain("--nx-l");
-    expect(css).toMatch(/\[data-nx-reveal\]:not\(\[data-nx-in="true"\]\) \.nx-w/);
-    expect(read("src/components/sections/neural/NeuralClientParts.tsx")).toContain("function measureWords");
+    expect(css).toMatch(/\[data-nx-reveal\]:not\(\[data-nx-in="true"\]\) \.mt-wave-char/);
+    expect(css).toContain("var(--mt-wave-step, 10ms)");
+    expect(read("src/components/sections/neural/NeuralClientParts.tsx")).not.toContain("function measureWords");
   });
 
   it("always shows two case cards, topping up live case studies with editable ones", () => {

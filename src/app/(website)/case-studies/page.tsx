@@ -8,7 +8,7 @@ import {
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, PageHeaderFallbackTitle } from "@/components/ui/PageHeader";
 import { MtArrowButton, MtCard } from "@/components/ui/mt";
 import { WorkFilterGrid } from "@/components/sections/WorkFilterGrid";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -29,6 +29,7 @@ export default async function CaseStudiesPage() {
 
   return (
     <div className="mt-secondary-inner mt-case-studies-page mt-light-surface bg-canvas text-ink-body">
+      <PageHeaderFallbackTitle pageSlug="case-studies" />
       <PageHeader
         variant="image"
         pageSlug="case-studies"
