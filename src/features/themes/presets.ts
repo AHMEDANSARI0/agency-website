@@ -139,210 +139,6 @@ export const MONTOLAB_DARK_TOKENS: ThemeTokenSet = {
   },
 };
 
-const COBALT_ENTERPRISE_LIGHT: ThemeTokenSet = {
-  ...MONTOLAB_LIGHT_TOKENS,
-  colors: {
-    ...MONTOLAB_LIGHT_TOKENS.colors,
-    primary: "#1D4ED8",
-    primaryHover: "#1E40AF",
-    primaryActive: "#1E3A8A",
-    accent: "#2563EB",
-    accentSubtle: "rgba(29, 78, 216, 0.08)",
-    link: "#1D4ED8",
-    linkHover: "#1E40AF",
-    linkActive: "#1E3A8A",
-  },
-  components: {
-    ...MONTOLAB_LIGHT_TOKENS.components,
-    inputFocusRing: "#1D4ED8",
-    badgeBg: "#EFF6FF",
-    badgeText: "#1E40AF",
-    gradientFrom: "#1D4ED8",
-    gradientVia: "#2563EB",
-    gradientTo: "#4F46E5",
-  },
-};
-
-const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
-  ...MONTOLAB_DARK_TOKENS,
-  colors: {
-    ...MONTOLAB_DARK_TOKENS.colors,
-    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
-    // keeps the deeper brand colour via components.primaryButtonBg below.
-    primary: "#60A5FA",
-    primaryHover: "#93C5FD",
-    primaryActive: "#1E40AF",
-    accent: "#60A5FA",
-    accentSubtle: "rgba(59, 130, 246, 0.15)",
-    link: "#60A5FA",
-    linkHover: "#93C5FD",
-    linkActive: "#BFDBFE",
-  },
-  components: {
-    ...MONTOLAB_DARK_TOKENS.components,
-    primaryButtonBg: "#1D4ED8",
-    inputFocusRing: "#60A5FA",
-    badgeBg: "rgba(59, 130, 246, 0.18)",
-    badgeText: "#BFDBFE",
-    gradientFrom: "#1D4ED8",
-    gradientVia: "#2563EB",
-    gradientTo: "#4F46E5",
-  },
-};
-
-const EMERALD_OPS_LIGHT: ThemeTokenSet = {
-  ...MONTOLAB_LIGHT_TOKENS,
-  colors: {
-    ...MONTOLAB_LIGHT_TOKENS.colors,
-    primary: "#047857",
-    primaryHover: "#065F46",
-    primaryActive: "#064E3B",
-    accent: "#059669",
-    accentSubtle: "rgba(4, 120, 87, 0.08)",
-    link: "#047857",
-    linkHover: "#065F46",
-    linkActive: "#064E3B",
-  },
-  components: {
-    ...MONTOLAB_LIGHT_TOKENS.components,
-    inputFocusRing: "#047857",
-    badgeBg: "#ECFDF5",
-    badgeText: "#065F46",
-    gradientFrom: "#047857",
-    gradientVia: "#059669",
-    gradientTo: "#0284C7",
-  },
-};
-
-const EMERALD_OPS_DARK: ThemeTokenSet = {
-  ...MONTOLAB_DARK_TOKENS,
-  colors: {
-    ...MONTOLAB_DARK_TOKENS.colors,
-    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
-    // keeps the deeper brand colour via components.primaryButtonBg below.
-    primary: "#34D399",
-    primaryHover: "#6EE7B7",
-    primaryActive: "#065F46",
-    accent: "#34D399",
-    accentSubtle: "rgba(16, 185, 129, 0.15)",
-    link: "#34D399",
-    linkHover: "#6EE7B7",
-    linkActive: "#A7F3D0",
-  },
-  components: {
-    ...MONTOLAB_DARK_TOKENS.components,
-    primaryButtonBg: "#047857",
-    inputFocusRing: "#34D399",
-    badgeBg: "rgba(16, 185, 129, 0.18)",
-    badgeText: "#A7F3D0",
-    gradientFrom: "#047857",
-    gradientVia: "#059669",
-    gradientTo: "#0284C7",
-  },
-};
-
-const EDITORIAL_SLATE_LIGHT: ThemeTokenSet = {
-  ...MONTOLAB_LIGHT_TOKENS,
-  colors: {
-    ...MONTOLAB_LIGHT_TOKENS.colors,
-    primary: "#5B21B6",
-    primaryHover: "#4C1D95",
-    primaryActive: "#3B0764",
-    accent: "#7C3AED",
-    accentSubtle: "rgba(109, 40, 217, 0.08)",
-    link: "#5B21B6",
-    linkHover: "#4C1D95",
-    linkActive: "#3B0764",
-  },
-  components: {
-    ...MONTOLAB_LIGHT_TOKENS.components,
-    inputFocusRing: "#5B21B6",
-    badgeBg: "#F5F3FF",
-    badgeText: "#4C1D95",
-    gradientFrom: "#5B21B6",
-    gradientVia: "#6D28D9",
-    gradientTo: "#4F46E5",
-  },
-};
-
-const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
-  ...MONTOLAB_DARK_TOKENS,
-  colors: {
-    ...MONTOLAB_DARK_TOKENS.colors,
-    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
-    // keeps the deeper brand colour via components.primaryButtonBg below.
-    primary: "#A78BFA",
-    primaryHover: "#C4B5FD",
-    primaryActive: "#4C1D95",
-    accent: "#A78BFA",
-    accentSubtle: "rgba(139, 92, 246, 0.16)",
-    link: "#A78BFA",
-    linkHover: "#C4B5FD",
-    linkActive: "#DDD6FE",
-  },
-  components: {
-    ...MONTOLAB_DARK_TOKENS.components,
-    primaryButtonBg: "#5B21B6",
-    inputFocusRing: "#A78BFA",
-    badgeBg: "rgba(139, 92, 246, 0.18)",
-    badgeText: "#DDD6FE",
-    gradientFrom: "#5B21B6",
-    gradientVia: "#6D28D9",
-    gradientTo: "#4F46E5",
-  },
-};
-
-const CYBER_ARCHITECT_LIGHT: ThemeTokenSet = {
-  ...MONTOLAB_LIGHT_TOKENS,
-  colors: {
-    ...MONTOLAB_LIGHT_TOKENS.colors,
-    primary: "#3730A3",
-    primaryHover: "#312E81",
-    primaryActive: "#1E1B4B",
-    accent: "#0284C7",
-    accentSubtle: "rgba(2, 132, 199, 0.09)",
-    link: "#3730A3",
-    linkHover: "#1D4ED8",
-    linkActive: "#1E3A8A",
-  },
-  components: {
-    ...MONTOLAB_LIGHT_TOKENS.components,
-    inputFocusRing: "#0284C7",
-    badgeBg: "#F0F9FF",
-    badgeText: "#075985",
-    gradientFrom: "#3730A3",
-    gradientVia: "#2563EB",
-    gradientTo: "#0891B2",
-  },
-};
-
-const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
-  ...MONTOLAB_DARK_TOKENS,
-  colors: {
-    ...MONTOLAB_DARK_TOKENS.colors,
-    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
-    // keeps the deeper brand colour via components.primaryButtonBg below.
-    primary: "#818CF8",
-    primaryHover: "#A5B4FC",
-    primaryActive: "#3730A3",
-    accent: "#38BDF8",
-    accentSubtle: "rgba(56, 189, 248, 0.14)",
-    link: "#38BDF8",
-    linkHover: "#7DD3FC",
-    linkActive: "#BAE6FD",
-  },
-  components: {
-    ...MONTOLAB_DARK_TOKENS.components,
-    primaryButtonBg: "#4338CA",
-    inputFocusRing: "#38BDF8",
-    badgeBg: "rgba(56, 189, 248, 0.16)",
-    badgeText: "#BAE6FD",
-    gradientFrom: "#4338CA",
-    gradientVia: "#2563EB",
-    gradientTo: "#06B6D4",
-  },
-};
-
 /**
  * Montolab Red Glass — Light Variant
  * Sophisticated charcoal (#17191F), clean off-white (#F5F6FA / #FFFFFF / #ECEEF4),
@@ -1065,6 +861,16 @@ export const MONTOLAB_CLASSIC_LIGHT_LIGHT: ThemeTokenSet = {
   },
   components: {
     primaryButtonBg: "#E84C54",
+    // Phase 25 — global buttons (Admin → Theme → Buttons)
+    primaryButtonText: "#FFFFFF",
+    primaryButtonHoverBg: "#1E1E1E",
+    primaryButtonHoverText: "#FFFFFF",
+    secondaryButtonBg: "rgba(255, 255, 255, 0)",
+    secondaryButtonText: "#111114",
+    secondaryButtonBorder: "rgba(17, 17, 22, 0.22)",
+    secondaryButtonHoverBg: "#1E1E1E",
+    secondaryButtonHoverText: "#FFFFFF",
+    secondaryButtonHoverBorder: "#1E1E1E",
     navbarBg: "rgba(255, 255, 255, 0.94)",
     navbarBorder: "rgba(17, 17, 22, 0.085)",
     navbarText: "#111114",
@@ -1130,6 +936,16 @@ export const MONTOLAB_CLASSIC_LIGHT_DARK: ThemeTokenSet = {
   },
   components: {
     primaryButtonBg: "#E84C54",
+    // Phase 25 — global buttons (Admin → Theme → Buttons)
+    primaryButtonText: "#FFFFFF",
+    primaryButtonHoverBg: "#FFFFFF",
+    primaryButtonHoverText: "#18181B",
+    secondaryButtonBg: "rgba(255, 255, 255, 0)",
+    secondaryButtonText: "#FFFFFF",
+    secondaryButtonBorder: "rgba(255, 255, 255, 0.34)",
+    secondaryButtonHoverBg: "#FFFFFF",
+    secondaryButtonHoverText: "#18181B",
+    secondaryButtonHoverBorder: "#FFFFFF",
     navbarBg: "rgba(24, 24, 27, 0.9)",
     navbarBorder: "rgba(255, 255, 255, 0.1)",
     navbarText: "#FFFFFF",
@@ -1181,72 +997,15 @@ export const MONTOLAB_CLASSIC_LIGHT_PRESET: ThemePreset = {
   overrides: {},
 };
 
-export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
-  MONTOLAB_CLASSIC_LIGHT_PRESET,
-  MONTOLAB_DARK_PURPLE_AI_PRESET,
-  MONTOLAB_CREATIVE_AI_DUAL_PRESET,
-  {
-    id: "montolab-light-signature",
-    name: "Montolab Indigo Signature",
-    description:
-      "Premium light-first B2B system: clean white & cool slate surfaces (#F8FAFC / #FFFFFF), royal indigo-violet-blue accents, deep charcoal ink, and midnight-navy dark mode.",
-    isBuiltIn: true,
-    light: MONTOLAB_LIGHT_TOKENS,
-    // Phase 24.1: text-safe indigo on the dark canvas; button keeps #4F46E5.
-    dark: {
-      ...MONTOLAB_DARK_TOKENS,
-      colors: { ...MONTOLAB_DARK_TOKENS.colors, primary: "#818CF8", primaryHover: "#A5B4FC" },
-      components: { ...MONTOLAB_DARK_TOKENS.components, primaryButtonBg: "#4F46E5" },
-    },
-  },
-  {
-    id: "montolab-cobalt-enterprise",
-    name: "Cobalt & Crisp Slate",
-    description:
-      "Architectural enterprise blue (#1D4ED8 / #2563EB) paired with cool alabaster surfaces and deep slate dark mode.",
-    isBuiltIn: true,
-    light: COBALT_ENTERPRISE_LIGHT,
-    dark: COBALT_ENTERPRISE_DARK,
-  },
-  {
-    id: "montolab-emerald-ops",
-    name: "Operational Emerald & Slate",
-    description:
-      "Restrained operational emerald (#047857 / #059669) engineered for finance, healthcare, and workflow operations teams.",
-    isBuiltIn: true,
-    light: EMERALD_OPS_LIGHT,
-    dark: EMERALD_OPS_DARK,
-  },
-  {
-    id: "montolab-violet-studio",
-    name: "Executive Violet & Indigo",
-    description:
-      "Refined royal violet (#5B21B6 / #7C3AED) with crisp white surfaces and midnight charcoal dark mode.",
-    isBuiltIn: true,
-    light: EDITORIAL_SLATE_LIGHT,
-    dark: EDITORIAL_SLATE_DARK,
-  },
-  {
-    id: "montolab-cyber-architect",
-    name: "Midnight Cyan & Electric Indigo",
-    description:
-      "Futuristic architectural indigo (#3730A3 / #4338CA), electric blue (#2563EB), and subtle telemetry cyan (#0284C7 / #38BDF8) over deep navy-charcoal.",
-    isBuiltIn: true,
-    light: CYBER_ARCHITECT_LIGHT,
-    dark: CYBER_ARCHITECT_DARK,
-  },
-  {
-    id: "montolab-red-glass",
-    name: "Montolab Red Glass",
-    description:
-      "A premium futuristic color system combining sophisticated charcoal, clean off-white, subtle glass surfaces, and controlled red accents.",
-    isBuiltIn: true,
-    light: MONTOLAB_RED_GLASS_LIGHT,
-    dark: MONTOLAB_RED_GLASS_DARK,
-  },
-  ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET,
-  MONTOLAB_INSPIRED_PREMIUM_PRESET,
-];
+/**
+ * Phase 25: the owner retired every old theme template. Montolab Classic Light is
+ * the single built-in theme; its buttons are edited in Admin → Theme → Buttons.
+ * (The older token sets stay exported only for imports of historic data.)
+ */
+export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [MONTOLAB_CLASSIC_LIGHT_PRESET];
+
+/** Themes saved before this generation are replaced once by the default. */
+export const CURRENT_THEME_GENERATION = 25;
 
 export const DEFAULT_THEME_PRESET_ID = MONTOLAB_CLASSIC_LIGHT_PRESET_ID;
 
@@ -1256,16 +1015,17 @@ export function createArchivedOriginalThemeSnapshot(
   if (source?.archivedOriginalTheme) {
     return structuredClone(source.archivedOriginalTheme);
   }
+  // Phase 25: the restore point is the owner's light theme (Montolab Classic Light).
   return {
     id: ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
-    name: ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME,
-    description: ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET.description,
-    version: ORIGINAL_AGENCY_ARCHIVED_VERSION,
-    sourcePresetId: MONTOLAB_RED_GLASS_PRESET_ID,
+    name: MONTOLAB_CLASSIC_LIGHT_PRESET_NAME,
+    description: MONTOLAB_CLASSIC_LIGHT_PRESET.description,
+    version: MONTOLAB_CLASSIC_LIGHT_PRESET.version ?? "1.0.0",
+    sourcePresetId: MONTOLAB_CLASSIC_LIGHT_PRESET_ID,
     defaultMode: "light",
-    designSystem: structuredClone(ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM),
-    light: structuredClone(ORIGINAL_AGENCY_ARCHIVED_LIGHT),
-    dark: structuredClone(ORIGINAL_AGENCY_ARCHIVED_DARK),
+    designSystem: { ...DEFAULT_DESIGN_SYSTEM_TOKENS },
+    light: structuredClone(MONTOLAB_CLASSIC_LIGHT_LIGHT),
+    dark: structuredClone(MONTOLAB_CLASSIC_LIGHT_DARK),
     overrides: {},
     archivedAt: ORIGINAL_AGENCY_THEME_ARCHIVED_PRESET.archivedAt!,
   };
@@ -1293,6 +1053,7 @@ export function createDefaultThemeConfiguration(): ThemeConfiguration {
     archivedOriginalTheme: createArchivedOriginalThemeSnapshot(),
     customPresets: [],
     updatedAt: new Date().toISOString(),
+    themeGeneration: CURRENT_THEME_GENERATION,
   };
 }
 
@@ -1316,6 +1077,14 @@ export function normalizeStoredThemeConfig(
   raw: ThemeConfiguration | null | undefined
 ): { config: ThemeConfiguration; upgraded: boolean } {
   if (!raw) {
+    return { config: createDefaultThemeConfiguration(), upgraded: true };
+  }
+
+  // Phase 25: the old preset catalogue and every theme saved before this phase
+  // (dark defaults, custom presets, version history) are retired. A stored theme
+  // from an older generation is replaced once by Montolab Classic Light; themes
+  // saved from Phase 25 on carry the current generation and are kept as-is.
+  if ((raw.themeGeneration ?? 0) < CURRENT_THEME_GENERATION) {
     return { config: createDefaultThemeConfiguration(), upgraded: true };
   }
 

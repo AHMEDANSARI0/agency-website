@@ -78,10 +78,10 @@ export function SavingsCalculatorPanel({
                     type="button"
                     onClick={() => setCurrency(cur)}
                     aria-pressed={currency === cur}
-                    className={`rounded-md px-3 py-1 font-mono text-xs font-bold transition-colors ${
+                    className={`mt-button-pill rounded-md border border-transparent px-3 py-1 font-mono text-xs font-bold ${
                       currency === cur
-                        ? "bg-primary text-primary-foreground"
-                        : "text-ink-body hover:text-ink-heading"
+                        ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                        : "text-ink-body"
                     }`}
                   >
                     {cur}
@@ -107,7 +107,7 @@ export function SavingsCalculatorPanel({
                       setHourlyCost(preset.hourlyCost);
                       setCapturePercent(preset.captureRatePercent);
                     }}
-                    className="rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink-heading transition-colors hover:border-primary/40"
+                    className="mt-button mt-button-secondary px-3 py-1.5 text-xs font-semibold"
                   >
                     {preset.label}
                   </button>

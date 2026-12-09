@@ -25,7 +25,7 @@ export default function NotFoundPage() {
       </p>
       <Link
         href="/"
-        className="rounded-full bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+        className="mt-button mt-button-primary px-5 py-2.5 text-sm font-semibold"
       >
         Back to Homepage
       </Link>

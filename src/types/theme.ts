@@ -29,6 +29,17 @@ export interface SemanticColorTokens {
 
 export interface ComponentStateTokens {
   primaryButtonBg?: string;
+  /* Phase 25 — Shopify-style global button settings (Admin → Theme → Buttons).
+     Every public button is Primary (filled) or Secondary (outline). */
+  primaryButtonText?: string;
+  primaryButtonHoverBg?: string;
+  primaryButtonHoverText?: string;
+  secondaryButtonBg?: string;
+  secondaryButtonText?: string;
+  secondaryButtonBorder?: string;
+  secondaryButtonHoverBg?: string;
+  secondaryButtonHoverText?: string;
+  secondaryButtonHoverBorder?: string;
   navbarBg: string;
   navbarBorder: string;
   navbarText?: string;
@@ -196,6 +207,8 @@ export interface ThemeConfiguration {
   customPresets: ThemePreset[];
   updatedAt: string;
   updatedBy?: string;
+  /** Phase 25: themes saved before generation 25 are retired once (light default). */
+  themeGeneration?: number;
 }
 
 export interface ContrastWarning {

@@ -83,10 +83,10 @@ export function SupportGeneratorPanel({
                         setSupportDomain(sample.domain);
                         setSupportQuery(sample.question);
                       }}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`mt-button-pill rounded-full border px-3 py-1.5 text-xs font-semibold ${
                         active
-                          ? "border-primary bg-accent-subtle text-primary"
-                          : "border-line bg-surface-muted text-ink-heading hover:border-primary/40"
+                          ? "border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                          : "border-line bg-surface-muted text-ink-heading"
                       }`}
                     >
                       {sample.label}

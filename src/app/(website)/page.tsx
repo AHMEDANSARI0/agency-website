@@ -594,7 +594,7 @@ export default async function HomePage() {
                             >
                               <span>Read guide</span>
                               <span
-                                className="mt-blog-cta-circle"
+                                className="mt-blog-cta-circle mt-button mt-button-secondary mt-button-icon"
                                 aria-hidden="true"
                               >
                                 <ArrowUpRight />

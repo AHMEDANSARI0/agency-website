@@ -99,12 +99,33 @@
   }
 }
 
+/* Phase 25: centred hero — description on its own line, then the primary
+   button and the video pill side by side on one row (wraps on narrow phones). */
 .mt-hero-bottom-grid {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
+  justify-content: center;
+  column-gap: 0.85rem;
+  row-gap: 1.55rem;
   margin-top: 1.75rem;
+}
+
+.mt-hero-right-col {
+  display: contents;
+}
+
+.mt-home-hero .mt-hero-right-col > .mt-hero-description {
+  /* Full row so the buttons always start on the next line; text stays 52ch. */
+  flex: 1 0 100%;
+  max-width: none;
+  padding-inline: max(0px, calc((100% - 52ch) / 2));
+  text-align: center;
+}
+
+.mt-hero-left-col {
+  display: inline-flex;
+  justify-content: center;
 }
 
 .mt-home-hero .mt-hero-description {
@@ -117,7 +138,7 @@
 }
 
 .mt-home-hero .mt-hero-actions {
-  margin-top: 1.55rem;
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -132,35 +153,16 @@
   gap: 0.65rem;
   min-height: 52px;
   padding: 0 32px;
-  border-radius: 9999px;
-  background: var(--mt-btn-primary-bg);
-  color: var(--mt-color-primary-fg, var(--mt-dark-island-heading));
   font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition:
-    background 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease;
-}
-
-.mt-hero-discover-btn:hover,
-.mt-hero-discover-btn:focus-visible {
-  background: var(--mt-gradient-brand);
-  color: var(--mt-dark-island-heading);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--mt-color-primary) 28%, transparent);
+  /* Colours + hover: global Primary button (mt-buttons.css). */
 }
 
 .mt-hero-chevron {
   font-size: 1.05rem;
   line-height: 1;
   opacity: 0.92;
-  transition: transform 200ms ease;
-}
-
-.mt-hero-discover-btn:hover .mt-hero-chevron {
-  transform: translateX(2px);
 }
 
 .mt-hero-secondary-pill {
@@ -169,14 +171,9 @@
   justify-content: center;
   min-height: 50px;
   padding: 0 26px;
-  border-radius: 9999px;
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--mt-color-surface), var(--mt-color-surface)) padding-box,
-    var(--mt-gradient-brand) border-box;
-  color: var(--mt-color-heading);
   font-size: 0.88rem;
   font-weight: 500;
+  /* Colours + hover: global Secondary button (mt-buttons.css). */
 }
 
 .mt-home-hero .mt-hero-media-wide {

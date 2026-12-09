@@ -658,10 +658,8 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  transition: transform 0.34s var(--mt-ease-balance),
-    background-color 0.28s var(--mt-ease-balance),
-    border-color 0.28s var(--mt-ease-balance),
-    color 0.28s var(--mt-ease-balance);
+  /* Phase 25: one shared button transition (mt-buttons.css). */
+  transition: var(--mt-button-transition);
 }
 
 .mt-arrow-box {
@@ -674,10 +672,8 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   border-radius: var(--mt-radius-mt-btn, 1.0625rem);
   overflow: hidden;
   flex-shrink: 0;
-  transition: transform 0.34s var(--mt-ease-balance),
-    background-color 0.28s var(--mt-ease-balance),
-    border-color 0.28s var(--mt-ease-balance),
-    color 0.28s var(--mt-ease-balance);
+  /* Phase 25: one shared button transition (mt-buttons.css). */
+  transition: var(--mt-button-transition);
 }
 
 @media (max-width: 639px) {
@@ -728,9 +724,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   opacity: 1;
 }
 
-.mt-arrow-btn:hover .mt-arrow-box {
-  transform: translate3d(2px, 0, 0);
-}
 
 /* 2. Clean Architectural Cards (no self-reveal, no pointer spotlight; reveal via [data-reveal] only) */
 .mt-card {
@@ -1140,18 +1133,8 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 .of-nav-group:hover .of-nav-chevron, .of-nav-group:focus-within .of-nav-chevron {
   color: var(--nav-hover-text);
 }
-.of-nav-cta {
-  background: var(--nav-button-bg);
-  border-color: var(--nav-button-border);
-}
-.of-nav-cta:hover, .of-nav-cta:focus-visible {
-  border-color: transparent;
-  background: linear-gradient(var(--nav-button-hover-bg), var(--nav-button-hover-bg)) padding-box,
-              linear-gradient(110deg, var(--nav-accent-start), var(--nav-accent-end)) border-box;
-  color: var(--nav-button-hover-text);
-  transform: translateY(var(--nav-hover-lift));
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--nav-accent-start) var(--nav-shadow-opacity), transparent);
-}
+/* Phase 25: the header CTA colours + hover come from the global button system
+   (Admin → Theme → Buttons, see mt-buttons.css); only its size lives here. */
 .of-nav-label:focus-visible, .of-nav-chevron:focus-visible, .of-nav-cta:focus-visible, .of-nav-control:focus-visible, .of-dropdown-link:focus-visible, .of-mobile-link:focus-visible { outline: 2px solid var(--nav-accent-start); outline-offset: 2px; }
 .of-nav-cta { align-items: center; gap: var(--nav-button-icon-gap); padding: var(--nav-button-padding-y) var(--nav-button-padding-x); font-size: var(--nav-button-font-size); line-height: 1.2; font-weight: var(--nav-button-font-weight); white-space: nowrap; }
 .of-nav-control { display: inline-flex; width: var(--nav-control-size); height: var(--nav-control-size); align-items: center; justify-content: center; border-color: var(--nav-button-border); color: var(--nav-text); }

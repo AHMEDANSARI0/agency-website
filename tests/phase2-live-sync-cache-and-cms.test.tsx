@@ -377,7 +377,10 @@ describe("Phase 2 — Live Storefront Sync, Draft-vs-Publish Isolation, Cache & 
     expect(html).toContain("Publish Live");
     expect(html).toContain("Save Draft");
     expect(html).toContain("Rollback Published");
-    expect(html).not.toContain('type="color"');
+    // Phase 25: Shopify-style global button colour pickers are intentionally exposed,
+    // but only inside the dedicated Buttons panel.
+    expect(html).toContain('id="theme-buttons"');
+    expect(html.slice(0, html.indexOf('id="theme-buttons"'))).not.toContain('type="color"');
   });
 
   it("6. initializes published PageDocument SEO via PUT /api/admin/seo on unseeded static inner pages and 404s unknown slugs", async () => {

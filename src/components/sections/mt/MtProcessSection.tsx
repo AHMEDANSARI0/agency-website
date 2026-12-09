@@ -202,7 +202,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
                 <span
                   className={`mt-process-num ${
                     active
-                      ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground"
+                      ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
                       : "bg-surface-muted text-ink-muted"
                   }`}
                 >

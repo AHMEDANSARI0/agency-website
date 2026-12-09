@@ -1,5 +1,6 @@
 import { sanitizePlainText } from "@/lib/validation/common";
 import { isNeuralBlockKind } from "@/features/home-neural/neural-blocks";
+import { sanitizeHeroLayout } from "@/features/home-neural/hero-layout";
 
 type SafeAsset = (val: unknown, maxLen?: number) => string | undefined;
 
@@ -56,5 +57,7 @@ export function sanitizeNeuralBlockConfig(
   if (items) out.items = items;
   const stats = sanitizeItems(rawCfg.stats, 4, safeAsset);
   if (stats) out.stats = stats;
+  // Phase 26: hero copy alignment + paddings (desktop / mobile) from the editor.
+  if (out.block === "hero") Object.assign(out, sanitizeHeroLayout(rawCfg));
   return out;
 }

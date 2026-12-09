@@ -13,10 +13,11 @@ import {
 
 describe("Transformation Phase 2 — Futuristic Design System, Interactive Visualizers & GPU Motion", () => {
   it("1. defines electric-blue, subtle-cyan, and 3D depth tokens while maintaining 0 WCAG AA contrast warnings across all built-in presets", () => {
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-cyber-architect")).toBe(true);
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-red-glass")).toBe(true);
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "original-agency-theme-archived")).toBe(true);
-    expect(BUILT_IN_THEME_PRESETS.length).toBeGreaterThanOrEqual(7);
+    // Phase 25: the owner removed every old preset — only Montolab Classic Light remains.
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-cyber-architect")).toBe(false);
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "montolab-red-glass")).toBe(false);
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === "original-agency-theme-archived")).toBe(false);
+    expect(BUILT_IN_THEME_PRESETS.map((p) => p.id)).toEqual(["montolab-classic-light"]);
 
     for (const preset of BUILT_IN_THEME_PRESETS) {
       expect(

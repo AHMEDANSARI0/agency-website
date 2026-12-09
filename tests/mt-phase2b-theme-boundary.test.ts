@@ -42,7 +42,8 @@ describe('Montolab Phase 2B published theme boundary',()=>{
  });
  it('applying, resetting, duplicating, restoring a preset draft and saving a preset do not change public output',async()=>{
   const f=fixture(), css=buildThemeCssVariables(f.get()), mode=f.get().defaultMode;
-  const alt=BUILT_IN_THEME_PRESETS.find(p=>p.id!==f.get().activePresetId)!;
+  // Phase 25: Classic Light is the only built-in preset, so the draft actions target it.
+  const alt=BUILT_IN_THEME_PRESETS.find(p=>p.id!==f.get().activePresetId)??BUILT_IN_THEME_PRESETS[0];
   for (const action of [
    {action:'apply_preset',presetId:alt.id,publish:false},
    {action:'reset_preset_defaults',presetId:alt.id,publish:false},

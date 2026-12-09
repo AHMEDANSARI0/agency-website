@@ -16,8 +16,8 @@ export function HomeGradientOutlinePill({
   return (
     <Link
       href={href}
-      className={`mt-grad-pill ${
-        tone === "dark" ? "mt-grad-pill-dark" : ""
+      className={`mt-grad-pill mt-button mt-button-secondary ${
+        tone === "dark" ? "mt-grad-pill-dark mt-button-on-dark" : ""
       }`.trim()}
     >
       <span className="mt-grad-pill-chevron" aria-hidden="true">

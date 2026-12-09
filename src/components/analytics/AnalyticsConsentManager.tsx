@@ -191,11 +191,8 @@ export function AnalyticsConsentManager({
             <button
               type="button"
               onClick={() => handleChoice("declined")}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] ${
-                consent === "declined"
-                  ? "border-primary bg-accent-subtle text-primary"
-                  : "border-line-strong bg-surface text-ink-heading hover:bg-surface-muted"
-              }`}
+              aria-pressed={consent === "declined"}
+              className="mt-button mt-button-secondary px-4 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
             >
               {consent === "declined"
                 ? "Essential Only ✓"
@@ -204,11 +201,8 @@ export function AnalyticsConsentManager({
             <button
               type="button"
               onClick={() => handleChoice("accepted")}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] ${
-                consent === "accepted"
-                  ? "bg-primary text-primary-foreground ring-2 ring-[var(--mt-ring-focus)]"
-                  : "bg-primary text-primary-foreground hover:bg-primary-hover"
-              }`}
+              aria-pressed={consent === "accepted"}
+              className="mt-button mt-button-primary px-4 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
             >
               {consent === "accepted"
                 ? "Analytics Enabled ✓"

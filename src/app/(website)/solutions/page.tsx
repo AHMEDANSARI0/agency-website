@@ -151,7 +151,7 @@ export default async function SolutionsPage() {
               <a
                 key={seg.id}
                 href={`#${seg.id}`}
-                className="rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-semibold text-ink-heading transition-colors hover:border-primary hover:text-primary"
+                className="mt-button mt-button-secondary px-4 py-1.5 text-xs font-semibold"
               >
                 {seg.badge}
               </a>
@@ -194,7 +194,7 @@ export default async function SolutionsPage() {
                       <Link
                         key={rec.href}
                         href={rec.href}
-                        className="rounded-full border border-line bg-surface-muted px-3.5 py-1.5 text-xs font-medium text-ink-heading transition-colors hover:border-primary hover:text-primary"
+                        className="mt-button mt-button-secondary px-3.5 py-1.5 text-xs font-medium"
                       >
                         {rec.label} →
                       </Link>

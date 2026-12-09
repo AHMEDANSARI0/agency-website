@@ -153,7 +153,7 @@ export async function NotFoundContent() {
                   <Link
                     href={item.href}
                     aria-label={`Open ${item.title}`}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-ink-heading transition-all group-hover:border-transparent group-hover:bg-[var(--mt-btn-primary-bg)] group-hover:text-white"
+                    className="mt-button mt-button-secondary mt-button-icon h-9 w-9"
                   >
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>

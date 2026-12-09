@@ -25,8 +25,8 @@ describe("Phase 24.2 — light default restored via theme tokens", () => {
     expect(css).toContain("--mt-btn-primary-bg: #E84C54;");
     expect(evaluateThemeContrast("light", MONTOLAB_CLASSIC_LIGHT_PRESET.light)).toEqual([]);
     expect(evaluateThemeContrast("dark", MONTOLAB_CLASSIC_LIGHT_PRESET.dark)).toEqual([]);
-    // Dark Purple AI is still selectable in Admin → Theme.
-    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === MONTOLAB_DARK_PURPLE_AI_PRESET_ID)).toBe(true);
+    // Phase 25: the owner removed every old preset — Dark Purple AI is no longer selectable.
+    expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === MONTOLAB_DARK_PURPLE_AI_PRESET_ID)).toBe(false);
   });
 
   it("auto-upgrades an untouched Phase 24 dark default, but keeps an admin-chosen dark theme", () => {

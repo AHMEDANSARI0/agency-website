@@ -382,7 +382,7 @@ export function PinnedHero({
               >
                 <Link
                   href={effectivePrimaryHref}
-                  className="mt-hero-discover-btn"
+                  className="mt-hero-discover-btn mt-button mt-button-primary"
                 >
                   <span className="mt-hero-chevron" aria-hidden="true">
                     ›
@@ -393,7 +393,7 @@ export function PinnedHero({
                 {canvasCfg.showHeroMedia === false && (
                   <Link
                     href={effectiveSecondaryHref}
-                    className="mt-hero-secondary-pill"
+                    className="mt-hero-secondary-pill mt-button mt-button-secondary"
                   >
                     {effectiveSecondaryText}
                   </Link>
@@ -493,7 +493,7 @@ export function PinnedHero({
                 <button
                   type="button"
                   onClick={() => setVideoModalOpen(false)}
-                  className="rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white hover:bg-white/10"
+                  className="mt-button mt-button-secondary mt-button-on-dark px-3 py-1 text-xs font-medium"
                 >
                   Close
                 </button>

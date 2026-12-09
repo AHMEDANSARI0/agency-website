@@ -77,55 +77,18 @@ html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
 }
 
 /* Gradient-bordered pill button with hover fill */
+/* Phase 25: outline pill = global Secondary button (mt-buttons.css owns the
+   colours and the shared hover). Size only here. */
 .mt-grad-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
   min-height: 52px;
   padding: 0 30px;
-  border-radius: 9999px;
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--mt-color-surface), var(--mt-color-surface)) padding-box,
-    var(--mt-gradient-brand) border-box;
-  color: var(--mt-color-heading);
   font-size: 0.88rem;
   font-weight: 500;
-  text-decoration: none;
-  transition:
-    background 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 220ms ease,
-    border-color 220ms ease,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease;
-}
-
-.mt-grad-pill-dark {
-  background:
-    linear-gradient(var(--mt-dark-island-surface), var(--mt-dark-island-surface)) padding-box,
-    var(--mt-gradient-brand) border-box;
-  color: var(--mt-dark-island-heading);
-}
-
-.mt-grad-pill:hover,
-.mt-grad-pill:focus-visible {
-  background:
-    var(--mt-gradient-brand) padding-box,
-    var(--mt-gradient-brand) border-box;
-  color: var(--mt-dark-island-heading);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(235, 92, 92, 0.28);
 }
 
 .mt-grad-pill-chevron {
   font-size: 1.08rem;
   line-height: 1;
-  transition: transform 220ms ease;
-}
-
-.mt-grad-pill:hover .mt-grad-pill-chevron {
-  transform: translateX(2px);
 }
 
 .mt-slash-eyebrow {
@@ -706,24 +669,11 @@ html.dark .mt-bento-architect-card {
 }
 
 .mt-feature-banner-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
   min-height: 46px;
   padding: 0 24px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  background: rgba(20, 20, 26, 0.45);
-  backdrop-filter: blur(8px);
-  color: var(--mt-dark-island-heading);
   font-size: 0.86rem;
   font-weight: 500;
-  text-decoration: none;
-  transition: background 180ms ease;
-}
-
-.mt-feature-banner-cta:hover {
-  background: rgba(255, 255, 255, 0.16);
+  /* Colours + hover: global Secondary button on a dark photo (mt-buttons.css). */
 }
 
 .mt-feature-banner-caption {

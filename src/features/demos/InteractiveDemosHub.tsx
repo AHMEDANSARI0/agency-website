@@ -368,36 +368,36 @@ export function InteractiveDemosHub({
               tabIndex={selected ? 0 : -1}
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`flex flex-col items-start rounded-[20px] border p-4 text-left transition-all ${
+              className={`mt-button-pill flex flex-col items-start rounded-[20px] border p-4 text-left ${
                 selected
-                  ? "border-primary bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
-                  : "border-line bg-surface-card text-ink-body shadow-sm hover:border-primary/40 hover:text-ink-heading"
+                  ? "border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)] shadow-sm"
+                  : "border-line bg-surface-card text-ink-body shadow-sm"
               }`}
             >
               <div className="flex w-full items-center justify-between">
                 <span
                   className={`font-mono text-[0.68rem] font-bold uppercase tracking-wider ${
-                    selected ? "text-primary-foreground/85" : "text-primary"
+                    selected ? "opacity-85" : "text-current"
                   }`}
                 >
                   Tool {tab.step}
                 </span>
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    selected ? "text-primary-foreground" : "text-primary"
+                    selected ? "text-current" : "text-current"
                   }`}
                 />
               </div>
               <span
                 className={`mt-1.5 text-sm font-bold ${
-                  selected ? "text-primary-foreground" : "text-ink-heading"
+                  selected ? "text-current" : "text-current"
                 }`}
               >
                 {tab.label}
               </span>
               <span
                 className={`mt-0.5 line-clamp-1 text-[0.7rem] ${
-                  selected ? "text-primary-foreground/85" : "text-ink-muted"
+                  selected ? "opacity-85" : "opacity-75"
                 }`}
               >
                 {tab.summary}

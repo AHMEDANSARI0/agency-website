@@ -15,6 +15,16 @@ import {
   type NeuralItemField,
   type NeuralListSchema,
 } from "@/features/home-neural/neural-blocks";
+import {
+  HERO_ALIGN_LABELS,
+  HERO_ALIGN_OPTIONS,
+  HERO_LAYOUT_DEFAULTS,
+  HERO_PAD_FIELDS,
+  HERO_PAD_KEYS,
+  HERO_PAD_MAX,
+  heroPadValue,
+  isHeroAlign,
+} from "@/features/home-neural/hero-layout";
 
 const FIELD =
   "w-full rounded-lg border border-[#D4D4D4] bg-white px-2.5 py-1.5 text-[12px] text-[#303030] focus:border-[#303030] focus:outline-none";
@@ -126,6 +136,96 @@ function ListEditor({
   );
 }
 
+/**
+ * Phase 26 — hero copy alignment + paddings (desktop / mobile). Empty fields use
+ * the defaults (shown as placeholders); values are saved into the block config.
+ */
+function HeroLayoutEditor({
+  config,
+  onPatch,
+}: {
+  config: Record<string, unknown>;
+  onPatch: (patch: Record<string, unknown>) => void;
+}) {
+  const align = isHeroAlign(config.heroAlign) ? config.heroAlign : HERO_LAYOUT_DEFAULTS.heroAlign;
+  const customised = isHeroAlign(config.heroAlign) || HERO_PAD_KEYS.some((k) => heroPadValue(config[k]) !== undefined);
+  const padInput = (key: (typeof HERO_PAD_KEYS)[number], label: string) => {
+    const current = heroPadValue(config[key]);
+    const fallback = HERO_LAYOUT_DEFAULTS[key];
+    return (
+      <label key={key} className="block">
+        <span className={LABEL}>{label}</span>
+        <span className="relative block">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={HERO_PAD_MAX}
+            step={4}
+            data-hero-pad={key}
+            className={`${FIELD} pr-7`}
+            value={current ?? ""}
+            placeholder={fallback === null ? "Auto" : String(fallback)}
+            onChange={(e) => onPatch({ [key]: e.target.value === "" ? undefined : heroPadValue(e.target.value) })}
+          />
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#8A8A8A]">px</span>
+        </span>
+      </label>
+    );
+  };
+  return (
+    <fieldset className="space-y-3 border-t border-[#E3E3E3] px-4 py-3" data-testid="hero-layout-editor">
+      <legend className="sr-only">Hero text layout</legend>
+      <div className="flex items-center justify-between">
+        <p className="text-[12px] font-semibold text-[#303030]">Text position &amp; padding</p>
+        {customised && (
+          <button
+            type="button"
+            onClick={() => onPatch(Object.fromEntries(["heroAlign", ...HERO_PAD_KEYS].map((k) => [k, undefined])))}
+            className="rounded-md px-1.5 py-0.5 text-[12px] font-medium text-[#005BD3] hover:bg-[#F1F1F1]"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+      <div>
+        <span className={LABEL}>Vertical alignment</span>
+        <div role="radiogroup" aria-label="Vertical alignment" className="grid grid-cols-3 gap-1 rounded-lg bg-[#F1F1F1] p-1">
+          {HERO_ALIGN_OPTIONS.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              role="radio"
+              aria-checked={align === opt}
+              data-hero-align={opt}
+              onClick={() => onPatch({ heroAlign: opt })}
+              className={`rounded-md px-2 py-1 text-[12px] font-medium transition-colors ${
+                align === opt ? "bg-white text-[#303030] shadow-sm" : "text-[#616161] hover:text-[#303030]"
+              }`}
+            >
+              {HERO_ALIGN_LABELS[opt]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {(["desktop", "mobile"] as const).map((device) => (
+        <div key={device}>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#8A8A8A]">
+            {device === "desktop" ? "Desktop padding (scales down on small laptops)" : "Mobile padding (under 768px)"}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {HERO_PAD_FIELDS.filter((f) => f.device === device).map((f) => padInput(f.key, f.label))}
+          </div>
+        </div>
+      ))}
+      <p className="text-[11px] leading-snug text-[#8A8A8A]">
+        Top is measured from under the menu, so equal top and bottom padding keeps the text exactly in the middle. Desktop &ldquo;Auto&rdquo;
+        left/right lines the text up with the page content. Empty = default.
+      </p>
+    </fieldset>
+  );
+}
+
 /** Settings panel for one block of the new home design (fields come from its schema). */
 export function NeuralBlockInspector({
   section,
@@ -140,6 +240,14 @@ export function NeuralBlockInspector({
   const schema = NEURAL_KIND_SCHEMAS[kind];
   const config = section.config ?? {};
   const setConfig = (key: string, value: unknown) => onUpdateSection(index, { config: { ...config, [key]: value } });
+  const patchConfig = (patch: Record<string, unknown>) => {
+    const next: Record<string, unknown> = { ...config };
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) delete next[key];
+      else next[key] = value;
+    }
+    onUpdateSection(index, { config: next as PageSectionBlock["config"] });
+  };
   const f = schema.fields;
 
   return (
@@ -166,6 +274,7 @@ export function NeuralBlockInspector({
         )}
         {f.imageUrl && <AdminImageField label={f.imageUrl} value={nxText(section, "imageUrl")} onChange={(url) => setConfig("imageUrl", url)} />}
       </div>
+      {kind === "hero" && <HeroLayoutEditor config={config as Record<string, unknown>} onPatch={patchConfig} />}
       {schema.items && <ListEditor schema={schema.items} items={nxItems(section)} onChange={(items) => setConfig("items", items)} />}
       {schema.stats && <ListEditor schema={schema.stats} items={nxItems(section, "stats")} onChange={(stats) => setConfig("stats", stats)} />}
     </div>

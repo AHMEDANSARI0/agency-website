@@ -4,7 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   BUILT_IN_THEME_PRESETS,
-  MONTOLAB_CREATIVE_AI_DUAL_PRESET,
+  MONTOLAB_CLASSIC_LIGHT_PRESET,
+  MONTOLAB_CLASSIC_LIGHT_PRESET_ID,
   MONTOLAB_CREATIVE_AI_PRESET_ID,
 } from "@/features/themes/presets";
 import { evaluateThemeContrast } from "@/features/themes/color-utils";
@@ -41,34 +42,27 @@ describe("Phase 8 — Montolab Dual-Mode UI, Collapsible Admin Sidebar & Live Si
     delete process.env.MONTOLAB_LOCAL_DB_PATH;
   });
 
-  it("registers Montolab Creative AI — Orbital Glow (Dark & Light) in Theme Content Library with zero WCAG AA contrast warnings", async () => {
+  // Phase 25: Creative AI (and every other old preset) was removed; Classic Light is the only theme.
+  it("keeps Montolab Classic Light as the only theme in the library with zero WCAG AA contrast warnings", async () => {
+    expect(BUILT_IN_THEME_PRESETS.find((p) => p.id === MONTOLAB_CREATIVE_AI_PRESET_ID)).toBeUndefined();
     const preset = BUILT_IN_THEME_PRESETS.find(
-      (p) => p.id === MONTOLAB_CREATIVE_AI_PRESET_ID
+      (p) => p.id === MONTOLAB_CLASSIC_LIGHT_PRESET_ID
     );
     expect(preset).toBeDefined();
-    expect(preset?.name).toContain("Montolab Creative AI");
-    expect(MONTOLAB_CREATIVE_AI_DUAL_PRESET.dark.components.gradientFrom).toBe(
-      "#FF7023"
-    );
-    expect(MONTOLAB_CREATIVE_AI_DUAL_PRESET.dark.components.gradientVia).toBe(
-      "#BF4A91"
-    );
-    expect(MONTOLAB_CREATIVE_AI_DUAL_PRESET.dark.components.gradientTo).toBe(
-      "#C823FF"
-    );
+    expect(preset?.name).toContain("Montolab Classic Light");
 
     const darkWarnings = evaluateThemeContrast(
       "dark",
-      MONTOLAB_CREATIVE_AI_DUAL_PRESET.dark
+      MONTOLAB_CLASSIC_LIGHT_PRESET.dark
     );
     const lightWarnings = evaluateThemeContrast(
       "light",
-      MONTOLAB_CREATIVE_AI_DUAL_PRESET.light
+      MONTOLAB_CLASSIC_LIGHT_PRESET.light
     );
     expect(darkWarnings).toHaveLength(0);
     expect(lightWarnings).toHaveLength(0);
 
-    // Verify Admin Theme Content Library can apply & publish Montolab Creative AI preset
+    // Verify Admin Theme Content Library can apply & publish Classic Light
     const users = await db.listUsers();
     const superAdmin = users.find((u) => u.role === "SUPER_ADMIN")!;
     const token = await createSessionToken({
@@ -92,16 +86,16 @@ describe("Phase 8 — Montolab Dual-Mode UI, Collapsible Admin Sidebar & Live Si
       },
       body: JSON.stringify({
         action: "apply_preset",
-        presetId: MONTOLAB_CREATIVE_AI_PRESET_ID,
+        presetId: MONTOLAB_CLASSIC_LIGHT_PRESET_ID,
         publish: true,
       }),
     });
     const res = await postAdminTheme(applyReq);
     expect(res.status).toBe(200);
     const updatedTheme = await db.getThemeConfig();
-    expect(updatedTheme.activePresetId).toBe(MONTOLAB_CREATIVE_AI_PRESET_ID);
-    expect(updatedTheme.published.dark.components.gradientFrom).toBe("#FF7023");
-    expect(updatedTheme.published.light.colors.background).toBe("#FAF8F6");
+    expect(updatedTheme.activePresetId).toBe(MONTOLAB_CLASSIC_LIGHT_PRESET_ID);
+    expect(updatedTheme.published.light.components.primaryButtonBg).toBe("#E84C54");
+    expect(updatedTheme.published.light.colors.background).toBe("#F7F7F8");
   });
 
   it("removes the old orbital halo while retaining scroll choreography, mobile-safe deck rules, content and Navbar", () => {

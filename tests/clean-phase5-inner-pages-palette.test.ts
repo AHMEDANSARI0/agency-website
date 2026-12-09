@@ -32,9 +32,8 @@ describe("Phase 5 — Inner Pages Cleanup, Dark Purple AI Palette Consistency & 
     expect(evaluateThemeContrast("dark", MONTOLAB_DARK_PURPLE_AI_DARK)).toEqual([]);
     expect(evaluateThemeContrast("light", MONTOLAB_DARK_PURPLE_AI_LIGHT)).toEqual([]);
 
-    // All existing presets remain available in Admin Theme Studio
+    // Phase 25: the former presets are no longer offered in Admin Theme Studio
     const requiredPresetIds = [
-      "montolab-classic-light",
       "montolab-dark-purple-ai",
       "montolab-light-signature",
       "montolab-cobalt-enterprise",
@@ -45,9 +44,11 @@ describe("Phase 5 — Inner Pages Cleanup, Dark Purple AI Palette Consistency & 
       "original-agency-theme-archived",
       "montolab-editorial-premium",
     ];
+    // Phase 25: the owner asked for every old preset to be removed — only Classic Light remains.
     for (const id of requiredPresetIds) {
-      expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === id)).toBe(true);
+      expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === id)).toBe(false);
     }
+    expect(BUILT_IN_THEME_PRESETS.map((p) => p.id)).toEqual(["montolab-classic-light"]);
 
     const cssGlobals = fs.readFileSync(
       path.join(process.cwd(), "src/styles/globals.css"),

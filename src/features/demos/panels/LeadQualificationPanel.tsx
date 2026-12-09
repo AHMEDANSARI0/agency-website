@@ -61,10 +61,10 @@ export function LeadQualificationPanel({
                       key={preset.id}
                       type="button"
                       onClick={() => setLeadInput({ ...preset.data })}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`mt-button-pill rounded-full border px-3 py-1.5 text-xs font-semibold ${
                         isCurrent
-                          ? "border-primary bg-accent-subtle text-primary"
-                          : "border-line bg-surface-muted text-ink-heading hover:border-primary/40"
+                          ? "border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                          : "border-line bg-surface-muted text-ink-heading"
                       }`}
                     >
                       {preset.label}
@@ -92,10 +92,10 @@ export function LeadQualificationPanel({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setLeadInput({ ...leadInput, segment: seg.id })}
-                      className={`rounded-control border px-2.5 py-2 text-xs font-semibold transition-all ${
+                      className={`mt-button-pill rounded-control border px-2.5 py-2 text-xs font-semibold ${
                         active
-                          ? "border-primary bg-accent-subtle text-primary"
-                          : "border-line bg-surface text-ink-body hover:text-ink-heading"
+                          ? "border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                          : "border-line bg-surface text-ink-body"
                       }`}
                     >
                       {seg.label}

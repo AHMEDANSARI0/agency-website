@@ -37,10 +37,10 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
             type="button"
             aria-pressed={billingScope === "project"}
             onClick={() => setBillingScope("project")}
-            className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
+            className={`mt-button-pill min-h-[40px] rounded-full border border-transparent px-4 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm ${
               billingScope === "project"
-                ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
-                : "text-ink-body hover:text-ink-heading"
+                ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                : "text-ink-body"
             }`}
           >
             {pricing.projectToggleLabel}
@@ -49,10 +49,10 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
             type="button"
             aria-pressed={billingScope === "retainer"}
             onClick={() => setBillingScope("retainer")}
-            className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all sm:px-5 sm:py-2.5 sm:text-sm ${
+            className={`mt-button-pill min-h-[40px] rounded-full border border-transparent px-4 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm ${
               billingScope === "retainer"
-                ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
-                : "text-ink-body hover:text-ink-heading"
+                ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                : "text-ink-body"
             }`}
           >
             {pricing.retainerToggleLabel}
@@ -97,7 +97,7 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[0.65rem] font-semibold uppercase tracking-wider ${
                         pkg.isPopular
-                          ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground"
+                          ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
                           : "bg-surface-muted text-ink-muted"
                       }`}
                     >

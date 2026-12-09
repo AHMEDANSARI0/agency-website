@@ -59,15 +59,16 @@ describe("Montolab Redesign Phase 7 — Final Responsive, Accessibility, SEO, Sp
   });
 
   it("2. verifies 0 WCAG 2.1 AA contrast warnings across Light & Dark modes for all 8 built-in presets including Montolab & Archived Original", () => {
-    expect(BUILT_IN_THEME_PRESETS.length).toBeGreaterThanOrEqual(8);
+    // Phase 25: owner removed every old preset — Classic Light is the single built-in theme.
+    expect(BUILT_IN_THEME_PRESETS.map((p) => p.id)).toEqual(["montolab-classic-light"]);
     expect(
       BUILT_IN_THEME_PRESETS.some((p) => p.id === MONTOLAB_INSPIRED_PRESET_ID)
-    ).toBe(true);
+    ).toBe(false);
     expect(
       BUILT_IN_THEME_PRESETS.some(
-        (p) => p.id === ORIGINAL_AGENCY_ARCHIVED_PRESET_ID && p.isLocked
+        (p) => p.id === ORIGINAL_AGENCY_ARCHIVED_PRESET_ID
       )
-    ).toBe(true);
+    ).toBe(false);
 
     for (const preset of BUILT_IN_THEME_PRESETS) {
       expect(evaluateThemeContrast("light", preset.light)).toEqual([]);

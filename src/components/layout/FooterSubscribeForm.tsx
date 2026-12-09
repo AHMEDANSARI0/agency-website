@@ -95,7 +95,7 @@ export function FooterSubscribeForm({
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="mt-footer-subscribe-btn disabled:opacity-60"
+          className="mt-footer-subscribe-btn mt-button mt-button-primary"
         >
           <span aria-hidden="true">›</span>
           <span>

@@ -57,14 +57,15 @@ describe("Montolab Redesign Phase 6 — Extended Theme Library, Inter Typography
     });
     adminToken = createSessionToken(admin);
 
-    // Duplicate "Original Agency Theme — Archived" into an editable custom preset
+    // Duplicate the built-in theme into an editable custom preset
+    // (Phase 25: Classic Light is the only built-in preset; the archived one is no longer listed)
     const dupRes = await postThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
         method: "POST",
         headers: makeAdminHeaders(adminToken),
         body: JSON.stringify({
           action: "duplicate_preset",
-          presetId: ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
+          presetId: "montolab-classic-light",
           activate: true,
         }),
       })
@@ -115,7 +116,7 @@ describe("Montolab Redesign Phase 6 — Extended Theme Library, Inter Typography
         headers: makeAdminHeaders(adminToken),
         body: JSON.stringify({
           action: "delete_custom_preset",
-          presetId: MONTOLAB_INSPIRED_PRESET_ID,
+          presetId: "montolab-classic-light",
         }),
       })
     );
@@ -134,7 +135,8 @@ describe("Montolab Redesign Phase 6 — Extended Theme Library, Inter Typography
     );
     expect(delRes.status).toBe(200);
     const afterDelete = await db.getThemeConfig();
-    expect(afterDelete.activePresetId).toBe(MONTOLAB_INSPIRED_PRESET_ID);
+    // Phase 25: the only built-in fallback is Montolab Classic Light
+    expect(afterDelete.activePresetId).toBe("montolab-classic-light");
   });
 
   it("2. persists Inter headingWeight, bodyLineHeight, letterSpacing & restores versionHistory snapshots", async () => {

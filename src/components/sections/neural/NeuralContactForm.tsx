@@ -121,7 +121,7 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
           }}
         />
         <div style={{ marginTop: 26 }}>
-          <button type="submit" className="nx-btn nx-btn-dark nx-btn-sm" disabled={busy}>
+          <button type="submit" className="nx-btn nx-btn-dark nx-btn-sm mt-button mt-button-primary" disabled={busy}>
             <NxChevron className="nx-btn-chev nx-btn-chev-start" />
             <span className="nx-btn-label">{busy ? "Sending…" : "Send a message"}</span>
             <NxChevron className="nx-btn-chev nx-btn-chev-end" />

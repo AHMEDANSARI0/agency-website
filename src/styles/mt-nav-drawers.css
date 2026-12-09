@@ -100,8 +100,8 @@
 .mt-drawer-contact { margin-top: auto; border-top: 1px solid var(--drawer-border); padding-top: 1rem; display: grid; gap: .75rem; color: var(--drawer-text); }
 .mt-drawer-contact a:not(.mt-drawer-cta) { overflow-wrap: anywhere; }
 .mt-contact-positioning, .mt-drawer-empty { color: var(--drawer-muted); }
-.mt-drawer-cta { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .75rem 1.25rem; color: var(--drawer-text); border: 1px solid var(--drawer-border); border-radius: 999px; font-weight: 500; }
-.mt-drawer-cta:hover { background: var(--drawer-hover); }
+/* Colours + hover come from the global button system (mt-buttons.css). */
+.mt-drawer-cta { display: flex; min-height: 46px; padding: .75rem 1.25rem; }
 .mt-drawer :focus-visible { outline: 2px solid var(--mt-color-primary); outline-offset: 2px; }
 
 .of-nav-control.mt-contact-open { display: none; }
@@ -143,6 +143,12 @@
   right: 0;
   z-index: 50;
   animation: mt-sticky-bar-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Phase 26: a fixed header leaves the flow; keep its footprint so inner pages
+   (blog cards etc.) never jump up mid-scroll. Value is measured in JS. */
+.of-floating-header.mt-reference-header[data-scrolled="true"]:not(.of-floating-header-home) ~ #main-content {
+  margin-top: var(--mt-header-reserve, 0px);
 }
 
 .of-floating-header.mt-reference-header .of-floating-bar {
@@ -295,30 +301,14 @@
   }
 }
 
+/* Phase 25: "Get in touch" is a Secondary (outline) button — colours + hover
+   come from Admin → Theme → Buttons (mt-buttons.css). Size only here. */
 .of-floating-header.mt-centered-bar .of-nav-cta {
   height: 50px;
   padding: 0 32px;
-  border-radius: 999px;
-  border: 1.5px solid transparent !important;
-  background:
-    linear-gradient(var(--mt-color-surface), var(--mt-color-surface)) padding-box,
-    var(--mt-gradient-brand) border-box !important;
-  color: var(--mt-color-heading) !important;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  box-shadow: none !important;
-  transition: background 200ms ease, color 200ms ease, transform 200ms ease;
-}
-
-.of-floating-header.mt-centered-bar .of-nav-cta:hover,
-.of-floating-header.mt-centered-bar .of-nav-cta:focus-visible {
-  background:
-    var(--mt-gradient-brand) padding-box,
-    var(--mt-gradient-brand) border-box !important;
-  color: var(--mt-dark-island-heading) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(135, 72, 154, 0.24) !important;
 }
 
 .of-floating-header.mt-reference-header[data-scrolled="true"] .of-floating-bar {

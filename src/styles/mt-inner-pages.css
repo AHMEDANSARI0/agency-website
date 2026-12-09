@@ -401,7 +401,7 @@ html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
 .mt-filter-pills .mt-work-tab {
   min-height: 42px;
   padding: 0.52rem 1.2rem !important;
-  border: 1px solid var(--mt-color-border) !important;
+  border: 1px solid var(--mt-color-border);
   border-radius: 9999px !important;
   background: var(--mt-color-surface);
   color: var(--mt-color-heading);
@@ -409,24 +409,13 @@ html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms ease;
-}
-
-.mt-filter-pills .mt-work-tab:hover {
-  border-color: var(--mt-color-primary) !important;
-  color: var(--mt-color-primary);
+  /* Hover + selected colours: global button system (.mt-button-pill). */
 }
 
 .mt-filter-pills .mt-work-tab::before {
   display: none !important;
 }
 
-.mt-filter-pills .mt-work-tab[aria-selected="true"],
-.mt-filter-pills .mt-work-tab[data-active="true"] {
-  background: var(--mt-btn-primary-bg);
-  border-color: var(--mt-color-border-strong) !important;
-  color: var(--mt-color-primary-fg);
-}
 
 /* Case Studies dark showcase cards (Matches Homepage / projects / 1:1) */
 .mt-portfolio-card {

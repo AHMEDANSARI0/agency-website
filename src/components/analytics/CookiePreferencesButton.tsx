@@ -23,7 +23,7 @@ export function CookiePreferencesButton({
       <button
         type="button"
         onClick={openPreferences}
-        className="inline-flex items-center rounded-full border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink-heading transition-colors hover:border-primary/40 hover:text-primary"
+        className="mt-button mt-button-secondary px-4 py-2 text-xs font-semibold"
       >
         {label?.trim() || "Manage Cookie Preferences"}
       </button>

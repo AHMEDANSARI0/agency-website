@@ -58,7 +58,8 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
   });
 
   it("2. verifies 0 WCAG AA contrast warnings across every built-in preset in both Light and Dark mode", () => {
-    expect(BUILT_IN_THEME_PRESETS.length).toBeGreaterThanOrEqual(4);
+    // Phase 25: only Montolab Classic Light remains as a built-in preset.
+    expect(BUILT_IN_THEME_PRESETS.length).toBeGreaterThanOrEqual(1);
     for (const preset of BUILT_IN_THEME_PRESETS) {
       const lightWarnings = evaluateThemeContrast("light", preset.light);
       const darkWarnings = evaluateThemeContrast("dark", preset.dark);
@@ -102,9 +103,20 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     expect(migrated.config.defaultMode).toBe("light");
     expect(migrated.config.activePresetId).toBe("montolab-classic-light");
 
-    // Admin-customized config (updatedBy set) is strictly preserved
+    // Phase 25: a theme saved before generation 25 is retired once, even if customized.
+    const preGenerationCustomized: ThemeConfiguration = {
+      ...untouchedLegacySeed,
+      defaultMode: "dark",
+      updatedBy: "admin@montolab.local",
+    };
+    const retired = normalizeStoredThemeConfig(preGenerationCustomized);
+    expect(retired.upgraded).toBe(true);
+    expect(retired.config.defaultMode).toBe("light");
+
+    // Admin-customized config saved in the current generation (updatedBy set) is strictly preserved
     const adminCustomized: ThemeConfiguration = {
       ...untouchedLegacySeed,
+      themeGeneration: 25,
       defaultMode: "light",
       updatedBy: "admin@montolab.local",
     };

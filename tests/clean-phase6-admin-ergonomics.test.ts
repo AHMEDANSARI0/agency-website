@@ -88,12 +88,13 @@ describe("Phase 6 — Admin CMS, Theme Studio, Pricing & {{PLACEHOLDER}} Ergonom
       "utf8"
     );
 
+    // Phase 25: no preset grid any more — a Light (default) / Dark mode switch + global buttons.
     expect(themeClientSrc).toContain(
-      'initialConfig.defaultMode === "light" ? "light" : "dark"'
+      'initialConfig.defaultMode === "dark" ? "dark" : "light"'
     );
-    expect(themeClientSrc).toContain("Light Mode First (Classic Light — Default)");
+    expect(themeClientSrc).toContain("Light (default)");
     expect(themeClientSrc).toContain("Default");
-    expect(themeClientSrc).toContain("preset.id === DEFAULT_THEME_PRESET_ID");
+    expect(themeClientSrc).toContain("<ButtonThemeSettings");
   });
 
   it("4. keeps PageBuilderClient CLEAN_HOME_9_SECTIONS in 1:1 parity with DEFAULT_HOME_SECTIONS and exposes Core 01..09 + Restore Default 9-Section Home", () => {

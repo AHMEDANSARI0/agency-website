@@ -28,6 +28,7 @@ import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { NavbarSearchDialog, type QuickJumpEntry } from "./NavbarSearchDialog";
 import { useNavbarDrawers } from "./useNavbarDrawers";
 import { useHeroOverlayNav } from "./useHeroOverlayNav";
+import { useHeaderFlowReserve } from "./useHeaderFlowReserve";
 import {
   linkTargetProps,
   resolveDropdownChildren,
@@ -143,6 +144,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
   }, []);
 
   useHeroOverlayNav(headerRef, pathname);
+  useHeaderFlowReserve(headerRef, pathname);
   const { scrolled } = useNavbarDrawers({
     mobileOpen,
     contactOpen,
@@ -454,7 +456,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
             )}
           </nav>
           <div className="mt-header-right flex shrink-0 items-center justify-end gap-2">
-            <Link href={primaryCtaHref} className="of-nav-cta hidden sm:inline-flex">
+            <Link href={primaryCtaHref} className="of-nav-cta mt-button mt-button-secondary hidden sm:inline-flex">
               <span>
                 {centeredMode &&
                 primaryCtaLabel === "Book a free workflow review"
@@ -659,7 +661,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                   )}
                   <Link
                     href={primaryCtaHref}
-                    className="mt-drawer-cta"
+                    className="mt-drawer-cta mt-button mt-button-primary"
                     onClick={closeDrawer}
                   >
                     {primaryCtaLabel}
@@ -717,7 +719,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                   )}
                   <Link
                     href={primaryCtaHref}
-                    className="mt-drawer-cta"
+                    className="mt-drawer-cta mt-button mt-button-primary"
                     onClick={closeDrawer}
                   >
                     {primaryCtaLabel}

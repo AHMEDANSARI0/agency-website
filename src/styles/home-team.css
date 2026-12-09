@@ -104,27 +104,13 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: var(--mt-color-surface);
-  color: var(--mt-color-heading);
-  border: 1px solid var(--mt-color-border);
   box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.25);
-  transition:
-    background 240ms ease,
-    color 240ms ease,
-    border-color 240ms ease,
-    transform 240ms ease;
+  /* Colours + hover: global Secondary button (mt-buttons.css). */
 }
 
 .mt-team-action svg {
   width: 1.05rem;
   height: 1.05rem;
-}
-
-.mt-team-action:focus-visible {
-  background: var(--mt-gradient-brand);
-  border-color: transparent;
-  color: var(--mt-dark-island-heading);
-  transform: translate3d(2px, -2px, 0);
 }
 
 .mt-team-area :focus-visible {

@@ -30,26 +30,16 @@ export type MtArrowButtonProps =
   | LinkMtArrowButtonProps
   | ActionMtArrowButtonProps;
 
-const LABEL_VARIANTS: Record<MtButtonVariant, string> = {
-  primary:
-    "border border-transparent bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm group-hover:bg-primary-hover",
-  secondary:
-    "border border-transparent bg-secondary text-secondary-foreground shadow-sm group-hover:opacity-95",
-  surface:
-    "border border-line bg-surface-card text-ink-heading shadow-sm group-hover:border-primary/40",
-  outline:
-    "border border-line-strong bg-transparent text-ink-heading group-hover:border-primary group-hover:bg-accent-subtle/60",
-};
-
-const BOX_VARIANTS: Record<MtButtonVariant, string> = {
-  primary:
-    "border border-transparent bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm group-hover:bg-primary-hover",
-  secondary:
-    "border border-transparent bg-secondary text-secondary-foreground shadow-sm group-hover:opacity-95",
-  surface:
-    "border border-line bg-surface-card text-ink-heading shadow-sm group-hover:border-primary/40 group-hover:text-primary",
-  outline:
-    "border border-line-strong bg-transparent text-ink-heading group-hover:border-primary group-hover:bg-accent-subtle/60 group-hover:text-primary",
+/**
+ * Phase 25: every arrow CTA is one of the two global button types. Colours and
+ * the shared hover come from Admin → Theme → Buttons via `src/styles/mt-buttons.css`
+ * (`.mt-arrow-btn[data-variant]`). "surface" and "outline" are outline buttons.
+ */
+const BUTTON_TYPE: Record<MtButtonVariant, "primary" | "secondary"> = {
+  primary: "primary",
+  secondary: "primary",
+  surface: "secondary",
+  outline: "secondary",
 };
 
 /**
@@ -79,14 +69,14 @@ export function MtArrowButton(props: MtArrowButtonProps) {
     <>
       {!iconOnly && (
         <span
-          className={`mt-arrow-label ${sizeLabelClass} ${LABEL_VARIANTS[variant]}`}
+          className={`mt-arrow-label ${sizeLabelClass}`}
         >
           {children}
         </span>
       )}
       <span
         aria-hidden="true"
-        className={`mt-arrow-box ${sizeBoxClass} ${BOX_VARIANTS[variant]}`}
+        className={`mt-arrow-box ${sizeBoxClass}`}
       >
         <ArrowUpRight className="mt-arrow-icon-primary h-4 w-4" />
         <ArrowUpRight className="mt-arrow-icon-secondary h-4 w-4" />
@@ -100,6 +90,7 @@ export function MtArrowButton(props: MtArrowButtonProps) {
         href={props.href}
         onClick={props.onClick}
         aria-label={ariaLabel}
+        data-variant={BUTTON_TYPE[variant]}
         className={`group mt-arrow-btn ${responsiveSizeClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] ${className}`}
       >
         {inner}
@@ -113,6 +104,7 @@ export function MtArrowButton(props: MtArrowButtonProps) {
       disabled={props.disabled}
       onClick={props.onClick}
       aria-label={ariaLabel}
+        data-variant={BUTTON_TYPE[variant]}
       className={`group mt-arrow-btn ${responsiveSizeClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] disabled:pointer-events-none disabled:opacity-55 ${className}`}
     >
       {inner}

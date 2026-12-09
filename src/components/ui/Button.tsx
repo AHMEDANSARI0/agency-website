@@ -4,17 +4,18 @@ import Link from "next/link";
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "subtle";
 export type ButtonSize = "sm" | "md" | "lg";
 
+/**
+ * Phase 25: buttons use the two global button types from Admin → Theme → Buttons
+ * (`src/styles/mt-buttons.css`) — same colours and the same hover everywhere.
+ * "ghost" stays a plain text control.
+ */
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-glow hover:-translate-y-[1px] hover:bg-primary-hover active:translate-y-0 active:bg-primary-active",
-  secondary:
-    "bg-secondary text-secondary-foreground shadow-sm hover:-translate-y-[1px] hover:opacity-92 active:translate-y-0 active:opacity-85",
-  outline:
-    "border border-line-strong bg-surface text-ink-heading shadow-sm hover:-translate-y-[1px] hover:border-primary/40 hover:bg-surface-muted active:translate-y-0 active:bg-surface-muted",
-  subtle:
-    "border border-primary/15 bg-accent-subtle text-primary hover:border-primary/30 hover:bg-primary/15",
+  primary: "mt-button mt-button-primary",
+  secondary: "mt-button mt-button-primary",
+  outline: "mt-button mt-button-secondary",
+  subtle: "mt-button mt-button-secondary",
   ghost:
-    "text-ink-body hover:bg-surface-muted hover:text-ink-heading",
+    "text-ink-body transition-colors hover:bg-surface-muted hover:text-ink-heading",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -46,7 +47,7 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
   const { variant = "primary", size = "md", className = "", children } = props;
 
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] transition-all duration-[220ms] ease-[var(--mt-ease-balance)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:bg-[var(--mt-btn-disabled-bg)] disabled:text-[var(--mt-btn-disabled-text)] disabled:shadow-none";
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none";
 
   const combined = `${base} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
 

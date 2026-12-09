@@ -343,6 +343,7 @@ export function BlogFilterList({
                       type="button"
                       aria-pressed={isActive("tag", tag)}
                       data-active={isActive("tag", tag) ? "true" : "false"}
+                      className="mt-button-pill"
                       onClick={() => applyFilter({ kind: "tag", value: tag })}
                     >
                       / {tag} /

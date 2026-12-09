@@ -9,8 +9,8 @@ import type {
 import {
   BUILT_IN_THEME_PRESETS,
   DEFAULT_DESIGN_SYSTEM_TOKENS,
-  MONTOLAB_DARK_TOKENS,
-  MONTOLAB_LIGHT_TOKENS,
+  MONTOLAB_CLASSIC_LIGHT_DARK,
+  MONTOLAB_CLASSIC_LIGHT_LIGHT,
 } from "./presets";
 
 export function sanitizeDesignSystemTokens(
@@ -167,6 +167,15 @@ export function sanitizeTokenSet(
 
     const optionalColorKeys = [
       "primaryButtonBg",
+      "primaryButtonText",
+      "primaryButtonHoverBg",
+      "primaryButtonHoverText",
+      "secondaryButtonBg",
+      "secondaryButtonText",
+      "secondaryButtonBorder",
+      "secondaryButtonHoverBg",
+      "secondaryButtonHoverText",
+      "secondaryButtonHoverBorder",
       "navbarText",
       "borderSecondary",
       "tertiaryBg",
@@ -343,8 +352,20 @@ export function evaluateThemeContrast(
     {
       // WCAG 2.1 SC 1.4.11 / Bold UI CTA control surface threshold
       pairLabel: "Primary Button Label on Primary Button",
-      fg: tokens.colors.primaryForeground,
+      fg: resolveButtonColors(tokens).primaryText,
       bg: buttonSurface,
+      min: 3.0,
+    },
+    {
+      pairLabel: "Primary Button Hover Label on Hover Colour",
+      fg: resolveButtonColors(tokens).primaryHoverText,
+      bg: resolveButtonColors(tokens).primaryHoverBg,
+      min: 3.0,
+    },
+    {
+      pairLabel: "Secondary Button Hover Label on Hover Colour",
+      fg: resolveButtonColors(tokens).secondaryHoverText,
+      bg: resolveButtonColors(tokens).secondaryHoverBg,
       min: 3.0,
     },
     {
@@ -373,6 +394,67 @@ export function evaluateThemeContrast(
   return warnings;
 }
 
+export interface ResolvedButtonColors {
+  primaryBg: string;
+  primaryText: string;
+  primaryHoverBg: string;
+  primaryHoverText: string;
+  secondaryBg: string;
+  secondaryText: string;
+  secondaryBorder: string;
+  secondaryHoverBg: string;
+  secondaryHoverText: string;
+  secondaryHoverBorder: string;
+}
+
+/**
+ * Phase 25 — resolves the two global button types (Primary filled, Secondary
+ * outline) from a token set. Missing keys fall back to the semantic colours so
+ * older stored themes still render sensible buttons.
+ */
+export function resolveButtonColors(
+  tokens: ThemeTokenSet,
+  overrides?: ComponentTokenOverrides
+): ResolvedButtonColors {
+  const c = tokens.colors;
+  const comp = tokens.components;
+  const pick = (value: string | undefined, fallback: string) =>
+    value && isValidCssColor(value) ? value.trim() : fallback;
+  const primaryBg = pick(
+    overrides?.primaryButtonBg,
+    pick(comp.primaryButtonBg, c.primary)
+  );
+  const primaryHoverBg = pick(comp.primaryButtonHoverBg, c.secondary);
+  const secondaryHoverBg = pick(comp.secondaryButtonHoverBg, c.secondary);
+  return {
+    primaryBg,
+    primaryText: pick(comp.primaryButtonText, c.primaryForeground),
+    primaryHoverBg,
+    primaryHoverText: pick(comp.primaryButtonHoverText, c.secondaryForeground),
+    secondaryBg: pick(comp.secondaryButtonBg, "transparent"),
+    secondaryText: pick(comp.secondaryButtonText, c.heading),
+    secondaryBorder: pick(comp.secondaryButtonBorder, c.borderStrong),
+    secondaryHoverBg,
+    secondaryHoverText: pick(comp.secondaryButtonHoverText, c.secondaryForeground),
+    secondaryHoverBorder: pick(comp.secondaryButtonHoverBorder, secondaryHoverBg),
+  };
+}
+
+function buttonCssLines(prefix: string, b: ResolvedButtonColors): Array<[string, string]> {
+  return [
+    [`${prefix}-primary-bg`, b.primaryBg],
+    [`${prefix}-primary-text`, b.primaryText],
+    [`${prefix}-primary-hover-bg`, b.primaryHoverBg],
+    [`${prefix}-primary-hover-text`, b.primaryHoverText],
+    [`${prefix}-secondary-bg`, b.secondaryBg],
+    [`${prefix}-secondary-text`, b.secondaryText],
+    [`${prefix}-secondary-border`, b.secondaryBorder],
+    [`${prefix}-secondary-hover-bg`, b.secondaryHoverBg],
+    [`${prefix}-secondary-hover-text`, b.secondaryHoverText],
+    [`${prefix}-secondary-hover-border`, b.secondaryHoverBorder],
+  ];
+}
+
 function tokenSetToCssDeclarations(
   tokens: ThemeTokenSet,
   mode: ResolvedThemeMode,
@@ -392,6 +474,16 @@ function tokenSetToCssDeclarations(
       : comp.primaryButtonBg && isValidCssColor(comp.primaryButtonBg)
         ? comp.primaryButtonBg
         : c.primary;
+  // Phase 25: the primary button colour is ONE brand setting — dark sections of the
+  // page (image headers, dark cards, footer) use the same primary fill/text as the
+  // page itself. Their hover + outline colours come from the dark scheme so they
+  // stay visible on a dark background.
+  const pageButtons = resolveButtonColors(tokens, overrides);
+  const islandButtons: ResolvedButtonColors = {
+    ...resolveButtonColors(darkIslandTokens ?? tokens),
+    primaryBg: pageButtons.primaryBg,
+    primaryText: pageButtons.primaryText,
+  };
   const navbarBg =
     overrides?.navbarBg && isValidCssColor(overrides.navbarBg) ? overrides.navbarBg : comp.navbarBg;
   const footerBg =
@@ -539,6 +631,8 @@ function tokenSetToCssDeclarations(
       "--mt-dark-island-btn-primary-bg",
       dIsland.components.primaryButtonBg || dIsland.colors.primary,
     ],
+    ...buttonCssLines("--mt-button", pageButtons),
+    ...buttonCssLines("--mt-dark-island-button", islandButtons),
     ["--mt-dark-island-accent", dIsland.colors.accent],
     ["--mt-dark-island-accent-subtle", dIsland.colors.accentSubtle],
     ["--mt-shadow-card", comp.shadowCard],
@@ -696,8 +790,9 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
   const activePreset = config?.publishedRender
     ? config.publishedRender.activePreset
     : allPresets.find((p) => p.id === config?.activePresetId);
-  const lightFallback = activePreset?.light ?? MONTOLAB_LIGHT_TOKENS;
-  const darkFallback = activePreset?.dark ?? MONTOLAB_DARK_TOKENS;
+  // Phase 25: the safe fallback is Montolab Classic Light (the only built-in theme).
+  const lightFallback = activePreset?.light ?? MONTOLAB_CLASSIC_LIGHT_LIGHT;
+  const darkFallback = activePreset?.dark ?? MONTOLAB_CLASSIC_LIGHT_DARK;
 
   const safeLight = sanitizeTokenSet(config?.published?.light, lightFallback);
   const safeDark = sanitizeTokenSet(config?.published?.dark, darkFallback);
@@ -726,5 +821,13 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
   // content surfaces, the dark set serves dark mode and dark islands. Same
   // specificity and order as the former four blocks (light first, dark last),
   // so an element that is both a light and a dark surface still resolves dark.
-  return `:where(:root:not(.dark):not([data-theme="dark"])) .mt-light-surface, :root, [data-theme="light"] {\n${lightCss}\n}\n\n.mt-dark-surface, [data-theme="dark"], .dark {\n${darkCss}\n}`;
+  // Phase 25: the primary button colour of the active mode, readable inside dark
+  // sections of the light site (they re-apply the dark set, but the primary fill
+  // is one brand setting). Only the root/mode selectors define it.
+  const lightBrand = resolveButtonColors(safeLight, config?.published?.overrides?.light);
+  const darkBrand = resolveButtonColors(safeDark, config?.published?.overrides?.dark);
+  const brandLines = (b: ResolvedButtonColors) =>
+    `  --mt-brand-button-primary-bg: ${b.primaryBg};\n  --mt-brand-button-primary-text: ${b.primaryText};`;
+
+  return `:where(:root:not(.dark):not([data-theme="dark"])) .mt-light-surface, :root, [data-theme="light"] {\n${lightCss}\n}\n\n.mt-dark-surface, [data-theme="dark"], .dark {\n${darkCss}\n}\n\n:root, [data-theme="light"] {\n${brandLines(lightBrand)}\n}\n\n[data-theme="dark"], .dark {\n${brandLines(darkBrand)}\n}`;
 }

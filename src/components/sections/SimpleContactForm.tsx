@@ -183,7 +183,7 @@ export function SimpleContactForm({
             </p>
           )}
 
-          <button type="submit" disabled={submitting} className="mt-simple-contact-submit">
+          <button type="submit" disabled={submitting} className="mt-simple-contact-submit mt-button mt-button-primary">
             {submitting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (

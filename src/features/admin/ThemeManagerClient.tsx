@@ -19,6 +19,7 @@ import type {
 } from "@/types/theme";
 import { DEFAULT_THEME_PRESET_ID } from "@/features/themes/presets";
 import { HeadingMotionControls } from "@/features/admin/theme/HeadingMotionControls";
+import { ButtonThemeSettings } from "@/features/admin/theme/ButtonThemeSettings";
 
 interface ThemeManagerClientProps {
   initialConfig: ThemeConfiguration;
@@ -48,14 +49,14 @@ const EDITORIAL_SWATCHES = [
     usage: "Projects, Inner hero banners, 404 & Footer",
   },
   {
-    name: "Coral Signal",
-    hex: "#E84C54",
-    usage: "Interactive hover reveals, stroke counters & tags",
+    name: "Coral Buttons",
+    hex: "#E84C54 → hover #1E1E1E",
+    usage: "Default primary button + hover (edit below in Buttons)",
   },
   {
     name: "Signature Gradient",
     hex: "#3B5BDB → #9C36B5 → #E84C54",
-    usage: "Montolab pill CTA borders & gradient phrase accents",
+    usage: "Gradient phrase accents in headings",
     gradient: "linear-gradient(96deg, #3b5bdb 0%, #9c36b5 50%, #e84c54 100%)",
   },
 ] as const;
@@ -67,8 +68,9 @@ export function ThemeManagerClient({
 }: ThemeManagerClientProps) {
   const [currentConfig, setCurrentConfig] =
     useState<ThemeConfiguration>(initialConfig);
+  // Phase 25: light is the default; dark only when the owner explicitly chose it.
   const initialMode =
-    initialConfig.defaultMode === "light" ? "light" : "dark";
+    initialConfig.defaultMode === "dark" ? "dark" : "light";
   const [activePresetId, setActivePresetId] = useState<string>(
     initialConfig.activePresetId || DEFAULT_THEME_PRESET_ID
   );
@@ -82,25 +84,31 @@ export function ThemeManagerClient({
     );
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  // Lives here (not in ButtonThemeSettings) because that panel remounts after a save.
+  const [buttonNotice, setButtonNotice] = useState<string | null>(null);
 
   function syncFromThemeConfig(nextConfig: ThemeConfiguration) {
     setCurrentConfig(nextConfig);
     setActivePresetId(nextConfig.activePresetId);
-    setDefaultMode(nextConfig.defaultMode === "light" ? "light" : "dark");
+    setDefaultMode(nextConfig.defaultMode === "dark" ? "dark" : "light");
     setMotionIntensity(nextConfig.designSystem?.animationIntensity ?? "full");
     setHasRollbackSnapshot(Boolean(nextConfig.previousPublished));
   }
 
-  async function applyPresetAction(presetId: string, publish: boolean) {
+  async function saveDefaultMode(nextMode: "light" | "dark", publish: boolean) {
     setSaving(true);
     setStatusMessage(null);
     try {
       const res = await fetch("/api/admin/theme", {
-        method: "POST",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "apply_preset",
-          presetId,
+          defaultMode: nextMode,
+          activePresetId,
+          designSystem: currentConfig.designSystem,
+          light: currentConfig.draft.light,
+          dark: currentConfig.draft.dark,
+          overrides: currentConfig.draft.overrides,
           publish,
         }),
       });
@@ -111,21 +119,19 @@ export function ThemeManagerClient({
         if (json.themeConfig) {
           syncFromThemeConfig(json.themeConfig);
         } else {
-          setActivePresetId(presetId);
-          if (publish) {
-            setHasRollbackSnapshot(true);
-          }
+          setDefaultMode(nextMode);
+          if (publish) setHasRollbackSnapshot(true);
         }
         setStatusMessage(
           publish
-            ? "Theme preset published live to storefront."
-            : "Theme preset saved to draft (live storefront unchanged)."
+            ? `${nextMode === "light" ? "Light" : "Dark"} mode published as the website default.`
+            : `${nextMode === "light" ? "Light" : "Dark"} mode saved to draft (live website unchanged).`
         );
       } else {
-        setStatusMessage("Could not update theme preset.");
+        setStatusMessage("Could not update the default mode.");
       }
     } catch {
-      setStatusMessage("Could not update theme preset.");
+      setStatusMessage("Could not update the default mode.");
     } finally {
       setSaving(false);
     }
@@ -218,13 +224,13 @@ export function ThemeManagerClient({
               Montolab Editorial Architecture · Draft &amp; Publish Studio
             </span>
             <h2 className="mt-3 text-xl font-semibold tracking-tight text-ink-heading">
-              Montolab Theme Presets, Motion &amp; Storefront Tokens
+              Montolab Classic Light — Theme Settings
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              Out of the box, public routes render the signature Montolab
-              Editorial palette. Select any verified preset below to stage a
-              draft or publish live across all server-rendered routes, with
-              instant rollback safety.
+              The website uses one theme: Montolab Classic Light (light by
+              default, with an optional dark mode for visitors). Change the
+              button colours below once and every button on the website
+              follows. Save a draft or publish live, with instant rollback.
             </p>
           </div>
 
@@ -251,72 +257,77 @@ export function ThemeManagerClient({
           </div>
         </div>
 
-        {/* Built-in Curated Presets (Draft vs Publish) */}
-        {builtInPresets.length > 0 && (
-          <div className="mt-6 border-t border-line pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-heading">
-                Verified Brand Presets
-              </h3>
-              <span className="font-mono text-[11px] text-ink-muted">
-                Default mode:{" "}
-                {defaultMode === "dark"
-                  ? "Dark Mode First"
-                  : "Light Mode First (Classic Light — Default)"}
+        {/* Phase 25: one theme only — a Light (default) / Dark switch instead of a preset grid. */}
+        <div className="mt-6 border-t border-line pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-heading">
+              Website default mode
+            </h3>
+            <span className="font-mono text-[11px] text-ink-muted">
+              Theme: {builtInPresets[0]?.name ?? "Montolab Classic Light"}{" "}
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                Default
               </span>
-            </div>
-            <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {builtInPresets.map((preset) => {
-                const isSelected = activePresetId === preset.id;
-                const isDefaultSaas = preset.id === DEFAULT_THEME_PRESET_ID;
-                return (
-                  <div
-                    key={preset.id}
-                    className={`flex flex-col justify-between rounded-xl border p-4 transition ${
-                      isSelected
-                        ? "border-primary bg-surface shadow-sm"
-                        : "border-line bg-surface/60"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-ink-heading">
-                          {preset.name}
-                        </p>
-                        {isDefaultSaas && (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
-                            Default
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                        {preset.description}
-                      </p>
-                    </div>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void applyPresetAction(preset.id, false)}
-                        className="rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] font-semibold text-ink-heading transition hover:border-line-strong disabled:opacity-50"
-                      >
-                        Save Draft
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void applyPresetAction(preset.id, true)}
-                        className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
-                      >
-                        Publish Live
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            </span>
           </div>
-        )}
+          <div className="mt-3.5 flex flex-wrap items-center gap-3">
+            <div
+              role="group"
+              aria-label="Website default mode"
+              className="inline-flex rounded-xl border border-line bg-surface-muted p-1"
+            >
+              {(["light", "dark"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={defaultMode === mode}
+                  onClick={() => setDefaultMode(mode)}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                    defaultMode === mode
+                      ? "bg-surface text-ink-heading shadow-sm"
+                      : "text-ink-muted hover:text-ink-heading"
+                  }`}
+                >
+                  {mode === "light" ? "Light (default)" : "Dark"}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveDefaultMode(defaultMode, false)}
+              className="rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] font-semibold text-ink-heading transition hover:border-line-strong disabled:opacity-50"
+            >
+              Save Draft
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveDefaultMode(defaultMode, true)}
+              className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+            >
+              Publish Live
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] text-ink-muted">
+            Visitors can still switch with the sun/moon toggle in the header.
+          </p>
+        </div>
+
+        <ButtonThemeSettings
+          key={currentConfig.updatedAt}
+          config={currentConfig}
+          defaultMode={defaultMode}
+          activePresetId={activePresetId}
+          onSaved={(next) => {
+            if (next) {
+              syncFromThemeConfig(next);
+            }
+          }}
+          notice={buttonNotice}
+          onNotice={setButtonNotice}
+        />
 
         <div className="mt-6 grid grid-cols-1 gap-3.5 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-3">
           {EDITORIAL_SWATCHES.map((swatch) => (

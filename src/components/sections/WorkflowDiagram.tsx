@@ -150,7 +150,7 @@ export function WorkflowDiagram() {
             type="button"
             onClick={() => setAutoPlay((v) => !v)}
             aria-pressed={autoPlay}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-heading transition-colors hover:border-primary/40 hover:text-primary"
+            className="mt-button mt-button-secondary gap-1.5 px-3 py-1.5 text-xs font-semibold"
           >
             {autoPlay ? (
               <>

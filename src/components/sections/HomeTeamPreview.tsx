@@ -180,7 +180,7 @@ export function HomeTeamPreview({
                         <Link
                           href="/team"
                           aria-label={`View ${founder.name} profile`}
-                          className="mt-team-action grid h-10 w-10 place-items-center rounded-full border border-line-strong text-ink-heading transition-colors hover:border-transparent hover:bg-[var(--mt-btn-primary-bg)] hover:text-white"
+                          className="mt-team-action mt-button mt-button-secondary mt-button-icon h-10 w-10"
                         >
                           <ArrowUpRight className="h-4 w-4" />
                         </Link>

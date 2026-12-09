@@ -9,7 +9,12 @@ import {
   isValidCssColor,
   sanitizeTokenSet,
 } from "@/features/themes/color-utils";
-import { MONTOLAB_DARK_TOKENS, MONTOLAB_LIGHT_TOKENS } from "@/features/themes/presets";
+import {
+  MONTOLAB_CLASSIC_LIGHT_DARK,
+  MONTOLAB_CLASSIC_LIGHT_LIGHT,
+  MONTOLAB_DARK_TOKENS,
+  MONTOLAB_LIGHT_TOKENS,
+} from "@/features/themes/presets";
 import { hashPassword, validatePasswordStrength, verifyPassword } from "@/lib/security/password";
 import { createSessionToken, verifySessionToken } from "@/lib/auth/session";
 import { canEditContentEntity, hasPermission } from "@/lib/auth/rbac";
@@ -64,9 +69,10 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
     expect(warnings.some((w) => w.pairLabel.includes("Body Text"))).toBe(true);
   });
 
+  // Phase 25: the safe fallback is Montolab Classic Light (the only remaining theme).
   it("falls back safely when malformed theme config is supplied", () => {
     const css = buildThemeCssVariables(null);
-    expect(css).toContain(`--mt-color-primary: ${MONTOLAB_LIGHT_TOKENS.colors.primary};`);
+    expect(css).toContain(`--mt-color-primary: ${MONTOLAB_CLASSIC_LIGHT_LIGHT.colors.primary};`);
     expect(css).toContain('[data-theme="dark"]');
   });
 
@@ -78,16 +84,16 @@ describe("Phase 1 — Theme Token & Accessibility Engine", () => {
       css.match(/\[data-theme="dark"\], \.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
 
     expect(lightTokens).toContain(
-      `--mt-surface-footer: ${MONTOLAB_LIGHT_TOKENS.colors.surfaceMuted};`
+      `--mt-surface-footer: ${MONTOLAB_CLASSIC_LIGHT_LIGHT.colors.surfaceMuted};`
     );
     expect(lightTokens).toContain(
-      `--mt-text-footer: ${MONTOLAB_LIGHT_TOKENS.colors.body};`
+      `--mt-text-footer: ${MONTOLAB_CLASSIC_LIGHT_LIGHT.colors.body};`
     );
     expect(darkTokens).toContain(
-      `--mt-surface-footer: ${MONTOLAB_DARK_TOKENS.components.footerBg};`
+      `--mt-surface-footer: ${MONTOLAB_CLASSIC_LIGHT_DARK.components.footerBg};`
     );
     expect(darkTokens).toContain(
-      `--mt-text-footer: ${MONTOLAB_DARK_TOKENS.components.footerText};`
+      `--mt-text-footer: ${MONTOLAB_CLASSIC_LIGHT_DARK.components.footerText};`
     );
   });
 });

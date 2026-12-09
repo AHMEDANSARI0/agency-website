@@ -377,7 +377,7 @@ export function HomeFeatureBannerSection({
 
         <div className="mt-feature-banner-bottom">
           {ctaLabel?.trim() && ctaHref?.trim() ? (
-            <Link href={ctaHref} className="mt-feature-banner-cta">
+            <Link href={ctaHref} className="mt-feature-banner-cta mt-button mt-button-secondary mt-button-on-dark">
               <span aria-hidden="true">›</span>
               <span>{ctaLabel}</span>
             </Link>

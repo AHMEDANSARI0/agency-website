@@ -55,7 +55,8 @@ describe("Phase 24.1 — smaller homepage HTML", () => {
       if (!/^#/.test(primary) || !/^#/.test(background)) continue;
       expect(ratio(primary, background), `${preset.id} dark primary ${primary}`).toBeGreaterThanOrEqual(4.5);
     }
-    const emerald = BUILT_IN_THEME_PRESETS.find((p) => p.id === "montolab-emerald-ops")!;
-    expect(emerald.dark.components.primaryButtonBg).toBe("#047857");
+    // Phase 25: Emerald Ops was removed; the remaining Classic Light keeps the coral brand button.
+    const classic = BUILT_IN_THEME_PRESETS.find((p) => p.id === "montolab-classic-light")!;
+    expect(classic.dark.components.primaryButtonBg).toBe("#E84C54");
   });
 });

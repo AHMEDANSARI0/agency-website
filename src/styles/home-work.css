@@ -333,16 +333,10 @@
   background: var(--mt-color-surface);
   font-size: 0.82rem;
   font-weight: 500;
-  transition:
-    background-color 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease;
-}
-
-.mt-work-tabs .mt-work-tab[aria-pressed="true"] {
-  background: var(--mt-color-heading);
-  border-color: var(--mt-color-heading);
-  color: var(--mt-color-bg);
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: inherit;
+  /* Hover + selected colours: global button system (.mt-button-pill). */
 }
 
 .mt-work-empty {

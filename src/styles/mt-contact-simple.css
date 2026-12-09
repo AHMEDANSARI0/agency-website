@@ -169,19 +169,10 @@
   align-items: center;
   gap: 0.45rem;
   justify-self: start;
-  border: 0;
-  border-radius: 999px;
-  background: var(--mt-btn-primary-bg);
   padding: 0.95rem 1.5rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--mt-color-primary-fg);
-  cursor: pointer;
-  transition: background-color 200ms ease, transform 200ms ease;
-}
-
-.mt-simple-contact-submit:hover {
-  background: var(--mt-btn-primary-bg);
+  /* Colours + hover: global Primary button (mt-buttons.css). */
 }
 
 .mt-simple-contact-submit:disabled {

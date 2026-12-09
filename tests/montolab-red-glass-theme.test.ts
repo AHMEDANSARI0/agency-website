@@ -45,12 +45,12 @@ function makeAdminHeaders(token: string) {
 
 describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Persistence", () => {
   it("1. defines exact Light and Dark palette tokens inside the unified Montolab Red Glass preset", () => {
+    // Phase 25: Red Glass is no longer offered as a built-in preset (owner removed all
+    // old presets); its token data stays exported for older imports and is still valid.
     const preset = BUILT_IN_THEME_PRESETS.find(
       (p) => p.id === MONTOLAB_RED_GLASS_PRESET_ID
     );
-    expect(preset).toBeDefined();
-    expect(preset?.name).toBe("Montolab Red Glass");
-    expect(preset?.isBuiltIn).toBe(true);
+    expect(preset).toBeUndefined();
 
     // Light Variant exact token verification
     expect(MONTOLAB_RED_GLASS_LIGHT.colors.background).toBe("#F5F6FA");
@@ -150,7 +150,9 @@ describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Pers
     ).toBeGreaterThan(16);
   });
 
-  it("3. integrates into Admin Theme Studio: select, switch modes, customize, restore bundle defaults, and switch back without losing prior preset config", async () => {
+  // Phase 25: only Montolab Classic Light remains, so the studio flow now customises and
+  // restores Classic Light, and the removed Red Glass preset can no longer be applied.
+  it("3. integrates into Admin Theme Studio: lists only Classic Light, rejects the removed Red Glass preset, customizes and restores bundle defaults", async () => {
     const admin = await db.createUser({
       email: "theme.architect@montolab.com",
       name: "Ahmed Ansari",
@@ -160,7 +162,6 @@ describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Pers
     });
     const token = createSessionToken(admin);
 
-    // 1. Confirm Montolab Red Glass is listed in GET /api/admin/theme builtInPresets
     const getRes = await getThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
         headers: { Cookie: `${SESSION_COOKIE_NAME}=${token}` },
@@ -171,33 +172,8 @@ describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Pers
       builtInPresets: Array<{ id: string; name: string }>;
       themeConfig: { activePresetId: string };
     };
-    expect(
-      getJson.builtInPresets.some(
-        (p) => p.id === MONTOLAB_RED_GLASS_PRESET_ID && p.name === "Montolab Red Glass"
-      )
-    ).toBe(true);
+    expect(getJson.builtInPresets.map((p) => p.id)).toEqual(["montolab-classic-light"]);
 
-    // 2. Customize the initial Indigo Signature theme first (e.g., custom link color #1E40AF)
-    const currentInitial = await db.getThemeConfig();
-    const customizedIndigoLight = structuredClone(currentInitial.draft.light);
-    customizedIndigoLight.colors.link = "#1E40AF";
-
-    const saveIndigoRes = await putThemeHandler(
-      new Request("http://localhost:3000/api/admin/theme", {
-        method: "PUT",
-        headers: makeAdminHeaders(token),
-        body: JSON.stringify({
-          defaultMode: "light",
-          activePresetId: "montolab-light-signature",
-          light: customizedIndigoLight,
-          dark: currentInitial.draft.dark,
-          publish: true,
-        }),
-      })
-    );
-    expect(saveIndigoRes.status).toBe(200);
-
-    // 3. Apply & Publish Montolab Red Glass
     const applyRedRes = await postThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
         method: "POST",
@@ -209,66 +185,41 @@ describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Pers
         }),
       })
     );
-    expect(applyRedRes.status).toBe(200);
+    expect(applyRedRes.status).toBe(404);
 
-    const afterApplyRed = await db.getThemeConfig();
-    expect(afterApplyRed.activePresetId).toBe(MONTOLAB_RED_GLASS_PRESET_ID);
-    expect(afterApplyRed.published.light.colors.primary).toBe("#EF2929");
-    expect(afterApplyRed.published.dark.colors.primary).toBe("#FF3038");
-
-    // 4. Switch defaultMode across dark / system and customize Red Glass temporarily, then restore bundle defaults
-    const modifiedRedLight = structuredClone(afterApplyRed.draft.light);
-    modifiedRedLight.colors.primary = "#B81820";
-
-    const putModifiedRed = await putThemeHandler(
+    // Customize the global primary button colour, then restore the bundle defaults.
+    const current = await db.getThemeConfig();
+    const customLight = structuredClone(current.draft.light);
+    customLight.components.primaryButtonBg = "#B81820";
+    const putRes = await putThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
         method: "PUT",
         headers: makeAdminHeaders(token),
         body: JSON.stringify({
-          defaultMode: "system",
-          activePresetId: MONTOLAB_RED_GLASS_PRESET_ID,
-          light: modifiedRedLight,
-          dark: afterApplyRed.draft.dark,
+          defaultMode: "light",
+          activePresetId: "montolab-classic-light",
+          light: customLight,
+          dark: current.draft.dark,
           publish: true,
         }),
       })
     );
-    expect(putModifiedRed.status).toBe(200);
-    expect((await db.getThemeConfig()).defaultMode).toBe("system");
-    expect((await db.getThemeConfig()).published.light.colors.primary).toBe("#B81820");
+    expect(putRes.status).toBe(200);
+    expect((await db.getThemeConfig()).published.light.components.primaryButtonBg).toBe("#B81820");
+    expect(buildThemeCssVariables(await db.getThemeConfig())).toContain("--mt-button-primary-bg: #B81820;");
 
-    // Restore Montolab Red Glass factory bundle defaults
-    const resetRedRes = await postThemeHandler(
+    const resetRes = await postThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", {
         method: "POST",
         headers: makeAdminHeaders(token),
         body: JSON.stringify({
           action: "reset_preset_defaults",
-          presetId: MONTOLAB_RED_GLASS_PRESET_ID,
+          presetId: "montolab-classic-light",
           publish: true,
         }),
       })
     );
-    expect(resetRedRes.status).toBe(200);
-    const restoredRed = await db.getThemeConfig();
-    expect(restoredRed.published.light.colors.primary).toBe("#EF2929");
-    expect(restoredRed.published.dark.colors.primary).toBe("#FF3038");
-
-    // 5. Switch BACK to Montolab Indigo Signature and confirm its #1E40AF customization was NOT lost!
-    const switchBackRes = await postThemeHandler(
-      new Request("http://localhost:3000/api/admin/theme", {
-        method: "POST",
-        headers: makeAdminHeaders(token),
-        body: JSON.stringify({
-          action: "apply_preset",
-          presetId: "montolab-light-signature",
-          publish: true,
-        }),
-      })
-    );
-    expect(switchBackRes.status).toBe(200);
-    const switchedBack = await db.getThemeConfig();
-    expect(switchedBack.activePresetId).toBe("montolab-light-signature");
-    expect(switchedBack.published.light.colors.link).toBe("#1E40AF");
+    expect(resetRes.status).toBe(200);
+    expect((await db.getThemeConfig()).published.light.components.primaryButtonBg).toBe("#E84C54");
   });
 });

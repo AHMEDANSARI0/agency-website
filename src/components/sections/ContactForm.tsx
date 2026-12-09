@@ -385,7 +385,7 @@ export function ContactForm({
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <Link
             href="/demos"
-            className="inline-flex items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:text-sm"
+            className="mt-button mt-button-primary gap-2 px-5 py-2.5 text-xs font-semibold sm:text-sm"
           >
             <Sparkles className="h-4 w-4" />
             <span>Explore Live Interactive Demos While You Wait</span>
@@ -420,10 +420,10 @@ export function ContactForm({
           type="button"
           aria-pressed={enquiryMode === "discovery_call"}
           onClick={() => setEnquiryMode("discovery_call")}
-          className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+          className={`mt-button-pill flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2.5 text-xs font-semibold sm:text-sm ${
             enquiryMode === "discovery_call"
-              ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
-              : "text-ink-body hover:text-ink-heading"
+              ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+              : "text-ink-body"
           }`}
         >
           <CalendarClock className="h-4 w-4" />
@@ -434,10 +434,10 @@ export function ContactForm({
           type="button"
           aria-pressed={enquiryMode === "workflow_enquiry"}
           onClick={() => setEnquiryMode("workflow_enquiry")}
-          className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+          className={`mt-button-pill flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2.5 text-xs font-semibold sm:text-sm ${
             enquiryMode === "workflow_enquiry"
-              ? "bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-sm"
-              : "text-ink-body hover:text-ink-heading"
+              ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+              : "text-ink-body"
           }`}
         >
           <MessageSquareText className="h-4 w-4" />
@@ -469,7 +469,7 @@ export function ContactForm({
             href={externalBookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="mt-button mt-button-primary gap-1.5 px-3 py-1.5 font-semibold"
           >
             <span>Open Live Calendar</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -804,7 +804,7 @@ export function ContactForm({
             type="button"
             onClick={handleRetry}
             disabled={submitting}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control border border-status-error/40 bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading transition-colors hover:bg-surface-muted disabled:opacity-60"
+            className="mt-button mt-button-secondary shrink-0 gap-1.5 px-3.5 py-2 text-xs font-semibold"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{submitting ? "Retrying…" : "Try Again"}</span>

@@ -113,7 +113,7 @@ export function MtEditorialProof({
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous slide"
-                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink-heading transition-colors hover:border-primary"
+                className="mt-button mt-button-secondary mt-button-icon h-11 w-11"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -121,7 +121,7 @@ export function MtEditorialProof({
                 type="button"
                 onClick={goNext}
                 aria-label="Next slide"
-                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink-heading transition-colors hover:border-primary"
+                className="mt-button mt-button-secondary mt-button-icon h-11 w-11"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>

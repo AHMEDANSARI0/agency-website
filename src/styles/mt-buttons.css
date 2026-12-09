@@ -1,0 +1,244 @@
+/*
+ * Phase 25 — Global button system (Shopify-style).
+ *
+ * Every public button is either PRIMARY (filled) or SECONDARY (outline). Their
+ * colours come only from the theme variables emitted by <ThemeStyleTag />
+ * (Admin → Theme → Theme settings → Buttons):
+ *
+ *   --mt-button-primary-{bg,text,hover-bg,hover-text}
+ *   --mt-button-secondary-{bg,text,border,hover-bg,hover-text,hover-border}
+ *
+ * Changing one setting changes every button of that type, and every button has
+ * the same hover: colour swap to the hover tokens, one shared 240ms
+ * transition, no gradients. Phase 26: no lift — moving the button also moved
+ * its hit-box, so a cursor resting on the bottom edge flickered hover on/off. Dark sections (.mt-dark-surface, image page
+ * headers, the footer) and dark mode get the theme's dark-section values
+ * automatically; elements sitting on photos/dark cards outside those opt in
+ * with .mt-button-on-dark.
+ *
+ * This file is imported after globals.css so it wins over older button rules.
+ */
+
+:root {
+  --mt-button-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mt-button-duration: 240ms;
+  --mt-button-transition:
+    background-color var(--mt-button-duration) var(--mt-button-ease),
+    color var(--mt-button-duration) var(--mt-button-ease),
+    border-color var(--mt-button-duration) var(--mt-button-ease),
+    transform var(--mt-button-duration) var(--mt-button-ease);
+  --mt-button-lift: none;
+}
+
+/* Dark sections (.mt-dark-surface: image page headers, dark cards, footer)
+   already re-apply the dark token set, so their hover/outline colours are the
+   dark-section ones. The primary fill is one brand setting, so it follows the
+   page's primary colour. Doubled class = wins over the theme <style> tag. */
+.mt-dark-surface.mt-dark-surface {
+  --mt-button-primary-bg: var(--mt-brand-button-primary-bg, var(--mt-dark-island-button-primary-bg, #E84C54));
+  --mt-button-primary-text: var(--mt-brand-button-primary-text, var(--mt-dark-island-button-primary-text, #FFFFFF));
+}
+
+/* Buttons on photos / dark cards outside a dark section opt in here. */
+.mt-button-on-dark,
+.mt-drawer-contact-panel,
+.nx-on-dark {
+  --mt-button-primary-bg: var(--mt-dark-island-button-primary-bg, #E84C54);
+  --mt-button-primary-text: var(--mt-dark-island-button-primary-text, #FFFFFF);
+  --mt-button-primary-hover-bg: var(--mt-dark-island-button-primary-hover-bg, #FFFFFF);
+  --mt-button-primary-hover-text: var(--mt-dark-island-button-primary-hover-text, #18181B);
+  --mt-button-secondary-bg: var(--mt-dark-island-button-secondary-bg, transparent);
+  --mt-button-secondary-text: var(--mt-dark-island-button-secondary-text, #FFFFFF);
+  --mt-button-secondary-border: var(--mt-dark-island-button-secondary-border, rgba(255, 255, 255, 0.34));
+  --mt-button-secondary-hover-bg: var(--mt-dark-island-button-secondary-hover-bg, #FFFFFF);
+  --mt-button-secondary-hover-text: var(--mt-dark-island-button-secondary-hover-text, #18181B);
+  --mt-button-secondary-hover-border: var(--mt-dark-island-button-secondary-hover-border, #FFFFFF);
+}
+
+/* ---------- Base ---------- */
+.mt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  border-width: 1px;
+  border-style: solid;
+  background-image: none;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: var(--mt-button-transition);
+}
+
+.mt-button.mt-button-primary {
+  background-color: var(--mt-button-primary-bg, #E84C54);
+  border-color: var(--mt-button-primary-bg, #E84C54);
+  color: var(--mt-button-primary-text, #FFFFFF);
+}
+
+.mt-button.mt-button-secondary {
+  background-color: var(--mt-button-secondary-bg, transparent);
+  border-color: var(--mt-button-secondary-border, rgba(17, 17, 22, 0.22));
+  color: var(--mt-button-secondary-text, #111114);
+}
+
+/* ---------- The one hover ---------- */
+.mt-button.mt-button-primary:is(:hover, :focus-visible),
+.group:hover .mt-button.mt-button-primary.mt-button-icon {
+  background-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+  border-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+  color: var(--mt-button-primary-hover-text, #FFFFFF);
+  transform: var(--mt-button-lift);
+}
+
+.mt-button.mt-button-secondary:is(:hover, :focus-visible),
+.group:hover .mt-button.mt-button-secondary.mt-button-icon {
+  background-color: var(--mt-button-secondary-hover-bg, #1E1E1E);
+  border-color: var(--mt-button-secondary-hover-border, #1E1E1E);
+  color: var(--mt-button-secondary-hover-text, #FFFFFF);
+  transform: var(--mt-button-lift);
+}
+
+.mt-button:active {
+  transform: none;
+}
+
+/* This file loads after Tailwind, so keep Tailwind's responsive visibility
+   utilities working on buttons (e.g. the navbar CTA is hidden on phones). */
+.mt-button.hidden {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .mt-button.sm\:inline-flex {
+    display: inline-flex;
+  }
+}
+
+.mt-button:disabled,
+.mt-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+/* Round icon buttons (card arrows, team/blog actions). */
+.mt-button.mt-button-icon {
+  padding: 0;
+  gap: 0;
+}
+
+.mt-button svg {
+  flex: none;
+}
+
+/* ---------- Signature arrow CTA (MtArrowButton: label capsule + icon box) ---------- */
+.mt-arrow-btn .mt-arrow-label,
+.mt-arrow-btn .mt-arrow-box {
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: var(--mt-button-transition);
+}
+
+.mt-arrow-btn[data-variant="primary"] .mt-arrow-label,
+.mt-arrow-btn[data-variant="primary"] .mt-arrow-box {
+  background-color: var(--mt-button-primary-bg, #E84C54);
+  border-color: var(--mt-button-primary-bg, #E84C54);
+  color: var(--mt-button-primary-text, #FFFFFF);
+}
+
+.mt-arrow-btn[data-variant="secondary"] .mt-arrow-label,
+.mt-arrow-btn[data-variant="secondary"] .mt-arrow-box {
+  background-color: var(--mt-button-secondary-bg, transparent);
+  border-color: var(--mt-button-secondary-border, rgba(17, 17, 22, 0.22));
+  color: var(--mt-button-secondary-text, #111114);
+}
+
+.mt-arrow-btn[data-variant="primary"]:is(:hover, :focus-visible) .mt-arrow-label,
+.mt-arrow-btn[data-variant="primary"]:is(:hover, :focus-visible) .mt-arrow-box {
+  background-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+  border-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+  color: var(--mt-button-primary-hover-text, #FFFFFF);
+}
+
+.mt-arrow-btn[data-variant="secondary"]:is(:hover, :focus-visible) .mt-arrow-label,
+.mt-arrow-btn[data-variant="secondary"]:is(:hover, :focus-visible) .mt-arrow-box {
+  background-color: var(--mt-button-secondary-hover-bg, #1E1E1E);
+  border-color: var(--mt-button-secondary-hover-border, #1E1E1E);
+  color: var(--mt-button-secondary-hover-text, #FFFFFF);
+}
+
+.mt-arrow-btn:is(:hover, :focus-visible) .mt-arrow-label,
+.mt-arrow-btn:is(:hover, :focus-visible) .mt-arrow-box {
+  transform: var(--mt-button-lift);
+}
+
+.mt-arrow-btn:active .mt-arrow-label,
+.mt-arrow-btn:active .mt-arrow-box {
+  transform: none;
+}
+
+/* ---------- Pills / segmented controls / filter tabs ---------- */
+/* Inactive pills hover like a secondary button; the active pill uses the
+   primary button colours. */
+.mt-button-pill {
+  transition: var(--mt-button-transition);
+}
+
+.mt-button-pill:is(:hover, :focus-visible):not([aria-pressed="true"]):not([aria-selected="true"]):not([data-active="true"]) {
+  background-color: var(--mt-button-secondary-hover-bg, #1E1E1E);
+  border-color: var(--mt-button-secondary-hover-border, #1E1E1E);
+  color: var(--mt-button-secondary-hover-text, #FFFFFF);
+}
+
+.mt-button-pill:is([aria-pressed="true"], [aria-selected="true"], [data-active="true"]) {
+  background-color: var(--mt-button-primary-bg, #E84C54);
+  border-color: var(--mt-button-primary-bg, #E84C54);
+  color: var(--mt-button-primary-text, #FFFFFF);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-button,
+  .mt-arrow-btn .mt-arrow-label,
+  .mt-arrow-btn .mt-arrow-box {
+    transition-duration: 0ms;
+  }
+
+  .mt-button:is(:hover, :focus-visible),
+  .mt-arrow-btn:is(:hover, :focus-visible) .mt-arrow-label,
+  .mt-arrow-btn:is(:hover, :focus-visible) .mt-arrow-box {
+    transform: none;
+  }
+}
+
+/* ---------- Phase 26: back-to-top pills use the same Primary button ----------
+   Global pill (ScrollProgressBar) + the neural home pill (.nx-top): same theme
+   tokens as every primary button, colour-only hover, no gradient, no movement. */
+.mt-back-to-top.mt-back-to-top,
+.nx-top.nx-top {
+  background-color: var(--mt-button-primary-bg, #E84C54);
+  background-image: none;
+  color: var(--mt-button-primary-text, #FFFFFF);
+  border: 1px solid transparent;
+  box-shadow: 0 10px 24px rgba(15, 18, 25, 0.16);
+}
+.mt-back-to-top.mt-back-to-top:is(:hover, :focus-visible),
+.nx-top.nx-top:is(:hover, :focus-visible) {
+  background-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+  background-image: none;
+  color: var(--mt-button-primary-hover-text, #FFFFFF);
+  border-color: var(--mt-button-primary-hover-bg, #1E1E1E);
+}
+.mt-back-to-top.mt-back-to-top {
+  transition: var(--mt-button-transition), opacity 300ms var(--mt-button-ease), box-shadow 240ms var(--mt-button-ease);
+}
+.nx-top.nx-top {
+  transition: var(--mt-button-transition), opacity 350ms ease;
+}

@@ -44,13 +44,13 @@ function makeAdminHeaders(token: string) {
 
 describe("Montolab Redesign Phase 2 — 'Montolab Inspired — Premium Agency' Design System & WCAG AA", () => {
   it("1. defines complete independent Light and Dark palettes meeting strict >= 4.5:1 WCAG AA contrast across every text & button pair", () => {
+    // Phase 25: the Inspired preset is no longer offered; its exported token data stays valid.
     const editorialPreset = BUILT_IN_THEME_PRESETS.find(
       (p) => p.id === MONTOLAB_INSPIRED_PRESET_ID
     );
-    expect(editorialPreset).toBeDefined();
-    expect(editorialPreset?.name).toBe(MONTOLAB_EDITORIAL_PRESET_NAME);
-    expect(editorialPreset?.name).toBe("Montolab Inspired — Premium Agency");
-    expect(editorialPreset?.designSystem).toEqual(MONTOLAB_EDITORIAL_DESIGN_SYSTEM);
+    expect(editorialPreset).toBeUndefined();
+    expect(MONTOLAB_EDITORIAL_PRESET_NAME).toBe("Montolab Inspired — Premium Agency");
+    expect(MONTOLAB_EDITORIAL_DESIGN_SYSTEM.typography).toBeDefined();
 
     // Light foundation tokens
     expect(MONTOLAB_PREMIUM_LIGHT.colors.background).toBe("#F7F6F3");
@@ -157,16 +157,16 @@ describe("Montolab Redesign Phase 2 — 'Montolab Inspired — Premium Agency' D
         }),
       })
     );
-    expect(applyEditorial.status).toBe(200);
+    // Phase 25: the removed preset can no longer be applied; Classic Light stays live.
+    expect(applyEditorial.status).toBe(404);
 
     const active = await db.getThemeConfig();
-    expect(active.activePresetId).toBe(MONTOLAB_INSPIRED_PRESET_ID);
-    expect(active.designSystem).toEqual(MONTOLAB_EDITORIAL_DESIGN_SYSTEM);
-    expect(active.published.light.colors.background).toBe("#F7F6F3");
-    expect(active.published.dark.colors.background).toBe("#100E13");
+    expect(active.activePresetId).toBe("montolab-classic-light");
+    expect(active.published.light.colors.background).toBe("#F7F7F8");
+    expect(active.published.dark.colors.background).toBe("#18181B");
 
-    // Verify archived original theme was NOT touched
+    // Verify archived original theme (the Classic Light restore point) was NOT touched
     expect(active.archivedOriginalTheme?.id).toBe(ORIGINAL_AGENCY_ARCHIVED_PRESET_ID);
-    expect(active.archivedOriginalTheme?.light.colors.primary).toBe("#EF2929");
+    expect(active.archivedOriginalTheme?.light.colors.primary).toBe("#C4363E");
   });
 });

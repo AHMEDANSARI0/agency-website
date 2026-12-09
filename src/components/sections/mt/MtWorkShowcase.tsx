@@ -313,7 +313,7 @@ export function MtWorkShowcase({
               type="button"
               aria-pressed={active}
               onClick={() => setSelectedIndustry(industry)}
-              className="mt-work-tab"
+              className="mt-work-tab mt-button-pill"
             >
               <span>{industry}</span>
               <span>({count})</span>

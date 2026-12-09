@@ -36,16 +36,16 @@ export default function WebsiteError({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="mt-button mt-button-primary min-h-[44px] gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Try Again</span>
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-heading transition-colors hover:bg-surface-muted"
+            className="mt-button mt-button-secondary min-h-[44px] gap-1.5 px-5 py-2.5 text-sm font-semibold"
           >
-            <Home className="h-4 w-4 text-primary" />
+            <Home className="h-4 w-4" />
             <span>Back to Home</span>
           </Link>
         </div>

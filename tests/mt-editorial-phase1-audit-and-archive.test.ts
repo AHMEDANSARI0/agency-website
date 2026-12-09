@@ -10,6 +10,8 @@ import {
 import { evaluateThemeContrast } from "@/features/themes/color-utils";
 import {
   BUILT_IN_THEME_PRESETS,
+  DEFAULT_DESIGN_SYSTEM_TOKENS,
+  MONTOLAB_CLASSIC_LIGHT_PRESET_NAME,
   ORIGINAL_AGENCY_ARCHIVED_DARK,
   ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM,
   ORIGINAL_AGENCY_ARCHIVED_LIGHT,
@@ -44,52 +46,25 @@ function makeAdminHeaders(token: string) {
 
 describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & Reload Speed", () => {
   it("1. captures complete pre-redesign Light & Dark colors, typography, spacing, radii, shadows, and component styling in 'Original Agency Theme — Archived'", async () => {
+    // Phase 25: the archived original is no longer listed as a built-in preset and the
+    // restore point captured for a theme is Montolab Classic Light (owner's light theme).
     const archivedPreset = BUILT_IN_THEME_PRESETS.find(
       (p) => p.id === ORIGINAL_AGENCY_ARCHIVED_PRESET_ID
     );
-    expect(archivedPreset).toBeDefined();
-    expect(archivedPreset?.name).toBe("Original Agency Theme — Archived");
-    expect(archivedPreset?.name).toBe(ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME);
-    expect(archivedPreset?.isBuiltIn).toBe(true);
-    expect(archivedPreset?.isArchivedOriginal).toBe(true);
-    expect(archivedPreset?.isLocked).toBe(true);
-    expect(archivedPreset?.version).toBe(ORIGINAL_AGENCY_ARCHIVED_VERSION);
-    expect(archivedPreset?.designSystem).toEqual(
-      ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM
-    );
-
-    // Confirm all 6 prior built-in presets remain 100% preserved
-    const expectedIds = [
-      "montolab-light-signature",
-      "montolab-cobalt-enterprise",
-      "montolab-emerald-ops",
-      "montolab-violet-studio",
-      "montolab-cyber-architect",
-      "montolab-red-glass",
-      "original-agency-theme-archived",
-    ];
-    for (const id of expectedIds) {
-      expect(BUILT_IN_THEME_PRESETS.some((p) => p.id === id)).toBe(true);
-    }
-
-    // Confirm full Light & Dark variant tokens + component styling are captured
-    expect(archivedPreset?.light.colors.background).toBe("#F5F6FA");
-    expect(archivedPreset?.light.colors.primary).toBe("#EF2929");
-    expect(archivedPreset?.light.components.glassBg).toBe("rgba(255,255,255,0.68)");
-    expect(archivedPreset?.light.components.shadowCard.length).toBeGreaterThan(5);
-    expect(archivedPreset?.dark.colors.background).toBe("#101116");
-    expect(archivedPreset?.dark.colors.primary).toBe("#FF3038");
-    expect(archivedPreset?.dark.components.glassBg).toBe("rgba(35,37,47,0.68)");
-    expect(archivedPreset?.dark.components.shadowCard.length).toBeGreaterThan(5);
+    expect(archivedPreset).toBeUndefined();
+    expect(ORIGINAL_AGENCY_ARCHIVED_PRESET_NAME).toBe("Original Agency Theme — Archived");
+    expect(ORIGINAL_AGENCY_ARCHIVED_VERSION).toBe("1.0.0-archived");
+    expect(ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM.typography).toBeDefined();
+    expect(BUILT_IN_THEME_PRESETS.map((p) => p.id)).toEqual(["montolab-classic-light"]);
 
     expect(evaluateThemeContrast("light", ORIGINAL_AGENCY_ARCHIVED_LIGHT)).toEqual([]);
     expect(evaluateThemeContrast("dark", ORIGINAL_AGENCY_ARCHIVED_DARK)).toEqual([]);
 
     const stored = await db.getThemeConfig();
     expect(stored.archivedOriginalTheme).toBeDefined();
-    expect(stored.archivedOriginalTheme?.name).toBe(
-      "Original Agency Theme — Archived"
-    );
+    expect(stored.archivedOriginalTheme?.name).toBe(MONTOLAB_CLASSIC_LIGHT_PRESET_NAME);
+    expect(stored.archivedOriginalTheme?.light.colors.background).toBe("#F7F7F8");
+    expect(stored.archivedOriginalTheme?.light.components.primaryButtonBg).toBe("#E84C54");
   });
 
   it("2. enforces strict overwrite protection on 'Original Agency Theme — Archived' and supports 1-click full recovery", async () => {
@@ -116,8 +91,8 @@ describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & 
     expect(restoreRes.status).toBe(200);
     const afterRestore = await db.getThemeConfig();
     expect(afterRestore.activePresetId).toBe(ORIGINAL_AGENCY_ARCHIVED_PRESET_ID);
-    expect(afterRestore.published.light.colors.primary).toBe("#EF2929");
-    expect(afterRestore.designSystem?.typography).toBe("architectural");
+    expect(afterRestore.published.light.colors.primary).toBe("#C4363E");
+    expect(afterRestore.designSystem?.typography).toBe(DEFAULT_DESIGN_SYSTEM_TOKENS.typography);
 
     // Attempt to overwrite while Original Agency Theme — Archived is active
     const mutatedLight = structuredClone(afterRestore.draft.light);
@@ -152,7 +127,7 @@ describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & 
     expect(
       afterFork.savedPresetStates?.[ORIGINAL_AGENCY_ARCHIVED_PRESET_ID]
     ).toBeUndefined();
-    expect(afterFork.archivedOriginalTheme?.light.colors.primary).toBe("#EF2929");
+    expect(afterFork.archivedOriginalTheme?.light.colors.primary).toBe("#C4363E");
 
     // Verify GET /api/admin/theme still exposes untouched Original Agency Theme — Archived
     const getRes = await getThemeHandler(
@@ -166,7 +141,7 @@ describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & 
     const builtInArchived = getJson.builtInPresets.find(
       (p) => p.id === ORIGINAL_AGENCY_ARCHIVED_PRESET_ID
     );
-    expect(builtInArchived?.light.colors.primary).toBe("#EF2929");
+    expect(builtInArchived).toBeUndefined();
 
     // 1-click recovery via apply_preset or restore_archived_theme restores 100% of original colors + designSystem + defaultMode
     const recoverRes = await postThemeHandler(
@@ -174,8 +149,7 @@ describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & 
         method: "POST",
         headers: makeAdminHeaders(token),
         body: JSON.stringify({
-          action: "apply_preset",
-          presetId: ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
+          action: "restore_archived_theme",
           publish: true,
         }),
       })
@@ -185,9 +159,9 @@ describe("Montolab Redesign Phase 1 — Complete Project Audit, Archive Vault & 
     const recovered = await db.getThemeConfig();
     expect(recovered.activePresetId).toBe(ORIGINAL_AGENCY_ARCHIVED_PRESET_ID);
     expect(recovered.defaultMode).toBe("light");
-    expect(recovered.designSystem).toEqual(ORIGINAL_AGENCY_ARCHIVED_DESIGN_SYSTEM);
-    expect(recovered.published.light.colors.primary).toBe("#EF2929");
-    expect(recovered.published.dark.colors.primary).toBe("#FF3038");
+    expect(recovered.designSystem).toEqual(DEFAULT_DESIGN_SYSTEM_TOKENS);
+    expect(recovered.published.light.colors.primary).toBe("#C4363E");
+    expect(recovered.published.dark.colors.primary).toBe("#F27272");
   });
 
   it("3. executes sequential SSR database snapshot reads in sub-5ms via mtime+size zero-parse fast path", async () => {

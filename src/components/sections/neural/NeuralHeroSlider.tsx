@@ -16,7 +16,16 @@ export interface NeuralHeroSlide {
 const AUTOPLAY_MS = 6500;
 
 /** Rounded hero with cross-fading slides, re-animated copy and notch arrows. */
-export function NeuralHeroSlider({ eyebrow, slides }: { eyebrow: string; slides: NeuralHeroSlide[] }) {
+export function NeuralHeroSlider({
+  eyebrow,
+  slides,
+  layoutVars,
+}: {
+  eyebrow: string;
+  slides: NeuralHeroSlide[];
+  /** Phase 26: admin alignment / padding as CSS custom properties (see hero-layout.ts). */
+  layoutVars?: Record<string, string>;
+}) {
   const [active, setActive] = useState(0);
   const pausedRef = useRef(false);
   const count = slides.length;
@@ -42,6 +51,7 @@ export function NeuralHeroSlider({ eyebrow, slides }: { eyebrow: string; slides:
   return (
     <section
       className="nx-hero"
+      style={layoutVars as React.CSSProperties | undefined}
       aria-roledescription="carousel"
       aria-label="Highlights"
       onMouseEnter={() => (pausedRef.current = true)}

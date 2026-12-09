@@ -4,6 +4,7 @@ import { Laptop, Smartphone, Tablet } from "lucide-react";
 import type { PageSectionBlock } from "@/types/content";
 import { MontolabPixelCutMSvg } from "@/components/ui/BrandMark";
 import { nxItems, nxLines, nxText } from "@/features/home-neural/neural-blocks";
+import { heroLayoutVars } from "@/features/home-neural/hero-layout";
 import { NeuralCountUp } from "@/components/sections/neural/NeuralClientParts";
 import { NeuralHeroSlider } from "@/components/sections/neural/NeuralHeroSlider";
 import { NxAccent, NxButton, NxChevron, NxEyebrow, NxImg, NxLines } from "@/components/sections/neural/neural-ui";
@@ -27,7 +28,7 @@ export function NeuralHero({ section }: BlockProps) {
   if (slides.length === 0) {
     slides.push({ id: "fallback", title: section.subtitle || "", text: "", imageUrl: "", ctaLabel: defaultLabel, ctaHref: defaultHref });
   }
-  return <NeuralHeroSlider eyebrow={nxText(section, "eyebrow")} slides={slides} />;
+  return <NeuralHeroSlider eyebrow={nxText(section, "eyebrow")} slides={slides} layoutVars={heroLayoutVars(section.config)} />;
 }
 
 export function NeuralBanner({ section }: BlockProps) {
@@ -42,7 +43,7 @@ export function NeuralBanner({ section }: BlockProps) {
         <NxLines text={section.title} />
       </p>
       <div className="nx-notch nx-banner-notch">
-        <Link href={href} className="nx-round-btn" aria-label={label}>
+        <Link href={href} className="nx-round-btn mt-button mt-button-primary mt-button-icon" aria-label={label}>
           <NxChevron />
         </Link>
       </div>

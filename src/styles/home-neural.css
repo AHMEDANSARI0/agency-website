@@ -120,41 +120,13 @@
   font-size: clamp(13px, 0.78vw, 15px);
   font-weight: 500;
   line-height: 1;
-  color: var(--nx-ink);
   text-decoration: none;
   white-space: nowrap;
-  background: var(--nx-btn-bg);
-  isolation: isolate;
   overflow: hidden;
-  transition: color 0.35s ease, background-color 0.35s ease;
+  /* Phase 25: colours, border and the shared hover come from the global
+     button settings (mt-buttons.css) — no per-button sweep or gradient. */
+  transition: var(--mt-button-transition);
 }
-.nx-btn-outline::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--nx-grad);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -1;
-}
-.nx-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--nx-red-soft);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1);
-  z-index: -1;
-}
-.nx-btn:hover,
-.nx-btn:focus-visible { color: var(--mt-dark-island-heading); }
-.nx-btn:hover::after,
-.nx-btn:focus-visible::after { transform: scaleX(1); }
 .nx-btn-chev {
   width: 12px;
   height: 12px;
@@ -169,11 +141,7 @@
 .nx-btn:hover .nx-btn-label,
 .nx-btn:focus-visible .nx-btn-label { transform: translateX(-10px); }
 .nx-btn-label { transition: transform 0.4s ease; }
-.nx-btn-red { --nx-btn-bg: var(--nx-red-soft); color: var(--mt-dark-island-heading); }
-.nx-btn-red::after { background: var(--nx-dark); }
-.nx-btn-dark { --nx-btn-bg: var(--nx-dark); color: var(--mt-dark-island-heading); }
 .nx-btn-sm { min-height: 40px; padding: 0 20px 0 18px; font-size: 13px; }
-.nx-on-dark .nx-btn-outline { color: var(--mt-dark-island-heading); }
 
 /* Inverted-corner notch (white tab cut into a card). */
 .nx-notch {
@@ -280,10 +248,14 @@
   background: transparent;
   color: var(--nx-ink);
   cursor: pointer;
-  transition: color 0.25s ease, background-color 0.25s ease;
+  transition: var(--mt-button-transition);
 }
+/* Slider arrows hover like every Secondary button. */
 .nx-arrow-btn:hover,
-.nx-arrow-btn:focus-visible { color: var(--nx-red); background: var(--mt-color-surface-muted); }
+.nx-arrow-btn:focus-visible {
+  color: var(--mt-button-secondary-hover-text, #FFFFFF);
+  background: var(--mt-button-secondary-hover-bg, #1E1E1E);
+}
 .nx-arrow-btn svg { width: 16px; height: 16px; }
 
 /* ---------- Banner ---------- */
@@ -327,12 +299,8 @@
   width: clamp(44px, 2.7vw, 52px);
   height: clamp(44px, 2.7vw, 52px);
   border-radius: 50%;
-  background: var(--nx-dark);
-  color: var(--mt-dark-island-heading);
-  transition: background-color 0.3s ease, transform 0.3s ease;
+  /* Colours + hover: global Primary button (mt-buttons.css). */
 }
-.nx-round-btn:hover,
-.nx-round-btn:focus-visible { background: var(--nx-red); transform: rotate(-45deg); }
 .nx-round-btn svg { width: 16px; height: 16px; }
 
 /* ---------- About ---------- */
@@ -822,7 +790,10 @@ a.nx-case-tag:hover { color: var(--nx-red-soft); border-color: var(--nx-red-soft
   opacity: 0;
   transform: translate3d(0, 34px, 0);
 }
-.nx-home [data-nx-reveal] > .nx-btn { transition-delay: calc(var(--nx-d, 0) * var(--nx-step) + var(--nx-c, 0) * var(--nx-step)), 0s, 0s, 0s; }
+.nx-home [data-nx-reveal] > .nx-btn {
+  transition: opacity 0.8s ease, transform 1.05s var(--nx-ease-out), color 240ms ease, background-color 240ms ease, border-color 240ms ease;
+  transition-delay: calc(var(--nx-d, 0) * var(--nx-step) + var(--nx-c, 0) * var(--nx-step)), 0s, 0s, 0s, 0s;
+}
 .nx-home [data-nx-reveal] > .nx-btn:hover { transition-delay: 0s; }
 /* Phase 20: headings use the site-wide letter wave (Admin → Theme → Heading text animation). */
 .nx-home .mt-wave-word.nx-gradient-text { background: none; color: inherit; -webkit-background-clip: border-box; background-clip: border-box; }
@@ -1011,10 +982,14 @@ html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-nav-item[d
 }
 html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-nav-item[data-active="true"] .of-nav-label,
 html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-nav-item[data-active="true"] .of-nav-chevron { color: var(--mt-color-heading) !important; }
-html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-nav-cta:not(:hover):not(:focus-visible) {
-  background: transparent !important;
-  border-color: rgba(255, 255, 255, 0.55) !important;
-  color: var(--mt-dark-island-heading) !important;
+/* Over the dark hero the header CTA uses the dark-section button colours. */
+html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-nav-cta {
+  --mt-button-secondary-bg: var(--mt-dark-island-button-secondary-bg, transparent);
+  --mt-button-secondary-text: var(--mt-dark-island-button-secondary-text, #FFFFFF);
+  --mt-button-secondary-border: var(--mt-dark-island-button-secondary-border, rgba(255, 255, 255, 0.34));
+  --mt-button-secondary-hover-bg: var(--mt-dark-island-button-secondary-hover-bg, #FFFFFF);
+  --mt-button-secondary-hover-text: var(--mt-dark-island-button-secondary-hover-text, #18181B);
+  --mt-button-secondary-hover-border: var(--mt-dark-island-button-secondary-hover-border, #FFFFFF);
 }
 html .of-floating-header.mt-reference-header[data-hero-nav="top"] .of-floating-bar :is(img, svg):not(.lucide):not(.mt-corner-mark) { filter: brightness(0) invert(1); }
 html .of-floating-header.mt-reference-header[data-hero-nav="pinned"],
@@ -1051,4 +1026,36 @@ html .of-floating-header.mt-reference-header[data-hero-nav="leaving"] { animatio
 /* Phone: the statement watermark is cut into bars by the narrow column — hide it. */
 @media (max-width: 639px) {
   .nx-statement-mark { display: none; }
+}
+
+/* ==========================================================================
+ * Phase 26 — hero copy position from Admin (Pages → Home → Hero slider →
+ * "Text position & padding"). Values arrive as custom properties on .nx-hero
+ * (see src/features/home-neural/hero-layout.ts); these are only the fallbacks.
+ *
+ * - Slides share one grid cell instead of being absolutely positioned, so the
+ *   hero is as tall as its tallest slide (min-height still applies): copy can
+ *   never be clipped on phones and changing slides never changes the height.
+ * - The copy box fills the slide, so top / middle / bottom really align.
+ * - "Top" padding is measured from UNDER the overlay menu; equal top and bottom
+ *   padding = the copy sits exactly in the middle of the visible hero area.
+ * ========================================================================== */
+.nx-hero { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.nx-hero-slide { position: relative; inset: auto; grid-area: 1 / 1; }
+.nx-hero-inner {
+  box-sizing: border-box;
+  min-height: 100%;
+  justify-content: var(--nx-hero-justify, center);
+  padding-top: calc(var(--mt-home-nav-height, 72px) + 8px + var(--nx-hero-pt, clamp(34px, 3.889vw, 56px)));
+  padding-bottom: var(--nx-hero-pb, clamp(34px, 3.889vw, 56px));
+  padding-left: var(--nx-hero-px, max(clamp(20px, 3.4vw, 56px), calc((100% - var(--nx-container, 1360px)) / 2)));
+  padding-right: max(var(--nx-hero-px, 0px), clamp(80px, 8vw, 150px));
+}
+@media (max-width: 767px) {
+  .nx-hero-inner {
+    padding-top: calc(var(--mt-home-nav-height, 64px) + 8px + var(--nx-hero-pt-m, 24px));
+    padding-bottom: var(--nx-hero-pb-m, 72px);
+    padding-left: var(--nx-hero-px-m, 22px);
+    padding-right: var(--nx-hero-px-m, 22px);
+  }
 }

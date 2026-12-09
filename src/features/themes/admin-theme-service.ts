@@ -13,9 +13,9 @@ import {
 } from "@/features/themes/color-utils";
 import {
   BUILT_IN_THEME_PRESETS,
-  MONTOLAB_DARK_TOKENS,
+  MONTOLAB_CLASSIC_LIGHT_DARK,
+  MONTOLAB_CLASSIC_LIGHT_LIGHT,
   MONTOLAB_INSPIRED_PRESET_ID,
-  MONTOLAB_LIGHT_TOKENS,
   ORIGINAL_AGENCY_ARCHIVED_PRESET_ID,
   createArchivedOriginalThemeSnapshot,
 } from "@/features/themes/presets";
@@ -105,12 +105,12 @@ export async function applyAdminThemeUpdate(
   const matchedPreset = allPresets.find((p) => p.id === cleanActivePresetId);
 
   const safeLight = sanitizeTokenSet(
-    payload.light as Partial<typeof MONTOLAB_LIGHT_TOKENS>,
-    matchedPreset?.light ?? MONTOLAB_LIGHT_TOKENS
+    payload.light as Partial<typeof MONTOLAB_CLASSIC_LIGHT_LIGHT>,
+    matchedPreset?.light ?? MONTOLAB_CLASSIC_LIGHT_LIGHT
   );
   const safeDark = sanitizeTokenSet(
-    payload.dark as Partial<typeof MONTOLAB_DARK_TOKENS>,
-    matchedPreset?.dark ?? MONTOLAB_DARK_TOKENS
+    payload.dark as Partial<typeof MONTOLAB_CLASSIC_LIGHT_DARK>,
+    matchedPreset?.dark ?? MONTOLAB_CLASSIC_LIGHT_DARK
   );
   const safeOverrides = {
     light: sanitizeOverrides(payload.overrides?.light),

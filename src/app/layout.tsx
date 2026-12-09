@@ -4,6 +4,9 @@ import { preload } from "react-dom";
 // so `next build` never depends on fonts.googleapis.com.
 import "@/styles/fonts.css";
 import "@/styles/globals.css";
+// Phase 25: global button system (Admin → Theme → Buttons). Unlayered and
+// imported after globals.css so one setting styles every button.
+import "@/styles/mt-buttons.css";
 import {
   getCachedBrandAssets,
   getCachedSiteSettings,

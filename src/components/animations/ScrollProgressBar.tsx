@@ -86,13 +86,13 @@ export function ScrollProgressBar() {
         aria-label="Scroll back to top"
         aria-hidden={!showTopBtn}
         tabIndex={showTopBtn ? 0 : -1}
-        className={`mt-back-to-top group fixed bottom-5 right-5 z-40 inline-flex h-[54px] w-[42px] items-center justify-center rounded-full border border-transparent bg-[var(--mt-btn-primary-bg,var(--mt-color-primary))] text-primary-foreground shadow-elevated transition-all duration-300 ease-[var(--mt-ease-balance)] hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        className={`mt-back-to-top group fixed bottom-5 right-5 z-40 inline-flex h-[54px] w-[42px] items-center justify-center rounded-full border border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none ${
           showTopBtn
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
-        <ChevronUp className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
+        <ChevronUp className="h-5 w-5" aria-hidden="true" />
       </button>
     </>
   );

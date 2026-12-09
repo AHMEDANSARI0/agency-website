@@ -65,7 +65,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
               data-active={active ? "true" : "false"}
               onClick={() => setFilter(f.value)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className="mt-work-tab text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
+              className="mt-work-tab mt-button-pill text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mt-ring-focus)]"
             >
               {f.label}
             </button>
@@ -144,7 +144,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       <Link
                         href={`/case-studies/${item.slug}`}
                         aria-label={`Open ${item.title}`}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-all group-hover:border-transparent group-hover:bg-[linear-gradient(96deg,#3B5BDB_0%,#9C36B5_50%,#E84C54_100%)]"
+                        className="mt-button mt-button-secondary mt-button-icon mt-button-on-dark h-11 w-11 shrink-0"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </Link>

@@ -85,10 +85,10 @@ export function HomeAutomationLabPreview() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
+                className={`mt-button-pill inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold ${
                   active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-ink-body hover:text-ink-heading"
+                    ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)] shadow-sm"
+                    : "text-ink-body"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -265,10 +265,11 @@ export function HomeAutomationLabPreview() {
                     key={cur}
                     type="button"
                     onClick={() => setCurrency(cur)}
-                    className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${
+                    aria-pressed={currency === cur}
+                    className={`mt-button-pill rounded-md border border-transparent px-2.5 py-1 font-mono text-xs font-semibold ${
                       currency === cur
-                        ? "bg-primary text-primary-foreground"
-                        : "text-ink-body hover:text-ink-heading"
+                        ? "bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                        : "text-ink-body"
                     }`}
                   >
                     {cur}
@@ -375,9 +376,9 @@ export function HomeAutomationLabPreview() {
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink-heading transition-colors hover:border-primary hover:text-primary"
+                className="mt-button mt-button-secondary gap-1.5 px-3 py-1 font-medium"
               >
-                <Icon className="h-3 w-3 text-primary" />
+                <Icon className="h-3 w-3" />
                 <span>{tool.label}</span>
               </Link>
             );
@@ -403,7 +404,7 @@ export function HomeAutomationLabPreview() {
                     ? `Tested Homepage Fail-Safe Queue (Outage Simulation: ${simulateOutage ? "Enabled" : "Normal"})`
                     : `Tested Homepage Time & Cost Estimator: ${teamCount} staff, ${weeklyHours} hrs/wk (${savings.monthlyHoursReclaimed} hrs/mo reclaimed in ${currency})`
             )}`}
-            className="inline-flex items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
+            className="mt-button mt-button-primary gap-1.5 px-3.5 py-2 text-xs font-semibold"
           >
             <span>Book Discovery Call With This Scenario</span>
             <ArrowRight className="h-3.5 w-3.5" />

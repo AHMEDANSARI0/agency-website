@@ -153,10 +153,10 @@ export function ReadinessAssessmentPanel({
                       onClick={() =>
                         setReadiness({ ...readiness, primaryBottleneck: goal.id })
                       }
-                      className={`rounded-control border px-3 py-2 text-xs font-semibold transition-all ${
+                      className={`mt-button-pill rounded-control border px-3 py-2 text-xs font-semibold ${
                         active
-                          ? "border-primary bg-accent-subtle text-primary"
-                          : "border-line bg-surface text-ink-body hover:text-ink-heading"
+                          ? "border-transparent bg-[var(--mt-button-primary-bg)] text-[color:var(--mt-button-primary-text)]"
+                          : "border-line bg-surface text-ink-body"
                       }`}
                     >
                       {goal.label}

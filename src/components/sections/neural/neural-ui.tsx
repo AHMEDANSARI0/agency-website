@@ -40,7 +40,7 @@ export function NxChevron({ className, dir = "right" }: { className?: string; di
   );
 }
 
-/** Pill button: "› Label" that fills red and swaps the chevron on hover. */
+/** Pill button: "› Label" — colours + hover from the global button settings; the chevron swaps on hover. */
 export function NxButton({
   href,
   children,
@@ -54,7 +54,9 @@ export function NxButton({
   small?: boolean;
   className?: string;
 }) {
-  const cls = `nx-btn nx-btn-${tone}${small ? " nx-btn-sm" : ""} ${className}`.trim();
+  // Phase 25: outline = global Secondary button, red/dark = global Primary button.
+  const type = tone === "outline" ? "secondary" : "primary";
+  const cls = `nx-btn nx-btn-${tone} mt-button mt-button-${type}${small ? " nx-btn-sm" : ""} ${className}`.trim();
   const inner = (
     <>
       <NxChevron className="nx-btn-chev nx-btn-chev-start" />
