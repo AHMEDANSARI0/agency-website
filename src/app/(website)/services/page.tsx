@@ -111,12 +111,12 @@ export default async function ServicesIndexPage() {
                     <div className="flex flex-col justify-between">
                       <div>
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="rounded-full bg-[#1F1F1F] px-3 py-1 font-mono text-xs font-semibold text-white">
+                          <span className="rounded-full bg-[var(--mt-dark-island-surface)] px-3 py-1 font-mono text-xs font-semibold text-white">
                             0{idx + 1}
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-heading">
                             {service.isFlagshipPriority && (
-                              <Sparkles className="h-3 w-3 text-[#E24C4A]" />
+                              <Sparkles className="h-3 w-3 text-accent" />
                             )}
                             {matchingPillar
                               ? `${L.svcPillarPrefix} 0${matchingPillar.number} · ${service.badgeLabel}`

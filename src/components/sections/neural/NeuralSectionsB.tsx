@@ -246,7 +246,7 @@ export function NeuralCases({ section, data }: BlockProps & { data: NeuralHomeDa
       date: "",
       imageUrl: i.imageUrl,
     }));
-  // The reference always shows two cards: top up live case studies with the editable ones.
+  // Always show two cards: top up live case studies with the editable ones.
   const cards: NeuralCaseCard[] = [...live, ...fallback.slice(live.length)].slice(0, 2);
   const cta = nxText(section, "ctaLabel");
   return (

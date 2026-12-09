@@ -200,6 +200,10 @@ export function MtEditorialProof({
               <img
                 src={founder.avatarUrl}
                 alt={founder.name}
+                width={56}
+                height={56}
+                loading="lazy"
+                decoding="async"
                 className="h-14 w-14 rounded-2xl border border-line object-cover"
               />
             ) : (

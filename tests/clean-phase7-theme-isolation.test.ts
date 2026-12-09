@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { MONTOLAB_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
+import { MONTOLAB_CLASSIC_LIGHT_PRESET_ID } from "@/features/themes/presets";
 import { db } from "@/lib/database";
 import {
   CURRENT_SEED_VERSION,
@@ -50,15 +50,16 @@ describe("Phase 7 — Vitest DB Isolation & Dark-First Production Theme Seed Ali
     expect(CURRENT_SEED_VERSION).toBeGreaterThanOrEqual(13);
   });
 
-  it("3. deterministically resolves defaultMode === 'dark' and montolab-dark-purple-ai out-of-the-box", async () => {
+  // Phase 24.2: the owner reverted the Phase 24 dark default to Montolab Classic Light.
+  it("3. deterministically resolves defaultMode === 'light' and montolab-classic-light out-of-the-box", async () => {
     const seed = createInitialSeedSnapshot();
     expect(seed.themeConfig.activePresetId).toBe(
-      MONTOLAB_DARK_PURPLE_AI_PRESET_ID
+      MONTOLAB_CLASSIC_LIGHT_PRESET_ID
     );
-    expect(seed.themeConfig.defaultMode).toBe("dark");
+    expect(seed.themeConfig.defaultMode).toBe("light");
 
     const runtimeTheme = await db.getThemeConfig();
-    expect(runtimeTheme.activePresetId).toBe(MONTOLAB_DARK_PURPLE_AI_PRESET_ID);
-    expect(runtimeTheme.defaultMode).toBe("dark");
+    expect(runtimeTheme.activePresetId).toBe(MONTOLAB_CLASSIC_LIGHT_PRESET_ID);
+    expect(runtimeTheme.defaultMode).toBe("light");
   });
 });

@@ -17,7 +17,7 @@ import type {
   ThemeConfiguration,
   ThemePreset,
 } from "@/types/theme";
-import { MONTOLAB_DARK_PURPLE_AI_PRESET_ID } from "@/features/themes/presets";
+import { DEFAULT_THEME_PRESET_ID } from "@/features/themes/presets";
 import { HeadingMotionControls } from "@/features/admin/theme/HeadingMotionControls";
 
 interface ThemeManagerClientProps {
@@ -70,7 +70,7 @@ export function ThemeManagerClient({
   const initialMode =
     initialConfig.defaultMode === "light" ? "light" : "dark";
   const [activePresetId, setActivePresetId] = useState<string>(
-    initialConfig.activePresetId || MONTOLAB_DARK_PURPLE_AI_PRESET_ID
+    initialConfig.activePresetId || DEFAULT_THEME_PRESET_ID
   );
   const [defaultMode, setDefaultMode] = useState<"light" | "dark">(initialMode);
   const [hasRollbackSnapshot, setHasRollbackSnapshot] = useState<boolean>(
@@ -261,15 +261,14 @@ export function ThemeManagerClient({
               <span className="font-mono text-[11px] text-ink-muted">
                 Default mode:{" "}
                 {defaultMode === "dark"
-                  ? "Dark Mode First (Dark Purple AI — Default)"
-                  : "Editorial Light"}
+                  ? "Dark Mode First"
+                  : "Light Mode First (Classic Light — Default)"}
               </span>
             </div>
             <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {builtInPresets.map((preset) => {
                 const isSelected = activePresetId === preset.id;
-                const isDefaultSaas =
-                  preset.id === MONTOLAB_DARK_PURPLE_AI_PRESET_ID;
+                const isDefaultSaas = preset.id === DEFAULT_THEME_PRESET_ID;
                 return (
                   <div
                     key={preset.id}
@@ -286,7 +285,7 @@ export function ThemeManagerClient({
                         </p>
                         {isDefaultSaas && (
                           <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
-                            Default SaaS
+                            Default
                           </span>
                         )}
                       </div>

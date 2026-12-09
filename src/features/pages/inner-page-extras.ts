@@ -203,8 +203,6 @@ export function resolveContactPageContent(
   };
 }
 
-export type ContactPageContent = ReturnType<typeof resolveContactPageContent>;
-
 export function resolveFaqListHeading(pageDoc: PageDocument | null | undefined) {
   const cfg = heroConfigOf(pageDoc);
   return {

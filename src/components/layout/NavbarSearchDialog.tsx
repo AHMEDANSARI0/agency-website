@@ -68,8 +68,8 @@ export function NavbarSearchDialog({
         className="mt-search-modal-card"
       >
         <div className="mt-search-modal-head">
-          <div className="flex items-center gap-2.5 text-[#171717]">
-            <Search className="h-4 w-4 text-[#666]" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 text-ink-heading">
+            <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <h2 id="mt-quick-jump-title" className="text-sm font-semibold">
               Quick jump
             </h2>
@@ -96,7 +96,7 @@ export function NavbarSearchDialog({
 
         <div className="mt-search-modal-results" data-lenis-prevent>
           {filtered.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[#666]">
+            <p className="py-6 text-center text-sm text-ink-muted">
               No matching pages found.
             </p>
           ) : (
@@ -108,15 +108,15 @@ export function NavbarSearchDialog({
                 className="mt-search-modal-link"
               >
                 <div>
-                  <span className="block text-sm font-medium text-[#171717]">
+                  <span className="block text-sm font-medium text-ink-heading">
                     {entry.label}
                   </span>
-                  <span className="block text-xs text-[#6B7280]">
+                  <span className="block text-xs text-ink-muted">
                     {entry.group}
                   </span>
                 </div>
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#6B7280]"
+                  className="h-4 w-4 shrink-0 text-ink-muted"
                   aria-hidden="true"
                 />
               </Link>

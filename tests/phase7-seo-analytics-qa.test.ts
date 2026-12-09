@@ -441,7 +441,7 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
         db.getBrandAssets(),
       ]);
       expect(settings.companyName).toBe("Montolab");
-      expect(theme.defaultMode).toBe("dark");
+      expect(theme.defaultMode).toBe("light"); // Phase 24.2: light default restored
       expect(brand.brandName).toBe("Montolab");
     } finally {
       process.env.MONTOLAB_LOCAL_DB_PATH = prevLocalPath;

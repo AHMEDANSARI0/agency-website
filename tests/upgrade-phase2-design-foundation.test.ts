@@ -18,11 +18,12 @@ import {
 import type { ThemeConfiguration } from "@/types/theme";
 
 describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architecture & Brand System", () => {
-  it("1. enforces Dark Purple AI default config while preserving Indigo Signature Light & Dark tokens", () => {
+  // Phase 24.2: the owner reverted the Phase 24 dark default to Montolab Classic Light.
+  it("1. enforces Classic Light default config while preserving Indigo Signature Light & Dark tokens", () => {
     const defaultConfig = createDefaultThemeConfiguration();
-    expect(defaultConfig.defaultMode).toBe("dark");
+    expect(defaultConfig.defaultMode).toBe("light");
     expect(defaultConfig.activePresetId).toBe(DEFAULT_THEME_PRESET_ID);
-    expect(defaultConfig.published.dark.colors.background).toBe("#07030D");
+    expect(defaultConfig.published.light.colors.background).toBe("#F7F7F8");
 
     // Light surfaces: clean white + cool grey
     expect(MONTOLAB_LIGHT_TOKENS.colors.background).toBe("#F8FAFC");
@@ -70,11 +71,12 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     const css = buildThemeCssVariables(createDefaultThemeConfiguration());
     expect(css).toContain(':root, [data-theme="light"] {');
     expect(css).toContain('[data-theme="dark"], .dark {');
-    expect(css).toContain("--mt-color-primary: #7E22CE;");
-    expect(css).toContain("--mt-color-bg: #FAF8FC;");
-    expect(css).toContain("--mt-color-bg: #07030D;");
-    expect(css).toContain("--mt-text-navbar: #140A24;");
-    expect(css).toContain("--mt-text-navbar: #FAF7FF;");
+    expect(css).toContain("--mt-color-primary: #C4363E;");
+    expect(css).toContain("--mt-btn-primary-bg: #E84C54;");
+    expect(css).toContain("--mt-color-bg: #F7F7F8;");
+    expect(css).toContain("--mt-color-bg: #18181B;");
+    expect(css).toContain("--mt-text-navbar: #111114;");
+    expect(css).toContain("--mt-text-navbar: #FFFFFF;");
     expect(css).toContain("--mt-surface-glass:");
     expect(css).toContain("--mt-shadow-glow:");
     expect(css).toContain("--mt-radius-card: 1rem;");
@@ -84,7 +86,7 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     expect(isValidCssColor("rgba(255, 255, 255, 0.88)")).toBe(true);
   });
 
-  it("4. non-destructively migrates untouched legacy seeds to Dark Purple AI while preserving admin customizations", () => {
+  it("4. non-destructively migrates untouched legacy seeds to Classic Light while preserving admin customizations", () => {
     const untouchedLegacySeed: ThemeConfiguration = {
       activePresetId: "montolab-editorial-ember",
       defaultMode: "dark",
@@ -97,8 +99,8 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
 
     const migrated = normalizeStoredThemeConfig(untouchedLegacySeed);
     expect(migrated.upgraded).toBe(true);
-    expect(migrated.config.defaultMode).toBe("dark");
-    expect(migrated.config.activePresetId).toBe("montolab-dark-purple-ai");
+    expect(migrated.config.defaultMode).toBe("light");
+    expect(migrated.config.activePresetId).toBe("montolab-classic-light");
 
     // Admin-customized config (updatedBy set) is strictly preserved
     const adminCustomized: ThemeConfiguration = {

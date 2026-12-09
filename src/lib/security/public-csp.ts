@@ -32,7 +32,12 @@ export const GA4_CONNECT_SOURCES = [
   "https://*.googletagmanager.com",
 ] as const;
 
+/** Cloudflare Turnstile (only when both Turnstile keys are configured). */
+export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com" as const;
+
 export interface PublicCspOptions {
+  /** Adds https://challenges.cloudflare.com to script-src, frame-src and connect-src. */
+  turnstile?: boolean;
   /** React Refresh / webpack HMR need eval outside production builds. */
   allowUnsafeEval: boolean;
   /** Adds frame-ancestors + upgrade-insecure-requests (HTTPS deployments). */
@@ -47,7 +52,9 @@ export function buildPublicContentSecurityPolicy(options: PublicCspOptions): str
     "'unsafe-inline'",
     ...(options.allowUnsafeEval ? ["'unsafe-eval'"] : []),
     ...GA4_SCRIPT_SOURCES,
+    ...(options.turnstile ? [TURNSTILE_ORIGIN] : []),
   ];
+  const turnstileSource = options.turnstile ? ` ${TURNSTILE_ORIGIN}` : "";
 
   const directives = [
     "default-src 'self'",
@@ -61,10 +68,10 @@ export function buildPublicContentSecurityPolicy(options: PublicCspOptions): str
     "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
-    `connect-src 'self' ${GA4_CONNECT_SOURCES.join(" ")}`,
+    `connect-src 'self' ${GA4_CONNECT_SOURCES.join(" ")}${turnstileSource}`,
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    "frame-src 'self'",
+    `frame-src 'self'${turnstileSource}`,
   ];
 
   if (options.strictFrameHeaders) {

@@ -70,7 +70,7 @@ export function MtChip({
     <span
       className={`mt-chip ${
         active
-          ? "!border-[#e84c54]/40 !bg-[#e84c54]/10 !text-[#c9363e] font-semibold"
+          ? "!border-[color-mix(in_srgb,var(--mt-color-accent)_40%,transparent)] !bg-[color-mix(in_srgb,var(--mt-color-accent)_10%,transparent)] !text-primary font-semibold"
           : ""
       } ${className}`}
     >

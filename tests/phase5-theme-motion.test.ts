@@ -10,7 +10,7 @@ import { evaluateThemeContrast } from "@/features/themes/color-utils";
 import {
   BUILT_IN_THEME_PRESETS,
   DEFAULT_THEME_PRESET_ID,
-  MONTOLAB_DARK_PURPLE_AI_LIGHT,
+  MONTOLAB_CLASSIC_LIGHT_LIGHT,
   MONTOLAB_DARK_TOKENS,
   MONTOLAB_LIGHT_TOKENS,
 } from "@/features/themes/presets";
@@ -63,7 +63,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
 
     const initialTheme = await db.getThemeConfig();
     expect(initialTheme.activePresetId).toBe(DEFAULT_THEME_PRESET_ID);
-    expect(initialTheme.defaultMode).toBe("dark");
+    expect(initialTheme.defaultMode).toBe("light"); // Phase 24.2: light default restored
   });
 
   it("2. enforces RBAC on /api/admin/theme and supports draft, publish, custom presets, CSS sanitization & rollback", async () => {
@@ -156,7 +156,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
     expect(pubData.themeConfig.updatedBy).toBe("admin@montolab.local");
     expect(pubData.themeConfig.published.light.colors.accent).toBe("#2563EB");
     expect(pubData.themeConfig.published.light.colors.link).toBe(
-      MONTOLAB_DARK_PURPLE_AI_LIGHT.colors.link
+      MONTOLAB_CLASSIC_LIGHT_LIGHT.colors.link // Phase 24.2: default preset = Classic Light
     );
 
     // Save custom preset
@@ -183,7 +183,7 @@ describe("Theme Manager, Light-First Indigo Signature Palette & Brand Assets", (
     expect(rollbackRes.status).toBe(200);
     const rolled = await db.getThemeConfig();
     expect(rolled.published.light.colors.accent).toBe(
-      MONTOLAB_DARK_PURPLE_AI_LIGHT.colors.accent
+      MONTOLAB_CLASSIC_LIGHT_LIGHT.colors.accent
     );
   });
 

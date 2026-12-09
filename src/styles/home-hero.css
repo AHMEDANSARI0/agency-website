@@ -1,65 +1,35 @@
-/* Montolab Editorial Exact Hero Geometry, Soft White Relief Circles & Embedded Partner Strip */
+/* Montolab home hero: centred, minimal, theme-driven.
+ * Dark (default): purple brand glow + signal grid on the theme canvas.
+ * Light: the same structure on the light canvas. All colours are theme tokens. */
 .mt-home-hero {
-  background: linear-gradient(135deg, #eeeff3 0%, #f1f2f5 52%, #f6f7f9 100%);
+  background: var(--mt-gradient-hero), var(--mt-color-bg);
+  color: var(--mt-color-body);
   border-radius: 28px;
-  padding-top: clamp(2.6rem, 5.8vw, 5.35rem);
+  padding-top: clamp(3rem, 7vw, 6.25rem);
   padding-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
 }
 
 .mt-home-hero .of-hero-glow,
 .mt-home-hero .of-hero-grid {
-  display: none;
-}
-
-/* Soft Translucent Sculptural White Relief Discs at Upper-Left (matching s_007.jpg & s_023.jpg) */
-.mt-hero-relief-circles {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.mt-hero-relief-disc {
-  position: absolute;
-  border-radius: 9999px;
-}
-
-.mt-hero-relief-disc-primary {
-  left: -6%;
-  top: -12%;
-  width: clamp(320px, 44vw, 620px);
-  height: clamp(320px, 44vw, 620px);
-  background: radial-gradient(
-    circle at 65% 58%,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.56) 54%,
-    rgba(255, 255, 255, 0) 76%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.72);
-}
-
-.mt-hero-relief-disc-secondary {
-  left: 16%;
-  top: 22%;
-  width: clamp(220px, 30vw, 430px);
-  height: clamp(220px, 30vw, 430px);
-  background: radial-gradient(
-    circle at 42% 45%,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(255, 255, 255, 0.34) 62%,
-    rgba(255, 255, 255, 0) 80%
-  );
+  display: block;
 }
 
 .mt-home-hero .mt-hero-copy {
-  max-width: 1140px;
+  max-width: 980px;
   margin-inline: auto;
-  text-align: left;
+  text-align: center;
+}
+
+.mt-home-hero .mt-hero-eyebrow {
+  border: 1px solid var(--mt-color-border);
+  background: color-mix(in srgb, var(--mt-color-surface) 82%, transparent);
+  color: var(--mt-color-body);
 }
 
 .mt-hero-headline-stage {
   position: relative;
   max-width: 1050px;
+  margin-inline: auto;
 }
 
 .mt-home-hero .mt-hero-title {
@@ -68,7 +38,7 @@
   line-height: 1.14;
   letter-spacing: -0.032em;
   font-weight: 400;
-  color: #111111;
+  color: var(--mt-color-heading);
 }
 
 @media (min-width: 768px) {
@@ -98,7 +68,9 @@
 }
 
 .mt-home-hero .mt-hero-media {
-  margin-top: 1.1rem;
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
 }
 
 .mt-home-hero .mt-hero-media-small {
@@ -106,7 +78,7 @@
   height: 58px;
   border-radius: 9999px;
   overflow: hidden;
-  background: #141418;
+  background: var(--mt-dark-island-surface);
   box-shadow: 0 14px 32px rgba(15, 18, 28, 0.15);
   transform: translate3d(0, var(--mt-ed-parallax-y, 0px), 0);
 }
@@ -121,21 +93,6 @@
 }
 
 @media (min-width: 1024px) {
-  .mt-hero-headline-stage.has-inline-pill .mt-hero-line1-spacer {
-    display: block;
-    float: right;
-    width: 240px;
-    height: 62px;
-    margin-left: 16px;
-  }
-
-  .mt-hero-headline-stage.has-inline-pill .mt-hero-media {
-    position: absolute;
-    top: 6px;
-    right: 48px;
-    margin-top: 0;
-  }
-
   .mt-home-hero .mt-hero-media-small {
     width: 164px;
     height: 60px;
@@ -143,38 +100,20 @@
 }
 
 .mt-hero-bottom-grid {
-  display: grid;
-  gap: 1.85rem;
-  margin-top: 1.85rem;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .mt-hero-bottom-grid {
-    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 410px);
-    gap: 2.5rem;
-    margin-top: 2.25rem;
-    align-items: end;
-  }
-
-  .mt-hero-left-col {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .mt-hero-right-col {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: -1.85rem;
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .mt-home-hero .mt-hero-description {
   margin: 0;
   font-size: 0.94rem;
   line-height: 1.68;
-  color: #2c2f36;
-  max-width: 38ch;
+  color: var(--mt-color-body);
+  max-width: 52ch;
+  margin-inline: auto;
 }
 
 .mt-home-hero .mt-hero-actions {
@@ -182,6 +121,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.85rem;
 }
 
@@ -193,8 +133,8 @@
   min-height: 52px;
   padding: 0 32px;
   border-radius: 9999px;
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--mt-btn-primary-bg);
+  color: var(--mt-color-primary-fg, var(--mt-dark-island-heading));
   font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -206,10 +146,10 @@
 
 .mt-hero-discover-btn:hover,
 .mt-hero-discover-btn:focus-visible {
-  background: linear-gradient(95deg, #2d3a9d 0%, #863e92 50%, #e24c4a 100%);
-  color: #ffffff;
+  background: var(--mt-gradient-brand);
+  color: var(--mt-dark-island-heading);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgba(134, 62, 146, 0.24);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--mt-color-primary) 28%, transparent);
 }
 
 .mt-hero-chevron {
@@ -232,9 +172,9 @@
   border-radius: 9999px;
   border: 1.5px solid transparent;
   background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(90deg, #2947a9 0%, #8b3a8e 52%, #e04848 100%) border-box;
-  color: #141416;
+    linear-gradient(var(--mt-color-surface), var(--mt-color-surface)) padding-box,
+    var(--mt-gradient-brand) border-box;
+  color: var(--mt-color-heading);
   font-size: 0.88rem;
   font-weight: 500;
 }
@@ -247,8 +187,8 @@
   height: 76px;
   border-radius: 9999px;
   overflow: hidden;
-  background: #141418;
-  color: #ffffff;
+  background: var(--mt-dark-island-surface);
+  color: var(--mt-dark-island-heading);
   text-decoration: none;
   box-shadow: 0 18px 40px rgba(15, 18, 28, 0.16);
   transform: translate3d(0, var(--mt-ed-parallax-y, 0px), 0);
@@ -286,7 +226,7 @@
   padding-inline: 1.5rem;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--mt-dark-island-heading);
 }
 
 .mt-hero-play-ring {
@@ -298,7 +238,7 @@
   border-radius: 9999px;
   border: 1.25px solid rgba(255, 255, 255, 0.78);
   background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  color: var(--mt-dark-island-heading);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -313,13 +253,84 @@
   }
 }
 
-.mt-home-hero .of-hero-gradient-text {
-  color: #111111;
-  background: none;
-  -webkit-text-fill-color: currentColor;
+.mt-home-hero .mt-hero-description {
+  font-size: 1rem;
+}
+
+.mt-home-hero .mt-hero-partner-dock {
+  text-align: left;
 }
 
 .mt-hero-partner-dock {
   margin-top: clamp(3.15rem, 5.8vw, 4.9rem);
   padding-top: 0.75rem;
+}
+
+/* First-visit entrance: brand mark + gradient signal sweep, 1.1s total.
+ * Hidden unless the pre-paint motion script set html[data-of-intro="play"]
+ * (skipped on repeat visits via sessionStorage and under reduced motion).
+ * Transform/opacity only; absolutely positioned, so no layout shift. */
+.of-hero-intro {
+  display: none;
+  z-index: 2;
+}
+
+html[data-of-intro="play"] .of-hero-intro {
+  display: block;
+}
+
+.of-hero-intro-mark {
+  /* Faint brand watermark in the open space between the headline and the hero
+   * media, behind the copy layer (z-10), so it never covers the headline. */
+  position: absolute;
+  left: 50%;
+  top: 29%;
+  width: clamp(96px, 11vw, 150px);
+  aspect-ratio: 48 / 40;
+  color: var(--mt-color-primary);
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--mt-color-primary) 60%, transparent));
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.7);
+  animation: of-intro-mark 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.of-hero-intro-signal {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, var(--mt-color-primary) 22%, transparent) 42%,
+    color-mix(in srgb, var(--mt-color-electric) 18%, transparent) 52%,
+    transparent 64%
+  );
+  opacity: 0;
+  transform: translate3d(-60%, 0, 0);
+  animation: of-intro-signal 1000ms cubic-bezier(0.4, 0, 0.2, 1) 120ms both;
+}
+
+/* Tablet: the headline wraps to two lines, so the open space sits lower. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .of-hero-intro-mark { top: 34%; }
+}
+
+@keyframes of-intro-mark {
+  0% { opacity: 0; transform: translate3d(-50%, -46%, 0) scale(0.7); }
+  35% { opacity: 0.5; transform: translate3d(-50%, -50%, 0) scale(1); }
+  75% { opacity: 0.5; transform: translate3d(-50%, -50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -52%, 0) scale(1.04); }
+}
+
+@keyframes of-intro-signal {
+  0% { opacity: 0; transform: translate3d(-60%, 0, 0); }
+  25% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(60%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .of-hero-intro,
+  html[data-of-intro="play"] .of-hero-intro {
+    display: none;
+  }
 }

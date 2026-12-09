@@ -56,7 +56,7 @@ export default async function TeamPage() {
           <Container className="space-y-12">
             <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
               <div className="max-w-xl">
-                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#c4363e]">
+                <p className="font-mono text-xs font-medium tracking-[0.08em] text-primary">
                   {copy.sectionEyebrow}
                 </p>
                 <h2
@@ -104,18 +104,20 @@ export default async function TeamPage() {
                   <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
                     <div className="lg:col-span-4">
                       {realPhoto ? (
-                        <div className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] border border-line bg-[#f0f1f4]">
+                        <div className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] border border-line bg-surface-muted">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={realPhoto}
                             alt={`${member.name} — ${member.role}`}
+                            width={480}
+                            height={504}
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                           />
                         </div>
                       ) : (
-                        <div className="relative flex aspect-[4/3.6] flex-col items-center justify-center overflow-hidden rounded-[24px] border border-line bg-[#18181b] p-8 text-center text-white">
+                        <div className="relative flex aspect-[4/3.6] flex-col items-center justify-center overflow-hidden rounded-[24px] border border-line bg-[var(--mt-dark-island-surface)] p-8 text-center text-white">
                           <span className="font-heading text-6xl font-semibold tracking-tight text-white">
                             {initials}
                           </span>
@@ -137,13 +139,13 @@ export default async function TeamPage() {
                               <MtChip active>Founder & Principal</MtChip>
                             )}
                           </div>
-                          <p className="mt-1.5 font-mono text-xs text-[#c4363e]">
+                          <p className="mt-1.5 font-mono text-xs text-primary">
                             / {member.role} /
                           </p>
                         </div>
 
                         <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3.5 py-1.5 text-xs text-ink-heading">
-                          <Globe2 className="h-3.5 w-3.5 text-[#3b5bdb]" />
+                          <Globe2 className="h-3.5 w-3.5 text-primary" />
                           <span>
                             Serving: {settings.targetMarkets.join(" · ")}
                           </span>
@@ -172,16 +174,16 @@ export default async function TeamPage() {
                                 key={skill}
                                 className="flex items-center gap-2.5 text-sm text-ink-heading"
                               >
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#e84c54]" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
                                 <span>{skill}</span>
                               </li>
                             ))}
                           </ul>
                         </div>
 
-                        <div className="rounded-2xl border border-line bg-[#18181b] p-5 text-white">
+                        <div className="rounded-2xl border border-line bg-[var(--mt-dark-island-surface)] p-5 text-white">
                           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
-                            <ShieldCheck className="h-4 w-4 text-[#e84c54]" />
+                            <ShieldCheck className="h-4 w-4 text-accent" />
                             <span>Engagement Standard</span>
                           </div>
                           <p className="mt-2.5 text-xs leading-relaxed text-white/75">

@@ -10,9 +10,10 @@ import { MtArrowButton } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
 import { FooterLinkGroup } from "@/components/layout/FooterLinkGroup";
 import { FooterSubscribeForm } from "@/components/layout/FooterSubscribeForm";
+import { FooterSocialLinks } from "@/components/layout/FooterSocialLinks";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
-import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
+import { resolveFooterConfig, resolveFooterIntro } from "@/features/admin/footer-style-defaults";
 
 /** Visible footer links in admin order; "open in new tab" honoured. */
 function FooterLinkItems({ items }: { items: NavItem[] }) {
@@ -48,7 +49,7 @@ export function Footer({ brand, settings }: FooterProps) {
   const fc = resolveFooterConfig(settings);
   const subscribeHeading =
     fc.subscribeHeading || "Subscribe for latest\nupdates & insights";
-  const customSubtitle = fc.subscribeSubtitle?.trim() || "";
+  const { intro, highlight } = resolveFooterIntro(fc, settings);
   const marketsText = fc.marketsText || settings.targetMarkets.join(" · ");
   const primaryLabel = fc.primaryCtaLabel || settings.primaryCtaLabel;
   const secondaryLabel = fc.secondaryCtaLabel || settings.secondaryCtaLabel;
@@ -56,6 +57,13 @@ export function Footer({ brand, settings }: FooterProps) {
   const contactHref = fc.contactLinkHref || (hasEmail ? `mailto:${settings.contactEmail}` : "/contact");
   const contactLabel = fc.contactLinkLabel || (hasEmail ? settings.contactEmail : "Send an enquiry →");
   const founderName = fc.founderNameOverride || settings.founderName;
+  const socialLinks = fc.showSocialLinks !== false ? (fc.socialLinks ?? []) : [];
+  const showContactLink = Boolean(fc.showContactLink && contactLabel && contactHref);
+  const showFounderLine = Boolean(fc.showFounder && founderName);
+  // The contact block (heading + list) renders only when it has something to show.
+  const hasContactContent = showContactLink || showFounderLine || socialLinks.length > 0;
+  const showContactColumn = fc.showContactColumn !== false && (Boolean(fc.showLogo) || hasContactContent);
+  const socialInContactColumn = showContactColumn;
 
   return (
     <footer
@@ -73,19 +81,20 @@ export function Footer({ brand, settings }: FooterProps) {
                 >
                   <WaveText text={subscribeHeading} />
                 </h2>
-                <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--mt-color-body)]">
-                  {customSubtitle ? (
-                    <span>{customSubtitle}</span>
-                  ) : (
-                    <>
-                      <span>{settings.positioning}</span>{" "}
-                      <span aria-hidden="true">—</span>{" "}
-                      <span className="mt-footer-highlight font-medium">
-                        {settings.tagline}
-                      </span>
-                    </>
-                  )}
-                </p>
+                {(intro || highlight) && (
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--mt-color-body)]">
+                    {intro && <span>{intro}</span>}
+                    {intro && highlight && (
+                      <>
+                        {" "}
+                        <span aria-hidden="true">—</span>{" "}
+                      </>
+                    )}
+                    {highlight && (
+                      <span className="mt-footer-highlight font-medium">{highlight}</span>
+                    )}
+                  </p>
+                )}
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--mt-color-body)]">
                   {fc.showMarkets && marketsText && (
@@ -109,6 +118,7 @@ export function Footer({ brand, settings }: FooterProps) {
                     fallbackAction={settings.primaryCtaHref}
                     placeholder={fc.subscribePlaceholder || "Email"}
                     buttonLabel={fc.subscribeButtonLabel || "Subscribe"}
+                    successMessage={fc.subscribeSuccessMessage}
                   />
                 )}
 
@@ -133,18 +143,22 @@ export function Footer({ brand, settings }: FooterProps) {
 
         <Container className="pt-10 pb-0 sm:pt-14">
           <div className="mt-footer-cols grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-9 lg:items-start">
-            {fc.showContactColumn !== false && (
+            {showContactColumn && (
             <div data-reveal="" className="mt-footer-col-brand">
               {fc.showLogo && (
                 <div className="mb-5">
                   <BrandMark brand={brand} tone="inverse" />
                 </div>
               )}
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--mt-color-muted)]">
-                {fc.contactHeading}
-              </p>
+              {hasContactContent && (
+              <>
+              {fc.contactHeading && (
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--mt-color-muted)]">
+                  {fc.contactHeading}
+                </p>
+              )}
               <div className="mt-4 space-y-3 text-sm text-[var(--mt-color-body)]">
-                {fc.showContactLink && (
+                {showContactLink && (
                   <p className="inline-flex items-center gap-2 font-medium text-[var(--mt-color-heading)]">
                     <Mail className="h-4 w-4 shrink-0 text-[var(--mt-color-accent)]" />
                     {contactHref.startsWith("/") ? (
@@ -158,12 +172,20 @@ export function Footer({ brand, settings }: FooterProps) {
                     )}
                   </p>
                 )}
-                {fc.showFounder && founderName && (
+                {showFounderLine && (
                   <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--mt-color-muted)]">
                     {fc.founderPrefix} {founderName}
                   </p>
                 )}
+                <FooterSocialLinks
+                  links={socialLinks}
+                  companyName={settings.companyName}
+                  heading={fc.socialHeading}
+                  className="pt-2"
+                />
               </div>
+              </>
+              )}
             </div>
             )}
 
@@ -216,7 +238,7 @@ export function Footer({ brand, settings }: FooterProps) {
                   <FooterLinkItems items={settings.footerLinks.legal} />
                   {fc.showCookieLink && (
                     <li>
-                      <CookiePreferencesButton variant="footer-link" />
+                      <CookiePreferencesButton variant="footer-link" label={fc.cookieLabel} />
                     </li>
                   )}
                   {fc.showRssLink && (
@@ -239,14 +261,17 @@ export function Footer({ brand, settings }: FooterProps) {
           {fc.showBottomBar ? (
             <div
               data-reveal=""
-              className="mt-footer-bottom-bar mt-14 flex flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center"
+              className="mt-footer-bottom-bar mt-light-surface mt-14 flex flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center"
             >
-              <p className="font-medium text-[#1b1d22]">
+              <p className="font-medium text-ink-heading">
                 {fc.copyrightOverride ||
                   `© ${settings.companyName} ${year}. All rights reserved.`}
               </p>
+              {!socialInContactColumn && (
+                <FooterSocialLinks links={socialLinks} companyName={settings.companyName} heading={fc.socialHeading} />
+              )}
               {fc.bottomNote && (
-                <p className="mt-footer-bottom-note max-w-2xl text-[#4a4e58] sm:text-right">
+                <p className="mt-footer-bottom-note max-w-2xl text-ink-body sm:text-right">
                   {fc.bottomNoteHref ? (
                     <a href={fc.bottomNoteHref} className="underline decoration-black/25 underline-offset-4 hover:decoration-black/60">
                       {fc.bottomNote}

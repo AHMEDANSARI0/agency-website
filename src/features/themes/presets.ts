@@ -167,8 +167,10 @@ const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
   ...MONTOLAB_DARK_TOKENS,
   colors: {
     ...MONTOLAB_DARK_TOKENS.colors,
-    primary: "#1D4ED8",
-    primaryHover: "#2563EB",
+    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
+    // keeps the deeper brand colour via components.primaryButtonBg below.
+    primary: "#60A5FA",
+    primaryHover: "#93C5FD",
     primaryActive: "#1E40AF",
     accent: "#60A5FA",
     accentSubtle: "rgba(59, 130, 246, 0.15)",
@@ -178,6 +180,7 @@ const COBALT_ENTERPRISE_DARK: ThemeTokenSet = {
   },
   components: {
     ...MONTOLAB_DARK_TOKENS.components,
+    primaryButtonBg: "#1D4ED8",
     inputFocusRing: "#60A5FA",
     badgeBg: "rgba(59, 130, 246, 0.18)",
     badgeText: "#BFDBFE",
@@ -215,8 +218,10 @@ const EMERALD_OPS_DARK: ThemeTokenSet = {
   ...MONTOLAB_DARK_TOKENS,
   colors: {
     ...MONTOLAB_DARK_TOKENS.colors,
-    primary: "#047857",
-    primaryHover: "#059669",
+    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
+    // keeps the deeper brand colour via components.primaryButtonBg below.
+    primary: "#34D399",
+    primaryHover: "#6EE7B7",
     primaryActive: "#065F46",
     accent: "#34D399",
     accentSubtle: "rgba(16, 185, 129, 0.15)",
@@ -226,6 +231,7 @@ const EMERALD_OPS_DARK: ThemeTokenSet = {
   },
   components: {
     ...MONTOLAB_DARK_TOKENS.components,
+    primaryButtonBg: "#047857",
     inputFocusRing: "#34D399",
     badgeBg: "rgba(16, 185, 129, 0.18)",
     badgeText: "#A7F3D0",
@@ -263,8 +269,10 @@ const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
   ...MONTOLAB_DARK_TOKENS,
   colors: {
     ...MONTOLAB_DARK_TOKENS.colors,
-    primary: "#5B21B6",
-    primaryHover: "#6D28D9",
+    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
+    // keeps the deeper brand colour via components.primaryButtonBg below.
+    primary: "#A78BFA",
+    primaryHover: "#C4B5FD",
     primaryActive: "#4C1D95",
     accent: "#A78BFA",
     accentSubtle: "rgba(139, 92, 246, 0.16)",
@@ -274,6 +282,7 @@ const EDITORIAL_SLATE_DARK: ThemeTokenSet = {
   },
   components: {
     ...MONTOLAB_DARK_TOKENS.components,
+    primaryButtonBg: "#5B21B6",
     inputFocusRing: "#A78BFA",
     badgeBg: "rgba(139, 92, 246, 0.18)",
     badgeText: "#DDD6FE",
@@ -311,8 +320,10 @@ const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
   ...MONTOLAB_DARK_TOKENS,
   colors: {
     ...MONTOLAB_DARK_TOKENS.colors,
-    primary: "#4338CA",
-    primaryHover: "#4F46E5",
+    // Phase 24.1: text-safe primary on the dark canvas (WCAG AA); the button
+    // keeps the deeper brand colour via components.primaryButtonBg below.
+    primary: "#818CF8",
+    primaryHover: "#A5B4FC",
     primaryActive: "#3730A3",
     accent: "#38BDF8",
     accentSubtle: "rgba(56, 189, 248, 0.14)",
@@ -322,6 +333,7 @@ const CYBER_ARCHITECT_DARK: ThemeTokenSet = {
   },
   components: {
     ...MONTOLAB_DARK_TOKENS.components,
+    primaryButtonBg: "#4338CA",
     inputFocusRing: "#38BDF8",
     badgeBg: "rgba(56, 189, 248, 0.16)",
     badgeText: "#BAE6FD",
@@ -1015,7 +1027,162 @@ export const MONTOLAB_CREATIVE_AI_DUAL_PRESET: ThemePreset = {
   overrides: {},
 };
 
+/**
+ * Phase 24.2 — Montolab Classic Light (default).
+ * Restores the pre-Phase-24 public look (the light editorial palette that Phase 23
+ * hard-coded in CSS) as ordinary theme tokens, so every colour stays editable in
+ * Admin → Theme. Coral buttons (#E84C54), coral → violet → blue brand gradient,
+ * neutral charcoal dark islands. Dark mode stays available as a neutral charcoal set.
+ */
+export const MONTOLAB_CLASSIC_LIGHT_PRESET_ID = "montolab-classic-light";
+export const MONTOLAB_CLASSIC_LIGHT_PRESET_NAME = "Montolab Classic Light";
+
+export const MONTOLAB_CLASSIC_LIGHT_LIGHT: ThemeTokenSet = {
+  colors: {
+    primary: "#C4363E",
+    primaryHover: "#C4363E",
+    primaryActive: "#A82D34",
+    primaryForeground: "#FFFFFF",
+    secondary: "#18181B",
+    secondaryForeground: "#FFFFFF",
+    accent: "#E84C54",
+    accentSubtle: "rgba(232, 76, 84, 0.085)",
+    background: "#F7F7F8",
+    surface: "#FFFFFF",
+    surfaceElevated: "#FFFFFF",
+    surfaceMuted: "#F0F1F4",
+    heading: "#111114",
+    body: "#3E4047",
+    muted: "#666973",
+    border: "rgba(17, 17, 22, 0.085)",
+    borderStrong: "rgba(17, 17, 22, 0.16)",
+    link: "#C4363E",
+    linkHover: "#A82D34",
+    linkActive: "#8E252B",
+    success: "#047857",
+    warning: "#B45309",
+    error: "#DC2626",
+  },
+  components: {
+    primaryButtonBg: "#E84C54",
+    navbarBg: "rgba(255, 255, 255, 0.94)",
+    navbarBorder: "rgba(17, 17, 22, 0.085)",
+    navbarText: "#111114",
+    footerBg: "#F0F1F4",
+    footerText: "#3E4047",
+    cardBg: "#FFFFFF",
+    cardBorder: "rgba(17, 17, 22, 0.085)",
+    borderSecondary: "rgba(17, 17, 22, 0.055)",
+    tertiaryBg: "#E9EBEF",
+    glassBg: "rgba(255, 255, 255, 0.94)",
+    glassBorder: "rgba(17, 17, 22, 0.085)",
+    electricAccent: "#386BB7",
+    cyanAccent: "#3B5BDB",
+    cyanSubtle: "rgba(59, 91, 219, 0.08)",
+    glowOpacity: 0.3,
+    inputBg: "#FFFFFF",
+    inputBorder: "rgba(17, 17, 22, 0.14)",
+    inputFocusRing: "#E84C54",
+    dropdownBg: "#FFFFFF",
+    modalBg: "#FFFFFF",
+    modalOverlay: "rgba(17, 17, 20, 0.52)",
+    badgeBg: "rgba(232, 76, 84, 0.085)",
+    badgeText: "#A82D34",
+    buttonDisabledBg: "#E9EBEF",
+    buttonDisabledText: "#666973",
+    gradientFrom: "#E24C4A",
+    gradientVia: "#8B3A8E",
+    gradientTo: "#386BB7",
+    gradientAngleDeg: 90,
+    gradientIntensity: 0,
+    shadowCard:
+      "0 1px 2px 0 rgba(17, 17, 22, 0.04), 0 12px 32px -12px rgba(17, 17, 22, 0.08)",
+    shadowElevated:
+      "0 4px 12px -2px rgba(17, 17, 22, 0.06), 0 24px 48px -14px rgba(17, 17, 22, 0.14)",
+  },
+};
+
+export const MONTOLAB_CLASSIC_LIGHT_DARK: ThemeTokenSet = {
+  colors: {
+    primary: "#F27272",
+    primaryHover: "#F58C8C",
+    primaryActive: "#E84C54",
+    primaryForeground: "#FFFFFF",
+    secondary: "#FFFFFF",
+    secondaryForeground: "#18181B",
+    accent: "#F06262",
+    accentSubtle: "rgba(232, 76, 84, 0.14)",
+    background: "#18181B",
+    surface: "#1F1F22",
+    surfaceElevated: "#26262A",
+    surfaceMuted: "#1C1C1E",
+    heading: "#FFFFFF",
+    body: "#D4D4D8",
+    muted: "#A1A1AA",
+    border: "rgba(255, 255, 255, 0.1)",
+    borderStrong: "rgba(255, 255, 255, 0.18)",
+    link: "#F27272",
+    linkHover: "#F58C8C",
+    linkActive: "#FBB4B4",
+    success: "#34D399",
+    warning: "#FBBF24",
+    error: "#F87171",
+  },
+  components: {
+    primaryButtonBg: "#E84C54",
+    navbarBg: "rgba(24, 24, 27, 0.9)",
+    navbarBorder: "rgba(255, 255, 255, 0.1)",
+    navbarText: "#FFFFFF",
+    footerBg: "#141416",
+    footerText: "#D4D4D8",
+    cardBg: "#1F1F22",
+    cardBorder: "rgba(255, 255, 255, 0.1)",
+    borderSecondary: "rgba(255, 255, 255, 0.06)",
+    tertiaryBg: "#26262A",
+    glassBg: "rgba(31, 31, 34, 0.86)",
+    glassBorder: "rgba(255, 255, 255, 0.1)",
+    electricAccent: "#7B9BE0",
+    cyanAccent: "#7B9BE0",
+    cyanSubtle: "rgba(123, 155, 224, 0.12)",
+    glowOpacity: 0.4,
+    inputBg: "#141416",
+    inputBorder: "rgba(255, 255, 255, 0.16)",
+    inputFocusRing: "#F27272",
+    dropdownBg: "#1F1F22",
+    modalBg: "#1F1F22",
+    modalOverlay: "rgba(0, 0, 0, 0.72)",
+    badgeBg: "rgba(232, 76, 84, 0.16)",
+    badgeText: "#FBB4B4",
+    buttonDisabledBg: "#26262A",
+    buttonDisabledText: "#71717A",
+    gradientFrom: "#E24C4A",
+    gradientVia: "#8B3A8E",
+    gradientTo: "#386BB7",
+    gradientAngleDeg: 90,
+    gradientIntensity: 0,
+    shadowCard:
+      "0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 34px -12px rgba(0, 0, 0, 0.55)",
+    shadowElevated:
+      "0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 52px -14px rgba(0, 0, 0, 0.7)",
+  },
+};
+
+export const MONTOLAB_CLASSIC_LIGHT_PRESET: ThemePreset = {
+  id: MONTOLAB_CLASSIC_LIGHT_PRESET_ID,
+  name: MONTOLAB_CLASSIC_LIGHT_PRESET_NAME,
+  description:
+    "Default Montolab look: light editorial canvas (#F7F7F8 / #FFFFFF / #F0F1F4), charcoal ink, coral buttons (#E84C54) and a coral → violet → blue gradient, with a neutral charcoal dark mode.",
+  isBuiltIn: true,
+  version: "1.0.0",
+  defaultMode: "light",
+  designSystem: { ...DEFAULT_DESIGN_SYSTEM_TOKENS },
+  light: MONTOLAB_CLASSIC_LIGHT_LIGHT,
+  dark: MONTOLAB_CLASSIC_LIGHT_DARK,
+  overrides: {},
+};
+
 export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
+  MONTOLAB_CLASSIC_LIGHT_PRESET,
   MONTOLAB_DARK_PURPLE_AI_PRESET,
   MONTOLAB_CREATIVE_AI_DUAL_PRESET,
   {
@@ -1025,7 +1192,12 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
       "Premium light-first B2B system: clean white & cool slate surfaces (#F8FAFC / #FFFFFF), royal indigo-violet-blue accents, deep charcoal ink, and midnight-navy dark mode.",
     isBuiltIn: true,
     light: MONTOLAB_LIGHT_TOKENS,
-    dark: MONTOLAB_DARK_TOKENS,
+    // Phase 24.1: text-safe indigo on the dark canvas; button keeps #4F46E5.
+    dark: {
+      ...MONTOLAB_DARK_TOKENS,
+      colors: { ...MONTOLAB_DARK_TOKENS.colors, primary: "#818CF8", primaryHover: "#A5B4FC" },
+      components: { ...MONTOLAB_DARK_TOKENS.components, primaryButtonBg: "#4F46E5" },
+    },
   },
   {
     id: "montolab-cobalt-enterprise",
@@ -1076,7 +1248,7 @@ export const BUILT_IN_THEME_PRESETS: ThemePreset[] = [
   MONTOLAB_INSPIRED_PREMIUM_PRESET,
 ];
 
-export const DEFAULT_THEME_PRESET_ID = MONTOLAB_DARK_PURPLE_AI_PRESET_ID;
+export const DEFAULT_THEME_PRESET_ID = MONTOLAB_CLASSIC_LIGHT_PRESET_ID;
 
 export function createArchivedOriginalThemeSnapshot(
   source?: Partial<ThemeConfiguration> | null
@@ -1105,7 +1277,7 @@ export function createDefaultThemeConfiguration(): ThemeConfiguration {
     BUILT_IN_THEME_PRESETS[0];
   return {
     activePresetId: defaultPreset.id,
-    defaultMode: defaultPreset.defaultMode ?? "dark",
+    defaultMode: defaultPreset.defaultMode ?? "light",
     designSystem: { ...DEFAULT_DESIGN_SYSTEM_TOKENS },
     published: {
       light: structuredClone(defaultPreset.light),
@@ -1125,7 +1297,8 @@ export function createDefaultThemeConfiguration(): ThemeConfiguration {
 }
 
 /**
- * Safely upgrades untouched legacy default seed themes to the Montolab Dark Purple AI default preset,
+ * Safely upgrades untouched legacy default seed themes (including the former Phase 24
+ * Dark Purple AI default) to the Montolab Classic Light default preset,
  * while 100% preserving any admin-customized theme and remapping legacy preset IDs.
  */
 const LEGACY_BRAND_PREFIX_A = ["omni", "flow-"].join("");
@@ -1157,6 +1330,7 @@ export function normalizeStoredThemeConfig(
     normalizedRaw.activePresetId === "montolab-signature" ||
     normalizedRaw.activePresetId === "atlantic-jade" ||
     normalizedRaw.activePresetId === "montolab-light-signature" ||
+    normalizedRaw.activePresetId === MONTOLAB_DARK_PURPLE_AI_PRESET_ID ||
     normalizedRaw.activePresetId === MONTOLAB_INSPIRED_PRESET_ID;
 
   const isSystemUpdatedBy =

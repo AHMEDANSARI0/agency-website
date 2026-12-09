@@ -5,15 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import type { HomeProjectCard } from "@/features/home/project-cards";
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
-import type { CaseStudyItem } from "@/types/content";
+import type { ShowcaseCaseStudy } from "@/features/home/showcase-props";
 import { MtArrowButton } from "@/components/ui/mt";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
 import { WaveText } from "@/components/animations/WaveText";
-import { HomeGradientOutlinePill } from "@/components/sections/home/HomeSections";
+import { HomeGradientOutlinePill } from "@/components/sections/home/HomeShared";
 import "@/styles/home-work.css";
 
 interface MtWorkShowcaseProps {
-  caseStudies: CaseStudyItem[];
+  caseStudies: ShowcaseCaseStudy[];
   title?: string;
   description?: string;
   eyebrow?: string;

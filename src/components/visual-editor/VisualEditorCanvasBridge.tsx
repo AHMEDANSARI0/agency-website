@@ -55,6 +55,7 @@ interface VeSyncPayload {
   sectionToolbarMode?: "full" | "basic";
   sectionLabels?: Record<string, string>;
   navbarSettings?: Partial<SiteSettings>;
+  footerSettings?: SiteSettings;
   themePreview?: {
     activePresetId: string;
     draft: ThemeBundleState;
@@ -178,6 +179,9 @@ export function VisualEditorCanvasBridge() {
       if (!data) return;
 
       if (data.type === "MONTOLAB_NAVBAR_PREVIEW" && data.navbarSettings) {
+        if (data.footerSettings) {
+          window.dispatchEvent(new CustomEvent("montolab:ve-footer-update", { detail: data.footerSettings }));
+        }
         window.dispatchEvent(
           new CustomEvent("montolab:ve-navbar-update", {
             detail: data.navbarSettings,

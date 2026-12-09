@@ -9,9 +9,9 @@ import {
   type HeroCanvasConfig,
 } from "@/types/hero-canvas";
 import type { PartnerMarkItem } from "@/features/home/home-defaults";
-import { HomePartnerRow } from "@/components/sections/home/HomeSections";
+import { HomePartnerRow } from "@/components/sections/home/HomeShared";
 import { WaveText } from "@/components/animations/WaveText";
-import { resolveHeroPreviewText } from "@/features/home/home-section-props";
+import { MontolabPixelCutMSvg } from "@/components/ui/BrandMark";
 
 export interface PinnedHeroProps {
   companyName?: string;
@@ -193,6 +193,8 @@ export function PinnedHero({
       ).detail;
       const sec = detail?.section;
       if (sec) {
+        // Editor-only: loaded on demand so the home-page defaults never ship in the public bundle.
+        void import("@/features/home/home-section-props").then(({ resolveHeroPreviewText }) => {
         const text = resolveHeroPreviewText(sec);
         setVeOverride({
           headline: text.headline,
@@ -203,6 +205,7 @@ export function PinnedHero({
             (sec.config?.heroCanvas as Record<string, unknown> | undefined) ??
             undefined,
           dragMode: Boolean(detail?.canvasPositionDragMode),
+        });
         });
       }
     };
@@ -291,17 +294,15 @@ export function PinnedHero({
         aria-hidden="true"
         className="of-hero-grid pointer-events-none absolute inset-x-0 bottom-0 h-[56%]"
       />
-
-      {/* Soft Translucent White Relief Circles (matching Montolab Editorial upper-left sculptural discs) */}
-      {canvasCfg.showWaveLines !== false && (
-        <div
-          aria-hidden="true"
-          className="mt-hero-relief-circles pointer-events-none"
-        >
-          <span className="mt-hero-relief-disc mt-hero-relief-disc-primary" />
-          <span className="mt-hero-relief-disc mt-hero-relief-disc-secondary" />
-        </div>
-      )}
+      {/* First-visit entrance (<1.2s, CSS only). Shown only when the pre-paint
+          motion script set html[data-of-intro="play"] (first visit this session,
+          motion allowed). Decorative layer: never covers or delays the h1. */}
+      <div aria-hidden="true" className="of-hero-intro pointer-events-none absolute inset-0">
+        <span className="of-hero-intro-signal" />
+        <span className="of-hero-intro-mark">
+          <MontolabPixelCutMSvg className="h-full w-full" />
+        </span>
+      </div>
 
       <div className="mt-hero-inner relative z-10 mx-auto max-w-[1260px] px-4 sm:px-6 lg:px-8">
         <div className="mt-hero-copy">
@@ -309,7 +310,7 @@ export function PinnedHero({
             <div
               data-reveal="fade"
               style={{ "--d": 0 } as React.CSSProperties}
-              className="mt-hero-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-[#222]"
+              className="mt-hero-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium"
             >
               <span className="truncate">
                 {canvasCfg.eyebrowOverride?.trim() ||
@@ -326,7 +327,7 @@ export function PinnedHero({
             <h1
               data-reveal="heading"
               style={{ "--d": 1 } as React.CSSProperties}
-              className="mt-hero-title font-display text-[#111111]"
+              className="mt-hero-title font-display"
             >
               {canvasCfg.showHeroMedia !== false && (
                 <span className="mt-hero-line1-spacer" aria-hidden="true" />
@@ -350,7 +351,14 @@ export function PinnedHero({
                   className="mt-hero-media-small"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={inlinePillArt} alt="" />
+                  <img
+                    src={inlinePillArt}
+                    alt=""
+                    width={164}
+                    height={60}
+                    decoding="async"
+                    fetchPriority="low"
+                  />
                 </div>
               </div>
             )}
@@ -403,7 +411,15 @@ export function PinnedHero({
                     className="mt-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={widePillArt} alt="" aria-hidden="true" />
+                    <img
+                      src={widePillArt}
+                      alt=""
+                      aria-hidden="true"
+                      width={348}
+                      height={76}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <span className="mt-hero-video-scrim" aria-hidden="true" />
                     <span className="mt-hero-video-content">
                       <span className="mt-hero-play-ring" aria-hidden="true">
@@ -425,7 +441,15 @@ export function PinnedHero({
                     className="mt-hero-media-wide group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={widePillArt} alt="" aria-hidden="true" />
+                    <img
+                      src={widePillArt}
+                      alt=""
+                      aria-hidden="true"
+                      width={348}
+                      height={76}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <span className="mt-hero-video-scrim" aria-hidden="true" />
                     <span className="mt-hero-video-content">
                       <span className="mt-hero-play-ring" aria-hidden="true">
@@ -446,7 +470,7 @@ export function PinnedHero({
           </div>
         </div>
 
-        {/* Embedded Bottom Monochrome Partner Strip inside the #F0F1F4 Hero Island (matching s_025.jpg) */}
+        {/* Partner strip at the bottom of the hero */}
         {partnerItems && partnerItems.length > 0 && (
           <div data-reveal="" className="mt-hero-partner-dock">
             <HomePartnerRow partners={partnerItems} />
@@ -462,7 +486,7 @@ export function PinnedHero({
             onClick={() => setVideoModalOpen(false)}
           >
             <div
-              className="relative w-full max-w-4xl overflow-hidden rounded-[24px] bg-[#141414] p-2 shadow-2xl"
+              className="relative w-full max-w-4xl overflow-hidden rounded-[24px] bg-[var(--mt-dark-island-surface)] p-2 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-2 flex justify-end px-2 pt-1">
@@ -496,9 +520,9 @@ export function PinnedHero({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted/80 px-4 py-3 sm:px-6">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF7023]/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#BF4A91]/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#C823FF]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--mt-color-electric)] opacity-80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--mt-color-accent)] opacity-80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--mt-color-primary)] opacity-80" />
                 </div>
                 <span className="text-xs font-semibold text-ink-heading">
                   Workflow command center
@@ -507,7 +531,7 @@ export function PinnedHero({
 
               <span
                 title="Illustrative preview metrics — not a client performance claim"
-                className="inline-flex items-center rounded-full border border-[#FF7023]/35 bg-[#FF7023]/12 px-2.5 py-0.5 text-[0.68rem] font-semibold text-status-warning"
+                className="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--mt-color-warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--mt-color-warning)_10%,transparent)] px-2.5 py-0.5 text-[0.68rem] font-semibold text-status-warning"
               >
                 Sample data
               </span>

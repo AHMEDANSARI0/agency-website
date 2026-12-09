@@ -6,6 +6,7 @@ import {
   checkDistributedRateLimit,
   extractClientIp,
 } from "@/lib/security/rate-limit";
+import { readTurnstileToken, stripTurnstileFields, verifyTurnstileToken } from "@/lib/security/turnstile";
 
 const subscribeSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").max(180),
@@ -42,7 +43,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = subscribeSchema.safeParse(body);
+  const turnstile = await verifyTurnstileToken(readTurnstileToken(body), { remoteIp: clientIp });
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error, code: turnstile.code },
+      { status: turnstile.status, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const parsed = subscribeSchema.safeParse(stripTurnstileFields(body));
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Invalid email address." },

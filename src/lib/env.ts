@@ -3,6 +3,7 @@
  * Never exposes secret values in returned status objects or error messages.
  */
 import { readMontolabEnv } from "./env-compat";
+import { readSupabaseStorageEnv } from "@/lib/supabase-storage-env";
 
 export { readMontolabEnv };
 
@@ -181,8 +182,9 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
     /[a-z]/.test(bootstrapPassword) &&
     /\d/.test(bootstrapPassword);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
+  const storageEnv = readSupabaseStorageEnv();
+  const supabaseUrl = storageEnv.supabaseUrl;
+  const supabaseKey = storageEnv.serviceKey;
   const supabaseStorageConfigured =
     !isPlaceholderEnvValue(supabaseUrl) &&
     /^https:\/\//i.test(supabaseUrl) &&
@@ -224,7 +226,7 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
     }
     if (!supabaseStorageConfigured) {
       issues.push(
-        "Persistent object storage requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+        "Persistent object storage requires SUPABASE_SERVICE_ROLE_KEY and NEXT_PUBLIC_SUPABASE_URL (the URL is derived from a Supabase DATABASE_URL when not set)."
       );
     }
     if (bootstrapPassword && !bootstrapPasswordStrong) {

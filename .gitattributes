@@ -1,0 +1,16 @@
+# Montolab: always check out text files with LF line endings on every OS.
+# (Git for Windows defaults to core.autocrlf=true, which turns files into CRLF
+#  on checkout; several repo tests and scripts expect plain "\n".)
+* text=auto eol=lf
+
+# Binary assets — never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

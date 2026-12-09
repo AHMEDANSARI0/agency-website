@@ -84,7 +84,7 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
               staggerIndex={idx}
               className={`flex flex-col justify-between p-5 sm:p-6 ${
                 pkg.isPopular
-                  ? "border-[#FF7023]/65 ring-2 ring-[#FF7023]/35"
+                  ? "border-[color-mix(in_srgb,var(--mt-color-electric)_65%,transparent)] ring-2 ring-[color-mix(in_srgb,var(--mt-color-electric)_35%,transparent)]"
                   : ""
               }`}
             >

@@ -1,532 +1,249 @@
 "use client";
 
 import React from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import type { FooterConfig, NavItem, SiteSettings } from "@/types/content";
-import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
+import { BadgeCheck, Columns3, Contact, Link2, Mail, MousePointerClick, PanelBottom, Share2 } from "lucide-react";
+import type { FooterConfig, SiteSettings } from "@/types/content";
+import { DEFAULT_FOOTER_CONFIG, resolveFooterConfig } from "@/features/admin/footer-style-defaults";
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
-import { FooterExtrasEditor } from "@/features/admin/FooterExtrasEditor";
+import { hasConfiguredContactEmail } from "@/lib/placeholders";
+import { EditorSection, FieldGroup, SwitchRow, TextField } from "@/features/admin/footer-editor/footer-editor-ui";
+import { FooterLinkColumns } from "@/features/admin/footer-editor/FooterLinkColumns";
+import { FooterSocialLinksEditor } from "@/features/admin/footer-editor/FooterSocialLinksEditor";
 
 interface FooterStyleEditorProps {
   settings: SiteSettings;
   onChange: (nextSettings: SiteSettings) => void;
 }
 
-export function FooterStyleEditor({
-  settings,
-  onChange,
-}: FooterStyleEditorProps) {
+const ICON = "h-4 w-4";
+
+/**
+ * Footer editor: one card per footer area, top to bottom in the same order as the
+ * footer itself. Every text shows what visitors see; blank = the default text.
+ */
+export function FooterStyleEditor({ settings, onChange }: FooterStyleEditorProps) {
   const cfg = resolveFooterConfig(settings);
+  const patchCfg = (patch: Partial<FooterConfig>) =>
+    onChange({ ...settings, footerConfig: { ...cfg, ...patch } });
 
-  const patchCfg = (patch: Partial<FooterConfig>) => {
-    onChange({
-      ...settings,
-      footerConfig: {
-        ...cfg,
-        ...patch,
-      },
+  const year = new Date().getFullYear();
+  const hasEmail = hasConfiguredContactEmail(settings.contactEmail);
+  const legacySubtitle = cfg.subscribeSubtitle?.trim() || "";
+  const usesNewIntro = Boolean(cfg.subscribeIntro || cfg.subscribeHighlight);
+  const introFallback = legacySubtitle && !usesNewIntro ? legacySubtitle : settings.positioning;
+  const highlightFallback = legacySubtitle && !usesNewIntro ? "" : settings.tagline;
+  /** Editing either intro part pins both visible parts, so nothing jumps. */
+  const patchIntro = (patch: Partial<FooterConfig>) =>
+    patchCfg({
+      subscribeSubtitle: "",
+      subscribeIntro: cfg.subscribeIntro || introFallback,
+      subscribeHighlight: cfg.subscribeHighlight || highlightFallback,
+      ...patch,
     });
-  };
 
-  const updateStandardCol = (
-    col: "services" | "company" | "legal",
-    nextLinks: NavItem[]
-  ) => {
-    onChange({
-      ...settings,
-      footerLinks: {
-        ...settings.footerLinks,
-        [col]: nextLinks,
-      },
-    });
-  };
-
-  type ColumnKey = "services" | "solutions" | "company" | "legal";
-  const COLUMN_VISIBILITY: Record<ColumnKey, keyof FooterConfig> = {
-    services: "showServicesColumn",
-    solutions: "showSolutionsColumn",
-    company: "showCompanyColumn",
-    legal: "showLegalColumn",
-  };
-  const columnLinks = (key: ColumnKey): NavItem[] =>
-    key === "solutions" ? cfg.solutionsLinks : settings.footerLinks[key];
-  const columnTitle = (key: ColumnKey): string =>
-    ({
-      services: cfg.servicesHeading,
-      solutions: cfg.solutionsHeading,
-      company: cfg.companyHeading,
-      legal: cfg.legalHeading,
-    })[key];
-
-  /** Writes several columns in one update (needed when a link moves between columns). */
-  const writeColumns = (patch: Partial<Record<ColumnKey, NavItem[]>>) => {
-    const renumber = (links: NavItem[]) =>
-      links.map((item, idx) => ({ ...item, order: idx + 1 }));
-    onChange({
-      ...settings,
-      footerLinks: {
-        services: patch.services ? renumber(patch.services) : settings.footerLinks.services,
-        company: patch.company ? renumber(patch.company) : settings.footerLinks.company,
-        legal: patch.legal ? renumber(patch.legal) : settings.footerLinks.legal,
-      },
-      footerConfig: {
-        ...cfg,
-        ...(patch.solutions ? { solutionsLinks: renumber(patch.solutions) } : {}),
-      },
-    });
-  };
-
-  const moveLinkToColumn = (from: ColumnKey, index: number, to: ColumnKey) => {
-    const source = columnLinks(from);
-    const link = source[index];
-    if (!link || from === to) return;
-    writeColumns({
-      [from]: source.filter((_, i) => i !== index),
-      [to]: [...columnLinks(to), { ...link, children: undefined }],
-    });
-  };
-
-  const moveLink = (
-    links: NavItem[],
-    index: number,
-    dir: -1 | 1,
-    onLinksChange: (next: NavItem[]) => void
-  ) => {
-    const target = index + dir;
-    if (target < 0 || target >= links.length) return;
-    const copy = [...links];
-    const [moved] = copy.splice(index, 1);
-    copy.splice(target, 0, moved);
-    onLinksChange(copy.map((item, idx) => ({ ...item, order: idx + 1 })));
-  };
-
-  const renderLinkColumn = (
-    key: "services" | "solutions" | "company" | "legal",
-    title: string,
-    links: NavItem[],
-    onLinksChange: (next: NavItem[]) => void
+  const text = (
+    key: keyof FooterConfig,
+    label: string,
+    fallback: string,
+    extra: { hint?: string; multiline?: boolean; maxLength?: number } = {}
   ) => (
-    <details
-      key={key}
-      className="rounded-lg border border-line p-3"
-      open={key === "services"}
-    >
-      <summary className="cursor-pointer text-sm font-medium text-ink-heading">
-        {title}{" "}
-        <span className="text-xs text-ink-muted">
-          · {links.length} links
-          {cfg[COLUMN_VISIBILITY[key]] === false ? " · hidden" : ""}
-        </span>
-      </summary>
-      <div className="mt-3 space-y-2.5">
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-heading">
-          <input
-            type="checkbox"
-            checked={cfg[COLUMN_VISIBILITY[key]] !== false}
-            onChange={(e) => patchCfg({ [COLUMN_VISIBILITY[key]]: e.target.checked })}
-          />
-          Show this column in the footer
-        </label>
-        {links.map((link, index) => (
-          <div
-            key={link.id || index}
-            className="space-y-2 rounded-md border border-line-subtle bg-surface-muted/30 p-2.5"
-          >
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                aria-label={`${key} link ${index + 1} label`}
-                value={link.label}
-                onChange={(event) => {
-                  const next = [...links];
-                  next[index] = { ...link, label: event.target.value };
-                  onLinksChange(next);
-                }}
-                placeholder="Link label"
-                className="min-w-0 rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-              />
-              <input
-                aria-label={`${key} link ${index + 1} URL`}
-                value={link.href}
-                onChange={(event) => {
-                  const next = [...links];
-                  next[index] = { ...link, href: event.target.value };
-                  onLinksChange(next);
-                }}
-                list={SITE_LINKS_LIST_ID} placeholder="/path"
-                className="min-w-0 rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-xs text-ink-heading"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-1.5 text-xs text-ink-body">
-                <input
-                  type="checkbox"
-                  checked={link.isVisible !== false}
-                  onChange={(e) => {
-                    const next = [...links];
-                    next[index] = { ...link, isVisible: e.target.checked };
-                    onLinksChange(next);
-                  }}
-                />
-                Visible in footer
-              </label>
-              <label className="inline-flex items-center gap-1.5 text-xs text-ink-body">
-                <input
-                  type="checkbox"
-                  checked={link.openInNewTab === true}
-                  onChange={(e) => {
-                    const next = [...links];
-                    next[index] = { ...link, openInNewTab: e.target.checked };
-                    onLinksChange(next);
-                  }}
-                />
-                New tab
-              </label>
-              <select
-                aria-label={`Move ${link.label} to another column`}
-                value=""
-                onChange={(e) =>
-                  e.target.value &&
-                  moveLinkToColumn(key, index, e.target.value as ColumnKey)
-                }
-                className="rounded-md border border-line bg-surface px-1.5 py-1 text-[11px] text-ink-heading"
-              >
-                <option value="">Move to column…</option>
-                {(["services", "solutions", "company", "legal"] as const)
-                  .filter((col) => col !== key)
-                  .map((col) => (
-                    <option key={col} value={col}>
-                      {columnTitle(col)}
-                    </option>
-                  ))}
-              </select>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => moveLink(links, index, -1, onLinksChange)}
-                  title="Move up"
-                  className="inline-flex items-center justify-center rounded-md border border-line bg-surface p-1.5 text-ink-muted hover:text-ink-heading disabled:opacity-30"
-                >
-                  <ArrowUp className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  disabled={index === links.length - 1}
-                  onClick={() => moveLink(links, index, 1, onLinksChange)}
-                  title="Move down"
-                  className="inline-flex items-center justify-center rounded-md border border-line bg-surface p-1.5 text-ink-muted hover:text-ink-heading disabled:opacity-30"
-                >
-                  <ArrowDown className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onLinksChange(links.filter((_, i) => i !== index))
-                  }
-                  title="Remove link"
-                  className="inline-flex items-center justify-center rounded-md border border-line bg-surface p-1.5 text-ink-muted hover:text-red-500"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={() =>
-            onLinksChange([
-              ...links,
-              {
-                id: `ft_${key}_${Date.now()}`,
-                label: "New Link",
-                href: "/contact",
-                order: links.length + 1,
-                isVisible: true,
-              },
-            ])
-          }
-          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-heading hover:border-primary/40"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add Link
-        </button>
-      </div>
-    </details>
+    <TextField
+      id={key}
+      label={label}
+      value={cfg[key] as string | undefined}
+      fallback={fallback}
+      onChange={(next) => patchCfg({ [key]: next } as Partial<FooterConfig>)}
+      {...extra}
+    />
+  );
+  const link = (key: keyof FooterConfig, label: string, fallback: string) => (
+    <TextField
+      id={key}
+      label={label}
+      value={cfg[key] as string | undefined}
+      fallback={fallback}
+      onChange={(next) => patchCfg({ [key]: next } as Partial<FooterConfig>)}
+      list={SITE_LINKS_LIST_ID}
+      mono
+    />
+  );
+  const toggle = (key: keyof FooterConfig, label: string, description?: string) => (
+    <SwitchRow
+      label={label}
+      description={description}
+      checked={cfg[key] !== false}
+      onChange={(next) => patchCfg({ [key]: next } as Partial<FooterConfig>)}
+    />
   );
 
+  const linkCount =
+    settings.footerLinks.services.length +
+    cfg.solutionsLinks.length +
+    settings.footerLinks.company.length +
+    settings.footerLinks.legal.length;
+
   return (
-    <div className="space-y-5">
-      {/* 1. Subscribe Box & Top Statement Controls */}
-      <div className="space-y-3 rounded-lg border border-line bg-surface-muted/30 p-3.5">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          1. Top Subscribe Card &amp; Wave Headline
-        </p>
+    <div className="space-y-3" data-testid="footer-editor">
+      <p className="rounded-lg bg-[#F4F8FF] px-3 py-2 text-[11.5px] leading-snug text-[#3B4A63]">
+        Every text below is what visitors see. Clear a field (or press Reset) to use the default.
+      </p>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink-heading">
-            <input
-              type="checkbox"
-              checked={cfg.showSubscribeBox !== false}
-              onChange={(e) => patchCfg({ showSubscribeBox: e.target.checked })}
-            />
-            Show White Subscribe Box
-          </label>
-          <label className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink-heading">
-            <input
-              type="checkbox"
-              checked={cfg.showTopCtaButtons !== false}
-              onChange={(e) =>
-                patchCfg({ showTopCtaButtons: e.target.checked })
-              }
-            />
-            Show Top CTA Buttons
-          </label>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-medium text-ink-muted">
-            Footer Wave Headline (use Enter for line break)
-          </label>
-          <textarea
-            rows={2}
-            value={
-              cfg.subscribeHeading ??
-              "Subscribe for latest\nupdates & insights"
-            }
-            onChange={(e) => patchCfg({ subscribeHeading: e.target.value })}
-            className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
+      <EditorSection
+        id="subscribe"
+        title="Subscribe area"
+        description="Heading, text under it and the email box"
+        icon={<Mail className={ICON} />}
+        defaultOpen
+      >
+        <FieldGroup title="Heading">
+          {text("subscribeHeading", "Big heading", DEFAULT_FOOTER_CONFIG.subscribeHeading || "", {
+            multiline: true,
+            maxLength: 140,
+            hint: "Press Enter for a new line.",
+          })}
+        </FieldGroup>
+        <FieldGroup title="Text under the heading">
+          {toggle("showSubscribeIntro", "Show text under the heading")}
+          <TextField
+            id="subscribeIntro"
+            label="Main text"
+            value={cfg.subscribeIntro}
+            fallback={introFallback}
+            onChange={(next) => patchIntro({ subscribeIntro: next })}
+            multiline
+            maxLength={240}
           />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-medium text-ink-muted">
-            Top Subtitle Override (Leave blank to use Positioning + Tagline)
-          </label>
-          <input
-            type="text"
-            value={cfg.subscribeSubtitle ?? ""}
-            onChange={(e) => patchCfg({ subscribeSubtitle: e.target.value })}
-            placeholder={`${settings.positioning} — ${settings.tagline}`}
-            className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
+          <TextField
+            id="subscribeHighlight"
+            label="Highlighted text (colour gradient)"
+            value={cfg.subscribeHighlight}
+            fallback={highlightFallback}
+            onChange={(next) => patchIntro({ subscribeHighlight: next })}
+            multiline
+            maxLength={200}
           />
-        </div>
+          {toggle("showSubscribeHighlight", "Show highlighted text")}
+        </FieldGroup>
+        <FieldGroup title="Email box">
+          {toggle("showSubscribeBox", "Show email subscribe box")}
+          {text("subscribePlaceholder", "Placeholder in the email field", "Email")}
+          {text("subscribeButtonLabel", "Button text", "Subscribe")}
+          {text(
+            "subscribeSuccessMessage",
+            "Message after subscribing",
+            "Subscribed! Latest updates & blueprints will arrive in your inbox."
+          )}
+        </FieldGroup>
+      </EditorSection>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              Email Input Placeholder
-            </label>
-            <input
-              type="text"
-              value={cfg.subscribePlaceholder ?? "Email"}
-              onChange={(e) =>
-                patchCfg({ subscribePlaceholder: e.target.value })
-              }
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              Subscribe Button Label
-            </label>
-            <input
-              type="text"
-              value={cfg.subscribeButtonLabel ?? "Subscribe"}
-              onChange={(e) =>
-                patchCfg({ subscribeButtonLabel: e.target.value })
-              }
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-        </div>
-      </div>
+      <EditorSection
+        id="badges"
+        title="Info line"
+        description="Markets and trust badge under the text"
+        icon={<BadgeCheck className={ICON} />}
+      >
+        <FieldGroup title="Markets">
+          {toggle("showMarkets", "Show markets line")}
+          {text("marketsText", "Markets line", settings.targetMarkets.join(" · "))}
+        </FieldGroup>
+        <FieldGroup title="Trust badge">
+          {toggle("showTrustBadge", "Show trust badge")}
+          {text("trustBadgeText", "Trust badge text", DEFAULT_FOOTER_CONFIG.trustBadgeText)}
+        </FieldGroup>
+      </EditorSection>
 
-      {/* 2. Column Headings, Badges & Bottom Cutout Legal Bar */}
-      <div className="space-y-3 rounded-lg border border-line bg-surface-muted/30 p-3.5">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          2. Column Headings, Badges &amp; Bottom Legal Cutout Bar
-        </p>
+      <EditorSection
+        id="buttons"
+        title="Buttons"
+        description="Two buttons under the email box"
+        icon={<MousePointerClick className={ICON} />}
+      >
+        {toggle("showTopCtaButtons", "Show the two buttons")}
+        <FieldGroup title="Button 1 (outline)">
+          {text("secondaryCtaLabel", "Button 1 text (outline)", settings.secondaryCtaLabel)}
+          {link("secondaryCtaHref", "Button 1 link", settings.secondaryCtaHref)}
+        </FieldGroup>
+        <FieldGroup title="Button 2 (filled)">
+          {text("primaryCtaLabel", "Button 2 text (filled)", settings.primaryCtaLabel)}
+          {link("primaryCtaHref", "Button 2 link", settings.primaryCtaHref)}
+        </FieldGroup>
+      </EditorSection>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              Trust Badge Text
-            </label>
-            <input
-              type="text"
-              value={cfg.trustBadgeText}
-              onChange={(e) => patchCfg({ trustBadgeText: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              Direct Contact Heading
-            </label>
-            <input
-              type="text"
-              value={cfg.contactHeading}
-              onChange={(e) => patchCfg({ contactHeading: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              Founder Label Prefix
-            </label>
-            <input
-              type="text"
-              value={cfg.founderPrefix}
-              onChange={(e) => patchCfg({ founderPrefix: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">
-              RSS Feed Link Label
-            </label>
-            <input
-              type="text"
-              value={cfg.rssLabel}
-              onChange={(e) => patchCfg({ rssLabel: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-            />
-          </div>
-        </div>
+      <EditorSection
+        id="contact"
+        title="Logo & contact"
+        description="Logo, contact link and founder line"
+        icon={<Contact className={ICON} />}
+      >
+        {toggle("showContactColumn", "Show Logo & Contact Column")}
+        {toggle("showLogo", "Show logo")}
+        {text("contactHeading", "Column heading", DEFAULT_FOOTER_CONFIG.contactHeading)}
+        <FieldGroup title="Contact link">
+          {toggle("showContactLink", "Show contact link")}
+          {text("contactLinkLabel", "Contact link text", hasEmail ? settings.contactEmail : "Send an enquiry →")}
+          {link("contactLinkHref", "Contact link", hasEmail ? `mailto:${settings.contactEmail}` : "/contact")}
+        </FieldGroup>
+        <FieldGroup title="Founder line">
+          {toggle("showFounder", "Show founder line")}
+          {text("founderPrefix", "Text before the name", DEFAULT_FOOTER_CONFIG.founderPrefix)}
+          {text("founderNameOverride", "Founder name", settings.founderName)}
+        </FieldGroup>
+      </EditorSection>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-ink-muted">
-              Col 1 Heading
-            </label>
-            <input
-              type="text"
-              value={cfg.servicesHeading}
-              onChange={(e) => patchCfg({ servicesHeading: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-ink-muted">
-              Col 2 Heading
-            </label>
-            <input
-              type="text"
-              value={cfg.solutionsHeading}
-              onChange={(e) => patchCfg({ solutionsHeading: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-ink-muted">
-              Col 3 Heading
-            </label>
-            <input
-              type="text"
-              value={cfg.companyHeading}
-              onChange={(e) => patchCfg({ companyHeading: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink-heading"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-ink-muted">
-              Col 4 Heading
-            </label>
-            <input
-              type="text"
-              value={cfg.legalHeading}
-              onChange={(e) => patchCfg({ legalHeading: e.target.value })}
-              className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-xs text-ink-heading"
-            />
-          </div>
-        </div>
+      <EditorSection
+        id="social"
+        title="Social links"
+        description="Paste profile links; icons appear in the footer"
+        icon={<Share2 className={ICON} />}
+        badge={cfg.socialLinks?.length ? `${cfg.socialLinks.length} linked` : undefined}
+      >
+        {toggle("showSocialLinks", "Show social icons", "Shown in the Logo & contact column (or the bottom bar if that column is hidden).")}
+        {text("socialHeading", "Small heading above the icons (optional)", "", { maxLength: 60 })}
+        <FooterSocialLinksEditor
+          links={cfg.socialLinks ?? []}
+          onChange={(next) => patchCfg({ socialLinks: next })}
+        />
+      </EditorSection>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium text-ink-muted">
-            Copyright Line Override (Leave blank for automatic ©{" "}
-            {settings.companyName} {new Date().getFullYear()})
-          </label>
-          <input
-            type="text"
-            value={cfg.copyrightOverride}
-            onChange={(e) => patchCfg({ copyrightOverride: e.target.value })}
-            placeholder={`© ${settings.companyName} ${new Date().getFullYear()}. All rights reserved.`}
-            className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-          />
-        </div>
+      <EditorSection
+        id="columns"
+        title="Link columns"
+        description="Headings and links of the four columns"
+        icon={<Columns3 className={ICON} />}
+        badge={`${linkCount} links`}
+      >
+        <FooterLinkColumns settings={settings} cfg={cfg} onChange={onChange} patchCfg={patchCfg} />
+      </EditorSection>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium text-ink-muted">
-            Bottom Disclosure / Legal Note
-          </label>
-          <input
-            type="text"
-            value={cfg.bottomNote}
-            onChange={(e) => patchCfg({ bottomNote: e.target.value })}
-            className="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-ink-heading"
-          />
-        </div>
+      <EditorSection
+        id="extra-links"
+        title="Extra links"
+        description="Cookie preferences and RSS feed"
+        icon={<Link2 className={ICON} />}
+      >
+        <FieldGroup title="Cookie preferences">
+          {toggle("showCookieLink", "Show Cookie Preferences Button")}
+          {text("cookieLabel", "Cookie link text", "Cookie Preferences")}
+        </FieldGroup>
+        <FieldGroup title="RSS feed">
+          {toggle("showRssLink", "Show Insights RSS Link")}
+          {text("rssLabel", "RSS link text", DEFAULT_FOOTER_CONFIG.rssLabel)}
+        </FieldGroup>
+      </EditorSection>
 
-        <div className="flex flex-wrap gap-4 pt-1">
-          <label className="inline-flex items-center gap-2 text-xs text-ink-body">
-            <input
-              type="checkbox"
-              checked={cfg.showCookieLink}
-              onChange={(e) => patchCfg({ showCookieLink: e.target.checked })}
-            />
-            Show Cookie Preferences Button
-          </label>
-          <label className="inline-flex items-center gap-2 text-xs text-ink-body">
-            <input
-              type="checkbox"
-              checked={cfg.showRssLink}
-              onChange={(e) => patchCfg({ showRssLink: e.target.checked })}
-            />
-            Show Insights RSS Link
-          </label>
-          <label className="inline-flex items-center gap-2 text-xs text-ink-body">
-            <input
-              type="checkbox"
-              checked={cfg.showContactColumn !== false}
-              onChange={(e) => patchCfg({ showContactColumn: e.target.checked })}
-            />
-            Show Logo &amp; Contact Column
-          </label>
-        </div>
-      </div>
-
-      <FooterExtrasEditor cfg={cfg} settings={settings} patchCfg={patchCfg} />
-
-      {/* 4. All 4 Editable Link Columns */}
-      <div className="space-y-3">
-        {renderLinkColumn(
-          "services",
-          `Column 1 · ${cfg.servicesHeading}`,
-          settings.footerLinks.services,
-          (next) => updateStandardCol("services", next)
-        )}
-        {renderLinkColumn(
-          "solutions",
-          `Column 2 · ${cfg.solutionsHeading}`,
-          cfg.solutionsLinks,
-          (next) => patchCfg({ solutionsLinks: next })
-        )}
-        {renderLinkColumn(
-          "company",
-          `Column 3 · ${cfg.companyHeading}`,
-          settings.footerLinks.company,
-          (next) => updateStandardCol("company", next)
-        )}
-        {renderLinkColumn(
-          "legal",
-          `Column 4 · ${cfg.legalHeading}`,
-          settings.footerLinks.legal,
-          (next) => updateStandardCol("legal", next)
-        )}
-      </div>
+      <EditorSection
+        id="bottom-bar"
+        title="Bottom bar"
+        description="Copyright line and note at the very bottom"
+        icon={<PanelBottom className={ICON} />}
+      >
+        {toggle("showBottomBar", "Show bottom bar")}
+        {text("copyrightOverride", "Copyright text", `© ${settings.companyName} ${year}. All rights reserved.`, {
+          hint: "Leave empty to keep the year up to date automatically.",
+        })}
+        {text("bottomNote", "Note on the right", DEFAULT_FOOTER_CONFIG.bottomNote)}
+        {link("bottomNoteHref", "Note link (optional)", "")}
+      </EditorSection>
     </div>
   );
 }

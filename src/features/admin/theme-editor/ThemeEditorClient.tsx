@@ -230,6 +230,7 @@ export function ThemeEditorClient({
               primaryCtaLabel: settings.primaryCtaLabel,
               footerLinks: settings.footerLinks,
             },
+            footerSettings: settings,
           },
           window.location.origin
         );

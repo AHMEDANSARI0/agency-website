@@ -1,5 +1,5 @@
-/* Recorded reference-inspired horizontal dated editorial Blog / Insights rows
-   and rounded #1F1F1F dark conversion island. */
+/* Horizontal dated Blog / Insights rows
+   and the rounded dark conversion island. */
 .mt-blog-area {
   color: var(--mt-color-body);
 }
@@ -89,7 +89,7 @@
 .mt-blog-row:hover .mt-blog-title a,
 .mt-blog-row:focus-within .mt-blog-title a {
   color: var(--mt-color-heading);
-  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  background-image: var(--mt-gradient-brand);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -132,35 +132,29 @@
 
 .mt-blog-row:hover .mt-blog-cta-circle,
 .mt-blog-cta:focus-visible .mt-blog-cta-circle {
-  background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  background: var(--mt-gradient-brand);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--mt-dark-island-heading);
   transform: translate3d(2px, -2px, 0);
 }
 
-/* Rounded #1F1F1F dark conversion island replacing purple Montolab horizon wash */
+/* Rounded dark conversion island (theme dark-island surface + brand glow) */
 .mt-closing-banner.mt-horizon-card,
 [data-theme="dark"] .mt-closing-banner.mt-horizon-card,
 [data-theme="light"] .mt-closing-banner.mt-horizon-card,
 .dark .mt-closing-banner.mt-horizon-card {
   background: radial-gradient(
       64% 56% at 50% 100%,
-      rgba(226, 76, 74, 0.2) 0%,
-      rgba(56, 107, 183, 0.18) 42%,
-      rgba(31, 31, 31, 0.98) 78%
+      color-mix(in srgb, var(--mt-color-primary) 28%, transparent) 0%,
+      color-mix(in srgb, var(--mt-color-electric) 14%, transparent) 42%,
+      transparent 78%
     ),
-    #1F1F1F !important;
+    var(--mt-dark-island-surface) !important;
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .mt-closing-banner .mt-horizon-beam {
-  background: linear-gradient(
-    262deg,
-    transparent 0%,
-    #E24C4A 30%,
-    #386BB7 70%,
-    transparent 100%
-  );
+  background: linear-gradient(262deg, transparent 0%, var(--mt-color-primary) 30%, var(--mt-color-electric) 70%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -98,3 +98,23 @@ export function resolveFooterConfig(
         : true,
   };
 }
+
+/**
+ * Text under the subscribe heading: plain intro + highlighted (gradient) part.
+ * Blank fields use Site settings (positioning / tagline). An old single
+ * "subscribeSubtitle" still works until the owner edits the new fields.
+ */
+export function resolveFooterIntro(
+  fc: FooterConfig,
+  settings: Pick<SiteSettings, "positioning" | "tagline">
+): { intro: string; highlight: string } {
+  if (fc.showSubscribeIntro === false) return { intro: "", highlight: "" };
+  const legacy = fc.subscribeSubtitle?.trim() || "";
+  const usesNew = Boolean(fc.subscribeIntro?.trim() || fc.subscribeHighlight?.trim());
+  const intro = fc.subscribeIntro?.trim() || (legacy && !usesNew ? legacy : settings.positioning);
+  const highlight =
+    fc.showSubscribeHighlight === false
+      ? ""
+      : fc.subscribeHighlight?.trim() || (legacy && !usesNew ? "" : settings.tagline);
+  return { intro: intro || "", highlight: highlight || "" };
+}

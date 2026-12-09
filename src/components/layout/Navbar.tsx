@@ -1,5 +1,6 @@
 "use client";
 
+import type { NavbarSettings } from "@/components/layout/navbar-settings";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -36,7 +37,7 @@ import {
 
 interface NavbarProps {
   brand: BrandAssetConfig;
-  settings: SiteSettings;
+  settings: NavbarSettings;
 }
 
 const DEFAULT_FALLBACK_LINKS: NavItem[] = [
@@ -416,7 +417,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
               <BrandMark
                 brand={brand}
                 size={navbarStyle.brandMarkSize}
-                tone={referenceHeader ? "light" : "auto"}
+                tone="auto"
                 variant={
                   centeredMode && navbarStyle.logoMode !== "full"
                     ? "symbol"
@@ -438,7 +439,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
                   <BrandMark
                     brand={brand}
                     size={navbarStyle.brandMarkSize}
-                    tone="light"
+                    tone="auto"
                     variant={
                       navbarStyle.logoMode === "full" ? "default" : "symbol"
                     }

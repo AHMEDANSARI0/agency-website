@@ -64,16 +64,11 @@ export function SiteSettingsClient({
           primaryCtaLabel: settings.primaryCtaLabel,
           footerLinks: settings.footerLinks,
         },
+        footerSettings: settings,
       },
       window.location.origin
     );
-  }, [
-    settings.footerLinks,
-    settings.navigation,
-    settings.navbarStyle,
-    settings.primaryCtaHref,
-    settings.primaryCtaLabel,
-  ]);
+  }, [settings]);
 
   useEffect(() => {
     syncPreview();

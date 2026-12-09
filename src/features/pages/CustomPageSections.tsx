@@ -20,6 +20,7 @@ import {
   resolveWorkShowcaseProps,
 } from "@/features/home/home-section-props";
 import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
+import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
 
 interface CustomPageSectionsProps {
   sections: PageSectionBlock[];
@@ -69,7 +70,7 @@ export async function CustomPageSections({ sections, settings, pageTitle }: Cust
         return (
           <section className="py-6 sm:py-10">
             <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
-              <MtWorkShowcase variant="editorial-home" caseStudies={caseStudies} {...resolveWorkShowcaseProps(section)} />
+              <MtWorkShowcase variant="editorial-home" caseStudies={toShowcaseCaseStudies(caseStudies)} {...resolveWorkShowcaseProps(section)} />
             </div>
           </section>
         );
@@ -79,7 +80,7 @@ export async function CustomPageSections({ sections, settings, pageTitle }: Cust
             <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
               <MtServicesShowcase
                 variant="editorial-home"
-                services={services}
+                services={toShowcaseServices(services)}
                 {...resolveServicesShowcaseProps(section)}
                 showFeatureCallout={false}
               />

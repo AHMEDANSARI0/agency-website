@@ -508,6 +508,9 @@ function tokenSetToCssDeclarations(
     ["--mt-btn-disabled-text", comp.buttonDisabledText],
     ["--mt-surface-glass", glassBg],
     ["--mt-border-glass", glassBorder],
+    ["--mt-gradient-from", comp.gradientFrom],
+    ["--mt-gradient-via", comp.gradientVia],
+    ["--mt-gradient-to", comp.gradientTo],
     [
       "--mt-gradient-brand",
       `linear-gradient(${comp.gradientAngleDeg}deg, ${comp.gradientFrom}, ${comp.gradientVia}, ${comp.gradientTo})`,
@@ -678,6 +681,13 @@ export function headingAnimationVars(
   ];
 }
 
+/**
+ * `.mt-light-surface` = the page content surface. Since Phase 24 it re-applies the
+ * light tokens only in light mode; in dark mode it simply inherits the root dark
+ * tokens, so every page follows Admin → Theme. `:where()` keeps the selector at
+ * class specificity so an element that is also `.mt-dark-surface` stays a dark
+ * island in both modes.
+ */
 export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | null): string {
   const allPresets = [
     ...BUILT_IN_THEME_PRESETS,
@@ -712,5 +722,9 @@ export function buildThemeCssVariables(config?: Partial<ThemeConfiguration> | nu
     safeDark
   );
 
-  return `:root, [data-theme="light"] {\n${lightCss}\n}\n\n[data-theme="dark"], .dark {\n${darkCss}\n}\n\n.mt-light-surface {\n${lightCss}\n}\n\n.mt-dark-surface {\n${darkCss}\n}`;
+  // Each token set is emitted once: the light set serves the root and light
+  // content surfaces, the dark set serves dark mode and dark islands. Same
+  // specificity and order as the former four blocks (light first, dark last),
+  // so an element that is both a light and a dark surface still resolves dark.
+  return `:where(:root:not(.dark):not([data-theme="dark"])) .mt-light-surface, :root, [data-theme="light"] {\n${lightCss}\n}\n\n.mt-dark-surface, [data-theme="dark"], .dark {\n${darkCss}\n}`;
 }

@@ -23,7 +23,7 @@ describe("Home services and light navbar", () => {
  });
  it("emits a light surface from published tokens, not draft tokens",()=>{
   const config=createDefaultThemeConfiguration();config.published.light.colors.surfaceMuted="#ABCDEF";config.draft.light.colors.surfaceMuted="#123456";
-  const css=buildThemeCssVariables(config), scoped=css.split('.mt-light-surface {')[1];
+  const css=buildThemeCssVariables(config), scoped=css.split('.mt-light-surface')[1];
   expect(scoped).toContain('--mt-color-surface-muted: #ABCDEF');expect(scoped).not.toContain('#123456');
  });
 });

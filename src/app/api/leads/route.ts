@@ -14,6 +14,7 @@ import {
   rememberIdempotentLeadId,
 } from "@/lib/security/request-guards";
 import { leadSubmissionSchema } from "@/features/leads/schema";
+import { readTurnstileToken, stripTurnstileFields, verifyTurnstileToken } from "@/lib/security/turnstile";
 import { sendOptionalLeadNotification } from "@/features/leads/notify";
 
 const MAX_LEAD_PAYLOAD_BYTES = 24 * 1024;
@@ -60,21 +61,30 @@ export async function POST(request: Request) {
       { status: bounded.status }
     );
   }
-  const body = bounded.data;
+  const rawBody = bounded.data;
 
   // Silent spam honeypot rejection (returns 200 without storing spam bots)
   if (
-    typeof body === "object" &&
-    body !== null &&
-    "honeypot" in body &&
-    typeof (body as { honeypot?: unknown }).honeypot === "string" &&
-    (body as { honeypot: string }).honeypot.trim().length > 0
+    typeof rawBody === "object" &&
+    rawBody !== null &&
+    "honeypot" in rawBody &&
+    typeof (rawBody as { honeypot?: unknown }).honeypot === "string" &&
+    (rawBody as { honeypot: string }).honeypot.trim().length > 0
   ) {
     return NextResponse.json({
       ok: true,
       message: "Thank you. Your enquiry has been received.",
     });
   }
+
+  const turnstile = await verifyTurnstileToken(readTurnstileToken(rawBody), { remoteIp: clientIp });
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error, code: turnstile.code },
+      { status: turnstile.status, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  const body = stripTurnstileFields(rawBody);
 
   const parsed = leadSubmissionSchema.safeParse(body);
   if (!parsed.success) {

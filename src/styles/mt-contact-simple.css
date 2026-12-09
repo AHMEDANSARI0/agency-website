@@ -3,7 +3,7 @@
   margin: 0;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--mt-color-heading, #141414);
+  color: var(--mt-color-heading, var(--mt-color-heading));
 }
 
 .mt-contact-heading {
@@ -14,7 +14,7 @@
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.04em;
-  color: var(--mt-color-heading, #141414);
+  color: var(--mt-color-heading, var(--mt-color-heading));
 }
 
 .mt-contact-text {
@@ -22,7 +22,7 @@
   max-width: 46ch;
   font-size: 0.95rem;
   line-height: 1.75;
-  color: var(--mt-color-body, #3b3b3b);
+  color: var(--mt-color-body, var(--mt-color-body));
 }
 
 .mt-contact-details {
@@ -37,7 +37,7 @@
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--mt-color-heading, #141414);
+  color: var(--mt-color-heading, var(--mt-color-heading));
 }
 
 .mt-contact-detail-lines {
@@ -46,7 +46,7 @@
   list-style: none;
   font-size: 0.92rem;
   line-height: 1.75;
-  color: var(--mt-color-body, #3b3b3b);
+  color: var(--mt-color-body, var(--mt-color-body));
   overflow-wrap: anywhere;
 }
 
@@ -70,22 +70,22 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 999px;
-  color: var(--mt-color-heading, #141414);
+  color: var(--mt-color-heading, var(--mt-color-heading));
   transition: background-color 200ms ease, color 200ms ease;
 }
 
 .mt-contact-social a:hover,
 .mt-contact-social a:focus-visible {
-  background: var(--mt-color-heading, #141414);
-  color: #fff;
+  background: var(--mt-color-heading, var(--mt-dark-island-surface));
+  color: var(--mt-dark-island-heading);
 }
 
 /* Right card */
 .mt-simple-contact-card {
   border-radius: 1.4rem;
-  background: #eceef1;
+  background: var(--mt-color-surface-muted);
   padding: clamp(1.75rem, 5vw, 4.5rem) clamp(1.5rem, 6vw, 5.5rem);
-  color: #1b1b1b;
+  color: var(--mt-color-heading);
 }
 
 .mt-simple-contact-title {
@@ -94,7 +94,7 @@
   font-size: 1.65rem;
   font-weight: 500;
   letter-spacing: -0.03em;
-  color: #141414;
+  color: var(--mt-color-heading);
 }
 
 .mt-simple-contact-subtitle {
@@ -102,7 +102,7 @@
   max-width: 42ch;
   font-size: 0.92rem;
   line-height: 1.75;
-  color: #3b3b3b;
+  color: var(--mt-color-body);
 }
 
 .mt-simple-contact-form {
@@ -115,12 +115,12 @@
 .mt-underline-field textarea {
   width: 100%;
   border: 0;
-  border-bottom: 1px solid #a9abb0;
+  border-bottom: 1px solid var(--mt-color-border-strong);
   border-radius: 0;
   background: transparent;
   padding: 0 0 0.85rem;
   font-size: 0.92rem;
-  color: #141414;
+  color: var(--mt-color-heading);
   outline: none;
   resize: vertical;
   transition: border-color 200ms ease;
@@ -132,13 +132,13 @@
 
 .mt-underline-field input::placeholder,
 .mt-underline-field textarea::placeholder {
-  color: #77797e;
+  color: var(--mt-color-muted);
   font-size: 0.82rem;
 }
 
 .mt-underline-field input:focus,
 .mt-underline-field textarea:focus {
-  border-bottom-color: #141414;
+  border-bottom-color: var(--mt-color-border-strong);
 }
 
 .mt-simple-contact-consent {
@@ -147,21 +147,21 @@
   gap: 0.55rem;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: #55575c;
+  color: var(--mt-color-muted);
 }
 
 .mt-simple-contact-consent input {
   margin-top: 0.15rem;
-  accent-color: #141414;
+  accent-color: var(--mt-color-primary);
 }
 
 .mt-simple-contact-error {
   margin: 0;
   border-radius: 0.6rem;
-  background: #fde8e8;
+  background: var(--mt-color-surface-muted);
   padding: 0.6rem 0.8rem;
   font-size: 0.8rem;
-  color: #9b1c1c;
+  color: var(--mt-color-error);
 }
 
 .mt-simple-contact-submit {
@@ -171,17 +171,17 @@
   justify-self: start;
   border: 0;
   border-radius: 999px;
-  background: #2f2f30;
+  background: var(--mt-btn-primary-bg);
   padding: 0.95rem 1.5rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--mt-color-primary-fg);
   cursor: pointer;
   transition: background-color 200ms ease, transform 200ms ease;
 }
 
 .mt-simple-contact-submit:hover {
-  background: #141414;
+  background: var(--mt-btn-primary-bg);
 }
 
 .mt-simple-contact-submit:disabled {
@@ -192,11 +192,11 @@
 .mt-simple-contact-success {
   margin-top: 1.6rem;
   border-radius: 0.9rem;
-  background: #fff;
+  background: var(--mt-color-surface);
   padding: 1.1rem 1.2rem;
   font-size: 0.92rem;
   line-height: 1.6;
-  color: #141414;
+  color: var(--mt-color-heading);
 }
 
 .mt-simple-contact-again {
@@ -207,7 +207,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: underline;
-  color: #141414;
+  color: var(--mt-color-heading);
   cursor: pointer;
 }
 

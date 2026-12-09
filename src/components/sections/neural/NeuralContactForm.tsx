@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { NxChevron } from "@/components/sections/neural/neural-ui";
+import { TurnstileWidget, isTurnstileConfigured, type TurnstileHandle } from "@/components/security/TurnstileWidget";
 
 function newKey() {
   return `idem_nx_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -17,6 +18,8 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
   const idempotencyKeyRef = useRef(newKey());
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: "ok" | "error"; message: string } | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const turnstileTokenRef = useRef("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,6 +30,10 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
     const subject = String(data.get("subject") || "").trim();
     if (message.length < 12) {
       setStatus({ tone: "error", message: "Please describe what you want to automate (at least 12 characters)." });
+      return;
+    }
+    if (isTurnstileConfigured() && !turnstileTokenRef.current) {
+      setStatus({ tone: "error", message: "Please wait a moment while we run a quick security check, then press send again." });
       return;
     }
     inFlightRef.current = true;
@@ -47,6 +54,7 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
           privacyConsent: data.get("privacyConsent") === "on",
           honeypot: String(data.get("company_fax_number") || ""),
           source: "home_neural_contact:enquiry",
+          turnstileToken: turnstileTokenRef.current || undefined,
         }),
         signal: controller.signal,
       });
@@ -65,6 +73,7 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
         message: timedOut ? "The request timed out. Your text is still here — please try again." : "Network error. Your text is still here — please try again.",
       });
     } finally {
+      turnstileRef.current?.reset();
       clearTimeout(timeout);
       inFlightRef.current = false;
       setBusy(false);
@@ -104,6 +113,13 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
             I agree that my details are used to reply to this enquiry (<Link href="/privacy-policy">privacy policy</Link>).
           </span>
         </label>
+        <TurnstileWidget
+          ref={turnstileRef}
+          action="contact"
+          onToken={(token) => {
+            turnstileTokenRef.current = token;
+          }}
+        />
         <div style={{ marginTop: 26 }}>
           <button type="submit" className="nx-btn nx-btn-dark nx-btn-sm" disabled={busy}>
             <NxChevron className="nx-btn-chev nx-btn-chev-start" />

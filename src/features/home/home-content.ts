@@ -35,5 +35,3 @@ export async function loadHomeCollections(needs: HomeCollectionNeeds) {
 
   return { pillars, services, caseStudies, blogPosts, faqs, testimonials, team };
 }
-
-export type HomeCollections = Awaited<ReturnType<typeof loadHomeCollections>>;

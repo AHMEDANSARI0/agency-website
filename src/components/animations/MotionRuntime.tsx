@@ -36,6 +36,23 @@ export function MotionRuntime() {
     };
   }, []);
 
+  // Pause every CSS animation while the tab is hidden (globals.css:
+  // html[data-tab-hidden="true"] * { animation-play-state: paused }).
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    const syncTabVisibility = () => {
+      if (document.hidden) root.dataset.tabHidden = "true";
+      else delete root.dataset.tabHidden;
+    };
+    syncTabVisibility();
+    document.addEventListener("visibilitychange", syncTabVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", syncTabVisibility);
+      delete root.dataset.tabHidden;
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const readScale = () => {

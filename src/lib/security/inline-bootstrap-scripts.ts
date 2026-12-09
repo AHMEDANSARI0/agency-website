@@ -30,7 +30,7 @@ export function buildThemeInitScript(mode: unknown): string {
 }
 
 /** Pre-paint motion flag (honours prefers-reduced-motion and the --mt-motion-scale kill switch). */
-export const MOTION_INIT_SCRIPT = `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--mt-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`;
+export const MOTION_INIT_SCRIPT = `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--mt-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";try{if(location.pathname==="/"&&sessionStorage.getItem("of_hero_seen")!=="1"){d.dataset.ofIntro="play";setTimeout(function(){delete d.dataset.ofIntro;},1300);}}catch(e){}setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`;
 
 /** Every inline bootstrap script variant that can appear in the root layout. */
 export function listInlineBootstrapScripts(): string[] {

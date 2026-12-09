@@ -1,13 +1,13 @@
 /* Montolab Editorial Minimal Giant Typographic Services + Legacy Default Services */
 .mt-services-area {
-  background: #f0f1f4;
-  color: #2c2f36;
+  background: var(--mt-color-surface-muted);
+  color: var(--mt-color-body);
   border-radius: 28px;
   padding: clamp(2.25rem, 5vw, 4.5rem);
-  border: 1px solid rgba(17, 17, 20, 0.04);
+  border: 1px solid var(--mt-color-border);
 }
 
-/* Exact Montolab Editorial Minimalist Typographic List (s_037.jpg & s_039.jpg) */
+/* Minimal typographic services list */
 .mt-services-minimal {
   padding: clamp(3rem, 6vw, 5.5rem) clamp(1.75rem, 5.2vw, 5rem);
 }
@@ -50,7 +50,7 @@
   gap: clamp(1rem, 2.2vw, 1.9rem);
   padding-block: 0.2rem;
   text-decoration: none;
-  color: #bebfc6;
+  color: var(--mt-color-muted);
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -58,7 +58,7 @@
   font-family: var(--font-display, sans-serif);
   font-size: clamp(1rem, 1.35vw, 1.3rem);
   font-weight: 500;
-  color: #bebfc6;
+  color: var(--mt-color-muted);
   min-width: 2.2ch;
   transition: color 280ms ease;
 }
@@ -70,7 +70,7 @@
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.032em;
-  color: #bebfc6;
+  color: var(--mt-color-muted);
   transition: color 280ms ease;
 }
 
@@ -81,18 +81,13 @@
 
 .mt-minimal-service-link:hover .mt-minimal-service-num,
 .mt-minimal-service-link:focus-visible .mt-minimal-service-num {
-  color: #273582;
+  color: var(--mt-color-primary);
 }
 
 .mt-minimal-service-link:hover .mt-minimal-service-title,
 .mt-minimal-service-link:focus-visible .mt-minimal-service-title {
-  color: #273582;
-  background-image: linear-gradient(
-    90deg,
-    #273582 0%,
-    #7b3e8e 48%,
-    #e14949 100%
-  );
+  color: var(--mt-color-primary);
+  background-image: var(--mt-gradient-brand);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -210,14 +205,14 @@
 .mt-service-card[data-service-active="true"] .mt-service-number,
 .mt-service-card:hover .mt-service-number,
 .mt-service-card:focus-within .mt-service-number {
-  color: #E24C4A;
+  color: var(--mt-color-primary);
 }
 
 .mt-service-card[data-service-active="true"] .mt-service-title-link,
 .mt-service-card:hover .mt-service-title-link,
 .mt-service-card:focus-within .mt-service-title-link {
   color: var(--mt-color-heading);
-  background-image: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  background-image: var(--mt-gradient-brand);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -251,9 +246,9 @@
 .mt-service-card[data-service-active="true"] .mt-service-arrow,
 .mt-service-card:hover .mt-service-arrow,
 .mt-service-arrow:focus-visible {
-  background: linear-gradient(262deg, #E24C4A 0%, #386BB7 100%);
+  background: var(--mt-gradient-brand);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--mt-dark-island-heading);
   transform: translate3d(2px, -2px, 0);
 }
 
@@ -292,7 +287,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 25px;
-  background-color: #17171c;
+  background-color: var(--mt-dark-island-surface);
   background-image:
     linear-gradient(
       112deg,
@@ -325,7 +320,7 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
-  color: #f3f4f6;
+  color: var(--mt-dark-island-heading);
 }
 
 .mt-services-feature-title {
@@ -335,13 +330,13 @@
   font-weight: var(--mt-heading-weight, 400);
   line-height: 1.15;
   letter-spacing: -0.035em;
-  color: #ffffff;
+  color: var(--mt-dark-island-heading);
 }
 
 .mt-services-feature-copy {
   font-size: 0.95rem;
   line-height: 1.75;
-  color: #e5e7eb;
+  color: var(--mt-dark-island-text-muted);
 }
 
 .mt-services-area :focus-visible,

@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 
 import { db } from "@/lib/database";
 import * as publicCache from "@/lib/cache/public-cache";
-import NotFoundPage from "@/app/not-found";
+import { NotFoundContent } from "@/components/sections/NotFoundContent";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { MtSectionHeader } from "@/components/ui/mt";
@@ -94,7 +94,9 @@ describe("Montolab Inner Pages, 404 Page, Speed Cache & Admin Studio", () => {
     });
     vi.spyOn(publicCache, "getCachedBrandAssets").mockResolvedValue(brand);
 
-    const view = await NotFoundPage();
+    // Phase 24.1: the 404 body renders inside the website layout, which owns the
+    // navbar and footer (the root not-found is a tiny fallback).
+    const view = await NotFoundContent();
     const html = renderToStaticMarkup(<>{view}</>);
 
     expect(html).toContain("mt-404-hero");
@@ -105,8 +107,13 @@ describe("Montolab Inner Pages, 404 Page, Speed Cache & Admin Studio", () => {
     expect(html).toContain("Return to Studio Home");
     expect(html).toContain("Browse Blueprints");
     expect(html).toContain("404 Not Found");
-    expect(html).toContain('data-ve-global-element="header"');
-    expect(html).toContain('data-ve-global-element="footer"');
+    const websiteLayout = fs.readFileSync(path.join(process.cwd(), "src/app/(website)/layout.tsx"), "utf8");
+    expect(websiteLayout).toContain("<Navbar");
+    expect(websiteLayout).toContain("<Footer");
+    for (const segment of ["[pageSlug]", "[...missing]", "blog/[slug]", "case-studies/[slug]", "services/[slug]"]) {
+      const boundary = fs.readFileSync(path.join(process.cwd(), "src/app/(website)", segment, "not-found.tsx"), "utf8");
+      expect(boundary).toContain("<NotFoundContent />");
+    }
   });
 
   it("4. honors Admin Footer Subscribe heading, subtitle, placeholder & button label", async () => {

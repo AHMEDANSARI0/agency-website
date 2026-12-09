@@ -1,4 +1,5 @@
 import type { RolePolicyConfig } from "./auth";
+import type { FooterSocialLink } from "@/features/admin/footer-social";
 
 export type PublishStatus = "draft" | "review" | "published" | "scheduled" | "archived";
 
@@ -198,6 +199,16 @@ export interface FooterConfig {
   showFounder?: boolean;
   showBottomBar?: boolean;
   showContactLink?: boolean;
+  subscribeIntro?: string;
+  subscribeHighlight?: string;
+  subscribeSuccessMessage?: string;
+  cookieLabel?: string;
+  /** Footer social profile links; empty list = nothing rendered. */
+  socialLinks?: FooterSocialLink[];
+  showSocialLinks?: boolean;
+  socialHeading?: string;
+  showSubscribeIntro?: boolean;
+  showSubscribeHighlight?: boolean;
 }
 
 export interface SiteSettings {

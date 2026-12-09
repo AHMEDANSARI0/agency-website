@@ -8,6 +8,7 @@ import {
   isPlaceholderEnvValue,
   isProductionEnvironment,
 } from "@/lib/env";
+import { readSupabaseStorageEnv, storageSetupMessage } from "@/lib/supabase-storage-env";
 
 export const DEFAULT_MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB max single file (fits Vercel serverless 4.5 MB body cap)
 export const DEFAULT_TOTAL_QUOTA_BYTES = 500 * 1024 * 1024; // 500 MB persistent storage quota
@@ -175,9 +176,7 @@ function getSupabaseStorageConfig(): {
   serviceKey: string;
   bucket: string;
 } | null {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "montolab-media";
+  const { supabaseUrl, serviceKey, bucket } = readSupabaseStorageEnv();
 
   if (
     isPlaceholderEnvValue(supabaseUrl) ||
@@ -223,8 +222,7 @@ export async function verifyStorageHealth(): Promise<StorageHealthVerification> 
         totalQuotaBytes,
         allowedMimeTypes: ALLOWED_MEDIA_MIME_TYPES,
         allowedExtensions: ALLOWED_MEDIA_EXTENSIONS,
-        message:
-          "Persistent object storage is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+        message: storageSetupMessage(),
       };
     }
 
@@ -300,6 +298,32 @@ export async function verifyStorageHealth(): Promise<StorageHealthVerification> 
   }
 }
 
+/** Creates the public media bucket when it does not exist yet (service role only). */
+async function ensurePublicBucket(cfg: { supabaseUrl: string; serviceKey: string; bucket: string }): Promise<boolean> {
+  try {
+    const res = await fetch(`${cfg.supabaseUrl}/storage/v1/bucket`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.serviceKey}`,
+        apikey: cfg.serviceKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id: cfg.bucket,
+        name: cfg.bucket,
+        public: true,
+        file_size_limit: getMaxSingleUploadBytes(),
+        allowed_mime_types: ALLOWED_MEDIA_MIME_TYPES,
+      }),
+    });
+    if (res.ok) return true;
+    const body = await res.text().catch(() => "");
+    return /already exists|duplicate/i.test(body);
+  } catch {
+    return false;
+  }
+}
+
 export async function storeMediaFile(input: {
   originalName: string;
   mimeType: string;
@@ -332,9 +356,8 @@ export async function storeMediaFile(input: {
       cfg.bucket
     )}/${encodeURIComponent(filename)}`;
 
-    let res: Response;
-    try {
-      res = await fetch(endpoint, {
+    const upload = () =>
+      fetch(endpoint, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${cfg.serviceKey}`,
@@ -344,6 +367,13 @@ export async function storeMediaFile(input: {
         },
         body: new Uint8Array(input.buffer),
       });
+    let res: Response;
+    try {
+      res = await upload();
+      // First upload on a fresh Supabase project: create the public bucket, then retry once.
+      if (!res.ok && (res.status === 400 || res.status === 404) && (await ensurePublicBucket(cfg))) {
+        res = await upload();
+      }
     } catch {
       throw new StorageUnavailableError(
         "STORAGE_UPLOAD_FAILED",
@@ -354,7 +384,9 @@ export async function storeMediaFile(input: {
     if (!res.ok) {
       throw new StorageUnavailableError(
         "STORAGE_UPLOAD_FAILED",
-        `Persistent media storage rejected the upload (HTTP ${res.status}). Verify bucket "${cfg.bucket}" exists in Supabase Storage.`
+        res.status === 401 || res.status === 403
+          ? `Supabase rejected the storage key (HTTP ${res.status}). Copy the service_role key again from Supabase → Project Settings → API into SUPABASE_SERVICE_ROLE_KEY and redeploy.`
+          : `Persistent media storage rejected the upload (HTTP ${res.status}). Verify bucket "${cfg.bucket}" exists in Supabase Storage.`
       );
     }
 
@@ -373,7 +405,7 @@ export async function storeMediaFile(input: {
   if (strictProd) {
     throw new StorageUnavailableError(
       "STORAGE_UNCONFIGURED",
-      "Persistent media storage is not configured in production. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+      storageSetupMessage()
     );
   }
 

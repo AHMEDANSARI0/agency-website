@@ -25,6 +25,9 @@ function buildContentSecurityPolicy(admin = false): string {
     return buildPublicContentSecurityPolicy({
       allowUnsafeEval: !isProd,
       strictFrameHeaders,
+      turnstile: Boolean(
+        process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && process.env.TURNSTILE_SECRET_KEY?.trim()
+      ),
     });
   }
 

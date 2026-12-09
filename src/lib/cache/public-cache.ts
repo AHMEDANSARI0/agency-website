@@ -210,17 +210,6 @@ export const getCachedPublishedTeamMembers = cache(async () => {
   return applyOwnerValues(settings, members).team;
 });
 
-export async function getLaunchOwnerInputs(): Promise<{
-  settings: SiteSettings;
-  team: TeamMember[];
-}> {
-  const [settings, team] = await Promise.all([
-    getCachedRawSiteSettings(),
-    getCachedRawPublishedTeamMembers(),
-  ]);
-  return { settings, team };
-}
-
 export const getCachedPublishedTestimonials = createTaggedCachedReader<
   TestimonialItem[]
 >(

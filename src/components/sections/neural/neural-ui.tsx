@@ -90,7 +90,9 @@ function accentColor(t: number): string {
  * Phase 20 — the footer's letter wave on every neural heading. Same markup as
  * WaveText (mt-wave-text / mt-wave-word / mt-wave-char + --char-i) so one
  * admin setting (Theme → Heading text animation) drives the whole site.
- * Screen readers and search engines get the plain sentence.
+ * One animated span per word (delay = running letter offset); accent words get
+ * a per-word gradient through --nx-a1/--nx-a2. Screen readers and search
+ * engines get the plain sentence.
  */
 function NxWave({ segments }: { segments: WaveSeg[] }) {
   const plain = segments.map((s) => s.text).join("").replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim();
@@ -107,15 +109,22 @@ function NxWave({ segments }: { segments: WaveSeg[] }) {
       if (!token.trim()) return void out.push(" ");
       out.push(
         <span key={key} className={seg.accent ? "mt-wave-word nx-gradient-text" : "mt-wave-word"}>
-          {Array.from(token).map((ch, ci) => {
-            const style: React.CSSProperties & Record<string, string | number> = { "--char-i": charIndex++ };
-            if (seg.accent) style.color = accentColor(accentTotal > 1 ? accentIndex++ / (accentTotal - 1) : 0);
+          {(() => {
+            const len = Array.from(token).length;
+            const style: React.CSSProperties & Record<string, string | number> = { "--char-i": charIndex };
+            charIndex += len;
+            if (seg.accent) {
+              const at = (i: number) => accentColor(accentTotal > 1 ? i / (accentTotal - 1) : 0);
+              style["--nx-a1"] = at(accentIndex);
+              style["--nx-a2"] = at(accentIndex + len - 1);
+              accentIndex += len;
+            }
             return (
-              <span key={ci} className="mt-wave-char" style={style}>
-                {ch}
+              <span className={seg.accent ? "mt-wave-char nx-wave-accent" : "mt-wave-char"} style={style}>
+                {token}
               </span>
             );
-          })}
+          })()}
         </span>
       );
     });

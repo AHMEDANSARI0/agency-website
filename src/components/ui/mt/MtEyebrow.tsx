@@ -20,7 +20,7 @@ export function MtEyebrow({
       {showStar && (
         <span
           aria-hidden="true"
-          className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#e84c54]"
+          className="inline-block h-2 w-2 shrink-0 rounded-full bg-accent"
         />
       )}
       <span className="mt-eyebrow !text-ink-heading">{children}</span>

@@ -55,7 +55,8 @@ describe("Montolab Editorial Homepage Sections, WaveText, Cards & Hover Parity",
     expect(html).toContain("Explore services");
     expect(html).toContain("CRM PIPELINES");
     expect(html).toContain("FULL HANDOVER");
-    expect(html).toContain("mt-hero-relief-circles");
+    // Phase 24: decorative relief discs were removed from the centred hero.
+    expect(html).not.toContain("mt-hero-relief-circles");
   });
 
   it("renders full-bleed marquee, horizontal 2-col honest stats, concave CTA tab, and about 3-lobe blob + 4 workflow capabilities", () => {

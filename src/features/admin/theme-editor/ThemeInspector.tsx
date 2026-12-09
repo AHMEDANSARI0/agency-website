@@ -171,9 +171,9 @@ export function ThemeInspector({
       <div>
         <PanelHeading
           title="Footer"
-          hint="Link columns preview instantly; footer styling shows on the canvas after you publish."
+          hint="Every footer text, link and switch. Changes show on the canvas instantly; Publish makes them live."
         />
-        <div className="p-4">
+        <div className="bg-[#F7F7F7] p-3">
           <FooterStyleEditor settings={settings} onChange={onChangeSettings} />
         </div>
       </div>

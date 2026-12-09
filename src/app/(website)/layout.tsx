@@ -11,7 +11,9 @@ import {
   createDefaultThemeConfiguration,
 } from "@/features/themes/presets";
 import { Navbar } from "@/components/layout/Navbar";
+import { toNavbarSettings } from "@/components/layout/navbar-settings";
 import { Footer } from "@/components/layout/Footer";
+import { FooterLivePreview } from "@/components/layout/FooterLivePreview";
 import { MotionRuntime } from "@/components/animations/MotionRuntime";
 import { CardMotionRuntime } from "@/components/animations/CardMotionRuntime";
 import { ScrollCardChoreography } from "@/components/animations/ScrollCardChoreography";
@@ -72,11 +74,13 @@ export default async function WebsiteLayout({
       <VisualEditorCanvasBridge />
       <ClientErrorMonitor />
       <WebVitalsReporter />
-      <Navbar brand={brand} settings={settings} />
+      <Navbar brand={brand} settings={toNavbarSettings(settings)} />
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer brand={brand} settings={settings} />
+      <FooterLivePreview brand={brand}>
+        <Footer brand={brand} settings={settings} />
+      </FooterLivePreview>
       <AnalyticsConsentManager
         enabled={settings.analytics.enabled}
         ga4MeasurementId={settings.analytics.ga4MeasurementId}

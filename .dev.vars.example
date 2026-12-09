@@ -5,6 +5,7 @@
 NEXT_PUBLIC_SITE_URL=http://localhost:8787
 AUTH_SECRET=replace-with-a-long-random-secret-at-least-32-chars
 DATABASE_URL=postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true
+# DIRECT_URL is not read by the app (only for running migrations yourself)
 DIRECT_URL=postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=replace-me

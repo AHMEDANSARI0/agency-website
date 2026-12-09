@@ -24,6 +24,6 @@ describe("Homepage work and dark footer",()=>{
  });
  it("derives dark panels from published dark tokens rather than draft",()=>{
   const config=createDefaultThemeConfiguration();config.published.dark.colors.background="#ABCDEF";config.draft.dark.colors.background="#123456";
-  const dark=buildThemeCssVariables(config).split('.mt-dark-surface {')[1];expect(dark).toContain('--mt-color-bg: #ABCDEF');expect(dark).not.toContain('#123456');
+  const dark=buildThemeCssVariables(config).split('.mt-dark-surface')[1];expect(dark).toContain('--mt-color-bg: #ABCDEF');expect(dark).not.toContain('#123456');
  });
 });

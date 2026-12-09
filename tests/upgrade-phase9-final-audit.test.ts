@@ -54,7 +54,7 @@ describe("Upgrade Phase 9 — Final v1.0.0 Production Audit, Honesty Policy & Pr
       "United Kingdom",
       "Canada",
     ]);
-    expect(theme.defaultMode).toBe("dark");
+    expect(theme.defaultMode).toBe("light"); // Phase 24.2: light default restored
 
     // Zero fake public testimonials shipped out-of-the-box
     expect(publicTestimonials).toHaveLength(0);

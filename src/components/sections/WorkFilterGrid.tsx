@@ -119,7 +119,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-xs font-medium text-white">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#ff7b74]" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-[var(--mt-dark-island-accent)]" />
                         {meta.label}
                       </span>
                       <span className="font-mono text-xs text-white/70">
@@ -127,7 +127,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       </span>
                     </div>
 
-                    <p className="mt-5 font-mono text-xs text-[#ff8a84]">
+                    <p className="mt-5 font-mono text-xs text-[var(--mt-dark-island-accent)]">
                       / {item.businessType} /
                       {item.projectDuration ? ` · ${item.projectDuration}` : ""}
                     </p>
@@ -136,7 +136,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       <h2 className="font-heading text-2xl font-medium leading-tight tracking-[-0.03em] text-white sm:text-[1.75rem]">
                         <Link
                           href={`/case-studies/${item.slug}`}
-                          className="transition-colors hover:text-[#ff8a84]"
+                          className="transition-colors hover:text-[var(--mt-dark-island-accent)]"
                         >
                           {item.title}
                         </Link>
@@ -158,7 +158,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                   {previewSteps.length > 0 && (
                     <div className="mt-frosted-overlay mt-portfolio-pipeline">
                       <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
-                        <Layers className="h-3.5 w-3.5 text-[#ff7b74]" />
+                        <Layers className="h-3.5 w-3.5 text-[var(--mt-dark-island-accent)]" />
                         Automated Pipeline
                       </p>
                       <ol className="mt-3 space-y-2">
@@ -167,7 +167,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                             key={stepIdx}
                             className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-xs text-white/80"
                           >
-                            <span className="font-mono text-[#ff7b74]">
+                            <span className="font-mono text-[var(--mt-dark-island-accent)]">
                               0{stepIdx + 1}
                             </span>
                             <span>{stepText}</span>

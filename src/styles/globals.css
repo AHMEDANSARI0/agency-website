@@ -276,8 +276,7 @@ html.lenis body {
 }
 
 /* Architectural & Montolab Fluid Display Scale (Inter Primary Typography) */
-.t-hero,
-.mt-display {
+.t-hero {
   font-family: var(--mt-font-heading, var(--font-sans), Inter, system-ui, sans-serif);
   letter-spacing: var(--mt-heading-tracking, -0.036em);
   font-size: clamp(2.55rem, 5.4vw, 4.6rem);
@@ -341,10 +340,6 @@ html.lenis body {
   max-width: 19ch;
 }
 
-.mt-measure-copy {
-  max-width: 56ch;
-}
-
 .t-eyebrow,
 .mt-eyebrow {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
@@ -356,17 +351,6 @@ html.lenis body {
 }
 
 /* Clean Gradient Accent Text (static — zero continuous background loop) */
-.shine,
-.shine-adaptive {
-  background: linear-gradient(
-    180deg,
-    var(--mt-color-heading) 0%,
-    color-mix(in srgb, var(--mt-color-primary) 55%, var(--mt-color-heading)) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 /* Clean Translucent Glass Surface (no GPU backdrop-filter outside navbar/modals) */
 .surface-glass {
@@ -375,8 +359,7 @@ html.lenis body {
 }
 
 /* Subtle Architectural Grid & Dot Surfaces */
-.blueprint,
-.bg-grid-subtle {
+.blueprint {
   background-image: linear-gradient(
       to right,
       color-mix(in srgb, var(--mt-color-border) 62%, transparent) 1px,
@@ -390,45 +373,11 @@ html.lenis body {
   background-size: 32px 32px;
 }
 
-.bg-dot-subtle {
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--mt-color-border-strong) 72%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 20px 20px;
-}
-
 /* Subtle Micro-Grain Texture (ultra-restrained on light surfaces) */
-.grain {
-  position: relative;
-}
-
-.grain::after {
-  content: "";
-  pointer-events: none;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  transform: translateZ(0);
-}
 
 /* Interactive Card Elevation Utility (GPU-composited transform, no pointer spotlight) */
 .spot {
   position: relative;
-}
-
-.card-interactive {
-  transition: transform var(--mt-dur-quick) var(--mt-ease-balance),
-    box-shadow var(--mt-dur-quick) var(--mt-ease-balance),
-    border-color var(--mt-dur-quick) var(--mt-ease-balance);
-}
-
-.card-interactive:hover {
-  transform: translate3d(0, -2px, 0);
-  box-shadow: var(--mt-shadow-elevated);
-  border-color: var(--mt-color-border-strong);
 }
 
 /* Subtle 3D Architectural Depth Surface & Rim Highlight */
@@ -814,16 +763,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   background-color: var(--mt-color-surface-muted);
 }
 
-.mt-media-zoom {
-  transition: transform 0.62s var(--mt-ease-balance);
-}
-
-.group:hover .mt-media-zoom,
-.mt-card-interactive:hover .mt-media-zoom {
-  will-change: transform;
-  transform: scale3d(1.045, 1.045, 1);
-}
-
 .mt-frosted-overlay {
   position: absolute;
   inset: 0;
@@ -838,16 +777,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 .group:hover .mt-frosted-overlay,
 .group:focus-within .mt-frosted-overlay {
   opacity: 1;
-}
-
-.mt-frosted-cta {
-  transform: scale3d(0.88, 0.88, 1) translate3d(0, 8px, 0);
-  transition: transform 0.38s var(--mt-ease-balance);
-}
-
-.group:hover .mt-frosted-cta,
-.group:focus-within .mt-frosted-cta {
-  transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
 }
 
 /* 4. Montolab 14px Capability / Category Chip (.work-label-text / .service-label) */
@@ -866,18 +795,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 }
 
 /* 5. Controlled Soft Warm-Violet & Burgundy Ambient Wash (Never Excessive) */
-.mt-ambient-wash {
-  background-image: radial-gradient(
-      52% 48% at 18% 12%,
-      color-mix(in srgb, var(--mt-color-primary) 10%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      46% 42% at 84% 16%,
-      color-mix(in srgb, var(--mt-color-accent) 8%, transparent),
-      transparent 70%
-    );
-}
 
 /* 6. Montolab Top-Bordered Category Tab (.work-tab-link) */
 .mt-work-tab {
@@ -942,19 +859,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 }
 
 /* 8. Smooth Zero-Layout-Thrash FAQ Accordion Grid */
-.mt-accordion-grid {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.36s var(--mt-ease-balance);
-}
-
-.mt-accordion-grid[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
-.mt-accordion-inner {
-  overflow: hidden;
-}
 
 /* 9. Staggered Tab/Filter Card Re-Entrance (<= 14px, 440ms, max 4 stagger) */
 @keyframes mt-filter-enter {
@@ -1044,63 +948,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   filter: blur(28px);
 }
 
-.mt-ambient-orb-left,
-.mt-ambient-orb-right {
-  pointer-events: none;
-  position: absolute;
-  width: clamp(260px, 44vw, 580px);
-  height: clamp(260px, 44vw, 580px);
-  border-radius: 9999px;
-  filter: blur(96px);
-  z-index: 0;
-}
-
-.mt-ambient-orb-left {
-  top: -16%;
-  left: -12%;
-  background: radial-gradient(circle, rgba(255, 92, 35, 0.44) 0%, transparent 72%);
-}
-
-.mt-ambient-orb-right {
-  top: -16%;
-  right: -12%;
-  background: radial-gradient(circle, rgba(200, 35, 255, 0.38) 0%, transparent 72%);
-}
-
-[data-theme="light"] .mt-ambient-orb-left {
-  background: radial-gradient(circle, rgba(255, 112, 35, 0.20) 0%, transparent 72%);
-}
-
-[data-theme="light"] .mt-ambient-orb-right {
-  background: radial-gradient(circle, rgba(192, 38, 211, 0.18) 0%, transparent 72%);
-}
-
-.mt-starfield {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-      rgba(255, 255, 255, 0.22) 1px,
-      transparent 1px
-    ),
-    radial-gradient(rgba(255, 160, 110, 0.16) 1px, transparent 1px);
-  background-size: 46px 46px, 78px 78px;
-  background-position: 0 0, 23px 31px;
-  mask-image: radial-gradient(ellipse 80% 62% at 50% 28%, black 15%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 62% at 50% 28%, black 15%, transparent 80%);
-  opacity: 0.42;
-  z-index: 0;
-}
-
-[data-theme="light"] .mt-starfield {
-  background-image: radial-gradient(
-      rgba(126, 34, 206, 0.14) 1px,
-      transparent 1px
-    ),
-    radial-gradient(rgba(234, 88, 12, 0.12) 1px, transparent 1px);
-  opacity: 0.5;
-}
-
 /* Scroll-Linked Card Choreography & Top Edge Light Sweep */
 [data-scroll-card] {
   --card-scroll: 1;
@@ -1158,16 +1005,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 }
 
 /* Montolab FAQ Active Sunset-to-Orchid Accent Line */
-.mt-faq-card-open {
-  border-color: color-mix(in srgb, #ff7023 42%, var(--mt-border-card)) !important;
-  box-shadow: var(--mt-shadow-elevated);
-}
-
-.mt-faq-horizon {
-  height: 2px;
-  width: 100%;
-  background: linear-gradient(90deg, #ff7023 0%, #bf4a91 52%, #c823ff 100%);
-}
 
 /* Montolab Closing Banner Horizon Laser-Glow (Dark & Light Mode) */
 .mt-horizon-card {
@@ -1267,7 +1104,7 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   --nav-button-hover-bg: var(--nav-light-button-hover-background);
   --nav-button-hover-text: var(--nav-light-button-hover-text);
 }
-.of-floating-bar, .of-mobile-drawer {
+.of-floating-bar {
   background: var(--nav-bg);
   border: var(--nav-border-width) solid var(--nav-border);
   border-radius: var(--nav-bar-radius);
@@ -1319,11 +1156,10 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
 .of-nav-cta { align-items: center; gap: var(--nav-button-icon-gap); padding: var(--nav-button-padding-y) var(--nav-button-padding-x); font-size: var(--nav-button-font-size); line-height: 1.2; font-weight: var(--nav-button-font-weight); white-space: nowrap; }
 .of-nav-control { display: inline-flex; width: var(--nav-control-size); height: var(--nav-control-size); align-items: center; justify-content: center; border-color: var(--nav-button-border); color: var(--nav-text); }
 .of-dropdown-wrap { position: absolute; top: 100%; left: 0; min-width: var(--nav-dropdown-width); padding-top: 8px; }
-.of-dropdown, .of-mobile-drawer { background: var(--nav-panel); border: var(--nav-border-width) solid var(--nav-border); box-shadow: 0 16px 40px rgba(7, 3, 13, 0.18); }
+.of-dropdown { background: var(--nav-panel); border: var(--nav-border-width) solid var(--nav-border); box-shadow: 0 16px 40px rgba(7, 3, 13, 0.18); }
 .of-dropdown { border-radius: var(--nav-dropdown-radius); padding: var(--nav-dropdown-padding); }
 .of-dropdown-link, .of-mobile-link { display: block; border-radius: var(--nav-link-radius); color: var(--nav-text); padding: var(--nav-link-padding-y) var(--nav-link-padding-x); font-size: var(--nav-link-font-size); line-height: 1.4; }
 .of-dropdown-link:hover, .of-mobile-link:hover { background: var(--nav-hover-bg); color: var(--nav-hover-text); }
-.of-mobile-drawer { margin-top: 8px; padding: var(--nav-mobile-padding); }
 @media (prefers-reduced-motion: reduce) {
   .of-nav-item, .of-nav-cta, .of-nav-control { transition: none; }
   .of-nav-group:hover .of-nav-item, .of-nav-group:focus-within .of-nav-item,
@@ -1412,8 +1248,7 @@ body:has(.admin-console) { overflow-x: visible; }
 .admin-console .admin-sidebar .admin-nav-active { background: #FFFFFF; }
 
 /* No decorative gradients / glows / glass in the admin. */
-.admin-console .bg-brand-gradient,
-.admin-console .bg-hero-glow { background-image: none; background-color: var(--mt-color-primary); }
+.admin-console .bg-brand-gradient { background-image: none; background-color: var(--mt-color-primary); }
 .admin-console .backdrop-blur-md,
 .admin-console .backdrop-blur-xl { backdrop-filter: none; }
 
@@ -1482,3 +1317,6 @@ body:has(.admin-console) { overflow-x: visible; }
   color: var(--mt-color-heading);
   color: color-mix(in srgb, var(--mt-color-primary) 50%, var(--mt-color-heading));
 }
+
+/* Cloudflare Turnstile load error (widget only renders when the site key is configured) */
+.mt-turnstile-error { margin-top: 0.4rem; font-size: 0.75rem; color: var(--mt-color-error); }

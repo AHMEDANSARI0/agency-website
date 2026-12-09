@@ -4,7 +4,7 @@ import { ArrowUpRight, CheckCircle2, Globe2, ShieldCheck } from "lucide-react";
 import type { TeamMember } from "@/types/content";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
 import { WaveText } from "@/components/animations/WaveText";
-import { HomeGradientOutlinePill } from "@/components/sections/home/HomeSections";
+import { HomeGradientOutlinePill } from "@/components/sections/home/HomeShared";
 import { sanitizeSafeUrl } from "@/lib/validation/common";
 import "@/styles/home-team.css";
 
@@ -127,16 +127,18 @@ export function HomeTeamPreview({
               return (
                 <article
                   data-reveal="card"
-                  className="rounded-[28px] border border-line bg-white p-7 shadow-sm sm:p-9"
+                  className="rounded-[28px] border border-line bg-surface p-7 shadow-sm sm:p-9"
                 >
                   <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
                     <div className="shrink-0">
                       {realPhoto ? (
-                        <div className="h-32 w-32 overflow-hidden rounded-[22px] border border-line bg-[#f0f1f4]">
+                        <div className="h-32 w-32 overflow-hidden rounded-[22px] border border-line bg-surface-muted">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={realPhoto}
                             alt={`${founder.name} — ${founder.role}`}
+                            width={128}
+                            height={128}
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover object-top"
@@ -145,7 +147,7 @@ export function HomeTeamPreview({
                       ) : (
                         <div
                           aria-label={`${founder.name} monogram`}
-                          className="grid h-32 w-32 place-items-center rounded-[22px] border border-line bg-[#18181b] font-heading text-3xl font-semibold tracking-tight text-white shadow-inner"
+                          className="grid h-32 w-32 place-items-center rounded-[22px] border border-line bg-[var(--mt-dark-island-surface)] font-heading text-3xl font-semibold tracking-tight text-white shadow-inner"
                         >
                           {initials}
                         </div>
@@ -159,13 +161,13 @@ export function HomeTeamPreview({
                             <h3 className="font-heading text-2xl font-semibold tracking-tight text-ink-heading">
                               <Link
                                 href="/team"
-                                className="hover:text-[#c4363e]"
+                                className="hover:text-primary"
                               >
                                 {founder.name}
                               </Link>
                             </h3>
                             {founder.isFounder && (
-                              <span className="rounded-full border border-[#e84c54]/25 bg-[#e84c54]/8 px-3 py-0.5 font-mono text-[11px] font-medium text-[#c4363e]">
+                              <span className="rounded-full border border-[color-mix(in_srgb,var(--mt-color-accent)_25%,transparent)] bg-[color-mix(in_srgb,var(--mt-color-accent)_8%,transparent)] px-3 py-0.5 font-mono text-[11px] font-medium text-primary">
                                 Founder & Principal
                               </span>
                             )}
@@ -178,7 +180,7 @@ export function HomeTeamPreview({
                         <Link
                           href="/team"
                           aria-label={`View ${founder.name} profile`}
-                          className="mt-team-action grid h-10 w-10 place-items-center rounded-full border border-line-strong text-ink-heading transition-colors hover:border-[#18181b] hover:bg-[#18181b] hover:text-white"
+                          className="mt-team-action grid h-10 w-10 place-items-center rounded-full border border-line-strong text-ink-heading transition-colors hover:border-transparent hover:bg-[var(--mt-btn-primary-bg)] hover:text-white"
                         >
                           <ArrowUpRight className="h-4 w-4" />
                         </Link>
@@ -194,7 +196,7 @@ export function HomeTeamPreview({
                             key={area}
                             className="flex items-center gap-2 text-xs font-medium text-ink-heading"
                           >
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#e84c54]" />
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
                             <span>{area}</span>
                           </div>
                         ))}
@@ -202,11 +204,11 @@ export function HomeTeamPreview({
 
                       <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4 text-xs text-ink-muted">
                         <span className="inline-flex items-center gap-1.5">
-                          <Globe2 className="h-3.5 w-3.5 text-[#3b5bdb]" />
+                          <Globe2 className="h-3.5 w-3.5 text-primary" />
                           Serving US · UK · Canada
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <ShieldCheck className="h-3.5 w-3.5 text-[#e84c54]" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-accent" />
                           Direct principal delivery — no anonymous handoffs
                         </span>
                       </div>
@@ -225,7 +227,7 @@ export function HomeTeamPreview({
                     key={member.id}
                     data-reveal="card"
                     style={{ "--d": idx % 4 } as React.CSSProperties}
-                    className="rounded-[24px] border border-line bg-white p-6 shadow-sm"
+                    className="rounded-[24px] border border-line bg-surface p-6 shadow-sm"
                   >
                     <div className="flex items-center gap-4">
                       {realPhoto ? (
@@ -233,11 +235,14 @@ export function HomeTeamPreview({
                         <img
                           src={realPhoto}
                           alt={`${member.name} — ${member.role}`}
+                          width={64}
+                          height={64}
                           loading="lazy"
+                          decoding="async"
                           className="h-16 w-16 rounded-2xl object-cover"
                         />
                       ) : (
-                        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[#18181b] font-heading text-lg font-semibold text-white">
+                        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[var(--mt-dark-island-surface)] font-heading text-lg font-semibold text-white">
                           {initials}
                         </div>
                       )}
@@ -245,7 +250,7 @@ export function HomeTeamPreview({
                         <h3 className="font-heading text-lg font-semibold text-ink-heading">
                           <Link href="/team">{member.name}</Link>
                         </h3>
-                        <p className="font-mono text-xs text-[#c4363e]">
+                        <p className="font-mono text-xs text-primary">
                           / {member.role} /
                         </p>
                       </div>

@@ -65,6 +65,7 @@ import { OUTCOME_BENTO_CARDS } from "@/features/home/home-static-content";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import type { PageSectionBlock, PageSectionType } from "@/types/content";
 import { NeuralHomePage, shouldRenderNeuralHome } from "@/features/home-neural/home-variant-request";
+import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
 
 export const revalidate = 600;
 
@@ -301,7 +302,7 @@ export default async function HomePage() {
                   <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
                     <MtWorkShowcase
                       variant="editorial-home"
-                      caseStudies={caseStudies}
+                      caseStudies={toShowcaseCaseStudies(caseStudies)}
                       {...resolveWorkShowcaseProps(section)}
                     />
                   </div>
@@ -319,7 +320,7 @@ export default async function HomePage() {
                   <div className="mx-auto max-w-[1840px] px-3 sm:px-6">
                     <MtServicesShowcase
                       variant="editorial-home"
-                      services={services}
+                      services={toShowcaseServices(services)}
                       {...resolveServicesShowcaseProps(section)}
                       showFeatureCallout={
                         !visibleTypes.has("interactive_demos_preview")

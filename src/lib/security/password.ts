@@ -67,23 +67,3 @@ export function generateSecureRecoveryToken(): {
 export function hashRecoveryToken(rawToken: string): string {
   return createHash("sha256").update(rawToken.trim(), "utf8").digest("hex");
 }
-
-export function verifyRecoveryTokenHash(
-  candidateRawToken: string,
-  storedHash: string | null | undefined,
-  expiresAtIso: string | null | undefined,
-  nowMs = Date.now()
-): boolean {
-  if (!candidateRawToken || !storedHash || !expiresAtIso) return false;
-  const expiresMs = Date.parse(expiresAtIso);
-  if (!Number.isFinite(expiresMs) || expiresMs <= nowMs) return false;
-
-  try {
-    const actualBuf = Buffer.from(hashRecoveryToken(candidateRawToken), "hex");
-    const expectedBuf = Buffer.from(storedHash, "hex");
-    if (actualBuf.length !== expectedBuf.length) return false;
-    return timingSafeEqual(actualBuf, expectedBuf);
-  } catch {
-    return false;
-  }
-}

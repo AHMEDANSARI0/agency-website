@@ -133,7 +133,9 @@ describe("Phase 2 — Homepage Sections Reference Visual & Hover Parity", () => 
       path.join(process.cwd(), "src/styles/home-services.css"),
       "utf8"
     );
-    expect(css).toContain("linear-gradient(262deg, #E24C4A 0%, #386BB7 100%)");
+    // Phase 24: the active-row gradient now comes from the theme brand token.
+    expect(css).toContain("var(--mt-gradient-brand)");
+    expect(css).not.toContain("#E24C4A");
     expect(css).toContain("color: var(--mt-color-heading)");
   });
 

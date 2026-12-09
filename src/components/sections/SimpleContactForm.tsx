@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { trackAnalyticsEvent } from "@/components/analytics/AnalyticsConsentManager";
+import { TurnstileWidget, isTurnstileConfigured, type TurnstileHandle } from "@/components/security/TurnstileWidget";
 
 interface SimpleContactFormProps {
   title: string;
@@ -55,10 +56,16 @@ export function SimpleContactForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const turnstileTokenRef = useRef("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlightRef.current) return;
+    if (isTurnstileConfigured() && !turnstileTokenRef.current) {
+      setError("Please wait a moment while we run a quick security check, then press send again.");
+      return;
+    }
     const form = event.currentTarget;
     const data = new FormData(form);
     const subject = String(data.get("subject") || "").trim();
@@ -85,6 +92,7 @@ export function SimpleContactForm({
           privacyConsent: data.get("privacyConsent") === "on",
           honeypot: String(data.get("company_fax_number") || ""),
           source: "contact_page:simple",
+          turnstileToken: turnstileTokenRef.current || undefined,
         }),
         signal: controller.signal,
       });
@@ -108,6 +116,7 @@ export function SimpleContactForm({
           : "Network problem while sending. Your text is still here — please try again."
       );
     } finally {
+      turnstileRef.current?.reset();
       clearTimeout(timeoutId);
       inFlightRef.current = false;
       setSubmitting(false);
@@ -159,6 +168,14 @@ export function SimpleContactForm({
               </Link>
             </span>
           </label>
+
+          <TurnstileWidget
+            ref={turnstileRef}
+            action="contact"
+            onToken={(token) => {
+              turnstileTokenRef.current = token;
+            }}
+          />
 
           {error && (
             <p role="alert" className="mt-simple-contact-error">

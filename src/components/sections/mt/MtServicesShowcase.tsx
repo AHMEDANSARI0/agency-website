@@ -3,14 +3,14 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import type { ServiceItem } from "@/types/content";
+import type { ShowcaseService } from "@/features/home/showcase-props";
 import { MtArrowButton, MtSectionHeader } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
-import { HomeGradientOutlinePill } from "@/components/sections/home/HomeSections";
+import { HomeGradientOutlinePill } from "@/components/sections/home/HomeShared";
 import "@/styles/home-services.css";
 
 interface MtServicesShowcaseProps {
-  services: ServiceItem[];
+  services: ShowcaseService[];
   title?: string;
   description?: string;
   eyebrow?: string;
@@ -71,7 +71,7 @@ export function MtServicesShowcase({
 
     return (
       <div className="mt-services-area mt-services-minimal mt-light-surface relative overflow-hidden">
-        {/* Bottom-right concentric parametric ribbon loop (matching s_037.jpg & s_039.jpg) */}
+        {/* Decorative ribbon loop (bottom-right) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 420 460"
@@ -98,7 +98,7 @@ export function MtServicesShowcase({
                 <WaveText text={resolvedHeading} />
               </h2>
               {description?.trim() ? (
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#4b4f58]">
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-body">
                   {description.trim()}
                 </p>
               ) : null}
@@ -164,7 +164,7 @@ export function MtServicesShowcase({
           aria-hidden="true"
           viewBox="0 0 360 420"
           fill="none"
-          className="pointer-events-none absolute -bottom-10 -right-8 w-[300px] text-black/[0.08]"
+          className="pointer-events-none absolute -bottom-10 -right-8 w-[300px] text-ink-heading opacity-[0.08]"
         >
           {[0, 14, 28, 42, 56, 70, 84, 98].map((o) => (
             <path

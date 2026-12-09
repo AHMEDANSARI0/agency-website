@@ -5,10 +5,12 @@ import { OPEN_COOKIE_PREFS_EVENT } from "@/components/analytics/AnalyticsConsent
 
 interface CookiePreferencesButtonProps {
   variant?: "footer-link" | "button";
+  label?: string;
 }
 
 export function CookiePreferencesButton({
   variant = "footer-link",
+  label,
 }: CookiePreferencesButtonProps) {
   function openPreferences() {
     if (typeof window !== "undefined") {
@@ -23,7 +25,7 @@ export function CookiePreferencesButton({
         onClick={openPreferences}
         className="inline-flex items-center rounded-full border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink-heading transition-colors hover:border-primary/40 hover:text-primary"
       >
-        Manage Cookie Preferences
+        {label?.trim() || "Manage Cookie Preferences"}
       </button>
     );
   }
@@ -34,7 +36,7 @@ export function CookiePreferencesButton({
       onClick={openPreferences}
       className="text-left text-[var(--mt-color-body)] transition-colors hover:text-[var(--mt-color-heading)] hover:underline"
     >
-      Cookie Preferences
+      {label?.trim() || "Cookie Preferences"}
     </button>
   );
 }

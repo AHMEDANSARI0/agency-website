@@ -35,12 +35,6 @@ export function sanitizeSlug(input: string, maxLength = 120): string {
     .slice(0, maxLength);
 }
 
-export const slugSchema = z
-  .string()
-  .min(1)
-  .max(120)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must contain lowercase letters, numbers, and hyphens only");
-
 export const emailSchema = z
   .string()
   .trim()

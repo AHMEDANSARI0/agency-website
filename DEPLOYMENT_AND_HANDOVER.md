@@ -1,6 +1,6 @@
 # Montolab Platform — Deployment & Operations Handover
 
-This guide covers database migrations, environment variables, zero-downtime cutover, and verification for the **Montolab** Next.js + Supabase platform (primary Vercel region: `iad1` / US-East).
+This guide covers database migrations, environment variables, zero-downtime cutover, and verification for the **Montolab** Next.js + Supabase platform (Vercel functions region: `hnd1` / Tokyo, matching the Supabase project in Tokyo `ap-northeast-1`).
 
 ---
 
@@ -8,10 +8,11 @@ This guide covers database migrations, environment variables, zero-downtime cuto
 
 - **Node.js:** v20 LTS (≥ 20.19) or v22 LTS (≥ 22.12) — required by the Vitest 4 / Vite 8 test toolchain since Phase 4 (`npm ci`)
 - **Database & Storage:** Supabase project (PostgreSQL 15+ and Storage bucket `montolab-media`)
-- **Hosting:** Vercel project deployed in `iad1` (Washington, D.C. / US-East) matching Supabase US-East
-- **Region check (do this first):** `vercel.json` currently pins functions to `"regions": ["hnd1"]` (Tokyo).
-  Set it to the Vercel region closest to your Supabase database (US-East Supabase → `iad1`, EU-West → `dub1`,
-  Singapore → `sin1`, Mumbai → `bom1`). Every page render that reads the database crosses that distance.
+- **Hosting:** Vercel project with functions pinned to `hnd1` (Tokyo) in `vercel.json`, the same region as the Supabase database (Tokyo, `ap-northeast-1`)
+- **Region rule:** the Vercel functions region must match the Supabase database region, because every page render that reads the
+  database crosses that distance. Static pages and images are still served worldwide (US/UK/Canada) from Vercel's edge cache.
+  If the Supabase project is ever moved, change `"regions"` in `vercel.json` to match (US-East → `iad1`, EU-West → `dub1`,
+  Singapore → `sin1`, Mumbai → `bom1`, Tokyo → `hnd1`).
 
 ---
 
