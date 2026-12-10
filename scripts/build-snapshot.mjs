@@ -107,6 +107,16 @@ export async function runBuildSnapshot({ root = process.cwd(), env = process.env
   const url = env.DATABASE_URL;
   if (!isRealPostgresUrl(url)) {
     removeStale();
+    // Phase 29: on Cloudflare Workers Builds a missing build variable would silently
+    // publish the bundled template content (wrong sitemap, template pages). Stop instead.
+    if (String(env.WORKERS_CI || "").trim() === "1" && String(env.MONTOLAB_BUILD_WITHOUT_DB || "").trim() !== "true") {
+      log("[build-snapshot] ERROR: DATABASE_URL is not available to the Cloudflare build.");
+      log("  Cloudflare keeps BUILD variables separate from runtime variables.");
+      log("  Fix: Worker -> Settings -> Build -> Variables and secrets -> add DATABASE_URL");
+      log("  (same Supabase URL as the runtime secret), then retry the build.");
+      log("  For an intentional build from template content set MONTOLAB_BUILD_WITHOUT_DB=true.");
+      return { status: "error", file, reason: "missing-build-database-url" };
+    }
     log("[build-snapshot] No PostgreSQL DATABASE_URL — building from local data.");
     return { status: "local", file };
   }

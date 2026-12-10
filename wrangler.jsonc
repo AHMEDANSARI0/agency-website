@@ -1,9 +1,10 @@
 // Cloudflare Workers deployment for Montolab (OpenNext adapter).
-// Before the first deploy, create the resources once (see docs/CLOUDFLARE_DEPLOYMENT.md):
-//   npx wrangler r2 bucket create montolab-next-cache
-//   npx wrangler d1 create montolab-next-tags   -> paste the database_id below
+// No resources to create by hand (Phase 29): the R2 bucket is created on the first deploy
+// if it does not exist, and the revalidation tag cache is a Durable Object inside this Worker.
+// Optional (recommended): pooled Postgres connections —
 //   npx wrangler hyperdrive create montolab-db --connection-string="<Supabase session pooler URL :5432>"
-//                                              -> paste the id below (optional but recommended)
+//   -> paste the id in the "hyperdrive" block at the bottom and un-comment it.
+// The Worker name in the Cloudflare dashboard must be "montolab" (same as "name" below).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "montolab",
@@ -22,20 +23,19 @@
   // ISR / data cache storage.
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "montolab-next-cache" }],
 
-  // On-demand revalidation (admin Publish -> revalidateTag / revalidatePath).
-  "d1_databases": [
-    {
-      "binding": "NEXT_TAG_CACHE_D1",
-      "database_name": "montolab-next-tags",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
-    }
-  ],
-
-  // Time-based revalidation queue.
+  // Durable Objects:
+  //   NEXT_CACHE_DO_QUEUE        -> time-based revalidation queue
+  //   NEXT_TAG_CACHE_DO_SHARDED  -> on-demand revalidation tags (admin Publish -> revalidateTag / revalidatePath)
   "durable_objects": {
-    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
+    { "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }
+  ]
 
   // Optional (recommended): pooled, region-local Postgres connections to Supabase.
   // The app picks it up automatically when the binding exists.

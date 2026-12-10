@@ -38,7 +38,8 @@ describe("Phase 10.1 — build renders from the live PostgreSQL content, not the
 
   it("1. npm run build (and Vercel) runs the snapshot step before next build", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-    expect(pkg.scripts.build).toBe("node scripts/build-snapshot.mjs && next build");
+    expect(pkg.scripts.build).toBe("node scripts/build.mjs"); // Phase 29: dispatcher (Cloudflare -> OpenNext)
+    expect(pkg.scripts["build:next"]).toBe("node scripts/build-snapshot.mjs && next build");
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
     expect(vercel.buildCommand).toBe("npm run build");
     expect(fs.readFileSync(path.join(root, ".gitignore"), "utf8")).toMatch(/^\.next\/$/m);

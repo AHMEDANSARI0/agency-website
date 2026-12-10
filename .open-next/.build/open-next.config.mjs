@@ -213,12 +213,645 @@ function resolveCdnInvalidation(value = "dummy") {
   return typeof value === "function" ? value : () => value;
 }
 
+// node_modules/@opennextjs/aws/dist/utils/error.js
+var IgnorableError = class extends Error {
+  __openNextInternal = true;
+  canIgnore = true;
+  logLevel = 0;
+  constructor(message) {
+    super(message);
+    this.name = "IgnorableError";
+  }
+};
+function isOpenNextError(e) {
+  try {
+    return "__openNextInternal" in e;
+  } catch {
+    return false;
+  }
+}
+
+// node_modules/@opennextjs/aws/dist/adapters/logger.js
+function debug(...args) {
+  if (globalThis.openNextDebug) {
+    console.log(...args);
+  }
+}
+function warn(...args) {
+  console.warn(...args);
+}
+var DOWNPLAYED_ERROR_LOGS = [
+  {
+    clientName: "S3Client",
+    commandName: "GetObjectCommand",
+    errorName: "NoSuchKey"
+  }
+];
+var isDownplayedErrorLog = (errorLog) => DOWNPLAYED_ERROR_LOGS.some((downplayedInput) => downplayedInput.clientName === errorLog?.clientName && downplayedInput.commandName === errorLog?.commandName && (downplayedInput.errorName === errorLog?.error?.name || downplayedInput.errorName === errorLog?.error?.Code));
+function error(...args) {
+  if (args.some((arg) => isDownplayedErrorLog(arg))) {
+    return debug(...args);
+  }
+  if (args.some((arg) => isOpenNextError(arg))) {
+    const error2 = args.find((arg) => isOpenNextError(arg));
+    if (error2.logLevel < getOpenNextErrorLogLevel()) {
+      return;
+    }
+    if (error2.logLevel === 0) {
+      return console.log(...args.map((arg) => isOpenNextError(arg) ? `${arg.name}: ${arg.message}` : arg));
+    }
+    if (error2.logLevel === 1) {
+      return warn(...args.map((arg) => isOpenNextError(arg) ? `${arg.name}: ${arg.message}` : arg));
+    }
+    return console.error(...args);
+  }
+  console.error(...args);
+}
+function getOpenNextErrorLogLevel() {
+  const strLevel = process.env.OPEN_NEXT_ERROR_LOG_LEVEL ?? "1";
+  switch (strLevel.toLowerCase()) {
+    case "debug":
+    case "0":
+      return 0;
+    case "error":
+    case "2":
+      return 2;
+    default:
+      return 1;
+  }
+}
+
+// node_modules/@opennextjs/cloudflare/dist/api/overrides/internal.js
+import { createHash } from "node:crypto";
+var debugCache = (name, ...args) => {
+  if (process.env.NEXT_PRIVATE_DEBUG_CACHE) {
+    console.log(`[${name}] `, ...args);
+  }
+};
+var FALLBACK_BUILD_ID = "no-build-id";
+var DEFAULT_PREFIX = "incremental-cache";
+function computeCacheKey(key, options) {
+  const { cacheType = "cache", prefix = DEFAULT_PREFIX, buildId = FALLBACK_BUILD_ID } = options;
+  const hash = createHash("sha256").update(key).digest("hex");
+  return `${prefix}/${buildId}/${hash}.${cacheType}`.replace(/\/+/g, "/");
+}
+
+// node_modules/@opennextjs/cloudflare/dist/api/overrides/incremental-cache/r2-incremental-cache.js
+var NAME = "cf-r2-incremental-cache";
+var BINDING_NAME = "NEXT_INC_CACHE_R2_BUCKET";
+var PREFIX_ENV_NAME = "NEXT_INC_CACHE_R2_PREFIX";
+var R2IncrementalCache = class {
+  name = NAME;
+  async get(key, cacheType) {
+    const r2 = getCloudflareContext().env[BINDING_NAME];
+    if (!r2)
+      throw new IgnorableError("No R2 bucket");
+    debugCache("R2IncrementalCache", `get ${key}`);
+    try {
+      const r2Object = await r2.get(this.getR2Key(key, cacheType));
+      if (!r2Object)
+        return null;
+      return {
+        value: await r2Object.json(),
+        lastModified: r2Object.uploaded.getTime()
+      };
+    } catch (e) {
+      error("Failed to get from cache", e);
+      return null;
+    }
+  }
+  async set(key, value, cacheType) {
+    const r2 = getCloudflareContext().env[BINDING_NAME];
+    if (!r2)
+      throw new IgnorableError("No R2 bucket");
+    debugCache("R2IncrementalCache", `set ${key}`);
+    try {
+      await r2.put(this.getR2Key(key, cacheType), JSON.stringify(value));
+    } catch (e) {
+      error("Failed to set to cache", e);
+    }
+  }
+  async delete(key) {
+    const r2 = getCloudflareContext().env[BINDING_NAME];
+    if (!r2)
+      throw new IgnorableError("No R2 bucket");
+    debugCache("R2IncrementalCache", `delete ${key}`);
+    try {
+      await r2.delete(this.getR2Key(key));
+    } catch (e) {
+      error("Failed to delete from cache", e);
+    }
+  }
+  getR2Key(key, cacheType) {
+    return computeCacheKey(key, {
+      prefix: getCloudflareContext().env[PREFIX_ENV_NAME],
+      buildId: process.env.OPEN_NEXT_BUILD_ID,
+      cacheType
+    });
+  }
+};
+var r2_incremental_cache_default = new R2IncrementalCache();
+
+// node_modules/@opennextjs/cloudflare/dist/api/overrides/queue/do-queue.js
+var do_queue_default = {
+  name: "durable-queue",
+  send: async (msg) => {
+    const durableObject = getCloudflareContext().env.NEXT_CACHE_DO_QUEUE;
+    if (!durableObject)
+      throw new IgnorableError("No durable object binding for cache revalidation");
+    const id = durableObject.idFromName(msg.MessageGroupId);
+    const stub = durableObject.get(id);
+    await stub.revalidate({
+      ...msg
+    });
+  }
+};
+
+// node_modules/@opennextjs/aws/dist/core/routing/queue.js
+function generateShardId(rawPath, maxConcurrency, prefix) {
+  let a = cyrb128(rawPath);
+  let t = a += 1831565813;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  const randomFloat = ((t ^ t >>> 14) >>> 0) / 4294967296;
+  const randomInt = Math.floor(randomFloat * maxConcurrency);
+  return `${prefix}-${randomInt}`;
+}
+function cyrb128(str) {
+  let h1 = 1779033703;
+  let h2 = 3144134277;
+  let h3 = 1013904242;
+  let h4 = 2773480762;
+  for (let i = 0, k; i < str.length; i++) {
+    k = str.charCodeAt(i);
+    h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+    h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+    h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+    h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+  }
+  h1 = Math.imul(h3 ^ h1 >>> 18, 597399067);
+  h2 = Math.imul(h4 ^ h2 >>> 22, 2869860233);
+  h3 = Math.imul(h1 ^ h3 >>> 17, 951274213);
+  h4 = Math.imul(h2 ^ h4 >>> 19, 2716044179);
+  h1 ^= h2 ^ h3 ^ h4, h2 ^= h1, h3 ^= h1, h4 ^= h1;
+  return h1 >>> 0;
+}
+
+// node_modules/@opennextjs/cloudflare/dist/api/overrides/tag-cache/do-sharded-tag-cache.js
+var DEFAULT_WRITE_RETRIES = 3;
+var DEFAULT_NUM_SHARDS = 4;
+var NAME2 = "do-sharded-tag-cache";
+var SOFT_TAG_PREFIX = "_N_T_/";
+var DEFAULT_REGION = "enam";
+var AVAILABLE_REGIONS = ["enam", "weur", "apac", "sam", "afr", "oc"];
+var ShardedDOTagCache = class {
+  opts;
+  mode = "nextMode";
+  name = NAME2;
+  numSoftReplicas;
+  numHardReplicas;
+  maxWriteRetries;
+  enableRegionalReplication;
+  defaultRegion;
+  localCache;
+  constructor(opts = { baseShardSize: DEFAULT_NUM_SHARDS }) {
+    this.opts = opts;
+    this.numSoftReplicas = opts.shardReplication?.numberOfSoftReplicas ?? 1;
+    this.numHardReplicas = opts.shardReplication?.numberOfHardReplicas ?? 1;
+    this.maxWriteRetries = opts.maxWriteRetries ?? DEFAULT_WRITE_RETRIES;
+    this.enableRegionalReplication = Boolean(opts.shardReplication?.regionalReplication);
+    this.defaultRegion = opts.shardReplication?.regionalReplication?.defaultRegion ?? DEFAULT_REGION;
+  }
+  /**
+   * Public API
+   */
+  async getLastRevalidated(tags) {
+    const { isDisabled } = this.getConfig();
+    if (isDisabled || tags.length === 0) {
+      return 0;
+    }
+    try {
+      const tagData = await this.#resolveTagData(tags);
+      const timeMs = Math.max(0, ...[...tagData.values()].filter((d) => d != null).map((d) => d.revalidatedAt));
+      debugCache("ShardedDOTagCache", `getLastRevalidated tags=${tags} -> ${timeMs}`);
+      return timeMs;
+    } catch (e) {
+      error("Error while checking revalidation", e);
+      return 0;
+    }
+  }
+  /**
+   * This function checks if the tags have been revalidated
+   * It is never supposed to throw and in case of error, it will return false
+   * @param tags
+   * @param lastModified default to `Date.now()`
+   * @returns
+   */
+  async hasBeenRevalidated(tags, lastModified) {
+    const { isDisabled } = this.getConfig();
+    if (isDisabled || tags.length === 0) {
+      return false;
+    }
+    try {
+      const now = Date.now();
+      const tagData = await this.#resolveTagData(tags);
+      const result = [...tagData.values()].some((data) => {
+        if (data == null)
+          return false;
+        const { revalidatedAt, expire } = data;
+        if (expire != null)
+          return expire <= now && expire > (lastModified ?? 0);
+        return revalidatedAt > (lastModified ?? now);
+      });
+      debugCache("ShardedDOTagCache", `hasBeenRevalidated tags=${tags} at=${lastModified} -> ${result}`);
+      return result;
+    } catch (e) {
+      error("Error while checking revalidation", e);
+      return false;
+    }
+  }
+  async isStale(tags, lastModified) {
+    const { isDisabled } = this.getConfig();
+    if (isDisabled || tags.length === 0) {
+      return false;
+    }
+    try {
+      const now = Date.now();
+      const tagData = await this.#resolveTagData(tags);
+      const result = [...tagData.values()].some((data) => {
+        if (data == null)
+          return false;
+        const { revalidatedAt, stale, expire } = data;
+        const lastModifiedOrNow = lastModified ?? now;
+        const isInStaleWindow = stale != null && revalidatedAt > lastModifiedOrNow && lastModifiedOrNow <= stale;
+        if (!isInStaleWindow)
+          return false;
+        return expire == null || expire > now;
+      });
+      debugCache("ShardedDOTagCache", `isStale tags=${tags} at=${lastModified} -> ${result}`);
+      return result;
+    } catch (e) {
+      error("Error while checking stale", e);
+      return false;
+    }
+  }
+  /**
+   * This function writes the tags to the cache
+   * Due to the way shards and regional cache are implemented, the regional cache may not be properly invalidated
+   * @param tags
+   * @returns
+   */
+  async writeTags(tags) {
+    const { isDisabled } = this.getConfig();
+    if (isDisabled)
+      return;
+    const nowMs = Date.now();
+    const normalized = tags.map((tag) => typeof tag === "string" ? { tag, stale: nowMs, expire: void 0 } : { tag: tag.tag, stale: tag.stale ?? nowMs, expire: tag.expire });
+    const tagStrings = normalized.map((t) => t.tag);
+    debugCache("ShardedDOTagCache", `writeTags tags=${tagStrings} time=${nowMs}`);
+    const tagMap = new Map(normalized.map((t) => [t.tag, t]));
+    const shardedTagGroups = this.groupTagsByDO({ tags: tagStrings, generateAllReplicas: true });
+    await Promise.all(shardedTagGroups.map(async ({ doId, tags: shardTags }) => {
+      const shardNormalized = shardTags.map((t) => tagMap.get(t));
+      await this.performWriteTagsWithRetry(doId, shardNormalized);
+    }));
+  }
+  /**
+   * The following methods are public only because they are accessed from the tests
+   */
+  async performWriteTagsWithRetry(doId, tags, retryNumber = 0) {
+    try {
+      const stub = this.getDurableObjectStub(doId);
+      await stub.writeTags(tags);
+      await Promise.all([this.deleteRegionalCache({ doId, tags: tags.map((t) => t.tag) })]);
+    } catch (e) {
+      error("Error while writing tags", e);
+      if (retryNumber >= this.maxWriteRetries) {
+        error("Error while writing tags, too many retries");
+        await getCloudflareContext().env.NEXT_TAG_CACHE_DO_SHARDED_DLQ?.send({
+          failingShardId: doId.key,
+          failingTags: tags
+        });
+        return;
+      }
+      await this.performWriteTagsWithRetry(doId, tags, retryNumber + 1);
+    }
+  }
+  getCacheUrlKey(doId, tag) {
+    return `http://local.cache/shard/${doId.shardId}?tag=${encodeURIComponent(tag)}`;
+  }
+  async getCacheInstance() {
+    if (!this.localCache && this.opts.regionalCache) {
+      this.localCache = await caches.open("sharded-do-tag-cache");
+    }
+    return this.localCache;
+  }
+  /**
+   * Get the last revalidation time for the tags from the regional cache
+   * If the cache is not enabled, it will return an empty array
+   * @returns An array of objects with the tag and the last revalidation time
+   */
+  async getFromRegionalCache(opts) {
+    try {
+      if (!this.opts.regionalCache)
+        return [];
+      const cache = await this.getCacheInstance();
+      if (!cache)
+        return [];
+      const result = await Promise.all(opts.tags.map(async (tag) => {
+        const cachedResponse = await cache.match(this.getCacheUrlKey(opts.doId, tag));
+        if (!cachedResponse)
+          return null;
+        const cachedText = await cachedResponse.text();
+        try {
+          const parsed = JSON.parse(cachedText);
+          if (typeof parsed === "number") {
+            return {
+              tag,
+              revalidatedAt: parsed,
+              stale: parsed,
+              expire: null
+            };
+          }
+          const data = parsed;
+          return {
+            tag,
+            revalidatedAt: data.revalidatedAt ?? 0,
+            stale: data.stale ?? null,
+            expire: data.expire ?? null
+          };
+        } catch (e) {
+          debugCache("Error while parsing cached value", e);
+          return null;
+        }
+      }));
+      return result.filter((item) => item !== null);
+    } catch (e) {
+      error("Error while fetching from regional cache", e);
+      return [];
+    }
+  }
+  async putToRegionalCache(optsKey, stub, prefetchedTagData) {
+    if (!this.opts.regionalCache)
+      return;
+    const cache = await this.getCacheInstance();
+    if (!cache)
+      return;
+    const tags = optsKey.tags;
+    const tagData = prefetchedTagData ?? await stub.getTagData(tags);
+    await Promise.all(tags.map(async (tag) => {
+      let data = tagData[tag];
+      if (data === void 0) {
+        if (this.opts.regionalCacheDangerouslyPersistMissingTags) {
+          data = { revalidatedAt: 0, stale: null, expire: null };
+        } else {
+          debugCache("Tag not found in tag data", { tag, optsKey });
+          return;
+        }
+      }
+      const cacheKey = this.getCacheUrlKey(optsKey.doId, tag);
+      debugCache("Putting to regional cache", { cacheKey, data });
+      await cache.put(cacheKey, new Response(JSON.stringify(data), {
+        status: 200,
+        headers: {
+          "cache-control": `max-age=${this.opts.regionalCacheTtlSec ?? 5}`,
+          ...tags.length > 0 ? {
+            "cache-tag": tags.join(",")
+          } : {}
+        }
+      }));
+    }));
+  }
+  /**
+   * Deletes the regional cache for the given tags
+   * This is used to ensure that the cache is cleared when the tags are revalidated
+   */
+  async deleteRegionalCache(optsKey) {
+    try {
+      if (!this.opts.regionalCache)
+        return;
+      const cache = await this.getCacheInstance();
+      if (!cache)
+        return;
+      await Promise.all(optsKey.tags.map(async (tag) => {
+        const cacheKey = this.getCacheUrlKey(optsKey.doId, tag);
+        debugCache("Deleting from regional cache", { cacheKey });
+        await cache.delete(cacheKey);
+      }));
+    } catch (e) {
+      debugCache("Error while deleting from regional cache", e);
+    }
+  }
+  /**
+   * Same tags are guaranteed to be in the same shard
+   * @param tags
+   * @returns An array of DO ids and tags
+   */
+  groupTagsByDO({ tags, generateAllReplicas = false }) {
+    const softTags = this.generateDOIdArray({ tags, shardType: "soft", generateAllReplicas });
+    const hardTags = this.generateDOIdArray({ tags, shardType: "hard", generateAllReplicas });
+    const tagIdCollection = [...softTags, ...hardTags];
+    const tagsByDOId = /* @__PURE__ */ new Map();
+    for (const { doId, tag } of tagIdCollection) {
+      const doIdString = doId.key;
+      const tagsArray = tagsByDOId.get(doIdString)?.tags ?? [];
+      tagsArray.push(tag);
+      tagsByDOId.set(doIdString, {
+        // We override the doId here, but it should be the same for all tags
+        doId,
+        tags: tagsArray
+      });
+    }
+    const result = Array.from(tagsByDOId.values());
+    return result;
+  }
+  // Private methods
+  /**
+   * Fetches tag data for the given tags by consulting the regional cache first and falling back
+   * to Durable Object stubs for any misses. Returns a map of tag → TagData (null for tags not found).
+   */
+  async #fetchTagDataFromShards(tags) {
+    const result = /* @__PURE__ */ new Map();
+    const shardedTagGroups = this.groupTagsByDO({ tags });
+    await Promise.all(shardedTagGroups.map(async ({ doId, tags: shardTags }) => {
+      const cachedValues = await this.getFromRegionalCache({ doId, tags: shardTags });
+      for (const { tag, revalidatedAt, stale, expire } of cachedValues) {
+        result.set(tag, { revalidatedAt, stale, expire });
+      }
+      const cachedTagNames = new Set(cachedValues.map(({ tag }) => tag));
+      const remainingTags = shardTags.filter((tag) => !cachedTagNames.has(tag));
+      if (remainingTags.length === 0)
+        return;
+      const stub = this.getDurableObjectStub(doId);
+      const tagData = await stub.getTagData(remainingTags);
+      for (const tag of remainingTags) {
+        result.set(tag, tagData[tag] ?? null);
+      }
+      getCloudflareContext().ctx.waitUntil(this.putToRegionalCache({ doId, tags: remainingTags }, stub, tagData));
+    }));
+    return result;
+  }
+  /**
+   * Resolves tag data from the per-request in-memory cache, falling back to
+   * `#fetchTagDataFromShards` for any misses.
+   *
+   * The pending fetch is cached, not its result, so concurrent calls within the same
+   * request (e.g. parallel `fetch` cache hits during a render) share one shard read
+   * instead of each sending their own to the same Durable Object.
+   *
+   * @param tags - The tags to resolve, duplicates are read once.
+   * @returns A map of tag to its TagData, or null when the tag has never been revalidated.
+   * @throws When the shard read fails. The failed read is evicted from the request cache
+   *   so the next call retries it.
+   */
+  async #resolveTagData(tags) {
+    const store = globalThis.__openNextAls?.getStore();
+    const itemsCache = store?.requestCache.getOrCreate("do-sharded:tagItems");
+    const uniqueTags = [...new Set(tags)];
+    if (!itemsCache) {
+      return this.#fetchTagDataFromShards(uniqueTags);
+    }
+    const uncachedTags = uniqueTags.filter((tag) => !itemsCache.has(tag));
+    if (uncachedTags.length > 0) {
+      const fetching = this.#fetchTagDataFromShards(uncachedTags);
+      for (const tag of uncachedTags) {
+        itemsCache.set(tag, fetching.then((fetched) => fetched.get(tag) ?? null));
+      }
+      fetching.catch(() => {
+        for (const tag of uncachedTags)
+          itemsCache.delete(tag);
+      });
+    }
+    const values = await Promise.all(uniqueTags.map((tag) => itemsCache.get(tag)));
+    return new Map(uniqueTags.map((tag, i) => [tag, values[i] ?? null]));
+  }
+  getDurableObjectStub(doId) {
+    const durableObject = getCloudflareContext().env.NEXT_TAG_CACHE_DO_SHARDED;
+    if (!durableObject)
+      throw new IgnorableError("No durable object binding for cache revalidation");
+    const id = durableObject.idFromName(doId.key);
+    debug("[shardedTagCache] - Accessing Durable Object : ", {
+      key: doId.key,
+      region: doId.region
+    });
+    return durableObject.get(id, { locationHint: doId.region });
+  }
+  /**
+   * Generates a list of DO ids for the shards and replicas
+   * @param tags The tags to generate shards for
+   * @param shardType Whether to generate shards for soft or hard tags
+   * @param generateAllShards Whether to generate all shards or only one
+   * @returns An array of TagCacheDOId and tag
+   */
+  generateDOIdArray({ tags, shardType, generateAllReplicas = false }) {
+    let replicaIndexes = [1];
+    const isSoft = shardType === "soft";
+    let numReplicas = 1;
+    if (this.opts.shardReplication) {
+      numReplicas = isSoft ? this.numSoftReplicas : this.numHardReplicas;
+      replicaIndexes = generateAllReplicas ? Array.from({ length: numReplicas }, (_, i) => i + 1) : [void 0];
+    }
+    const regionalReplicas = replicaIndexes.flatMap((replicaId) => {
+      return tags.filter((tag) => isSoft ? tag.startsWith(SOFT_TAG_PREFIX) : !tag.startsWith(SOFT_TAG_PREFIX)).map((tag) => {
+        return {
+          doId: new DOId({
+            baseShardId: generateShardId(tag, this.opts.baseShardSize, "shard"),
+            numberOfReplicas: numReplicas,
+            shardType,
+            replicaId
+          }),
+          tag
+        };
+      });
+    });
+    if (!this.enableRegionalReplication)
+      return regionalReplicas;
+    const regionalReplicasInAllRegions = generateAllReplicas ? regionalReplicas.flatMap(({ doId, tag }) => {
+      return AVAILABLE_REGIONS.map((region) => {
+        return {
+          doId: new DOId({
+            baseShardId: doId.options.baseShardId,
+            numberOfReplicas: numReplicas,
+            shardType,
+            replicaId: doId.replicaId,
+            region
+          }),
+          tag
+        };
+      });
+    }) : regionalReplicas.map(({ doId, tag }) => {
+      doId.region = this.getClosestRegion();
+      return { doId, tag };
+    });
+    return regionalReplicasInAllRegions;
+  }
+  getClosestRegion() {
+    const continent = getCloudflareContext().cf?.continent;
+    if (!continent)
+      return this.defaultRegion;
+    debug("[shardedTagCache] - Continent : ", continent);
+    switch (continent) {
+      case "AF":
+        return "afr";
+      case "AS":
+        return "apac";
+      case "EU":
+        return "weur";
+      case "NA":
+        return "enam";
+      case "OC":
+        return "oc";
+      case "SA":
+        return "sam";
+      default:
+        return this.defaultRegion;
+    }
+  }
+  getConfig() {
+    const cfEnv = getCloudflareContext().env;
+    const db = cfEnv.NEXT_TAG_CACHE_DO_SHARDED;
+    if (!db)
+      debugCache("No Durable object found");
+    const isDisabled = !!globalThis.openNextConfig.dangerous?.disableTagCache;
+    return !db || isDisabled ? { isDisabled: true } : {
+      isDisabled: false,
+      db
+    };
+  }
+};
+var DOId = class {
+  options;
+  shardId;
+  replicaId;
+  region;
+  constructor(options) {
+    this.options = options;
+    const { baseShardId, shardType, numberOfReplicas, replicaId, region } = options;
+    this.shardId = `tag-${shardType};${baseShardId}`;
+    this.replicaId = replicaId ?? this.generateRandomNumberBetween(1, numberOfReplicas);
+    this.region = region;
+  }
+  generateRandomNumberBetween(min, max) {
+    return Math.floor(Math.random() * (max - min + 1) + min);
+  }
+  get key() {
+    return `${this.shardId};replica-${this.replicaId}${this.region ? `;region-${this.region}` : ""}`;
+  }
+};
+var do_sharded_tag_cache_default = (opts) => new ShardedDOTagCache(opts);
+
 // open-next.config.ts
-var open_next_config_default = defineCloudflareConfig({
-  // For best results consider enabling R2 caching
-  // See https://opennext.js.org/cloudflare/caching for more details
-  // incrementalCache: r2IncrementalCache
+var cloudflareConfig = defineCloudflareConfig({
+  incrementalCache: r2_incremental_cache_default,
+  queue: do_queue_default,
+  // Small site: 4 shards; tag lookups cached per region for 5 s to save Durable Object requests.
+  tagCache: do_sharded_tag_cache_default({ baseShardSize: 4, regionalCache: true, regionalCacheTtlSec: 5 })
 });
+var open_next_config_default = {
+  ...cloudflareConfig,
+  // OpenNext must NOT call `npm run build` (that script delegates to OpenNext on Workers Builds).
+  buildCommand: "npm run build:next"
+};
 export {
   open_next_config_default as default
 };

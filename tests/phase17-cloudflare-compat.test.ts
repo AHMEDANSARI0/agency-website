@@ -79,15 +79,16 @@ describe("Phase 17 — Cloudflare Workers compatibility", () => {
     expect(pkg.devDependencies.wrangler).toMatch(/^\d+\.\d+\.\d+$/);
     expect(pkg.scripts["cf:build"]).toBe("opennextjs-cloudflare build");
     expect(pkg.scripts["cf:deploy"]).toContain("opennextjs-cloudflare deploy");
-    expect(pkg.scripts.build).toBe("node scripts/build-snapshot.mjs && next build");
+    expect(pkg.scripts.build).toBe("node scripts/build.mjs"); // Phase 29
+    expect(pkg.scripts["build:next"]).toBe("node scripts/build-snapshot.mjs && next build");
 
     const config = read("open-next.config.ts");
     expect(config).toContain("r2IncrementalCache");
-    expect(config).toContain("d1NextTagCache");
+    expect(config).toContain("doShardedTagCache"); // Phase 29: Durable Object tags replace D1
     expect(config).toContain("doQueue");
 
     const wrangler = read("wrangler.jsonc");
-    for (const binding of ["WORKER_SELF_REFERENCE", "NEXT_INC_CACHE_R2_BUCKET", "NEXT_TAG_CACHE_D1", "NEXT_CACHE_DO_QUEUE", "nodejs_compat"]) {
+    for (const binding of ["WORKER_SELF_REFERENCE", "NEXT_INC_CACHE_R2_BUCKET", "NEXT_TAG_CACHE_DO_SHARDED", "NEXT_CACHE_DO_QUEUE", "nodejs_compat"]) {
       expect(wrangler).toContain(binding);
     }
     expect(wrangler).not.toMatch(/postgres(ql)?:\/\/[^<"]*@/);

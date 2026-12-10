@@ -12,7 +12,7 @@ the same Supabase database and the same storage bucket.
 | Admin setup, login, theme editor, pages/settings/theme APIs, 12 parallel requests | OK |
 | Contact form (DB rate limit + insert) | OK |
 | Add page → Publish → live → in sitemap → Delete | OK |
-| Admin Publish → live page updated immediately (R2 + D1 revalidation) | OK |
+| Admin Publish → live page updated immediately (R2 + revalidation tags; tags moved from D1 to a Durable Object in Phase 29) | OK |
 | Worker size (gzip) | ≈ 2.65 MiB (Free limit 3 MiB, Paid 10 MiB) |
 
 Code changes that make this work:
@@ -34,10 +34,12 @@ server-rendered admin and dynamic pages exceed. Its 3 MiB size limit also leaves
 Requires **Node.js 22.12+**. On Windows, use WSL or let Cloudflare build it from GitHub (Workers
 Builds). OpenNext does not officially support native Windows builds.
 
+No R2 bucket or database has to be created by hand (Phase 29). The R2 bucket
+`montolab-next-cache` is created on the first deploy if it is missing, and the revalidation tag
+cache is a Durable Object that ships with the Worker. Only Hyperdrive is optional:
+
 ```bash
 npx wrangler login
-npx wrangler r2 bucket create montolab-next-cache
-npx wrangler d1 create montolab-next-tags          # copy database_id into wrangler.jsonc
 # Recommended: fast pooled DB connections (use the Supabase *session* pooler, port 5432)
 npx wrangler hyperdrive create montolab-db --connection-string="postgres://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres"
 # copy the id into wrangler.jsonc and un-comment the "hyperdrive" block
@@ -79,11 +81,21 @@ For local preview, copy `.dev.vars.example` to `.dev.vars` and fill it in.
 
 ### Deploying from GitHub (Workers Builds)
 
-In the Cloudflare dashboard, go to Workers & Pages → Create → Import a repository. Then set:
+In the Cloudflare dashboard, go to Workers & Pages → Create → Import a repository. The Worker
+name must be **`montolab`** (same as `name` in `wrangler.jsonc`). Then set:
 
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx opennextjs-cloudflare deploy`
-- Build variables: the build-time list above
-- Node version: 22
+- Build command: `npm run build` (default). On Workers Builds (`WORKERS_CI=1`) this runs
+  `opennextjs-cloudflare build` automatically (`scripts/build.mjs`), which writes
+  `.open-next/worker.js`. `npx opennextjs-cloudflare build` also works.
+- Deploy command: `npx wrangler deploy` (default) or `npx opennextjs-cloudflare deploy`.
+- **Build variables and secrets** (Settings → Build). These are separate from runtime variables.
+  Runtime values are not visible during the build:
+  - `DATABASE_URL`: required. Without it the build stops, so template content is never
+    published.
+  - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+    `NEXT_PUBLIC_GA4_MEASUREMENT_ID`. These are baked into the bundle.
+- Node version: 22.12 or newer (Workers Builds' default Node 24 works).
+- API token: the default Workers Builds token is enough. D1 is no longer used, so no D1
+  permission is needed.
 
 Finally, add your custom domain under Worker → Settings → Domains & Routes.
