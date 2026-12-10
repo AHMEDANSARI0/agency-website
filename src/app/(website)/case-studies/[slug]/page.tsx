@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildEntryMetadata } from "@/lib/seo/entry-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Cpu, Info, XCircle } from "lucide-react";
@@ -23,7 +24,6 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildBreadcrumbJsonLd,
   buildCaseStudyJsonLd,
-  getCanonicalSiteUrl,
 } from "@/features/seo/json-ld";
 
 export const revalidate = 600;
@@ -45,19 +45,15 @@ export async function generateMetadata({
   if (!item) {
     return { title: "Case Study Not Found", robots: { index: false, follow: false } };
   }
-  const baseUrl = getCanonicalSiteUrl();
-  const cleanTitle = (item.seo.seoTitle || item.title)
-    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
-    .trim();
-  return {
-    title: cleanTitle || item.title,
-    description: item.seo.seoDescription || item.problemSummary,
-    alternates: {
-      canonical:
-        item.seo.canonicalUrl || `${baseUrl}/case-studies/${item.slug}`,
-    },
-    ...(item.seo.noIndex ? { robots: { index: false, follow: false } } : {}),
-  };
+  const settings = await getCachedSiteSettings();
+  return buildEntryMetadata({
+    title: item.title,
+    description: item.problemSummary,
+    path: `/case-studies/${item.slug}`,
+    seo: item.seo,
+    brand: settings.companyName,
+    ogType: "article",
+  });
 }
 
 export default async function CaseStudyDetailPage({

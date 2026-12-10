@@ -14,7 +14,9 @@ describe("production write host allowlist", () => {
     expect(isAllowedProductionWriteHost("Agency.invalid:443", "agency.invalid,www.agency.invalid")).toBe(true);
     expect(isAllowedProductionWriteHost("agency.invalid:8443", "agency.invalid:8443")).toBe(true);
     expect(isAllowedProductionWriteHost("agency.invalid:8443", "agency.invalid")).toBe(false);
-    for (const bad of ["", "agency.invalid,", "agency.invalid,*", "https://agency.invalid", "agency.invalid/path", "*.agency.invalid", "agency.invalid:99999"]) {
+    // Phase 27: an http(s) scheme / one trailing slash in the CONFIG is tolerated (docs used that form).
+    expect(isAllowedProductionWriteHost("agency.invalid", "https://agency.invalid,https://www.agency.invalid/")).toBe(true);
+    for (const bad of ["", "agency.invalid,", "agency.invalid,*", "https://agency.invalid/path", "ftp://agency.invalid", "https://", "agency.invalid/path", "*.agency.invalid", "agency.invalid:99999"]) {
       expect(isAllowedProductionWriteHost("agency.invalid", bad), bad).toBe(false);
     }
     for (const badHost of ["agency.invalid.evil.test", "agency.invalid,evil.test", "evil.test", "user@agency.invalid", "agency.invalid/path"]) {

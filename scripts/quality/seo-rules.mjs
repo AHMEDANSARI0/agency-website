@@ -92,8 +92,40 @@ export function evaluateRobotsTxt(status, body) {
   const out = [];
   if (status !== 200) out.push({ level: "error", rule: "robots.txt", message: `robots.txt HTTP ${status}` });
   if (!/sitemap:\s*\S+/i.test(body || "")) out.push({ level: "error", rule: "robots.txt", message: "robots.txt does not reference a sitemap" });
-  if (/^\s*disallow:\s*\/\s*$/im.test(body || "")) out.push({ level: "error", rule: "robots.txt", message: "robots.txt disallows the whole site" });
+  if (robotsBlocksSearchEngines(body)) out.push({ level: "error", rule: "robots.txt", message: "robots.txt disallows the whole site" });
   return out;
+}
+
+const SEARCH_AGENTS = ["*", "googlebot", "bingbot"];
+
+/**
+ * Group-aware check (Phase 27): `Disallow: /` is only an error when it applies to
+ * "*", Googlebot or Bingbot. A group that blocks named scrapers (e.g. Bytespider) is fine.
+ */
+export function robotsBlocksSearchEngines(body) {
+  const groups = [];
+  let current = null;
+  let lastWasAgent = false;
+  for (const raw of String(body || "").split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (key === "user-agent") {
+      if (!lastWasAgent) { current = { agents: [], rules: [] }; groups.push(current); }
+      current.agents.push(value.toLowerCase());
+      lastWasAgent = true;
+    } else {
+      lastWasAgent = false;
+      if (current && (key === "allow" || key === "disallow")) current.rules.push({ key, value });
+    }
+  }
+  return groups.some((g) =>
+    g.agents.some((a) => SEARCH_AGENTS.includes(a)) &&
+    g.rules.some((r) => r.key === "disallow" && r.value === "/") &&
+    !g.rules.some((r) => r.key === "allow" && r.value === "/")
+  );
 }
 
 /** Extract <loc> paths from sitemap XML (host-independent). */

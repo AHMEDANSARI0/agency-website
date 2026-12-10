@@ -108,7 +108,7 @@ describe("Montolab Red Glass Theme Bundle — Tokens, CSS Isolation & Admin Pers
     expect(css).toContain("--mt-color-bg: #101116;");
     expect(css).toContain("--mt-color-primary: #EF2929;");
     expect(css).toContain("--mt-color-primary: #FF3038;");
-    expect(css).toContain("--mt-btn-primary-bg: #EF2929;");
+    expect(css).toContain("--mt-btn-primary-bg: #E52727;"); // Phase 28: #EF2929 + white text guarded to 4.5:1
     expect(css).toContain("--mt-surface-glass: rgba(255,255,255,0.68);");
     expect(css).toContain("--mt-border-glass: rgba(255,255,255,0.75);");
     expect(css).toContain("--mt-surface-glass: rgba(35,37,47,0.68);");

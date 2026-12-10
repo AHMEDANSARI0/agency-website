@@ -57,11 +57,15 @@ are baked into the bundle:
 - `AUTH_SECRET`, `DATABASE_URL` (Supabase transaction pooler `:6543?pgbouncer=true`), `DIRECT_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (default `montolab-media`)
 - `ADMIN_SETUP_TOKEN` (64 hex characters; only needed for first `/admin/setup`)
-- `MONTOLAB_ALLOWED_WRITE_HOSTS=your-domain`
+- `MONTOLAB_ALLOWED_WRITE_HOSTS=your-domain,www.your-domain` (bare hosts; no paths or wildcards)
+- `MONTOLAB_STRICT_PRODUCTION=true`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build-time) + `TURNSTILE_SECRET_KEY` (runtime secret): set **both** or neither
 - `MONTOLAB_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip` (**not** `x-real-ip` on Cloudflare)
 - `MONTOLAB_CANONICAL_REDIRECT=true`
 
 Never set `MONTOLAB_ALLOW_LOCAL_DEV_DB` or `MONTOLAB_BUILD_WITHOUT_DB` in production.
+
+Bot / crawler settings in the Cloudflare dashboard (Bot Fight Mode, AI crawler policies, fake-Googlebot WAF rule, Crawler Hints): see [`BOTS_AND_CRAWLERS.md`](./BOTS_AND_CRAWLERS.md).
 
 ## Commands
 

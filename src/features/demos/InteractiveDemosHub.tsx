@@ -377,7 +377,7 @@ export function InteractiveDemosHub({
               <div className="flex w-full items-center justify-between">
                 <span
                   className={`font-mono text-[0.68rem] font-bold uppercase tracking-wider ${
-                    selected ? "opacity-85" : "text-current"
+                    selected ? "text-current" : "text-current"
                   }`}
                 >
                   Tool {tab.step}
@@ -397,7 +397,7 @@ export function InteractiveDemosHub({
               </span>
               <span
                 className={`mt-0.5 line-clamp-1 text-[0.7rem] ${
-                  selected ? "opacity-85" : "opacity-75"
+                  selected ? "text-current" : "opacity-75"
                 }`}
               >
                 {tab.summary}

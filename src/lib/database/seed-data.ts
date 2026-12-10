@@ -122,6 +122,16 @@ export function buildBootstrapSuperAdmin(nowIso = new Date().toISOString()): Use
     };
   }
 
+  // Security (Phase 26.1): a production build (NODE_ENV=production) never
+  // creates an admin with the well-known development password, even when the
+  // local JSON database is allowed (MONTOLAB_ALLOW_LOCAL_DEV_DB=true). Without a
+  // strong ADMIN_BOOTSTRAP_PASSWORD the owner uses /admin/setup (setup token).
+  if (process.env.NODE_ENV === "production") {
+    if (!rawEmail || !rawPassword || !validatePasswordStrength(rawPassword, { rejectKnownDefaults: true }).valid) {
+      return null;
+    }
+  }
+
   // Local development & automated tests ONLY
   const devEmail = rawEmail || "admin@montolab.local";
   const devPassword =

@@ -4,6 +4,7 @@
  */
 import { readMontolabEnv } from "./env-compat";
 import { readSupabaseStorageEnv } from "@/lib/supabase-storage-env";
+import { isUsableSigningSecret } from "@/lib/security/secret-quality";
 
 export { readMontolabEnv };
 
@@ -164,8 +165,7 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
 
   const authSecret =
     process.env.AUTH_SECRET?.trim() || process.env.SESSION_SECRET?.trim() || "";
-  const sessionSecretValid =
-    authSecret.length >= 32 && !isPlaceholderEnvValue(authSecret);
+  const sessionSecretValid = isUsableSigningSecret(authSecret);
 
   const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim() || "";
   const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim() || "";

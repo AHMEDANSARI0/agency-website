@@ -1,8 +1,29 @@
 import { db } from "@/lib/database";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
-import { buildHomeAbsoluteTitle, stripTrailingBrand } from "@/lib/seo/title";
+import { buildHomeAbsoluteTitle, fitPageTitle, stripTrailingBrand } from "@/lib/seo/title";
 import type { SeoMetadataFields } from "@/types/content";
+
+
+/** Phase 28: tells the owner when the saved SEO title is longer than what the site renders. */
+function autoShortenedTitleIssues(
+  cleanChild: string,
+  brand: string,
+  fitted: ReturnType<typeof fitPageTitle>
+): SeoPageIssue[] {
+  if (fitted.fit === "full") return [];
+  const saved = `${cleanChild} | ${brand}`;
+  return [
+    {
+      id: "title_auto_shortened",
+      severity: "warning",
+      field: "title",
+      message: `Saved SEO title is ${saved.length} chars; the site shows a shortened ${fitted.display.length}-char version: "${fitted.display}".`,
+      recommendation:
+        "Write a 45–60 character SEO Title yourself so you choose which words Google shows.",
+    },
+  ];
+}
 
 export type SeoAuditEntityKind = "page" | "service" | "case_study" | "blog_post";
 export type SeoIssueSeverity = "critical" | "warning" | "pass";
@@ -172,7 +193,8 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const doc = pageBySlug.get(slug.toLowerCase());
     const rawTitle = doc?.seo?.seoTitle?.trim() || def.defaultTitle;
     const cleanChild = stripTrailingBrand(rawTitle, brand);
-    const resolvedTitle = `${cleanChild} | ${brand}`;
+    const fittedTitle = fitPageTitle(cleanChild, brand);
+    const resolvedTitle = fittedTitle.display;
     const resolvedDescription =
       doc?.seo?.seoDescription?.trim() || def.defaultDescription;
     const rawCanon = doc?.seo?.canonicalUrl?.trim();
@@ -221,7 +243,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       rawSeo: doc?.seo ?? {},
       suggestedSeoTitle: smartTrim(cleanChild, 46),
       suggestedSeoDescription: smartTrim(resolvedDescription, 155),
-      issues: [],
+      issues: autoShortenedTitleIssues(cleanChild, brand, fittedTitle),
     });
   }
 
@@ -231,7 +253,8 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       svc.seo?.seoTitle?.trim() || svc.title,
       brand
     );
-    const resolvedTitle = `${cleanChild} | ${brand}`;
+    const fittedTitle = fitPageTitle(cleanChild, brand);
+    const resolvedTitle = fittedTitle.display;
     const resolvedDescription =
       svc.seo?.seoDescription?.trim() || svc.shortSummary;
     const routePath = `/services/${svc.slug}`;
@@ -278,7 +301,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       rawSeo: svc.seo ?? {},
       suggestedSeoTitle: smartTrim(cleanChild, 46),
       suggestedSeoDescription: smartTrim(svc.shortSummary, 155),
-      issues: [],
+      issues: autoShortenedTitleIssues(cleanChild, brand, fittedTitle),
     });
   }
 
@@ -288,7 +311,8 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       cs.seo?.seoTitle?.trim() || cs.title,
       brand
     );
-    const resolvedTitle = `${cleanChild} | ${brand}`;
+    const fittedTitle = fitPageTitle(cleanChild, brand);
+    const resolvedTitle = fittedTitle.display;
     const resolvedDescription =
       cs.seo?.seoDescription?.trim() || cs.problemSummary;
     const routePath = `/case-studies/${cs.slug}`;
@@ -328,7 +352,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       rawSeo: cs.seo ?? {},
       suggestedSeoTitle: smartTrim(cleanChild, 46),
       suggestedSeoDescription: smartTrim(cs.problemSummary, 155),
-      issues: [],
+      issues: autoShortenedTitleIssues(cleanChild, brand, fittedTitle),
     });
   }
 
@@ -338,7 +362,8 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       post.seo?.seoTitle?.trim() || post.title,
       brand
     );
-    const resolvedTitle = `${cleanChild} | ${brand}`;
+    const fittedTitle = fitPageTitle(cleanChild, brand);
+    const resolvedTitle = fittedTitle.display;
     const resolvedDescription =
       post.seo?.seoDescription?.trim() || post.excerpt;
     const routePath = `/blog/${post.slug}`;
@@ -394,7 +419,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       rawSeo: post.seo ?? {},
       suggestedSeoTitle: smartTrim(cleanChild, 46),
       suggestedSeoDescription: smartTrim(post.excerpt, 155),
-      issues: initialIssues,
+      issues: [...initialIssues, ...autoShortenedTitleIssues(cleanChild, brand, fittedTitle)],
     });
   }
 

@@ -37,6 +37,9 @@ export interface AdminLoginLockoutResult {
   unavailable?: boolean;
 }
 
+/** Delay before the single retry of a thrown distributed rate-limit storage error. */
+export const RATE_LIMIT_RETRY_DELAY_MS = 150;
+
 function isStrictProduction(): boolean {
   return isProductionEnvironment();
 }
@@ -215,15 +218,26 @@ export async function checkDistributedRateLimit(
   windowMs: number
 ): Promise<RateLimitResult> {
   const safeKey = key.slice(0, 180);
-  try {
-    const distributed = await db.checkDistributedRateLimitBucket(
-      safeKey,
-      maxRequests,
-      windowMs
-    );
-    if (distributed) return distributed;
-  } catch {
-    // Treat unexpected storage errors exactly like an unavailable bucket.
+  // Phase 27: one short retry for a *thrown* storage error (network blip, pool hiccup)
+  // so a single transient failure does not block a real visitor for 60 seconds.
+  // A `null` result means "no distributed storage configured" and is not retried.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const distributed = await db.checkDistributedRateLimitBucket(
+        safeKey,
+        maxRequests,
+        windowMs
+      );
+      if (distributed) return distributed;
+      break;
+    } catch {
+      // Treat unexpected storage errors exactly like an unavailable bucket after the retry.
+      if (attempt === 0 && isStrictProduction()) {
+        await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_DELAY_MS));
+        continue;
+      }
+      break;
+    }
   }
   // Fail closed in strict production. Local dev override (`MONTOLAB_ALLOW_LOCAL_DEV_DB=true`)
   // falls back to in-memory sliding windows on non-serverless developer machines.

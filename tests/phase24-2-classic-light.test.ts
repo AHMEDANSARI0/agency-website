@@ -22,7 +22,7 @@ describe("Phase 24.2 — light default restored via theme tokens", () => {
     expect(cfg.published.light.colors.background).toBe("#F7F7F8");
     expect(cfg.published.light.components.primaryButtonBg).toBe("#E84C54");
     const css = buildThemeCssVariables(cfg);
-    expect(css).toContain("--mt-btn-primary-bg: #E84C54;");
+    expect(css).toContain("--mt-btn-primary-bg: #D1444C;"); // Phase 28: stored #E84C54 is rendered as the AA-readable shade (contrast guard).
     expect(evaluateThemeContrast("light", MONTOLAB_CLASSIC_LIGHT_PRESET.light)).toEqual([]);
     expect(evaluateThemeContrast("dark", MONTOLAB_CLASSIC_LIGHT_PRESET.dark)).toEqual([]);
     // Phase 25: the owner removed every old preset — Dark Purple AI is no longer selectable.

@@ -7,6 +7,8 @@ import { safeRedirectDestination } from "@/lib/security/redirect-safety";
 
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
 import { ADMIN_CSP_NONCE_HEADER, createAdminCspHeaders } from "@/lib/security/admin-csp";
+import { DEV_ONLY_SIGNING_SECRET, isUsableSigningSecret } from "@/lib/security/secret-quality";
+import { classifyBotRequest, isLegacyScriptPath } from "@/lib/security/bot-policy";
 const PUBLIC_ADMIN_PREFIXES = ["/admin/login", "/admin/setup", "/admin/recover"];
 
 const BUILTIN_ROUTE_ALIASES: Record<string, string> = {
@@ -19,36 +21,26 @@ const BUILTIN_ROUTE_ALIASES: Record<string, string> = {
   "/pricing-plans": "/pricing",
 };
 
-function isPlaceholderSecret(value: string): boolean {
-  if (!value) return true;
-  return (
-    value.startsWith("replace-with-") ||
-    value.startsWith("replace_") ||
-    value.includes("changeme") ||
-    value.includes("example")
-  );
-}
-
 function getEdgeSigningSecret(): string | null {
   const envSecret =
     process.env.AUTH_SECRET?.trim() ||
     process.env.SESSION_SECRET?.trim() ||
     "";
 
-  if (envSecret.length >= 32 && !isPlaceholderSecret(envSecret)) {
+  if (isUsableSigningSecret(envSecret)) {
     return envSecret;
   }
 
-  const strictProd =
+  // Phase 27: any production runtime (including MONTOLAB_ALLOW_LOCAL_DEV_DB=true on a VPS)
+  // rejects sessions instead of trusting the public development key.
+  if (
     readMontolabEnv("STRICT_PRODUCTION") === "true" ||
-    (process.env.NODE_ENV === "production" &&
-      readMontolabEnv("ALLOW_LOCAL_DEV_DB") !== "true");
-
-  if (strictProd) {
+    process.env.NODE_ENV === "production"
+  ) {
     return null;
   }
 
-  return "dev-only-montolab-ephemeral-secret-key-do-not-use-in-prod-2026";
+  return DEV_ONLY_SIGNING_SECRET;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -130,6 +122,18 @@ async function hasValidEdgeAdminSession(
   }
 }
 
+/** Tiny uncached response for blocked bots / probe paths: no page render, no DB work. */
+function botBlockResponse(status: 403 | 404): NextResponse {
+  return new NextResponse(status === 403 ? "Forbidden" : "Not Found", {
+    status,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store, max-age=0",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+}
+
 function isProtectedAdminPath(pathname: string): boolean {
   if (pathname !== "/admin" && !pathname.startsWith("/admin/")) {
     return false;
@@ -154,6 +158,13 @@ export async function middleware(request: NextRequest) {
     return response;
   }
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  // Phase 27 bot policy: scanners and robots.txt-ignoring scrapers get a 403, exploit
+  // probes (/wp-login.php, /.env, /.git/…) a 404, before any auth, DB or render work.
+  // Search engines, social previews and AI search crawlers are never blocked here.
+  const botDecision = classifyBotRequest(request.headers.get("user-agent"), pathname);
+  if (botDecision.action === "block") return botBlockResponse(403);
+  if (botDecision.action === "not-found") return botBlockResponse(404);
 
   if (isProtectedAdminPath(pathname)) {
     const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -192,6 +203,9 @@ export async function middleware(request: NextRequest) {
       return redirect;
     }
   }
+
+  // Old .php/.asp URLs: Admin redirects (above) win; anything left is a cheap 404.
+  if (!isAdminRoute && isLegacyScriptPath(pathname)) return botBlockResponse(404);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-montolab-pathname", pathname);

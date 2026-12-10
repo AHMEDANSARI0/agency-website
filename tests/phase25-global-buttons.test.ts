@@ -44,7 +44,7 @@ describe("Phase 25 — light default, single theme, Shopify-style global buttons
     expect(cfg.defaultMode).toBe("light");
     expect(cfg.themeGeneration).toBe(25);
     const css = buildThemeCssVariables(cfg);
-    expect(css).toContain("--mt-button-primary-bg: #E84C54;");
+    expect(css).toContain("--mt-button-primary-bg: #D1444C;"); // Phase 28: stored #E84C54 is rendered as the AA-readable shade (contrast guard).
     expect(css).toContain("--mt-button-primary-hover-bg: #1E1E1E;");
     expect(css).toContain("--mt-button-secondary-hover-bg: #1E1E1E;");
     expect(css).toContain("--mt-dark-island-button-primary-bg:");
@@ -90,7 +90,7 @@ describe("Phase 25 — light default, single theme, Shopify-style global buttons
     const afterDraft = await db.getThemeConfig();
     expect(afterDraft.draft.light.components.primaryButtonBg).toBe("#2255AA");
     expect(afterDraft.themeGeneration).toBe(25);
-    expect(buildThemeCssVariables(afterDraft)).toContain("--mt-button-primary-bg: #E84C54;");
+    expect(buildThemeCssVariables(afterDraft)).toContain("--mt-button-primary-bg: #D1444C;"); // Phase 28: stored #E84C54 is rendered as the AA-readable shade (contrast guard).
 
     const pubRes = await putThemeHandler(
       new Request("http://localhost:3000/api/admin/theme", { method: "PUT", headers: headers(token), body: body(true) })

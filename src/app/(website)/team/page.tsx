@@ -181,7 +181,7 @@ export default async function TeamPage() {
                           </ul>
                         </div>
 
-                        <div className="rounded-2xl border border-line bg-[var(--mt-dark-island-surface)] p-5 text-white">
+                        <div className="mt-button-on-dark rounded-2xl border border-line bg-[var(--mt-dark-island-surface)] p-5 text-white">
                           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
                             <ShieldCheck className="h-4 w-4 text-accent" />
                             <span>Engagement Standard</span>

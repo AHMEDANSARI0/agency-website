@@ -73,7 +73,7 @@ describe("Upgrade Phase 2 — Light-First Design Foundation, CSS Token Architect
     expect(css).toContain(':root, [data-theme="light"] {');
     expect(css).toContain('[data-theme="dark"], .dark {');
     expect(css).toContain("--mt-color-primary: #C4363E;");
-    expect(css).toContain("--mt-btn-primary-bg: #E84C54;");
+    expect(css).toContain("--mt-btn-primary-bg: #D1444C;"); // Phase 28: stored #E84C54 is rendered as the AA-readable shade (contrast guard).
     expect(css).toContain("--mt-color-bg: #F7F7F8;");
     expect(css).toContain("--mt-color-bg: #18181B;");
     expect(css).toContain("--mt-text-navbar: #111114;");

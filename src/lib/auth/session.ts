@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SessionPayload, SafeUser } from "@/types/auth";
-import { isPlaceholderEnvValue, isProductionEnvironment } from "@/lib/env";
+import { isNextBuildPhase, isProductionEnvironment } from "@/lib/env";
+import { DEV_ONLY_SIGNING_SECRET, isUsableSigningSecret } from "@/lib/security/secret-quality";
 
 export { SESSION_COOKIE_NAME, getSessionCookieOptions } from "./session-cookie";
 
@@ -10,17 +11,24 @@ export function getSigningSecret(): string {
     process.env.SESSION_SECRET?.trim() ||
     "";
 
-  if (envSecret.length >= 32 && !isPlaceholderEnvValue(envSecret)) {
+  if (isUsableSigningSecret(envSecret)) {
     return envSecret;
   }
 
-  if (isProductionEnvironment()) {
+  // Phase 27: a production runtime never signs with the public dev key, even when
+  // MONTOLAB_ALLOW_LOCAL_DEV_DB=true relaxes the other strict-production checks.
+  if (isProductionEnvironment() || isProductionRuntime()) {
     throw new Error(
       "AUTH_SECRET (or SESSION_SECRET) with at least 32 random characters is mandatory in production."
     );
   }
 
-  return "dev-only-montolab-ephemeral-secret-key-do-not-use-in-prod-2026";
+  return DEV_ONLY_SIGNING_SECRET;
+}
+
+/** NODE_ENV=production outside `next build` (prerendering never signs sessions). */
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === "production" && !isNextBuildPhase();
 }
 
 function base64UrlEncode(input: string): string {

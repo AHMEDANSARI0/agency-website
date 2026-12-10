@@ -1,0 +1,3 @@
+# Reviewed false positives for gitleaks (Phase 27). One fingerprint per line.
+# Idempotency-Key header value in a since-deleted test fixture (not a credential).
+98400dada538047e23416af98fe1052246aed71b:tests/soale-phase7-final-qa.test.ts:generic-api-key:109

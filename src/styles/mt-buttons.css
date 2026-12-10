@@ -35,7 +35,7 @@
    dark-section ones. The primary fill is one brand setting, so it follows the
    page's primary colour. Doubled class = wins over the theme <style> tag. */
 .mt-dark-surface.mt-dark-surface {
-  --mt-button-primary-bg: var(--mt-brand-button-primary-bg, var(--mt-dark-island-button-primary-bg, #E84C54));
+  --mt-button-primary-bg: var(--mt-brand-button-primary-bg, var(--mt-dark-island-button-primary-bg, #D1444C));
   --mt-button-primary-text: var(--mt-brand-button-primary-text, var(--mt-dark-island-button-primary-text, #FFFFFF));
 }
 
@@ -43,7 +43,7 @@
 .mt-button-on-dark,
 .mt-drawer-contact-panel,
 .nx-on-dark {
-  --mt-button-primary-bg: var(--mt-dark-island-button-primary-bg, #E84C54);
+  --mt-button-primary-bg: var(--mt-dark-island-button-primary-bg, #D1444C);
   --mt-button-primary-text: var(--mt-dark-island-button-primary-text, #FFFFFF);
   --mt-button-primary-hover-bg: var(--mt-dark-island-button-primary-hover-bg, #FFFFFF);
   --mt-button-primary-hover-text: var(--mt-dark-island-button-primary-hover-text, #18181B);
@@ -76,8 +76,8 @@
 }
 
 .mt-button.mt-button-primary {
-  background-color: var(--mt-button-primary-bg, #E84C54);
-  border-color: var(--mt-button-primary-bg, #E84C54);
+  background-color: var(--mt-button-primary-bg, #D1444C);
+  border-color: var(--mt-button-primary-bg, #D1444C);
   color: var(--mt-button-primary-text, #FFFFFF);
 }
 
@@ -149,8 +149,8 @@
 
 .mt-arrow-btn[data-variant="primary"] .mt-arrow-label,
 .mt-arrow-btn[data-variant="primary"] .mt-arrow-box {
-  background-color: var(--mt-button-primary-bg, #E84C54);
-  border-color: var(--mt-button-primary-bg, #E84C54);
+  background-color: var(--mt-button-primary-bg, #D1444C);
+  border-color: var(--mt-button-primary-bg, #D1444C);
   color: var(--mt-button-primary-text, #FFFFFF);
 }
 
@@ -199,8 +199,8 @@
 }
 
 .mt-button-pill:is([aria-pressed="true"], [aria-selected="true"], [data-active="true"]) {
-  background-color: var(--mt-button-primary-bg, #E84C54);
-  border-color: var(--mt-button-primary-bg, #E84C54);
+  background-color: var(--mt-button-primary-bg, #D1444C);
+  border-color: var(--mt-button-primary-bg, #D1444C);
   color: var(--mt-button-primary-text, #FFFFFF);
 }
 
@@ -223,7 +223,7 @@
    tokens as every primary button, colour-only hover, no gradient, no movement. */
 .mt-back-to-top.mt-back-to-top,
 .nx-top.nx-top {
-  background-color: var(--mt-button-primary-bg, #E84C54);
+  background-color: var(--mt-button-primary-bg, #D1444C);
   background-image: none;
   color: var(--mt-button-primary-text, #FFFFFF);
   border: 1px solid transparent;

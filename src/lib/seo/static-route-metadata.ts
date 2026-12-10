@@ -5,7 +5,7 @@ import {
 } from "@/lib/cache/public-cache";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
-import { stripTrailingBrand } from "@/lib/seo/title";
+import { fitPageTitle } from "@/lib/seo/title";
 
 export interface StaticRouteSeoDefault {
   slug: string;
@@ -218,8 +218,9 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
   const brand = settings.companyName || "Montolab";
 
   const rawTitle = pageDoc?.seo?.seoTitle?.trim() || fallback.defaultTitle;
-  const cleanChildTitle = stripTrailingBrand(rawTitle, brand);
-  const fullDisplayTitle = `${cleanChildTitle} | ${brand}`;
+  // Phase 28: titles over 70 chars are fitted (brand dropped / trimmed) — Admin text stays as saved.
+  const fittedTitle = fitPageTitle(rawTitle, brand);
+  const fullDisplayTitle = fittedTitle.display;
 
   const description =
     pageDoc?.seo?.seoDescription?.trim() || fallback.defaultDescription;
@@ -237,7 +238,7 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
   const noIndex = Boolean(pageDoc?.seo?.noIndex);
 
   return {
-    title: cleanChildTitle,
+    title: fittedTitle.title,
     description,
     alternates: {
       canonical,

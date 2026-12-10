@@ -61,3 +61,50 @@ export function buildHomeAbsoluteTitle(
 
   return `${brand} — ${core}`;
 }
+
+/** Google shows roughly 60–70 characters; the site audit warns above 70. */
+export const PAGE_TITLE_MAX = 70;
+
+export interface FittedPageTitle {
+  /** Value for Next.js `metadata.title` (a string gets the `%s | Brand` template). */
+  title: string | { absolute: string };
+  /** The exact text that ends up in the browser tab / search results. */
+  display: string;
+  /** How the title was shortened, if at all. */
+  fit: "full" | "brand-dropped" | "trimmed";
+}
+
+/**
+ * Phase 28: keeps `<title>` within {@link PAGE_TITLE_MAX} characters without
+ * editing what the owner saved in Admin.
+ *  1. "Child | Brand" fits → used as-is (normal template).
+ *  2. Otherwise the brand suffix is dropped (keywords matter more than the brand on inner pages).
+ *  3. Still too long → trailing " | " / " — " segments are removed, then it is cut at a word boundary.
+ */
+export function fitPageTitle(
+  rawChildTitle: string,
+  brandName = "Montolab",
+  max: number = PAGE_TITLE_MAX
+): FittedPageTitle {
+  const brand = brandName.trim() || "Montolab";
+  const child = stripTrailingBrand(rawChildTitle, brand).replace(/\s+/g, " ").trim();
+  const full = `${child} | ${brand}`;
+  if (full.length <= max) return { title: child, display: full, fit: "full" };
+  if (child.length <= max) return { title: { absolute: child }, display: child, fit: "brand-dropped" };
+
+  const segments = child.split(/\s+[|—–]\s+/);
+  while (segments.length > 1 && segments.join(" | ").length > max) segments.pop();
+  let trimmed = segments.join(" | ");
+  if (trimmed.length > max) {
+    const cut = trimmed.slice(0, max + 1);
+    const lastSpace = cut.lastIndexOf(" ");
+    trimmed = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : trimmed.slice(0, max)).trim();
+    // Never end on a dangling joiner ("… Workflows and", "… Rules &").
+    const dangling = /(?:[\s,;:&|—–-]+|\s+(?:and|or|of|the|for|to|with|in|on|a|an|vs\.?|&))+$/i;
+    while (dangling.test(trimmed)) trimmed = trimmed.replace(dangling, "").trim();
+  }
+  if (`${trimmed} | ${brand}`.length <= max) {
+    return { title: trimmed, display: `${trimmed} | ${brand}`, fit: "trimmed" };
+  }
+  return { title: { absolute: trimmed }, display: trimmed, fit: "trimmed" };
+}

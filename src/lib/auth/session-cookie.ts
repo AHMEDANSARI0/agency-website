@@ -22,7 +22,7 @@ export function getSessionCookieOptions(maxAgeSeconds = 24 * 60 * 60) {
   return {
     httpOnly: true,
     secure: secureSession,
-    sameSite: "lax" as const,
+    sameSite: "strict" as const,
     path: "/",
     maxAge: maxAgeSeconds,
   };

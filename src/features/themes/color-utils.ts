@@ -193,6 +193,10 @@ export function sanitizeTokenSet(
       }
     }
 
+    if (typeof input.components.buttonContrastGuard === "boolean") {
+      safeComponents.buttonContrastGuard = input.components.buttonContrastGuard;
+    }
+
     if (isValidCssShadow(input.components.shadowCard)) {
       safeComponents.shadowCard = input.components.shadowCard.trim();
     }
@@ -394,6 +398,70 @@ export function evaluateThemeContrast(
   return warnings;
 }
 
+/** WCAG 2.1 AA minimum for normal-size text (button labels). */
+export const BUTTON_MIN_CONTRAST = 4.5;
+
+function rgbToHex({ r, g, b }: RgbTuple): string {
+  const hex = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0");
+  return `#${hex(r)}${hex(g)}${hex(b)}`.toUpperCase();
+}
+
+/** Mixes `color` toward black (target 0) or white (target 255) by `amount` (0–1). */
+function mixToward({ r, g, b }: RgbTuple, target: 0 | 255, amount: number): RgbTuple {
+  const mix = (v: number) => v + (target - v) * amount;
+  return { r: mix(r), g: mix(g), b: mix(b) };
+}
+
+/** Translucent colours depend on what is behind them, so they are left untouched. */
+function isOpaqueColor(value: string): boolean {
+  const v = value.trim().toLowerCase();
+  if (v === "transparent") return false;
+  const alpha = v.match(/^(?:rgba|hsla)\([^)]*,\s*([\d.]+)\s*\)$/);
+  return !alpha || Number(alpha[1]) >= 1;
+}
+
+export interface ReadableButtonPair {
+  bg: string;
+  text: string;
+  /** True when the stored colours were changed to reach the minimum contrast. */
+  adjusted: boolean;
+  /** Contrast of the returned pair (null when it could not be measured). */
+  ratio: number | null;
+}
+
+/**
+ * Phase 28 — keeps a button label readable. When `text` on `bg` is below `min`
+ * (WCAG AA 4.5:1), the fill is shaded (light text) or tinted (dark text) in 1% steps,
+ * just enough. If that cannot reach the minimum, the
+ * fill is kept and the text switches to the more readable of white / near-black.
+ */
+export function ensureReadableButtonPair(
+  bg: string,
+  text: string,
+  min: number = BUTTON_MIN_CONTRAST
+): ReadableButtonPair {
+  const bgRgb = parseColorToRgb(bg);
+  const textRgb = parseColorToRgb(text);
+  if (!bgRgb || !textRgb || !isOpaqueColor(bg) || !isOpaqueColor(text)) {
+    return { bg, text, adjusted: false, ratio: getContrastRatio(text, bg) };
+  }
+  const current = getContrastRatio(text, bg) ?? 0;
+  if (current >= min) return { bg, text, adjusted: false, ratio: current };
+
+  // Shade (mix with black) for light text, tint (mix with white) for dark text:
+  // keeps the colour's character (coral stays coral) better than an HSL lightness change.
+  const textIsLighter = relativeLuminance(textRgb) > relativeLuminance(bgRgb);
+  for (let step = 1; step <= 100; step++) {
+    const candidate = rgbToHex(mixToward(bgRgb, textIsLighter ? 0 : 255, step / 100));
+    const ratio = getContrastRatio(text, candidate) ?? 0;
+    if (ratio >= min) return { bg: candidate, text, adjusted: true, ratio };
+  }
+  const white = getContrastRatio("#FFFFFF", bg) ?? 0;
+  const ink = getContrastRatio("#111114", bg) ?? 0;
+  const bestText = white >= ink ? "#FFFFFF" : "#111114";
+  return { bg, text: bestText, adjusted: true, ratio: Math.max(white, ink) };
+}
+
 export interface ResolvedButtonColors {
   primaryBg: string;
   primaryText: string;
@@ -426,7 +494,7 @@ export function resolveButtonColors(
   );
   const primaryHoverBg = pick(comp.primaryButtonHoverBg, c.secondary);
   const secondaryHoverBg = pick(comp.secondaryButtonHoverBg, c.secondary);
-  return {
+  const resolved: ResolvedButtonColors = {
     primaryBg,
     primaryText: pick(comp.primaryButtonText, c.primaryForeground),
     primaryHoverBg,
@@ -437,6 +505,34 @@ export function resolveButtonColors(
     secondaryHoverBg,
     secondaryHoverText: pick(comp.secondaryButtonHoverText, c.secondaryForeground),
     secondaryHoverBorder: pick(comp.secondaryButtonHoverBorder, secondaryHoverBg),
+  };
+  return comp.buttonContrastGuard === false ? resolved : applyButtonContrastGuard(resolved);
+}
+
+/**
+ * Phase 28 — Admin → Theme → Buttons → "Keep button text readable" (on by default).
+ * Filled states (primary, primary hover, secondary hover, an opaque secondary fill)
+ * get the minimum fill adjustment needed for 4.5:1. A border that matched its fill
+ * follows the adjusted fill so the button keeps its look.
+ */
+export function applyButtonContrastGuard(b: ResolvedButtonColors): ResolvedButtonColors {
+  const primary = ensureReadableButtonPair(b.primaryBg, b.primaryText);
+  const primaryHover = ensureReadableButtonPair(b.primaryHoverBg, b.primaryHoverText);
+  const secondary = ensureReadableButtonPair(b.secondaryBg, b.secondaryText);
+  const secondaryHover = ensureReadableButtonPair(b.secondaryHoverBg, b.secondaryHoverText);
+  const follow = (border: string, oldFill: string, newFill: string) =>
+    border.trim().toLowerCase() === oldFill.trim().toLowerCase() ? newFill : border;
+  return {
+    primaryBg: primary.bg,
+    primaryText: primary.text,
+    primaryHoverBg: primaryHover.bg,
+    primaryHoverText: primaryHover.text,
+    secondaryBg: secondary.bg,
+    secondaryText: secondary.text,
+    secondaryBorder: follow(b.secondaryBorder, b.secondaryBg, secondary.bg),
+    secondaryHoverBg: secondaryHover.bg,
+    secondaryHoverText: secondaryHover.text,
+    secondaryHoverBorder: follow(b.secondaryHoverBorder, b.secondaryHoverBg, secondaryHover.bg),
   };
 }
 
@@ -468,17 +564,13 @@ function tokenSetToCssDeclarations(
     overrides?.primaryButtonBg && isValidCssColor(overrides.primaryButtonBg)
       ? overrides.primaryButtonBg
       : c.primary;
-  const primaryButtonBg =
-    overrides?.primaryButtonBg && isValidCssColor(overrides.primaryButtonBg)
-      ? overrides.primaryButtonBg
-      : comp.primaryButtonBg && isValidCssColor(comp.primaryButtonBg)
-        ? comp.primaryButtonBg
-        : c.primary;
   // Phase 25: the primary button colour is ONE brand setting — dark sections of the
   // page (image headers, dark cards, footer) use the same primary fill/text as the
   // page itself. Their hover + outline colours come from the dark scheme so they
   // stay visible on a dark background.
   const pageButtons = resolveButtonColors(tokens, overrides);
+  // Legacy `--mt-btn-primary-bg` and the glow follow the (contrast-guarded) button fill.
+  const primaryButtonBg = pageButtons.primaryBg;
   const islandButtons: ResolvedButtonColors = {
     ...resolveButtonColors(darkIslandTokens ?? tokens),
     primaryBg: pageButtons.primaryBg,

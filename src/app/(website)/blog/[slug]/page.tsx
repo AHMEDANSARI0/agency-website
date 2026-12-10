@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { buildEntryMetadata } from "@/lib/seo/entry-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -22,7 +23,6 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
-  getCanonicalSiteUrl,
 } from "@/features/seo/json-ld";
 import {
   extractTableOfContents,
@@ -95,20 +95,15 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  const baseUrl = getCanonicalSiteUrl();
-  const cleanTitle = (post.seo.seoTitle || post.title)
-    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
-    .trim();
-  return {
-    title: cleanTitle || post.title,
-    description: post.seo.seoDescription || post.excerpt,
-    alternates: {
-      canonical: post.seo.canonicalUrl || `${baseUrl}/blog/${post.slug}`,
-    },
-    robots: post.seo.noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-  };
+  const settings = await getCachedSiteSettings();
+  return buildEntryMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    seo: post.seo,
+    brand: settings.companyName,
+    ogType: "article",
+  });
 }
 
 export default async function BlogPostDetailPage({ params }: BlogPostPageProps) {

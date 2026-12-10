@@ -40,6 +40,9 @@ export interface ComponentStateTokens {
   secondaryButtonHoverBg?: string;
   secondaryButtonHoverText?: string;
   secondaryButtonHoverBorder?: string;
+  /** Phase 28: when not false, button fills are nudged darker/lighter (same hue) so
+      their text keeps WCAG AA contrast (4.5:1). Admin → Theme → Buttons. */
+  buttonContrastGuard?: boolean;
   navbarBg: string;
   navbarBorder: string;
   navbarText?: string;

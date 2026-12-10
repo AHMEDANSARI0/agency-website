@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildEntryMetadata } from "@/lib/seo/entry-metadata";
 import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import {
@@ -31,7 +32,6 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildBreadcrumbJsonLd,
   buildServiceJsonLd,
-  getCanonicalSiteUrl,
 } from "@/features/seo/json-ld";
 import { getServiceConversionBlueprint } from "@/features/services/blueprint";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -87,21 +87,14 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  const baseUrl = getCanonicalSiteUrl();
-  const cleanTitle = (service.seo.seoTitle || service.title)
-    .replace(/(?:\s*[|—–\-:]\s*Montolab(?:\s+Insights)?)+\s*$/i, "")
-    .trim();
-  return {
-    title: cleanTitle || service.title,
-    description: service.seo.seoDescription || service.shortSummary,
-    alternates: {
-      canonical:
-        service.seo.canonicalUrl || `${baseUrl}/services/${service.slug}`,
-    },
-    robots: service.seo.noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-  };
+  const settings = await getCachedSiteSettings();
+  return buildEntryMetadata({
+    title: service.title,
+    description: service.shortSummary,
+    path: `/services/${service.slug}`,
+    seo: service.seo,
+    brand: settings.companyName,
+  });
 }
 
 export default async function ServiceDetailPage({ params }: ServiceDetailProps) {

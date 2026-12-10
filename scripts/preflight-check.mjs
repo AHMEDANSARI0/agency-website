@@ -342,10 +342,32 @@ if (forceProdCheck) {
     pass("Canonical URL starts with HTTPS (full deployment validity not verified)");
   }
 
-  if (authSecret.length < 32 || authSecret.includes("replace-with")) {
-    fail("AUTH_SECRET must be at least 32 random characters in production");
+  // Mirrors src/lib/security/secret-quality.ts (Phase 27): placeholders fail, low variety warns.
+  const lowerSecret = authSecret.toLowerCase();
+  const placeholderSecret =
+    ["replace-with-", "replace_with_", "replace_", "replace-me"].some((p) => lowerSecret.startsWith(p)) ||
+    ["[ref]", "[project-ref]", "[password]", "your_password", "<password>", "changeme", "change-me", "change_me", "example", "placeholder", "your-secret", "your_secret", "do-not-use-in-prod"].some((p) => lowerSecret.includes(p));
+  if (authSecret.length < 32 || placeholderSecret) {
+    fail("AUTH_SECRET must be at least 32 random characters in production (placeholder/template values are rejected)");
   } else {
     pass("Session secret length check passed (randomness not verified)");
+    if (new Set(authSecret).size < 12) {
+      warn("AUTH_SECRET looks low-variety (few distinct characters); generate one with: openssl rand -base64 48");
+    }
+  }
+
+  const turnstileSite = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
+  const turnstileSecret = (process.env.TURNSTILE_SECRET_KEY || "").trim();
+  if (turnstileSite && turnstileSecret) {
+    pass("Turnstile site + secret keys both set (forms verify the challenge, fail-closed)");
+  } else if (turnstileSite || turnstileSecret) {
+    warn("Only one Turnstile key is set, so Turnstile is OFF; set BOTH NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY");
+  } else {
+    warn("Turnstile keys not set: public forms rely on honeypot + rate limit only (recommended: add both Cloudflare Turnstile keys)");
+  }
+
+  if (readEnv("STRICT_PRODUCTION") !== "true") {
+    warn("MONTOLAB_STRICT_PRODUCTION is not \"true\": strict mode is still automatic in production, but setting it pins all fail-closed guards");
   }
 
   if (!dbUrl.startsWith("postgres")) {
@@ -366,6 +388,10 @@ function normalizeAuthority(input) {
     return u.host;
   } catch { return null; }
 }
+/** Mirrors src/lib/security/write-host.ts normalizeConfiguredWriteHost (scheme + one trailing slash allowed). */
+function normalizeConfiguredWriteHost(input) {
+  return normalizeAuthority(String(input).trim().replace(/^https?:\/\//i, "").replace(/\/$/, ""));
+}
 if (forceProdCheck) {
   const originFile = path.join(rootDir, "src/lib/security/admin-origin.ts");
   const originSource = fs.existsSync(originFile) ? fs.readFileSync(originFile, "utf8") : "";
@@ -375,9 +401,9 @@ if (forceProdCheck) {
   } else {
     const hosts = readEnv("ALLOWED_WRITE_HOSTS");
     const entries = hosts.split(",");
-    const normalized = entries.map(normalizeAuthority);
+    const normalized = entries.map(normalizeConfiguredWriteHost);
     if (!hosts || hosts.length > 4096 || entries.length > 32 || normalized.some(x => !x)) {
-      fail("MONTOLAB_ALLOWED_WRITE_HOSTS missing or invalid; protected production writes will be rejected");
+      fail("MONTOLAB_ALLOWED_WRITE_HOSTS missing or invalid (use e.g. montolab.com,www.montolab.com — no paths or wildcards); protected production writes will be rejected");
     } else {
       let canonical = null;
       try {

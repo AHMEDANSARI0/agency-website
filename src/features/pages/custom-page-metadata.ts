@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
-import { stripTrailingBrand } from "@/lib/seo/title";
+import { fitPageTitle } from "@/lib/seo/title";
 import { customPagePath } from "@/features/pages/custom-pages";
 
 /**
@@ -13,7 +13,7 @@ export function buildCustomPageMetadata(page: PageDocument, settings: SiteSettin
   const brand = settings.companyName || "Montolab";
   const seo = page.seo ?? { noIndex: false };
   const hero = page.sections.find((s) => s.type === "hero");
-  const title = stripTrailingBrand(seo.seoTitle?.trim() || page.title, brand);
+  const fitted = fitPageTitle(seo.seoTitle?.trim() || page.title, brand);
   const description =
     seo.seoDescription?.trim() || hero?.subtitle?.trim() || settings.tagline || "";
   const rawCanonical = seo.canonicalUrl?.trim();
@@ -22,12 +22,12 @@ export function buildCustomPageMetadata(page: PageDocument, settings: SiteSettin
       ? rawCanonical
       : `${baseUrl}${rawCanonical.startsWith("/") ? "" : "/"}${rawCanonical}`
     : `${baseUrl}${customPagePath(page.slug)}`;
-  const ogTitle = seo.ogTitle?.trim() || `${title} | ${brand}`;
+  const ogTitle = seo.ogTitle?.trim() || fitted.display;
   const ogDescription = seo.ogDescription?.trim() || description;
   const ogImage = seo.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
   const noIndex = Boolean(seo.noIndex);
   return {
-    title,
+    title: fitted.title,
     description,
     alternates: { canonical },
     openGraph: {

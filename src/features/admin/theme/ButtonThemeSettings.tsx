@@ -1,12 +1,18 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, MousePointerClick, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, MousePointerClick, RotateCcw } from "lucide-react";
 import type { ComponentStateTokens, ThemeConfiguration } from "@/types/theme";
 import {
   MONTOLAB_CLASSIC_LIGHT_DARK,
   MONTOLAB_CLASSIC_LIGHT_LIGHT,
 } from "@/features/themes/presets";
+import {
+  BUTTON_MIN_CONTRAST,
+  applyButtonContrastGuard,
+  getContrastRatio,
+  type ResolvedButtonColors,
+} from "@/features/themes/color-utils";
 
 /**
  * Phase 25 — Shopify-style global button settings.
@@ -89,6 +95,22 @@ function valuesFrom(components: ComponentStateTokens | undefined, mode: Mode): B
   return out;
 }
 
+/** Same shape the website uses, so the Admin preview shows exactly what is published. */
+function toResolved(v: ButtonValues): ResolvedButtonColors {
+  return {
+    primaryBg: v.primaryButtonBg,
+    primaryText: v.primaryButtonText,
+    primaryHoverBg: v.primaryButtonHoverBg,
+    primaryHoverText: v.primaryButtonHoverText,
+    secondaryBg: v.secondaryButtonBg,
+    secondaryText: v.secondaryButtonText,
+    secondaryBorder: v.secondaryButtonBorder,
+    secondaryHoverBg: v.secondaryButtonHoverBg,
+    secondaryHoverText: v.secondaryButtonHoverText,
+    secondaryHoverBorder: v.secondaryButtonHoverBorder,
+  };
+}
+
 function isValidValue(value: string): boolean {
   const v = value.trim();
   return v === "transparent" || HEX_RE.test(v) || /^rgba?\([\d\s.,%]+\)$/i.test(v);
@@ -127,10 +149,26 @@ export function ButtonThemeSettings({
     light: valuesFrom(config.draft.light.components, "light"),
     dark: valuesFrom(config.draft.dark.components, "dark"),
   }));
+  // Phase 28: "Keep button text readable" — on unless the stored theme turned it off.
+  const [contrastGuard, setContrastGuard] = useState<boolean>(
+    () => config.draft.light.components?.buttonContrastGuard !== false
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const current = values[editMode];
+  const allValid = ALL_KEYS.every((k) => isValidValue(current[k]));
+  const stored = toResolved(current);
+  const effective = contrastGuard && allValid ? applyButtonContrastGuard(stored) : stored;
+  const contrastRows = [
+    { label: "Button colour + text", bg: stored.primaryBg, text: stored.primaryText, onSiteBg: effective.primaryBg, onSiteText: effective.primaryText },
+    { label: "Hover colour + hover text", bg: stored.primaryHoverBg, text: stored.primaryHoverText, onSiteBg: effective.primaryHoverBg, onSiteText: effective.primaryHoverText },
+  ].map((row) => ({
+    ...row,
+    storedRatio: getContrastRatio(row.text, row.bg),
+    onSiteRatio: getContrastRatio(row.onSiteText, row.onSiteBg),
+    changed: !same(row.bg, row.onSiteBg) || !same(row.text, row.onSiteText),
+  }));
   const invalidKeys = useMemo(
     () =>
       (["light", "dark"] as Mode[]).flatMap((m) =>
@@ -156,6 +194,7 @@ export function ButtonThemeSettings({
 
   function resetToDefaults() {
     setValues({ light: defaultsFor("light"), dark: defaultsFor("dark") });
+    setContrastGuard(true);
     setError(null);
     onNotice(null);
   }
@@ -175,6 +214,8 @@ export function ButtonThemeSettings({
         light.components[key] = values.light[key].trim();
         dark.components[key] = values.dark[key].trim();
       }
+      light.components.buttonContrastGuard = contrastGuard;
+      dark.components.buttonContrastGuard = contrastGuard;
       const res = await fetch("/api/admin/theme", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -204,16 +245,16 @@ export function ButtonThemeSettings({
   }
 
   const previewStyle = {
-    "--mt-button-primary-bg": current.primaryButtonBg,
-    "--mt-button-primary-text": current.primaryButtonText,
-    "--mt-button-primary-hover-bg": current.primaryButtonHoverBg,
-    "--mt-button-primary-hover-text": current.primaryButtonHoverText,
-    "--mt-button-secondary-bg": current.secondaryButtonBg,
-    "--mt-button-secondary-text": current.secondaryButtonText,
-    "--mt-button-secondary-border": current.secondaryButtonBorder,
-    "--mt-button-secondary-hover-bg": current.secondaryButtonHoverBg,
-    "--mt-button-secondary-hover-text": current.secondaryButtonHoverText,
-    "--mt-button-secondary-hover-border": current.secondaryButtonHoverBorder,
+    "--mt-button-primary-bg": effective.primaryBg,
+    "--mt-button-primary-text": effective.primaryText,
+    "--mt-button-primary-hover-bg": effective.primaryHoverBg,
+    "--mt-button-primary-hover-text": effective.primaryHoverText,
+    "--mt-button-secondary-bg": effective.secondaryBg,
+    "--mt-button-secondary-text": effective.secondaryText,
+    "--mt-button-secondary-border": effective.secondaryBorder,
+    "--mt-button-secondary-hover-bg": effective.secondaryHoverBg,
+    "--mt-button-secondary-hover-text": effective.secondaryHoverText,
+    "--mt-button-secondary-hover-border": effective.secondaryHoverBorder,
     background: editMode === "light" ? "#F7F7F8" : "#18181B",
   } as React.CSSProperties;
 
@@ -298,6 +339,65 @@ export function ButtonThemeSettings({
           <p className="mt-0.5 text-[11px] text-ink-muted">Outline buttons, filters and tabs. Selected tabs use the primary colours.</p>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">{SECONDARY_FIELDS.map(renderField)}</div>
         </div>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-line bg-surface-card p-3.5" data-testid="button-contrast-panel">
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={contrastGuard}
+            disabled={busy}
+            onChange={(e) => setContrastGuard(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--mt-color-primary)]"
+          />
+          <span>
+            <span className="block text-xs font-semibold text-ink-heading">
+              Keep button text readable (recommended)
+            </span>
+            <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-muted">
+              If a colour pair is below the accessibility minimum ({BUTTON_MIN_CONTRAST}:1, WCAG AA),
+              the website uses a slightly darker (or lighter) shade of your colour so the text stays
+              readable for everyone and Google/Lighthouse accessibility checks pass. Your chosen colour
+              stays saved.
+            </span>
+          </span>
+        </label>
+        <ul className="mt-3 space-y-1.5">
+          {contrastRows.map((row) => {
+            const passes = (row.onSiteRatio ?? 0) >= BUTTON_MIN_CONTRAST;
+            return (
+              <li key={row.label} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                {passes ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-status-error" />
+                )}
+                <span className="font-semibold text-ink-heading">{row.label}:</span>
+                <span className="font-mono text-ink-body">
+                  {row.storedRatio !== null ? `${row.storedRatio.toFixed(2)}:1` : "n/a"}
+                </span>
+                {row.changed ? (
+                  <span className="text-ink-muted">
+                    → on the website{" "}
+                    <span
+                      className="inline-block h-3 w-3 rounded-sm border border-line align-middle"
+                      style={{ background: row.onSiteBg }}
+                    />{" "}
+                    <span className="font-mono">{row.onSiteBg}</span> /{" "}
+                    <span className="font-mono">{row.onSiteText}</span> (
+                    {row.onSiteRatio?.toFixed(2)}:1)
+                  </span>
+                ) : passes ? (
+                  <span className="text-emerald-700 dark:text-emerald-400">readable</span>
+                ) : (
+                  <span className="text-status-error">
+                    too low: hard to read and fails accessibility checks
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <div className="mt-4 rounded-xl border border-line p-4" style={previewStyle}>

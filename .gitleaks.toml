@@ -1,0 +1,23 @@
+# Phase 27: secret scanning config for `gitleaks git` (CI job "Secret scan").
+# Extends the default ruleset; only documented, non-secret fixtures are allowlisted.
+title = "Montolab gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented non-secrets (see THREAT-MODEL.md, 'Known non-issues')"
+# Regexes below are matched against the whole line containing the finding.
+regexTarget = "line"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.dev\.vars\.example$''',
+  '''(^|/)package-lock\.json$''',
+]
+regexes = [
+  '''ci-only-not-a-secret-[0-9a-f]+''',
+  '''replace-with-[a-z0-9-]+''',
+  '''SYNTHETIC_SECRET''',
+  # Idempotency-Key request headers in tests are random request IDs, not credentials.
+  '''(?i)["']idempotency-key["']\s*:''',
+]

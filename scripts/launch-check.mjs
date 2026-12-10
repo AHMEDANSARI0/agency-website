@@ -25,7 +25,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { sitemapPaths } from "./quality/seo-rules.mjs";
+import { robotsBlocksSearchEngines, sitemapPaths } from "./quality/seo-rules.mjs";
 import {
   SENSITIVE_PATHS,
   alternateHost,
@@ -106,7 +106,7 @@ export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60,
   const robotsRes = await request(`${canonicalOrigin}/robots.txt`);
   const robots = robotsRes.status === 200 ? await robotsRes.text() : "";
   if (robotsRes.status !== 200) add("/robots.txt", [{ level: "error", rule: "robots", message: `robots.txt answered HTTP ${robotsRes.status}` }]);
-  else if (/^\s*disallow:\s*\/\s*$/im.test(robots) && !/^\s*allow:\s*\/\s*$/im.test(robots)) add("/robots.txt", [{ level: "error", rule: "robots", message: "robots.txt blocks the whole site (Disallow: /)" }]);
+  else if (robotsBlocksSearchEngines(robots)) add("/robots.txt", [{ level: "error", rule: "robots", message: "robots.txt blocks the whole site (Disallow: /)" }]);
   const sitemapRes = await request(`${canonicalOrigin}/sitemap.xml`);
   const sitemap = sitemapRes.status === 200 ? await sitemapRes.text() : "";
   if (sitemapRes.status !== 200) add("/sitemap.xml", [{ level: "error", rule: "sitemap", message: `sitemap.xml answered HTTP ${sitemapRes.status}` }]);

@@ -29,7 +29,11 @@ export default async function AdminLoginPage() {
     redirect("/admin/setup");
   }
 
-  const localDevAdmin = !isProductionEnvironment()
+  // Security (Phase 26.1): the local-dev sign-in hint is only for `next dev`.
+  // A production build (NODE_ENV=production) never sends an email/password
+  // hint to the browser — not even with MONTOLAB_ALLOW_LOCAL_DEV_DB=true.
+  const devHintAllowed = !isProductionEnvironment() && process.env.NODE_ENV !== "production";
+  const localDevAdmin = devHintAllowed
     ? users.find((u) => u.isActive && u.role === "SUPER_ADMIN") ?? users[0]
     : undefined;
   const localDevEmail = localDevAdmin?.email;
