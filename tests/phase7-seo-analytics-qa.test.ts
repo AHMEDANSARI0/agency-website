@@ -385,6 +385,30 @@ describe("Phase 7 — Technical SEO, Sitemap/Robots, JSON-LD, Redirects & Consen
     }
   });
 
+  it("keeps canonical metadata and robots on the production domain when the URL is missing or local", () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+
+    try {
+      delete process.env.NEXT_PUBLIC_SITE_URL;
+      expect(getCanonicalSiteUrl()).toBe("https://montolab.com");
+      process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+      expect(getCanonicalSiteUrl()).toBe("https://montolab.com");
+      process.env.NEXT_PUBLIC_SITE_URL = "https://montolab.com/unexpected-path";
+      expect(getCanonicalSiteUrl()).toBe("https://montolab.com");
+
+      const robotsConfig = robots();
+      expect(robotsConfig.sitemap).toBe("https://montolab.com/sitemap.xml");
+      expect(robotsConfig.host).toBe("https://montolab.com");
+    } finally {
+      if (prevNodeEnv === undefined) delete (process.env as Record<string, string | undefined>).NODE_ENV;
+      else (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+      if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+      else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl;
+    }
+  });
+
   it("7. upgrades Supabase Session Pooler (:5432) to Transaction Pooler (:6543) on serverless, preserves :5432 locally, & uses os.tmpdir() on Vercel", async () => {
     // On Vercel serverless, :5432 upgrades to :6543 Transaction Pooler
     expect(

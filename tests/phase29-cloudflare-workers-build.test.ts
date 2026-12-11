@@ -35,7 +35,11 @@ describe("Phase 29 — Cloudflare Workers Builds produce .open-next/worker.js", 
 
   it("wrangler.jsonc has no placeholder ids, no D1, and a migration for the new Durable Object", async () => {
     const w = read("wrangler.jsonc");
-    expect(w).toContain('"name": "montolab"');
+    // Phase 31.1: the Worker name is the owner's (e.g. "agency-website"); the self
+    // reference must point at that same Worker.
+    const name = w.match(/^\s*"name"\s*:\s*"([^"]+)"/m)?.[1];
+    expect(name).toMatch(/^[a-z0-9][a-z0-9-]*$/);
+    expect(w).toContain(`{ "binding": "WORKER_SELF_REFERENCE", "service": "${name}" }`);
     expect(w).toContain('"main": ".open-next/worker.js"');
     expect(w).not.toContain("d1_databases");
     expect(w).not.toContain("REPLACE_WITH_D1_DATABASE_ID");

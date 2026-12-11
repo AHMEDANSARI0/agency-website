@@ -1,10 +1,5 @@
 // Cloudflare Workers deployment for Montolab (OpenNext adapter).
-// No resources to create by hand (Phase 29): the R2 bucket is created on the first deploy
-// if it does not exist, and the revalidation tag cache is a Durable Object inside this Worker.
-// Optional (recommended): pooled Postgres connections —
-//   npx wrangler hyperdrive create montolab-db --connection-string="<Supabase session pooler URL :5432>"
-//   -> paste the id in the "hyperdrive" block at the bottom and un-comment it.
-// The Worker name in the Cloudflare dashboard must be "montolab" (same as "name" below).
+// The Worker name in the Cloudflare dashboard must be "agency-website" (same as "name" below).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "agency-website",
@@ -25,7 +20,7 @@
 
   // Durable Objects:
   //   NEXT_CACHE_DO_QUEUE        -> time-based revalidation queue
-  //   NEXT_TAG_CACHE_DO_SHARDED  -> on-demand revalidation tags (admin Publish -> revalidateTag / revalidatePath)
+  //   NEXT_TAG_CACHE_DO_SHARDED  -> on-demand revalidation tags
   "durable_objects": {
     "bindings": [
       { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
@@ -35,19 +30,16 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
     { "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }
-  ]
-{
-  // ...
+  ],
+
+  // Non-secret runtime configuration.
   "vars": {
     "MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
     "MONTOLAB_CANONICAL_REDIRECT": "true",
     "MONTOLAB_STRICT_PRODUCTION": "true",
     "MONTOLAB_TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip"
-  },
-  // ...
-}
+  }
 
-  // Optional (recommended): pooled, region-local Postgres connections to Supabase.
-  // The app picks it up automatically when the binding exists.
+  // Optional (recommended): pooled, region-local Postgres connections.
   // ,"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }]
 }

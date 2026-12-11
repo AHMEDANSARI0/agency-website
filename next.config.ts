@@ -3,6 +3,7 @@ import {
   buildPublicContentSecurityPolicy,
   buildReportingEndpointsHeader,
 } from "./src/lib/security/public-csp";
+import { readEdgeRedirectSnapshot } from "./src/lib/security/edge-redirect-snapshot";
 import type { NextConfig } from "next";
 import createBundleAnalyzer from "@next/bundle-analyzer";
 
@@ -56,7 +57,14 @@ const nextConfig: NextConfig = {
   // Phase 10.1: a fresh data-cache namespace per build (see public-cache.ts).
   env: {
     MONTOLAB_CACHE_EPOCH: process.env.MONTOLAB_CACHE_EPOCH || String(Date.now()),
+    // Phase 31: Admin redirects from the build snapshot, baked into the middleware so
+    // redirect lookups need no per-request /api/redirects call or database query.
+    MONTOLAB_EDGE_REDIRECTS: readEdgeRedirectSnapshot(),
   },
+  // Phase 30: keep postgres.js out of the webpack bundle so the Cloudflare adapter
+  // uses its workerd build (cloudflare:sockets). The inlined Node build (node:net /
+  // node:tls) builds fine but cannot connect from a Worker. Node/Vercel unaffected.
+  serverExternalPackages: ["postgres"],
   poweredByHeader: false,
   compress: true,
   images: {

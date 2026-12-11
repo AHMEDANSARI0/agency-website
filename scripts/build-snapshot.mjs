@@ -163,6 +163,9 @@ if (isMain) {
     const require = createRequire(path.join(root, "package.json"));
     require("@next/env").loadEnvConfig(root, false, { info: () => {}, error: console.error });
   } catch { /* plain process.env */ }
+  // Phase 30: Cloudflare Workers Builds checks (site URL, optional Hyperdrive binding).
+  const { runCloudflarePrebuild } = await import("./cloudflare-build-config.mjs");
+  if (runCloudflarePrebuild({ root }).status === "error") process.exit(1);
   const result = await runBuildSnapshot({ root });
   process.exit(result.status === "error" ? 1 : 0);
 }

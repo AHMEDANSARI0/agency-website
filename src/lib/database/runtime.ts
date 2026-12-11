@@ -139,6 +139,28 @@ export function recordSanitizedDbError(code: DatabaseFailureCode, message: strin
   }
 }
 
+let lastRawDbLogAt = 0;
+
+/**
+ * Phase 30: the driver's own message (e.g. a TLS or socket error) for Workers Logs /
+ * server logs, once a minute at most, with credentials removed. The classified
+ * public message alone hides the real cause.
+ */
+function logRawDbFailure(code: DatabaseFailureCode, err: unknown): void {
+  if (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test") return;
+  const now = Date.now();
+  if (now - lastRawDbLogAt < 60_000) return;
+  lastRawDbLogAt = now;
+  const e = err as { code?: unknown; message?: unknown; cause?: { message?: unknown } };
+  const detail = [e?.code ? String(e.code) : "", String(e?.message ?? err), e?.cause?.message ? `cause: ${String(e.cause.message)}` : ""]
+    .filter(Boolean)
+    .join(" | ")
+    .replace(/postgres(ql)?:\/\/[^\s"']+/gi, "postgresql://***")
+    .slice(0, 400);
+  const via = hyperdriveConnectionString() ? "hyperdrive" : "DATABASE_URL";
+  console.error(`[montolab:db] ${code} (via ${via}): ${detail}`);
+}
+
 export function dedupeInFlight<T>(key: string, factory: () => Promise<T>): Promise<T> {
   const inFlightReads = currentPgScope().inFlight;
   const existing = inFlightReads.get(key) as Promise<T> | undefined;
@@ -481,7 +503,7 @@ export function classifyDatabaseError(err: unknown): DatabaseUnavailableError {
 
     return new DatabaseUnavailableError(
       "DB_CONNECTION_FAILED",
-      "Database service is currently unreachable. Verify Supabase project is active (not paused) and DATABASE_URL uses Supabase Transaction Pooler (:6543)."
+      "Database service is currently unreachable. Verify the Supabase project is active (not paused) and that DATABASE_URL (or the Cloudflare Hyperdrive binding) points at it."
     );
   }
 
@@ -728,6 +750,7 @@ export async function runWithDbFallback<T>(
     } catch (err) {
       const classified = classifyDatabaseError(err);
       recordSanitizedDbError(classified.code, classified.publicMessage);
+      logRawDbFailure(classified.code, err);
 
       // Production NEVER silently falls back to local JSON or /tmp storage,
       // but recycles broken socket pools so warm Lambdas recover immediately.

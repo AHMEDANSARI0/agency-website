@@ -17,6 +17,7 @@ import type { ThemeConfiguration } from "@/types/theme";
 import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { applyOwnerValues } from "@/lib/owner-config";
+import { isProductionEnvironment } from "@/lib/env";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { invalidateEdgeRedirectCache } from "@/lib/security/edge-redirect-cache";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
@@ -57,10 +58,55 @@ function isTestRuntime(): boolean {
   return Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
 }
 
+/**
+ * Phase 30 — what a public read may fall back to when the database fails.
+ *  "outside-production": the bundled seed/template content is only used in local
+ *    development, tests and `next build`. In production the error propagates, so
+ *    Next.js keeps serving the last good (build-time) page instead of caching
+ *    template services, case studies and blog posts for 10 minutes and listing
+ *    them in the sitemap.
+ *  "always": harmless design defaults (theme, brand, card motion) or empty lists.
+ */
+export type SeedPolicy = "outside-production" | "always";
+
+/** Marks an error that readWithLastKnownGood already handled (no second DB attempt). */
+export class PublicReadError extends Error {
+  constructor(readonly key: string, readonly original: unknown) {
+    super(`Public content read failed: ${key}`);
+    this.name = "PublicReadError";
+  }
+}
+
+const lastFailureLogAt = new Map<string, number>();
+
+/** One-line, credential-free description for Workers Logs / server logs. */
+export function describePublicReadError(err: unknown): string {
+  const parts: string[] = [];
+  let current: unknown = err;
+  for (let depth = 0; current && depth < 3; depth += 1) {
+    const e = current as { code?: unknown; message?: unknown; cause?: unknown };
+    const code = e.code ? `${String(e.code)}: ` : "";
+    parts.push(`${code}${String(e.message ?? current)}`);
+    current = e.cause;
+  }
+  return parts
+    .join(" <- ")
+    .replace(/postgres(ql)?:\/\/[^\s"']+/gi, "postgresql://***")
+    .slice(0, 400);
+}
+
+function logPublicReadFailure(key: string, err: unknown): void {
+  const now = Date.now();
+  if (now - (lastFailureLogAt.get(key) ?? 0) < 60_000) return;
+  lastFailureLogAt.set(key, now);
+  console.error(`[montolab:public-read] ${key} failed: ${describePublicReadError(err)}`);
+}
+
 async function readWithLastKnownGood<T>(
   key: string,
   loader: () => Promise<T>,
-  seedFallback: () => T
+  seedFallback: () => T,
+  policy: SeedPolicy = "outside-production"
 ): Promise<T> {
   try {
     const fresh = await loader();
@@ -70,21 +116,36 @@ async function readWithLastKnownGood<T>(
     if (isTestRuntime()) {
       throw err;
     }
-    if (lastKnownGood.has(key)) {
-      return lastKnownGood.get(key) as T;
-    }
-    return seedFallback();
+    logPublicReadFailure(key, err);
+    return fallbackAfterPublicReadFailure(key, err, seedFallback, policy);
   }
+}
+
+/** Exported for tests: last good value, else seed (outside production), else rethrow. */
+export function fallbackAfterPublicReadFailure<T>(
+  key: string,
+  err: unknown,
+  seedFallback: () => T,
+  policy: SeedPolicy = "outside-production"
+): T {
+  if (lastKnownGood.has(key)) {
+    return lastKnownGood.get(key) as T;
+  }
+  if (policy === "outside-production" && isProductionEnvironment()) {
+    throw new PublicReadError(key, err);
+  }
+  return seedFallback();
 }
 
 function createTaggedCachedReader<T>(
   cacheKey: string,
   tags: PublicCacheTag[],
   loader: () => Promise<T>,
-  seedFallback: () => T
+  seedFallback: () => T,
+  policy: SeedPolicy = "outside-production"
 ): () => Promise<T> {
   const nextCached = unstable_cache(
-    () => readWithLastKnownGood(cacheKey, loader, seedFallback),
+    () => readWithLastKnownGood(cacheKey, loader, seedFallback, policy),
     ["montolab-public-v5", PUBLIC_CACHE_EPOCH, cacheKey],
     {
       revalidate: PUBLIC_ISR_REVALIDATE_SECONDS,
@@ -100,8 +161,11 @@ function createTaggedCachedReader<T>(
       const value = await nextCached();
       lastKnownGood.set(cacheKey, value);
       return value;
-    } catch {
-      return readWithLastKnownGood(cacheKey, loader, seedFallback);
+    } catch (err) {
+      // Already handled (and logged) inside: do not hit the database a second time.
+      if (err instanceof PublicReadError) throw err;
+      // The data cache itself failed: read directly.
+      return readWithLastKnownGood(cacheKey, loader, seedFallback, policy);
     }
   });
 }
@@ -117,14 +181,16 @@ export const getCachedThemeConfig = createTaggedCachedReader<ThemeConfiguration>
   "theme-config",
   [CACHE_TAGS.theme],
   () => db.getThemeConfig(),
-  () => createInitialSeedSnapshot().themeConfig
+  () => createInitialSeedSnapshot().themeConfig,
+  "always"
 );
 
 export const getCachedBrandAssets = createTaggedCachedReader<BrandAssetConfig>(
   "brand-assets",
   [CACHE_TAGS.brand],
   () => db.getBrandAssets(),
-  () => createInitialSeedSnapshot().brandAssets
+  () => createInitialSeedSnapshot().brandAssets,
+  "always"
 );
 
 type CardMotionPayload = Awaited<ReturnType<typeof db.getCardMotion>>;
@@ -133,7 +199,8 @@ export const getCachedCardMotion = createTaggedCachedReader<CardMotionPayload>(
   "card-motion",
   [CACHE_TAGS.cardMotion],
   () => db.getCardMotion(),
-  () => ({}) as unknown as CardMotionPayload
+  () => ({}) as unknown as CardMotionPayload,
+  "always"
 );
 
 export const getCachedServicePillars = createTaggedCachedReader<
@@ -236,7 +303,8 @@ export const getCachedActiveRedirects = createTaggedCachedReader<RedirectRule[]>
     const all = await db.listRedirects();
     return all.filter((r) => r.isActive);
   },
-  () => []
+  () => [],
+  "always"
 );
 
 export const getCachedPageBySlug = cache(

@@ -8,7 +8,7 @@ describe("admin cookie policy", () => {
     vi.stubEnv("NODE_ENV", "test"); vi.stubEnv("MONTOLAB_STRICT_PRODUCTION", "false"); vi.resetModules();
     const cfg = await import("@/lib/auth/session-cookie");
     expect(cfg.SESSION_COOKIE_NAME).toBe("montolab_session");
-    expect(cfg.getSessionCookieOptions()).toMatchObject({ httpOnly: true, secure: false, sameSite: "lax", path: "/" });
+    expect(cfg.getSessionCookieOptions()).toMatchObject({ httpOnly: true, secure: false, sameSite: "strict", path: "/" });
     expect(cfg.getSessionCookieOptions()).not.toHaveProperty("domain");
   });
   it("uses __Host- invariants in strict mode even outside production", async () => {
@@ -20,7 +20,7 @@ describe("admin cookie policy", () => {
     const header = response.headers.get("set-cookie")!;
     expect(header).toContain("__Host-montolab_session=token");
     expect(header).toContain("Secure"); expect(header).toContain("HttpOnly");
-    expect(header).toContain("Path=/"); expect(header).toContain("SameSite=lax");
+    expect(header).toContain("Path=/"); expect(header).toContain("SameSite=strict");
     expect(header.toLowerCase()).not.toContain("domain=");
   });
   it("issues, checks and deletes production cookie consistently; old name alone is ignored", async () => {
@@ -56,7 +56,7 @@ describe("admin cookie policy", () => {
     const setCookie = res.headers.get("set-cookie")!;
     expect(SESSION_COOKIE_NAME).toBe("__Host-montolab_session");
     expect(setCookie).toContain("__Host-montolab_session=");
-    for (const text of ["Secure", "HttpOnly", "Path=/", "SameSite=lax"]) expect(setCookie).toContain(text);
+    for (const text of ["Secure", "HttpOnly", "Path=/", "SameSite=strict"]) expect(setCookie).toContain(text);
     expect(setCookie.toLowerCase()).not.toContain("domain=");
     const token = extractSessionTokenFromCookieHeader(setCookie)!;
     expect(token).toBeTruthy();

@@ -24,6 +24,7 @@
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:secrets-check": "node scripts/cloudflare-secrets-check.mjs",
     "verify": "npm run preflight && npm run typecheck && npm run lint && npm run test && npm run build",
     "verify:ci": "npm run verify && npm run audit:site"
   },

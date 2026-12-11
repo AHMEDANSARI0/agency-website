@@ -22,6 +22,8 @@ export function getSessionCookieOptions(maxAgeSeconds = 24 * 60 * 60) {
   return {
     httpOnly: true,
     secure: secureSession,
+    // Phase 31.1: Strict — the Admin session cookie is never sent on cross-site requests or
+    // links (CSRF hardening). All Admin flows (login, setup, logout, password) are same-site.
     sameSite: "strict" as const,
     path: "/",
     maxAge: maxAgeSeconds,

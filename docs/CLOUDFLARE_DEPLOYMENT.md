@@ -92,10 +92,98 @@ name must be **`montolab`** (same as `name` in `wrangler.jsonc`). Then set:
   Runtime values are not visible during the build:
   - `DATABASE_URL`: required. Without it the build stops, so template content is never
     published.
-  - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+  - `NEXT_PUBLIC_SITE_URL`: required (Phase 30). The build stops when it is empty or points at
+    localhost. Otherwise every canonical tag, `sitemap.xml`, `robots.txt`, RSS and Open Graph URL
+    would read `http://localhost:3000`.
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
     `NEXT_PUBLIC_GA4_MEASUREMENT_ID`. These are baked into the bundle.
+  - `MONTOLAB_HYPERDRIVE_ID` (recommended, see below).
 - Node version: 22.12 or newer (Workers Builds' default Node 24 works).
 - API token: the default Workers Builds token is enough. D1 is no longer used, so no D1
   permission is needed.
 
 Finally, add your custom domain under Worker → Settings → Domains & Routes.
+
+### Database connection from the Worker: Hyperdrive (Phase 30, recommended)
+
+The Worker opens Postgres connections with postgres.js. `next.config.ts` keeps `postgres` in
+`serverExternalPackages`, so the Worker uses its workerd build (`cloudflare:sockets`). A direct TLS
+connection from a Worker to the Supabase pooler can still fail (workerd checks certificates more
+strictly than Node). When that happens, every database read times out after about 12 seconds.
+Hyperdrive avoids this: Cloudflare opens the TLS connection to Supabase and pools it, and the
+Worker connects to Hyperdrive locally. The free plan includes 100,000 queries per day.
+
+1. Create the Hyperdrive configuration with **caching disabled** and the Supabase **Session
+   pooler** string (Supabase → Connect → Session pooler, port **5432**, user `postgres.<ref>`):
+
+   ```
+   npx wrangler hyperdrive create montolab-db --caching-disabled \
+     --connection-string="postgresql://postgres.<ref>:<password>@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres"
+   ```
+
+   Or use the dashboard: Storage & databases → Hyperdrive → Create, then turn **Caching** off.
+   - Do not use the transaction pooler (port 6543). Hyperdrive already pools connections, and
+     putting it in front of a transaction pooler is not recommended.
+   - Turn caching off. Hyperdrive caches SELECT results for 60 s by default, so a page rebuilt
+     right after an Admin Publish could read the old rows and keep them for 10 minutes.
+   - Keep the Hyperdrive connection limit below the Supabase pool size.
+2. Copy the configuration **ID** (32 characters).
+3. Use **one** of these two options:
+   - **A (recommended, nothing committed).** Worker → Settings → Build → Variables and secrets:
+     add `MONTOLAB_HYPERDRIVE_ID=<that id>`, then retry the build. During the build,
+     `scripts/cloudflare-build-config.mjs` adds the `HYPERDRIVE` binding to `wrangler.jsonc` in the
+     build checkout.
+   - **B.** Un-comment the `"hyperdrive"` block in `wrangler.jsonc` and paste the id. The id is not
+     a secret. Wrangler's local proxy, which `opennextjs-cloudflare build` uses, aborts when a
+     hyperdrive binding has no `localConnectionString`. The build adds an inert local placeholder
+     in the build checkout, and a `REPLACE_WITH_…` id stops the build with a hint (Phase 31).
+
+The app picks the binding up automatically (`src/lib/database/request-scope.ts`: Hyperdrive when
+present, `DATABASE_URL` otherwise). Keep `DATABASE_URL` as a runtime secret as well, because the
+build snapshot, configuration checks and the Supabase Storage project reference still use it.
+
+### Runtime secrets the Admin needs (Phase 31)
+
+Add these as **Secrets** (Worker → Settings → Variables and secrets → Add → type *Secret*, or
+`npx wrangler secret put NAME`). Do not add them as *Text* variables: the deploy step
+(`npx wrangler deploy`) replaces plain variables with the ones in `wrangler.jsonc`, so dashboard
+Text variables disappear on the next deploy. Secrets are kept.
+
+| Secret | Needed for |
+|---|---|
+| `DATABASE_URL` | Database (fallback without Hyperdrive), Storage project reference |
+| `AUTH_SECRET` | **Required.** Signs Admin sessions; sign-in throws without it in production |
+| `MONTOLAB_ALLOWED_WRITE_HOSTS` | **Required.** e.g. `montolab.com`. Without it every Admin save and the sign-in POST is rejected with 403 |
+| `MONTOLAB_STRICT_PRODUCTION` | Recommended: `true` |
+| `MONTOLAB_TRUSTED_CLIENT_IP_HEADER` | Recommended: `cf-connecting-ip` (per-visitor rate limits) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Admin → Media uploads |
+| `TURNSTILE_SECRET_KEY` | When `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set |
+| `RESEND_API_KEY`, `NOTIFICATION_TO_EMAIL`, `NOTIFICATION_FROM_EMAIL` | Optional lead e-mails |
+
+**Non-secret settings in `wrangler.jsonc` (Phase 31.1).** `MONTOLAB_ALLOWED_WRITE_HOSTS`,
+`MONTOLAB_STRICT_PRODUCTION`, `MONTOLAB_TRUSTED_CLIENT_IP_HEADER` and `MONTOLAB_CANONICAL_REDIRECT`
+are not secrets. They may also go in a `"vars"` block in `wrangler.jsonc`: versioned, and kept on
+every deploy. Use only one place per name. If a name exists both in `"vars"` and as a secret,
+Cloudflare rejects it ("binding name already in use"), so delete the secret with
+`npx wrangler secret delete NAME`. Credentials (`DATABASE_URL`, `AUTH_SECRET`, `*_KEY`, `*_TOKEN`)
+must never go in `"vars"`, because that file is committed to git.
+
+`npm run cf:secrets-check` (after `npx wrangler login`) lists what is missing. It reads both the
+secrets and `"vars"`, and also reports conflicts. `NEXT_PUBLIC_*` values are build variables and
+are never runtime secrets.
+
+### Redirects and cached pages (Phase 31)
+
+- Admin redirects are baked into the middleware at build time from the build snapshot. They are
+  refreshed in the background through the Cache API (5 minutes per data centre), so a page
+  request never waits for `/api/redirects` or the database. After an Admin redirect change, the
+  change applies within about a minute in the data centre where it was saved and within about
+  6 minutes everywhere else.
+- `open-next.config.ts` serves cached pages from a regional cache (Cache API) in front of R2. The
+  tag cache is still checked, so Admin Publish takes effect immediately. Cache interception
+  returns cached ISR pages without loading the Next.js server.
+
+**If public pages are slow on a cache miss:** in production, failed database reads are logged as
+`[montolab:db] …` and `[montolab:public-read] …` (Worker → Logs), with credentials removed.
+Production never falls back to the bundled template content. Next.js keeps serving the last good
+page instead.

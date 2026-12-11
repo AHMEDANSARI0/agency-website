@@ -10,13 +10,33 @@ import { hasConfiguredContactEmail } from "@/lib/placeholders";
 
 export function getCanonicalSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return "http://localhost:3000";
+  const fallback =
+    process.env.NODE_ENV === "production"
+      ? "https://montolab.com"
+      : "http://localhost:3000";
+  if (!raw) return fallback;
   const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
     const parsed = new URL(withProtocol);
+    if (
+      process.env.NODE_ENV === "production" &&
+      (parsed.protocol !== "https:" ||
+        parsed.username !== "" ||
+        parsed.password !== "" ||
+        parsed.pathname !== "/" ||
+        parsed.search !== "" ||
+        parsed.hash !== "" ||
+        parsed.hostname === "localhost" ||
+        parsed.hostname.endsWith(".localhost") ||
+        parsed.hostname.startsWith("127.") ||
+        parsed.hostname === "0.0.0.0" ||
+        parsed.hostname === "[::1]")
+    ) {
+      return fallback;
+    }
     return parsed.origin + parsed.pathname.replace(/\/+$/, "");
   } catch {
-    return "http://localhost:3000";
+    return fallback;
   }
 }
 

@@ -316,7 +316,7 @@ if (foundPlaceholders.size > 0) {
     // Production content lives in PostgreSQL / Admin Settings, and seed-data.ts keeps its
     // {{TOKENS}} as templates forever — a source scan cannot judge the live site.
     warn(
-      `Seed/local templates contain ${list}; production content is not visible here — verify the live HTML with: npm run launch:check -- --url https://your-domain`
+      `Seed/local templates contain ${list}; production content is not visible here — verify the live HTML with: npm run launch:check -- --url https://montolab.com`
     );
   } else {
     warn(
