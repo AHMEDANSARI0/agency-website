@@ -1,45 +1,81 @@
 // Cloudflare Workers deployment for Montolab (OpenNext adapter).
 // The Worker name in the Cloudflare dashboard must be "agency-website" (same as "name" below).
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "agency-website",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true },
-
-  // Lets the middleware reach /api/redirects (a Worker cannot fetch its own hostname).
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "agency-website" }],
-
-  // Next.js <Image> optimization through Cloudflare Images.
-  "images": { "binding": "IMAGES" },
-
-  // ISR / data cache storage.
-  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "montolab-next-cache" }],
-
-  // Durable Objects:
-  //   NEXT_CACHE_DO_QUEUE        -> time-based revalidation queue
-  //   NEXT_TAG_CACHE_DO_SHARDED  -> on-demand revalidation tags
-  "durable_objects": {
-    "bindings": [
-      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
-      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
-    ]
-  },
-  "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
-    { "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }
-  ],
-
-  // Non-secret runtime configuration.
-  "vars": {
-    "MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
-    "MONTOLAB_CANONICAL_REDIRECT": "true",
-    "MONTOLAB_STRICT_PRODUCTION": "true",
-    "MONTOLAB_TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip"
-  }
-
-  // Optional (recommended): pooled, region-local Postgres connections.
-  // ,"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "agency-website",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true
+	},
+	// Lets the middleware reach /api/redirects (a Worker cannot fetch its own hostname).
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "agency-website"
+		}
+	],
+	// Next.js <Image> optimization through Cloudflare Images.
+	"images": {
+		"binding": "IMAGES"
+	},
+	// ISR / data cache storage.
+	"r2_buckets": [
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "montolab-next-cache"
+		}
+	],
+	// Durable Objects:
+	//   NEXT_CACHE_DO_QUEUE        -> time-based revalidation queue
+	//   NEXT_TAG_CACHE_DO_SHARDED  -> on-demand revalidation tags
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "NEXT_CACHE_DO_QUEUE",
+				"class_name": "DOQueueHandler"
+			},
+			{
+				"name": "NEXT_TAG_CACHE_DO_SHARDED",
+				"class_name": "DOShardedTagCache"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"DOQueueHandler"
+			]
+		},
+		{
+			"tag": "v2",
+			"new_sqlite_classes": [
+				"DOShardedTagCache"
+			]
+		}
+	],
+	// Non-secret runtime configuration.
+	"vars": {
+		"MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
+		"MONTOLAB_CANONICAL_REDIRECT": "true",
+		"MONTOLAB_STRICT_PRODUCTION": "true",
+		"MONTOLAB_TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "cc9ad3105ae54f93b4fe0466b0d15dd7"
+		}
+	]
+	// Optional (recommended): pooled, region-local Postgres connections.
+	// ,"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }]
 }
