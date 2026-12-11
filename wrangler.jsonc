@@ -7,7 +7,7 @@
 // The Worker name in the Cloudflare dashboard must be "montolab" (same as "name" below).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "montolab",
+  "name": "agency-website",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -15,7 +15,7 @@
   "observability": { "enabled": true },
 
   // Lets the middleware reach /api/redirects (a Worker cannot fetch its own hostname).
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "montolab" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "agency-website" }],
 
   // Next.js <Image> optimization through Cloudflare Images.
   "images": { "binding": "IMAGES" },
