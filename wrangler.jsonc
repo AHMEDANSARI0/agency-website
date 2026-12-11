@@ -36,6 +36,16 @@
     { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
     { "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }
   ]
+{
+  // ...
+  "vars": {
+    "MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
+    "MONTOLAB_CANONICAL_REDIRECT": "true",
+    "MONTOLAB_STRICT_PRODUCTION": "true",
+    "MONTOLAB_TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip"
+  },
+  // ...
+}
 
   // Optional (recommended): pooled, region-local Postgres connections to Supabase.
   // The app picks it up automatically when the binding exists.
