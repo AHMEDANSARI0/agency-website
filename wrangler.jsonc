@@ -65,6 +65,7 @@
 	],
 	// Non-secret runtime configuration.
 	"vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://uelkqpfhsxpwvysvofjt.supabase.co",
 		"MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
 		"MONTOLAB_CANONICAL_REDIRECT": "true",
 		"MONTOLAB_STRICT_PRODUCTION": "true",
@@ -73,7 +74,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "cc9ad3105ae54f93b4fe0466b0d15dd7"
+			"id": "19043d01d6274a62b634be5633b6e6b4"
 		}
 	]
 	// Optional (recommended): pooled, region-local Postgres connections.
