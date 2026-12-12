@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import {
+  getCachedBrandAssets,
   getCachedPageBySlug,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveShareImage, shareImageMetadata } from "@/lib/og/share-image";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { fitPageTitle } from "@/lib/seo/title";
@@ -200,6 +202,7 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
     getCachedPageBySlug(slug),
     getCachedSiteSettings(),
   ]);
+  const brandAssets = await getCachedBrandAssets();
   const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
 
   const fallback = STATIC_ROUTE_SEO_DEFAULTS[slug] ?? {
@@ -234,7 +237,16 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
 
   const ogTitle = pageDoc?.seo?.ogTitle?.trim() || fullDisplayTitle;
   const ogDescription = pageDoc?.seo?.ogDescription?.trim() || description;
-  const ogImage = pageDoc?.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+  const share = shareImageMetadata(
+    resolveShareImage({
+      key: `page/${slug}`,
+      pageImage: pageDoc?.seo?.ogImageUrl,
+      brand: brandAssets,
+      baseUrl,
+      versionSeed: `${ogTitle}|${ogDescription}`,
+    }),
+    ogTitle
+  );
   const noIndex = Boolean(pageDoc?.seo?.noIndex);
 
   return {
@@ -248,13 +260,15 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
       description: ogDescription,
       url: canonical,
       type: "website",
-      images: [{ url: ogImage, width: 1200, height: 630, alt: ogTitle }],
+      siteName: brand,
+      locale: "en_US",
+      images: share.openGraph,
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
-      images: [ogImage],
+      images: share.twitter,
     },
     robots: {
       index: !noIndex,

@@ -27,13 +27,43 @@ export function normalizeConfiguredWriteHost(input: string): string | null {
   return normalizeAuthority(stripped);
 }
 
-export function isAllowedProductionWriteHost(rawHost: string | null, configuredHosts: string | undefined): boolean {
-  if (!rawHost || !configuredHosts || configuredHosts.length > 4096) return false;
+/**
+ * Hosts the hosting platform itself guarantees belong to this deployment. Netlify
+ * sets URL (primary address: custom domain or <site>.netlify.app) and SITE_NAME for
+ * every function at runtime; they are read-only and cannot be set by a visitor.
+ * Netlify only routes a request to this site when its Host is one of the site's
+ * domains, so trusting these adds nothing an attacker controls.
+ */
+export function platformWriteHosts(env: Record<string, string | undefined> = process.env): string[] {
+  const hosts: string[] = [];
+  const onNetlify = Boolean(env.SITE_ID && env.SITE_NAME) || env.NETLIFY === "true";
+  if (!onNetlify) return hosts;
+  const primary = env.URL?.trim();
+  if (primary && /^https:\/\//i.test(primary)) {
+    const host = normalizeConfiguredWriteHost(primary);
+    if (host) hosts.push(host);
+  }
+  const siteName = env.SITE_NAME?.trim().toLowerCase();
+  if (siteName && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(siteName)) hosts.push(`${siteName}.netlify.app`);
+  return hosts;
+}
+
+export function isAllowedProductionWriteHost(
+  rawHost: string | null,
+  configuredHosts: string | undefined,
+  platformHosts: readonly string[] = []
+): boolean {
+  if (!rawHost) return false;
   const host = normalizeAuthority(rawHost);
-  const entries = configuredHosts.split(",");
-  if (!host || entries.length === 0 || entries.length > 32) return false;
-  const normalized = entries.map(normalizeConfiguredWriteHost);
-  // A malformed entry is a configuration error: do not partially accept the list.
-  if (normalized.some(value => !value)) return false;
-  return normalized.includes(host);
+  if (!host) return false;
+  if (configuredHosts && configuredHosts.trim()) {
+    if (configuredHosts.length > 4096) return false;
+    const entries = configuredHosts.split(",");
+    if (entries.length === 0 || entries.length > 32) return false;
+    const normalized = entries.map(normalizeConfiguredWriteHost);
+    // A malformed entry is a configuration error: do not partially accept the list.
+    if (normalized.some(value => !value)) return false;
+    if (normalized.includes(host)) return true;
+  }
+  return platformHosts.includes(host);
 }

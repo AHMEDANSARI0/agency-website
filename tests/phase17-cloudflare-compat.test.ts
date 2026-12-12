@@ -91,7 +91,13 @@ describe("Phase 17 — Cloudflare Workers compatibility", () => {
     for (const binding of ["WORKER_SELF_REFERENCE", "NEXT_INC_CACHE_R2_BUCKET", "NEXT_TAG_CACHE_DO_SHARDED", "NEXT_CACHE_DO_QUEUE", "nodejs_compat"]) {
       expect(wrangler).toContain(binding);
     }
-    expect(wrangler).not.toMatch(/postgres(ql)?:\/\/[^<"]*@/);
+    // No real connection string. Only wrangler's inert local placeholder for Hyperdrive
+    // (localConnectionString on 127.0.0.1 / localhost) may appear.
+    for (const url of wrangler.match(/postgres(?:ql)?:\/\/[^\s"<]+/g) ?? []) {
+      const host = url.match(/@([^:/?#]+)/)?.[1] ?? "";
+      expect(["127.0.0.1", "localhost", "[::1]"], `wrangler.jsonc must not hold ${url.replace(/:[^:@/]*@/, ":***@")}`).toContain(host);
+    }
+    expect(wrangler).not.toMatch(/postgres(?:ql)?:\/\/[^\s"<]*@(?!127\.0\.0\.1|localhost|\[::1\])/);
 
     const gitignore = read(".gitignore");
     expect(gitignore).toContain(".open-next");

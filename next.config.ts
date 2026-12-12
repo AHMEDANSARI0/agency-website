@@ -77,6 +77,17 @@ const nextConfig: NextConfig = {
       allowedOrigins: ["localhost:3000", "*.e2b.app", "*.vercel.app"],
     },
   },
+  // Phase 32: link-preview cards are drawn at deploy into public/og/*.png (static
+  // files, no Worker CPU). A card missing there (page published after the deploy)
+  // goes to /og-render, which redirects to the home card. afterFiles = checked
+  // after public files but before the (website)/[...missing] catch-all.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [{ source: "/og/:path*", destination: "/og-render/:path*" }],
+      fallback: [],
+    };
+  },
   async headers() {
     const baseHeaders = [
       { key: "X-DNS-Prefetch-Control", value: "on" },

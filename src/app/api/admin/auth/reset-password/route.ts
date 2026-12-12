@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "@/lib/validation/zod";
 import { db } from "@/lib/database";
 import { DatabaseUnavailableError } from "@/lib/env";
-import { verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
+import { adminOriginRejectedResponse, verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
 import {
   hashPassword,
   hashRecoveryToken,
@@ -22,10 +22,7 @@ const resetSchema = z
 
 export async function POST(request: Request) {
   if (!verifyAdminWriteOrigin(request)) {
-    return NextResponse.json(
-      { error: "Cross-origin request rejected." },
-      { status: 403 }
-    );
+    return adminOriginRejectedResponse(request);
   }
 
   const ip = extractClientIp(request.headers);

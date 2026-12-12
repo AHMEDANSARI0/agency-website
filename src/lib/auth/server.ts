@@ -5,7 +5,7 @@ import type { PermissionAction, SafeUser } from "@/types/auth";
 import type { SiteSettings } from "@/types/content";
 import { db, toSafeUser } from "@/lib/database";
 import { DatabaseUnavailableError } from "@/lib/env";
-import { verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
+import { adminOriginRejectedResponse, verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
 import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
 import { hasPermission } from "./rbac";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "./session";
@@ -94,10 +94,7 @@ export async function requireAdminApiAuth(
   if (!verifyAdminWriteOrigin(request)) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { error: "Cross-origin request rejected." },
-        { status: 403 }
-      ),
+      response: adminOriginRejectedResponse(request),
     };
   }
 

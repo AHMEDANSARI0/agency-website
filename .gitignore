@@ -24,6 +24,8 @@ montolab-*.mjs
 .omniflow-patch-state.json
 .montolab-patch-state.json
 public/uploads/
+# Phase 32: link-preview cards drawn by `next build` (regenerated on every deploy)
+public/og/
 uploads/
 
 # Environment variables (NEVER commit secrets)

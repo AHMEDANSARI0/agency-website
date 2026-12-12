@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { AdminImageField } from "@/features/admin/page-builder/AdminImageField";
 
 interface PageSeoPanelProps {
   routePath: string;
@@ -138,15 +139,15 @@ export function PageSeoPanel({
           />
         </div>
         <div>
-          <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            OG Share Image URL
-          </label>
-          <input
+          <AdminImageField
+            label="Social share image (1200×630)"
             value={ogImageUrl}
-            onChange={(e) => onChangeOgImageUrl(e.target.value)}
-            placeholder="/opengraph-image"
-            className="w-full rounded-xl border border-line-subtle bg-surface-elevated px-3 py-2 font-mono text-xs text-ink-heading"
+            onChange={(url) => onChangeOgImageUrl(url)}
+            altHint="Social share image"
           />
+          <p className="mt-1 text-[11px] text-ink-muted">
+            Empty = branded share card with this page&apos;s title (Brand → Social sharing).
+          </p>
         </div>
       </div>
 

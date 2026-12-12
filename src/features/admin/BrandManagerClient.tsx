@@ -4,15 +4,18 @@ import React, { useState } from "react";
 import { CheckCircle2, Image as ImageIcon, Save } from "lucide-react";
 import type { BrandAssetConfig } from "@/types/brand";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { ShareCardSettingsPanel } from "@/features/admin/ShareCardSettingsPanel";
+import { normalizeShareCard } from "@/lib/og/share-card-settings";
 
 interface BrandManagerClientProps {
   initialBrand: BrandAssetConfig;
 }
 
 export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
-  const [brand, setBrand] = useState<BrandAssetConfig>(() =>
-    initialBrand
-  );
+  const [brand, setBrand] = useState<BrandAssetConfig>(() => ({
+    ...initialBrand,
+    shareCard: normalizeShareCard(initialBrand.shareCard),
+  }));
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -37,6 +40,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
           faviconUrl: brand.faviconUrl || null,
           ogImageUrl: brand.ogImageUrl || null,
           showTextFallback: brand.showTextFallback,
+          shareCard: normalizeShareCard(brand.shareCard),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -51,7 +55,7 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
         setSaving(false);
         return;
       }
-      setBrand(data.brandAssets);
+      setBrand({ ...data.brandAssets, shareCard: normalizeShareCard(data.brandAssets.shareCard) });
       setFeedback({
         type: "success",
         text: "Brand identity & replaceable logo slots saved.",
@@ -168,11 +172,6 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
               label: "Favicon URL",
               placeholder: "/uploads/favicon.png",
             },
-            {
-              key: "ogImageUrl" as const,
-              label: "Default Social OpenGraph Image URL (1200×630)",
-              placeholder: "/uploads/montolab-og.png",
-            },
           ].map((slot) => (
             <div key={slot.key}>
               <label className="mb-1 block text-xs font-medium text-ink-muted">
@@ -202,6 +201,13 @@ export function BrandManagerClient({ initialBrand }: BrandManagerClientProps) {
             <span>Show brand wordmark text next to symbol when full logo is omitted</span>
           </label>
         </div>
+
+        <ShareCardSettingsPanel
+          value={normalizeShareCard(brand.shareCard)}
+          onChange={(shareCard) => setBrand({ ...brand, shareCard })}
+          ogImageUrl={brand.ogImageUrl}
+          onChangeOgImageUrl={(ogImageUrl) => setBrand({ ...brand, ogImageUrl })}
+        />
 
         <button
           type="submit"

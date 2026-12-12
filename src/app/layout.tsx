@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { resolveShareImage, shareImageMetadata } from "@/lib/og/share-image";
 import { preload } from "react-dom";
 // Self-hosted fonts (Phase 6): identical Google Fonts binaries served from /fonts,
 // so `next build` never depends on fonts.googleapis.com.
@@ -32,6 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   const baseUrl = getCanonicalSiteUrl();
   const fullTitle = `${settings.companyName} — ${settings.positioning}`;
+  // Phase 32: same image chain as every page (Brand "My own image" or the home card).
+  const share = shareImageMetadata(
+    resolveShareImage({ key: "home", brand, baseUrl, versionSeed: `${settings.tagline}|${settings.positioning}` }),
+    brand.altText || settings.companyName
+  );
   const fullDescription = `${settings.tagline} Practical lead management, AI customer support, and workflow automation for service businesses in the USA, UK, and Canada.`;
 
   return {
@@ -66,20 +72,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: settings.companyName,
       title: fullTitle,
       description: settings.tagline,
-      images: [
-        {
-          url: brand.ogImageUrl || "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: brand.altText || settings.companyName,
-        },
-      ],
+      images: share.openGraph,
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: settings.tagline,
-      images: [brand.ogImageUrl || "/og-image.png"],
+      images: share.twitter,
     },
   };
 }

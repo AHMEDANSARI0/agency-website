@@ -5,8 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
 import {
-  getCachedPageBySlug,
   getCachedBlogPostBySlug,
+  getCachedBrandAssets,
+  getCachedPageBySlug,
   getCachedPublishedBlogPosts,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
@@ -100,6 +101,8 @@ export async function generateMetadata({
     title: post.title,
     description: post.excerpt,
     path: `/blog/${post.slug}`,
+    shareKey: `blog/${post.slug}`,
+    brandAssets: await getCachedBrandAssets(),
     seo: post.seo,
     brand: settings.companyName,
     ogType: "article",

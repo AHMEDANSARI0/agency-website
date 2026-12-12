@@ -274,6 +274,7 @@ export function sanitizeIpCandidate(raw: string | null | undefined): string {
  */
 export function extractClientIp(headers: Headers): string {
   const configured = readMontolabEnv("TRUSTED_CLIENT_IP_HEADER")?.trim().toLowerCase();
-  if (configured !== "x-real-ip" && configured !== "cf-connecting-ip") return "unknown";
+  // x-nf-client-connection-ip: set by the Netlify CDN from the TCP connection (not client-controllable).
+  if (configured !== "x-real-ip" && configured !== "cf-connecting-ip" && configured !== "x-nf-client-connection-ip") return "unknown";
   return sanitizeIpCandidate(headers.get(configured));
 }

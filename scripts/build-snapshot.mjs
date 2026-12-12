@@ -155,6 +155,16 @@ export async function runBuildSnapshot({ root = process.cwd(), env = process.env
   }
 }
 
+/**
+ * Phase 32: link-preview cards are drawn by `next build` into public/og/. Start
+ * every build empty so cards of deleted pages/posts are not uploaded again.
+ */
+export function cleanShareCards(root = process.cwd()) {
+  const dir = path.join(root, "public", "og");
+  try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* ignore */ }
+  return dir;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = process.cwd();
@@ -166,6 +176,7 @@ if (isMain) {
   // Phase 30: Cloudflare Workers Builds checks (site URL, optional Hyperdrive binding).
   const { runCloudflarePrebuild } = await import("./cloudflare-build-config.mjs");
   if (runCloudflarePrebuild({ root }).status === "error") process.exit(1);
+  cleanShareCards(root);
   const result = await runBuildSnapshot({ root });
   process.exit(result.status === "error" ? 1 : 0);
 }

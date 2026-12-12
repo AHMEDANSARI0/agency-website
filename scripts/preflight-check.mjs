@@ -316,7 +316,7 @@ if (foundPlaceholders.size > 0) {
     // Production content lives in PostgreSQL / Admin Settings, and seed-data.ts keeps its
     // {{TOKENS}} as templates forever — a source scan cannot judge the live site.
     warn(
-      `Seed/local templates contain ${list}; production content is not visible here — verify the live HTML with: npm run launch:check -- --url https://montolab.com`
+      `Seed/local templates contain ${list}; production content is not visible here — verify the live HTML with: npm run launch:check -- --url https://your-domain`
     );
   } else {
     warn(
@@ -425,7 +425,7 @@ if (forceProdCheck) {
   }
   const ipHeader = readEnv("TRUSTED_CLIENT_IP_HEADER").trim().toLowerCase();
   if (!ipHeader) warn("Client IP defaults to unknown if patch 18 is installed; shared rate limits may block legitimate users");
-  else if (!["x-real-ip", "cf-connecting-ip"].includes(ipHeader)) fail("Unsupported trusted client IP header; review proxy configuration");
+  else if (!["x-real-ip", "cf-connecting-ip", "x-nf-client-connection-ip"].includes(ipHeader)) fail("Unsupported trusted client IP header; review proxy configuration");
   else warn("Trusted IP header set: verify proxy overwrites it and direct origin access is blocked; this script cannot verify trust");
   if (readEnv("ALLOW_LOCAL_DEV_DB") === "true") fail("Local development database override must not be enabled in production");
 }

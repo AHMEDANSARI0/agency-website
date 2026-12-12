@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   getCachedActiveRedirects,
+  getCachedBrandAssets,
   getCachedPageBySlug,
   getCachedPublishedCaseStudies,
   getCachedPublishedServices,
@@ -92,6 +93,8 @@ export async function generateMetadata({
     title: service.title,
     description: service.shortSummary,
     path: `/services/${service.slug}`,
+    shareKey: `services/${service.slug}`,
+    brandAssets: await getCachedBrandAssets(),
     seo: service.seo,
     brand: settings.companyName,
   });

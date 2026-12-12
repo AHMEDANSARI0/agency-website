@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import {
+  getCachedBrandAssets,
   getCachedPageBySlug,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { resolveShareImage, shareImageMetadata } from "@/lib/og/share-image";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { buildHomeAbsoluteTitle } from "@/lib/seo/title";
 
 /** Home page metadata (title/OG/robots) resolved from the CMS home page + site settings. */
 export async function buildHomeMetadata(): Promise<Metadata> {
-  const [homePage, settings] = await Promise.all([
+  const [homePage, settings, brandAssets] = await Promise.all([
     getCachedPageBySlug("home"),
     getCachedSiteSettings(),
+    getCachedBrandAssets(),
   ]);
   const baseUrl = getCanonicalSiteUrl();
   const homeTitle = buildHomeAbsoluteTitle(
@@ -24,8 +27,16 @@ export async function buildHomeMetadata(): Promise<Metadata> {
     "AI workflows that answer every lead, update your CRM, and support US, UK, and Canadian service teams with human approval gates.";
   const ogTitle = homePage?.seo?.ogTitle?.trim() || homeTitle;
   const ogDescription = homePage?.seo?.ogDescription?.trim() || homeDescription;
-  const ogImage =
-    homePage?.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+  const share = shareImageMetadata(
+    resolveShareImage({
+      key: "home",
+      pageImage: homePage?.seo?.ogImageUrl,
+      brand: brandAssets,
+      baseUrl,
+      versionSeed: `${settings.tagline}|${settings.positioning}|${ogDescription}`,
+    }),
+    ogTitle
+  );
 
   return {
     title: {
@@ -40,13 +51,15 @@ export async function buildHomeMetadata(): Promise<Metadata> {
       description: ogDescription,
       url: homePage?.seo?.canonicalUrl || baseUrl,
       type: "website",
-      images: [{ url: ogImage, width: 1200, height: 630, alt: ogTitle }],
+      siteName: settings.companyName || "Montolab",
+      locale: "en_US",
+      images: share.openGraph,
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
-      images: [ogImage],
+      images: share.twitter,
     },
     robots: homePage?.seo?.noIndex
       ? { index: false, follow: false }

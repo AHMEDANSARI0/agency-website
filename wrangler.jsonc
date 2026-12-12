@@ -73,7 +73,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "19043d01d6274a62b634be5633b6e6b4"
+			"id": "19043d01d6274a62b634be5633b6e6b4", "localConnectionString": "postgres://montolab:montolab@127.0.0.1:5432/montolab"
 		}
 	]
 	// Optional (recommended): pooled, region-local Postgres connections.

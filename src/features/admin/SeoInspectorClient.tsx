@@ -668,7 +668,7 @@ export function SeoInspectorClient({
                   <div className="flex items-center justify-between font-mono text-[10px] text-ink-muted">
                     <span>twitter: summary_large_image</span>
                     <span className="truncate max-w-[140px]">
-                      {ogImageUrl.trim() || "/opengraph-image"}
+                      {ogImageUrl.trim() || "Branded share card (auto)"}
                     </span>
                   </div>
                   <div className="mt-1.5 line-clamp-1 text-xs font-semibold text-ink-heading">
@@ -784,7 +784,7 @@ export function SeoInspectorClient({
                     value={ogImageUrl}
                     disabled={!canEdit}
                     onChange={(e) => setOgImageUrl(e.target.value)}
-                    placeholder="/opengraph-image"
+                    placeholder="Empty = branded share card"
                     className="w-full rounded-xl border border-line-subtle bg-surface-elevated px-3 py-2 font-mono text-xs text-ink-heading"
                   />
                 </div>

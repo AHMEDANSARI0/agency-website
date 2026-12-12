@@ -35,17 +35,26 @@ describe("Phase 29 — Cloudflare Workers Builds produce .open-next/worker.js", 
 
   it("wrangler.jsonc has no placeholder ids, no D1, and a migration for the new Durable Object", async () => {
     const w = read("wrangler.jsonc");
-    // Phase 31.1: the Worker name is the owner's (e.g. "agency-website"); the self
-    // reference must point at that same Worker.
-    const name = w.match(/^\s*"name"\s*:\s*"([^"]+)"/m)?.[1];
-    expect(name).toMatch(/^[a-z0-9][a-z0-9-]*$/);
-    expect(w).toContain(`{ "binding": "WORKER_SELF_REFERENCE", "service": "${name}" }`);
-    expect(w).toContain('"main": ".open-next/worker.js"');
+    // Phase 31.1 / 33.2: wrangler.jsonc is the owner's file (Worker name, vars, hyperdrive,
+    // any formatting). Check its meaning, not its layout.
+    const cfg = JSON.parse(
+      w.split("\n").map((line) => (line.trim().startsWith("//") ? "" : line)).join("\n")
+    ) as {
+      name: string;
+      main: string;
+      services?: Array<{ binding: string; service: string }>;
+      durable_objects?: { bindings: Array<{ name: string; class_name: string }> };
+      migrations?: Array<{ tag: string; new_sqlite_classes?: string[] }>;
+    };
+    expect(cfg.name).toMatch(/^[a-z0-9][a-z0-9-]*$/);
+    // the self reference must point at that same Worker
+    expect(cfg.services).toContainEqual({ binding: "WORKER_SELF_REFERENCE", service: cfg.name });
+    expect(cfg.main).toBe(".open-next/worker.js");
     expect(w).not.toContain("d1_databases");
     expect(w).not.toContain("REPLACE_WITH_D1_DATABASE_ID");
-    expect(w).toContain('{ "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }');
-    expect(w).toContain('{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }');
-    expect(w).toContain('{ "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }');
+    expect(cfg.durable_objects?.bindings).toContainEqual({ name: "NEXT_TAG_CACHE_DO_SHARDED", class_name: "DOShardedTagCache" });
+    expect(cfg.migrations).toContainEqual({ tag: "v1", new_sqlite_classes: ["DOQueueHandler"] });
+    expect(cfg.migrations).toContainEqual({ tag: "v2", new_sqlite_classes: ["DOShardedTagCache"] });
     const { wranglerPlaceholders } = await loadBuild();
     expect(wranglerPlaceholders(root)).toEqual([]); // the commented Hyperdrive hint is ignored
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mt-wr-"));

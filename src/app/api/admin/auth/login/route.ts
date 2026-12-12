@@ -9,7 +9,7 @@ import {
   getSessionCookieOptions,
   SESSION_COOKIE_NAME,
 } from "@/lib/auth/session";
-import { verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
+import { adminOriginRejectedResponse, verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
 import { hashPassword, verifyPassword } from "@/lib/security/password";
 import {
   clearAdminLoginFailures,
@@ -47,10 +47,7 @@ function tooManyAttemptsResponse(retryAfterSeconds: number) {
 
 export async function POST(request: Request) {
   if (!verifyAdminWriteOrigin(request)) {
-    return NextResponse.json(
-      { error: "Cross-origin request rejected." },
-      { status: 403 }
-    );
+    return adminOriginRejectedResponse(request);
   }
 
   const ip = extractClientIp(request.headers);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Cpu, Info, XCircle } from "lucide-react";
 import {
+  getCachedBrandAssets,
   getCachedCaseStudyBySlug,
   getCachedPublishedCaseStudies,
   getCachedPublishedServices,
@@ -50,6 +51,8 @@ export async function generateMetadata({
     title: item.title,
     description: item.problemSummary,
     path: `/case-studies/${item.slug}`,
+    shareKey: `case-studies/${item.slug}`,
+    brandAssets: await getCachedBrandAssets(),
     seo: item.seo,
     brand: settings.companyName,
     ogType: "article",

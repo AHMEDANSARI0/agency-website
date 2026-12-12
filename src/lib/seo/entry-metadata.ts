@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { SeoMetadataFields } from "@/types/content";
+import type { BrandAssetConfig } from "@/types/brand";
+import { resolveShareImage, shareImageMetadata } from "@/lib/og/share-image";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { fitPageTitle } from "@/lib/seo/title";
 
@@ -15,6 +17,9 @@ export function buildEntryMetadata(input: {
   seo?: SeoMetadataFields | null;
   brand?: string;
   ogType?: "website" | "article";
+  /** Phase 32: auto share card key, e.g. "blog/my-post". */
+  shareKey?: string;
+  brandAssets?: Pick<BrandAssetConfig, "ogImageUrl" | "shareCard" | "updatedAt"> | null;
 }): Metadata {
   const baseUrl = getCanonicalSiteUrl();
   const seo = input.seo ?? {};
@@ -29,7 +34,16 @@ export function buildEntryMetadata(input: {
     : `${baseUrl}${input.path}`;
   const ogTitle = seo.ogTitle?.trim() || fitted.display;
   const ogDescription = seo.ogDescription?.trim() || description;
-  const ogImage = seo.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+  const share = shareImageMetadata(
+    resolveShareImage({
+      key: input.shareKey ?? "home",
+      pageImage: seo.ogImageUrl,
+      brand: input.brandAssets,
+      baseUrl,
+      versionSeed: `${ogTitle}|${ogDescription}`,
+    }),
+    ogTitle
+  );
   const noIndex = Boolean(seo.noIndex);
   return {
     title: fitted.title,
@@ -41,9 +55,10 @@ export function buildEntryMetadata(input: {
       url: canonical,
       type: input.ogType ?? "website",
       siteName: brand,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: ogTitle }],
+      locale: "en_US",
+      images: share.openGraph,
     },
-    twitter: { card: "summary_large_image", title: ogTitle, description: ogDescription, images: [ogImage] },
+    twitter: { card: "summary_large_image", title: ogTitle, description: ogDescription, images: share.twitter },
     robots: { index: !noIndex, follow: !noIndex },
   };
 }

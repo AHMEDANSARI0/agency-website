@@ -3,6 +3,7 @@ import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
 import { buildHomeAbsoluteTitle, fitPageTitle, stripTrailingBrand } from "@/lib/seo/title";
 import type { SeoMetadataFields } from "@/types/content";
+import { resolveShareImage } from "@/lib/og/share-image";
 
 
 /** Phase 28: tells the owner when the saved SEO title is longer than what the site renders. */
@@ -123,6 +124,10 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     db.listCaseStudies(true),
     db.listBlogPosts(true),
   ]);
+  // Phase 32: report the image the page really shares (own image → Brand image → auto card).
+  const brandAssets = await db.getBrandAssets().catch(() => null);
+  const shareUrl = (key: string, own?: string | null) =>
+    resolveShareImage({ key, pageImage: own, brand: brandAssets, baseUrl: getCanonicalSiteUrl() }).url.replace(/\?v=.*$/, "");
 
   const baseUrl = getCanonicalSiteUrl();
   const isLocalhostBaseUrl = /localhost|127\.0\.0\.1/i.test(baseUrl);
@@ -150,7 +155,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const ogDescription =
       homeDoc?.seo?.ogDescription?.trim() || resolvedDescription;
     const ogImageUrl =
-      homeDoc?.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+      shareUrl("home", homeDoc?.seo?.ogImageUrl);
     const noIndex = Boolean(homeDoc?.seo?.noIndex);
 
     records.push({
@@ -207,7 +212,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const ogDescription =
       doc?.seo?.ogDescription?.trim() || resolvedDescription;
     const ogImageUrl =
-      doc?.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+      shareUrl(`page/${slug}`, doc?.seo?.ogImageUrl);
     const noIndex = Boolean(doc?.seo?.noIndex);
     const isLegal =
       slug === "privacy-policy" ||
@@ -264,7 +269,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const ogDescription =
       svc.seo?.ogDescription?.trim() || resolvedDescription;
     const ogImageUrl =
-      svc.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+      shareUrl(`services/${svc.slug}`, svc.seo?.ogImageUrl);
     const noIndex = Boolean(svc.seo?.noIndex);
 
     records.push({
@@ -322,7 +327,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const ogDescription =
       cs.seo?.ogDescription?.trim() || resolvedDescription;
     const ogImageUrl =
-      cs.seo?.ogImageUrl?.trim() || `${baseUrl}/opengraph-image`;
+      shareUrl(`case-studies/${cs.slug}`, cs.seo?.ogImageUrl);
     const noIndex = Boolean(cs.seo?.noIndex);
 
     records.push({
@@ -373,9 +378,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     const ogDescription =
       post.seo?.ogDescription?.trim() || resolvedDescription;
     const ogImageUrl =
-      post.seo?.ogImageUrl?.trim() ||
-      post.featuredImageUrl ||
-      `${baseUrl}/opengraph-image`;
+      shareUrl(`blog/${post.slug}`, post.seo?.ogImageUrl);
     const noIndex = Boolean(post.seo?.noIndex);
 
     const initialIssues: SeoPageIssue[] = [];
@@ -602,7 +605,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
         field: "openGraph",
         message: "Missing Open Graph social share image.",
         recommendation:
-          "Set ogImageUrl or keep default /opengraph-image active.",
+          "Set a Social share image or keep the branded auto card (Brand → Social sharing).",
       });
     }
 

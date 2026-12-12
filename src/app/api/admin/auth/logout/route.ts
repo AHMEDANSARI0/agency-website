@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { extractSessionTokenFromCookieHeader } from "@/lib/auth/server";
 import { getSessionCookieOptions, SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 import { db } from "@/lib/database";
-import { verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
+import { adminOriginRejectedResponse, verifyAdminWriteOrigin } from "@/lib/security/admin-origin";
 import { extractClientIp } from "@/lib/security/rate-limit";
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 export async function POST(request: Request) {
   if (!verifyAdminWriteOrigin(request)) {
-    return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403, headers: NO_STORE });
+    return adminOriginRejectedResponse(request, NO_STORE);
   }
 
   let token: string | null = null;

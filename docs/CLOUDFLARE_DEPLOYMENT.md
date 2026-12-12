@@ -187,3 +187,25 @@ are never runtime secrets.
 `[montolab:db] …` and `[montolab:public-read] …` (Worker → Logs), with credentials removed.
 Production never falls back to the bundled template content. Next.js keeps serving the last good
 page instead.
+
+## Social share cards (Phase 32)
+
+Link previews (WhatsApp, Facebook, LinkedIn, X, Slack) use a branded card per page:
+`/og/home.png`, `/og/page/<slug>.png`, `/og/blog/<slug>.png`, `/og/services/<slug>.png`,
+`/og/case-studies/<slug>.png`, `/og/p/<slug>.png`.
+
+- **Drawn at deploy, never on the Worker.** `next build` prerenders `/og-render/*` and writes
+  each PNG to `public/og/` (git-ignored, emptied at the start of every build). OpenNext uploads
+  them as static assets, so Cloudflare serves them without running the Worker. One card costs
+  about 200 ms CPU, far above the Workers Free 10 ms limit.
+- **A page published after the deploy** has no card yet. `/og/<new>.png` falls through
+  (`next.config` afterFiles rewrite) to `/og-render`, which answers with a cheap redirect to
+  `/og/home.png`. The next deploy draws the missing card.
+- **Image priority:** the page's own "Social share image" (page/post SEO panel), then
+  Admin → Brand → Social sharing → "My own image", then the auto card.
+- **Card settings** (Admin → Brand → Social sharing): Light/Dark, accent (default = Primary
+  button colour), home headline/eyebrow/supporting line, pill, button text, and one card per
+  page (on/off). Text and style changes appear after the next deploy. Uploaded images apply
+  right after Save.
+- **Refresh an old preview:** Facebook Sharing Debugger / LinkedIn Post Inspector ("Scrape
+  again"). The `?v=` on og:image changes when the card text changes.

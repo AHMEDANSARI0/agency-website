@@ -39,6 +39,8 @@ const RESERVED_SLUGS = new Set<string>([
   "feed",
   "rss",
   "opengraph-image",
+  "og",
+  "og-render",
   "twitter-image",
   "icon",
   "favicon",
