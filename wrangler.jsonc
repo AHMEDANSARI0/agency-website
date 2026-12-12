@@ -65,7 +65,6 @@
 	],
 	// Non-secret runtime configuration.
 	"vars": {
-    "NEXT_PUBLIC_SUPABASE_URL": "https://uelkqpfhsxpwvysvofjt.supabase.co",
 		"MONTOLAB_ALLOWED_WRITE_HOSTS": "montolab.com,www.montolab.com",
 		"MONTOLAB_CANONICAL_REDIRECT": "true",
 		"MONTOLAB_STRICT_PRODUCTION": "true",
