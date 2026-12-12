@@ -175,55 +175,62 @@ export const backupsHealthRepository = defineOpsRepository({
       const verification = await withPgConcurrencySlot(() =>
         withHardDbTimeout(
           (async () => {
-            await sql`SELECT 1`;
-
-          const tableRows = await sql<{ table_name: string }[]>`
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-          `;
-          const presentTables = new Set(tableRows.map((r) => r.table_name));
+            // Phase 34: was 7 sequential queries (7 network round trips, ~1 s against a
+            // remote database). Now one schema query + one bookkeeping query. Any result
+            // proves connectivity, so the separate SELECT 1 is gone too.
+            const [schemaRow] = await sql<
+              { tables: string[] | null; columns: { t: string; c: string }[] | null }[]
+            >`
+              SELECT
+                (SELECT json_agg(table_name::text)
+                   FROM information_schema.tables
+                  WHERE table_schema = 'public') AS tables,
+                (SELECT json_agg(json_build_object('t', table_name::text, 'c', column_name::text))
+                   FROM information_schema.columns
+                  WHERE table_schema = 'public'
+                    AND table_name IN ('users', 'rate_limits', 'admin_login_lockouts')) AS columns
+            `;
+          const presentTables = new Set(schemaRow?.tables ?? []);
           const missingTables = REQUIRED_POSTGRES_TABLES.filter(
             (t) => !presentTables.has(t)
           );
+          const columnsOf = (table: string) =>
+            new Set((schemaRow?.columns ?? []).filter((r) => r.t === table).map((r) => r.c));
 
-          const colRows = await sql<{ column_name: string }[]>`
-            SELECT column_name
-            FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name = 'users'
-          `;
-          const presentCols = new Set(colRows.map((r) => r.column_name));
+          const presentCols = columnsOf("users");
           const missingColumns = REQUIRED_USER_COLUMNS.filter(
             (c) => !presentCols.has(c)
           );
-
-          const rateColumns = await sql<{ column_name: string }[]>`
-            SELECT column_name FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name = 'rate_limits'
-          `;
-          const presentRateColumns = new Set(rateColumns.map((r) => r.column_name));
+          const presentRateColumns = columnsOf("rate_limits");
           const missingRateColumns = REQUIRED_RATE_LIMIT_COLUMNS.filter((c) => !presentRateColumns.has(c));
-
-          const loginLockoutColumns = await sql<{ column_name: string }[]>`
-            SELECT column_name FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name = 'admin_login_lockouts'
-          `;
-          const presentLoginLockoutColumns = new Set(loginLockoutColumns.map((r) => r.column_name));
+          const presentLoginLockoutColumns = columnsOf("admin_login_lockouts");
           const missingLoginLockoutColumns = REQUIRED_ADMIN_LOGIN_LOCKOUT_COLUMNS.filter(
             (c) => !presentLoginLockoutColumns.has(c)
           );
 
+          const hasMigrationsTable = presentTables.has("schema_migrations");
+          const hasBackupsTable = presentTables.has("database_backups");
           let appliedMigrations: string[] = [];
-          if (presentTables.has("schema_migrations")) {
+          let backupCount = 0;
+          let lastBackupAt: string | null = null;
+          if (hasMigrationsTable && hasBackupsTable) {
+            const [row] = await sql<
+              { versions: string[] | null; cnt: number; latest: string | null }[]
+            >`
+              SELECT
+                (SELECT json_agg(version::text ORDER BY version ASC) FROM schema_migrations) AS versions,
+                (SELECT count(*)::int FROM database_backups) AS cnt,
+                (SELECT max(created_at)::text FROM database_backups) AS latest
+            `;
+            appliedMigrations = row?.versions ?? [];
+            backupCount = row?.cnt ?? 0;
+            lastBackupAt = row?.latest ?? null;
+          } else if (hasMigrationsTable) {
             const migRows = await sql<{ version: string }[]>`
               SELECT version FROM schema_migrations ORDER BY version ASC
             `;
             appliedMigrations = migRows.map((m) => m.version);
-          }
-
-          let backupCount = 0;
-          let lastBackupAt: string | null = null;
-          if (presentTables.has("database_backups")) {
+          } else if (hasBackupsTable) {
             const bRows = await sql<
               { cnt: number; latest: string | null }[]
             >`

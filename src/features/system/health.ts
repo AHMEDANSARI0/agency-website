@@ -142,6 +142,14 @@ export async function getSystemHealthReport(options?: {
     };
   }
 
+  // Phase 34: the settings/media/users reads used to start only after verifyHealth()
+  // finished — an extra sequential round trip. Start them together; their result is only
+  // used when the schema check passes (errors are ignored exactly as before).
+  const detailReads = Promise.all([
+    db.getSiteSettings(),
+    db.listMediaAssets(),
+    db.listUsers(),
+  ]).catch(() => null);
   const [dbHealth, storageHealth] = await Promise.all([
     db.verifyHealth(),
     verifyStorageHealth(),
@@ -153,13 +161,11 @@ export async function getSystemHealthReport(options?: {
   let activeSuperAdmins = 0;
   let pendingPasswordRotations = 0;
 
-  if (dbHealth.connected && dbHealth.schemaReady) {
+  // Never wait on the detail reads when the database is down (keeps outage probes fast).
+  const details = dbHealth.connected && dbHealth.schemaReady ? await detailReads : null;
+  if (details) {
     try {
-      const [settings, media, users] = await Promise.all([
-        db.getSiteSettings(),
-        db.listMediaAssets(),
-        db.listUsers(),
-      ]);
+      const [settings, media, users] = details;
       serviceName = settings.companyName || "Montolab";
       assetCount = media.length;
       usedBytes = media.reduce((sum, item) => sum + (item.sizeBytes || 0), 0);

@@ -48,6 +48,22 @@ function defineCrmRepository<T extends Record<string, unknown>>(
 }
 
 export const crmMediaSeoRepository = defineCrmRepository({
+  /** Phase 34: sidebar badge — counts on the database instead of loading every lead. */
+  async countNewLeads(): Promise<number> {
+    return dedupeInFlight("count_new_leads", () =>
+      runWithDbFallback(
+        async (sql) => {
+          const rows = await sql<{ cnt: number }[]>`
+            SELECT count(*)::int AS cnt FROM leads WHERE status = 'New'
+          `;
+          return Number(rows[0]?.cnt ?? 0);
+        },
+        () =>
+          readLocalSnapshot().leads.map(normalizeLeadRecord).filter((lead) => lead.status === "New").length
+      )
+    );
+  },
+
   async listLeads(): Promise<LeadRecord[]> {
     return dedupeInFlight("list_leads", () =>
       runWithDbFallback(
@@ -674,7 +690,9 @@ export const crmMediaSeoRepository = defineCrmRepository({
     return dedupeInFlight(`audit_logs_${limit}`, () =>
       runWithDbFallback(
         async (sql) => {
-          const rows = await sql<
+          // Phase 34: integer limit inlined (one round trip instead of two; see inlineSafeIdLiteral).
+          const safeLimit = Math.min(10_000, Math.max(1, Math.trunc(Number(limit)) || 50));
+          const rows = await sql.unsafe<
             {
               id: string;
               actor_id: string;
@@ -687,7 +705,7 @@ export const crmMediaSeoRepository = defineCrmRepository({
               ip_address: string | null;
               created_at: unknown;
             }[]
-          >`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ${limit}`;
+          >(`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ${safeLimit}`);
           return rows.map((r) => ({
             id: r.id,
             actorId: r.actor_id,

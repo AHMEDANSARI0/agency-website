@@ -902,6 +902,70 @@ export async function loadPostgresKvBundle(
  * HomePage (/), ServiceDetailPage, CaseStudyDetailPage, and BlogPostDetailPage.
  * Cached for 3 seconds and invalidated immediately on any CMS/Page/Redirect mutation.
  */
+export interface PostgresAdminContentBundle {
+  services: ServiceItem[];
+  caseStudies: CaseStudyItem[];
+  blogPosts: BlogPost[];
+  faqs: FaqItem[];
+  testimonials: TestimonialItem[];
+  teamMembers: TeamMember[];
+}
+
+/**
+ * Phase 34: Admin screens (dashboard, theme editor, diagnostics) list every content type
+ * at once — six separate queries, i.e. two or three sequential waves of network round
+ * trips under the 3-slot concurrency limit. This loads all six (drafts included, same
+ * ordering as the individual list queries) in ONE zero-parameter query. Never cached
+ * across requests: Admin always sees fresh data; concurrent callers within one request
+ * share a single in-flight load.
+ */
+export async function loadPostgresAdminContentBundle(
+  sql: ReturnType<typeof postgres>
+): Promise<PostgresAdminContentBundle> {
+  return dedupeInFlight("pg_admin_content_bundle", async () => {
+    const rows = await sql<
+      {
+        services: ServiceItem[] | null;
+        case_studies: CaseStudyItem[] | null;
+        blog_posts: BlogPost[] | null;
+        faqs: FaqItem[] | null;
+        testimonials: TestimonialItem[] | null;
+        team_members: TeamMember[] | null;
+      }[]
+    >`
+      SELECT
+        (SELECT COALESCE(jsonb_agg(payload ORDER BY sort_order ASC), '[]'::jsonb) FROM services) AS services,
+        (SELECT COALESCE(jsonb_agg(payload ORDER BY updated_at DESC), '[]'::jsonb) FROM case_studies) AS case_studies,
+        (SELECT COALESCE(jsonb_agg(payload ORDER BY updated_at DESC), '[]'::jsonb) FROM blog_posts) AS blog_posts,
+        (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'category', category, 'order', sort_order, 'isPublished', is_published, 'question', question, 'answer', answer) ORDER BY sort_order ASC), '[]'::jsonb) FROM faqs) AS faqs,
+        (SELECT COALESCE(jsonb_agg(payload ORDER BY created_at DESC), '[]'::jsonb) FROM testimonials) AS testimonials,
+        (SELECT COALESCE(jsonb_agg(payload ORDER BY sort_order ASC), '[]'::jsonb) FROM team_members) AS team_members
+    `;
+    const r = rows[0];
+    return {
+      services: Array.isArray(r?.services) ? r.services : [],
+      caseStudies: Array.isArray(r?.case_studies) ? r.case_studies : [],
+      blogPosts: Array.isArray(r?.blog_posts) ? r.blog_posts : [],
+      faqs: Array.isArray(r?.faqs) ? r.faqs : [],
+      testimonials: Array.isArray(r?.testimonials) ? r.testimonials : [],
+      teamMembers: Array.isArray(r?.team_members) ? r.team_members : [],
+    };
+  });
+}
+
+/**
+ * Phase 34: with `prepare: false` (required by the Supabase transaction pooler) postgres.js
+ * sends every query that has parameters as Describe → wait → Bind/Execute: TWO network
+ * round trips. For a few hot lookups whose value is strictly validated (ids we generate
+ * ourselves, read from a signed session) we inline the value as a quoted literal so the
+ * query is a single round trip. Returns null when the value is not safe to inline — the
+ * caller must then use the normal parameterised query.
+ */
+const INLINE_SAFE_ID_PATTERN = /^[A-Za-z0-9_-]{1,96}$/;
+export function inlineSafeIdLiteral(value: unknown): string | null {
+  return typeof value === "string" && INLINE_SAFE_ID_PATTERN.test(value) ? `'${value}'` : null;
+}
+
 export async function loadPostgresPublicCatalogBundle(
   sql: ReturnType<typeof postgres>
 ): Promise<CachedPostgresPublicCatalog> {

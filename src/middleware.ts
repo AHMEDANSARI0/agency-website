@@ -7,6 +7,7 @@ import { safeRedirectDestination } from "@/lib/security/redirect-safety";
 
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
 import { ADMIN_CSP_NONCE_HEADER, createAdminCspHeaders } from "@/lib/security/admin-csp";
+import { legacyAdminRedirectPath } from "@/lib/admin/legacy-routes";
 import { DEV_ONLY_SIGNING_SECRET, isUsableSigningSecret } from "@/lib/security/secret-quality";
 import { classifyBotRequest, isLegacyScriptPath } from "@/lib/security/bot-policy";
 const PUBLIC_ADMIN_PREFIXES = ["/admin/login", "/admin/setup", "/admin/recover"];
@@ -178,6 +179,13 @@ export async function middleware(request: NextRequest) {
         "noindex, nofollow, noarchive"
       );
       return redirectResponse;
+    }
+    // Phase 34: old Admin URLs → instant redirect (no layout render, no database reads).
+    const legacyAdminDestination = legacyAdminRedirectPath(pathname, request.nextUrl.searchParams);
+    if (legacyAdminDestination) {
+      const legacyRedirect = NextResponse.redirect(new URL(legacyAdminDestination, request.url), 307);
+      legacyRedirect.headers.set("Cache-Control", "no-store, max-age=0");
+      return legacyRedirect;
     }
   }
 

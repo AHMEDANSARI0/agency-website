@@ -217,11 +217,12 @@ export function AdminShell({
     });
   }, []);
 
-  const fetchAlertSummary = useCallback(async () => {
+  const fetchAlertSummary = useCallback(async (fresh = false) => {
     try {
-      const res = await fetch("/api/admin/system/live-report?summary=1", {
-        cache: "no-store",
-      });
+      const res = await fetch(
+        fresh ? "/api/admin/system/live-report?summary=1&fresh=1" : "/api/admin/system/live-report?summary=1",
+        { cache: "no-store" }
+      );
       if (res.ok) {
         const data = (await res.json()) as LiveSiteAlertSummary;
         setAlertSummary(data);
@@ -231,10 +232,20 @@ export function AdminShell({
     }
   }, []);
 
+  // Phase 34: the badge is no longer computed during the server render (that blocked every
+  // Admin page). Load it in the background right after the page is visible.
+  useEffect(() => {
+    if (initialAlertSummary) return;
+    const timer = window.setTimeout(() => {
+      void fetchAlertSummary();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [fetchAlertSummary, initialAlertSummary]);
+
   // Live refresh on custom event or every 60s
   useEffect(() => {
     const onRefresh = () => {
-      void fetchAlertSummary();
+      void fetchAlertSummary(true);
     };
     window.addEventListener("montolab:refresh-live-alert", onRefresh);
     const timer = window.setInterval(() => {

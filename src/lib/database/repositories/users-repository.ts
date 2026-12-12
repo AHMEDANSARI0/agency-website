@@ -10,6 +10,7 @@ import {
 import {
   dedupeInFlight,
   ensurePostgresBootstrapAdmin,
+  inlineSafeIdLiteral,
   normalizePgIsoTimestamp,
   normalizePgNullableIsoTimestamp,
   runWithDbFallback,
@@ -48,8 +49,7 @@ export const usersRepository = {
     return runWithDbFallback(
         async (sql) => {
           await ensurePostgresBootstrapAdmin(sql);
-          const rows = await sql<
-            {
+          type UserRow = {
               id: string;
               email: string;
               name: string;
@@ -64,8 +64,13 @@ export const usersRepository = {
               created_at: unknown;
               updated_at: unknown;
               last_login_at: unknown;
-            }[]
-          >`SELECT * FROM users WHERE id = ${id} LIMIT 1`;
+            };
+          // Phase 34: runs on every Admin request. Our ids (usr_<hex>) are inlined as a
+          // validated literal → one network round trip instead of two (see inlineSafeIdLiteral).
+          const idLiteral = inlineSafeIdLiteral(id);
+          const rows: UserRow[] = idLiteral
+            ? await sql.unsafe<UserRow[]>(`SELECT * FROM users WHERE id = ${idLiteral} LIMIT 1`)
+            : await sql<UserRow[]>`SELECT * FROM users WHERE id = ${id} LIMIT 1`;
           if (!rows[0]) return null;
           const r = rows[0];
           return {

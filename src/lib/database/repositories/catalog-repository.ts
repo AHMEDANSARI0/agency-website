@@ -19,9 +19,35 @@ import {
   invalidatePgKvBundle,
   invalidatePgPublicCatalog,
   loadPostgresKvBundle,
+  loadPostgresAdminContentBundle,
   loadPostgresPublicCatalogBundle,
+  type PostgresAdminContentBundle,
   runWithDbFallback,
 } from "../runtime";
+
+/**
+ * Phase 34: every "all items" content list (Admin) shares one in-flight bundle load that
+ * takes a single database slot — six lists requested together cost one round trip.
+ * Local-file mode returns exactly what the individual local lists returned before.
+ */
+function loadAdminContentBundle(): Promise<PostgresAdminContentBundle> {
+  return dedupeInFlight("admin_content_bundle", () =>
+    runWithDbFallback(
+      (sql) => loadPostgresAdminContentBundle(sql),
+      () => {
+        const snap = readLocalSnapshot();
+        return {
+          services: [...snap.services].sort((a, b) => a.order - b.order),
+          caseStudies: snap.caseStudies,
+          blogPosts: snap.blogPosts,
+          faqs: [...snap.faqs].sort((a, b) => a.order - b.order),
+          testimonials: snap.testimonials,
+          teamMembers: [...snap.teamMembers].sort((a, b) => a.order - b.order),
+        };
+      }
+    )
+  );
+}
 
 export const catalogRepository = {
   async getServicePillars(): Promise<ServiceCategoryPillar[]> {
@@ -45,17 +71,13 @@ export const catalogRepository = {
   },
 
   async listServices(onlyPublished = false): Promise<ServiceItem[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublished) return (await loadAdminContentBundle()).services;
     return dedupeInFlight(`list_services_${onlyPublished}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublished) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.services;
-          }
-          const rows = await sql<{ payload: ServiceItem }[]>`
-            SELECT payload FROM services ORDER BY sort_order ASC
-          `;
-          return rows.map((r) => r.payload);
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.services;
         },
         () => {
           const all = readLocalSnapshot().services;
@@ -149,17 +171,13 @@ export const catalogRepository = {
   },
 
   async listCaseStudies(onlyPublished = false): Promise<CaseStudyItem[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublished) return (await loadAdminContentBundle()).caseStudies;
     return dedupeInFlight(`list_cases_${onlyPublished}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublished) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.caseStudies;
-          }
-          const rows = await sql<{ payload: CaseStudyItem }[]>`
-            SELECT payload FROM case_studies ORDER BY updated_at DESC
-          `;
-          return rows.map((r) => r.payload);
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.caseStudies;
         },
         () => {
           const all = readLocalSnapshot().caseStudies;
@@ -264,17 +282,13 @@ export const catalogRepository = {
   },
 
   async listBlogPosts(onlyPublished = false): Promise<BlogPost[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublished) return (await loadAdminContentBundle()).blogPosts;
     return dedupeInFlight(`list_posts_${onlyPublished}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublished) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.blogPosts;
-          }
-          const rows = await sql<{ payload: BlogPost }[]>`
-            SELECT payload FROM blog_posts ORDER BY updated_at DESC
-          `;
-          return rows.map((r) => r.payload);
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.blogPosts;
         },
         () => {
           const all = readLocalSnapshot().blogPosts;
@@ -389,18 +403,13 @@ export const catalogRepository = {
   },
 
   async listFaqs(onlyPublished = false): Promise<FaqItem[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublished) return (await loadAdminContentBundle()).faqs;
     return dedupeInFlight(`list_faqs_${onlyPublished}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublished) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.faqs;
-          }
-          const rows = await sql<FaqItem[]>`
-            SELECT id, category, sort_order as "order", is_published as "isPublished", question, answer
-            FROM faqs ORDER BY sort_order ASC
-          `;
-          return rows;
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.faqs;
         },
         () => {
           const all = readLocalSnapshot().faqs;
@@ -460,17 +469,13 @@ export const catalogRepository = {
   },
 
   async listTestimonials(onlyPublicVerified = false): Promise<TestimonialItem[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublicVerified) return (await loadAdminContentBundle()).testimonials;
     return dedupeInFlight(`list_testimonials_${onlyPublicVerified}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublicVerified) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.testimonials;
-          }
-          const rows = await sql<{ payload: TestimonialItem }[]>`
-            SELECT payload FROM testimonials ORDER BY created_at DESC
-          `;
-          return rows.map((r) => r.payload);
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.testimonials;
         },
         () => {
           const all = readLocalSnapshot().testimonials;
@@ -536,17 +541,13 @@ export const catalogRepository = {
   },
 
   async listTeamMembers(onlyPublished = false): Promise<TeamMember[]> {
+    // Phase 34: the full list (drafts included) comes from one shared Admin bundle query.
+    if (!onlyPublished) return (await loadAdminContentBundle()).teamMembers;
     return dedupeInFlight(`list_team_${onlyPublished}`, () =>
       runWithDbFallback(
         async (sql) => {
-          if (onlyPublished) {
-            const catalog = await loadPostgresPublicCatalogBundle(sql);
-            return catalog.teamMembers;
-          }
-          const rows = await sql<{ payload: TeamMember }[]>`
-            SELECT payload FROM team_members ORDER BY sort_order ASC
-          `;
-          return rows.map((r) => r.payload);
+          const catalog = await loadPostgresPublicCatalogBundle(sql);
+          return catalog.teamMembers;
         },
         () => {
           const all = readLocalSnapshot().teamMembers;

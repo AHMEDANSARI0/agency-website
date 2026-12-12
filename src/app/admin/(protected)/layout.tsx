@@ -1,9 +1,5 @@
 import React from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import {
-  getLiveSiteDiagnosticsReport,
-  type LiveSiteAlertSummary,
-} from "@/features/system/live-site-report";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminPageAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
@@ -22,25 +18,16 @@ export default async function ProtectedAdminLayout({
     settings.rolePolicies
   );
 
-  const [brand, leads, diagnostics] = await Promise.all([
+  // Phase 34: this layout runs on every Admin page. It used to build the full live-site
+  // diagnostics report (~15 queries, ~8 sequential round trips) and load every lead just
+  // for the sidebar badges. With a remote database (~150 ms per round trip) that alone
+  // cost ~1.5 s per click. Now: one count query; the alert badge is
+  // fetched by the browser after the page is shown (cached on the server, see
+  // getLiveSiteAlertSummary).
+  const [brand, newLeadCount] = await Promise.all([
     db.getBrandAssets(),
-    canViewLeads ? db.listLeads() : Promise.resolve([]),
-    getLiveSiteDiagnosticsReport(),
+    canViewLeads ? db.countNewLeads() : Promise.resolve(0),
   ]);
-
-  const newLeadCount = leads.filter((l) => l.status === "New").length;
-
-  const initialAlertSummary: LiveSiteAlertSummary = {
-    overallStatus: diagnostics.overallStatus,
-    score: diagnostics.score,
-    criticalCount: diagnostics.criticalCount,
-    warningCount: diagnostics.warningCount,
-    healthyCount: diagnostics.healthyCount,
-    unresolvedIncidentCount: diagnostics.unresolvedIncidentCount,
-    topAlertTitle: diagnostics.topAlertTitle,
-    topAlertSeverity: diagnostics.topAlertSeverity,
-    checkedAt: diagnostics.checkedAt,
-  };
 
   return (
     <AdminShell
@@ -50,7 +37,6 @@ export default async function ProtectedAdminLayout({
       rolePolicies={settings.rolePolicies}
       persistenceDriver={db.getMode()}
       newLeadCount={newLeadCount}
-      initialAlertSummary={initialAlertSummary}
     >
       {children}
     </AdminShell>

@@ -90,7 +90,67 @@ function isValidInternalOrExternalHref(href: string): boolean {
   );
 }
 
+/**
+ * Phase 34: the Admin sidebar alert badge only needs the summary, and polls it every 60 s
+ * from every open Admin tab. Building it runs the whole diagnostics report, so keep the
+ * last summary per server instance for a short time and share one in-flight build.
+ * The Diagnostics page and POST actions still call getLiveSiteDiagnosticsReport() directly
+ * (always fresh) and refresh this cache as a side effect.
+ */
+export const LIVE_ALERT_SUMMARY_TTL_MS = 30_000;
+let cachedAlertSummary: { value: LiveSiteAlertSummary; expiresAt: number } | null = null;
+let inFlightAlertSummary: Promise<LiveSiteAlertSummary> | null = null;
+
+export function toLiveSiteAlertSummary(report: LiveSiteAlertSummary): LiveSiteAlertSummary {
+  return {
+    overallStatus: report.overallStatus,
+    score: report.score,
+    criticalCount: report.criticalCount,
+    warningCount: report.warningCount,
+    healthyCount: report.healthyCount,
+    unresolvedIncidentCount: report.unresolvedIncidentCount,
+    topAlertTitle: report.topAlertTitle,
+    topAlertSeverity: report.topAlertSeverity,
+    checkedAt: report.checkedAt,
+  };
+}
+
+export function resetLiveSiteAlertSummaryCache(): void {
+  cachedAlertSummary = null;
+  inFlightAlertSummary = null;
+}
+
+export async function getLiveSiteAlertSummary(
+  options?: { fresh?: boolean; now?: number }
+): Promise<LiveSiteAlertSummary> {
+  const now = options?.now ?? Date.now();
+  if (!options?.fresh && cachedAlertSummary && cachedAlertSummary.expiresAt > now) {
+    return cachedAlertSummary.value;
+  }
+  if (!options?.fresh && inFlightAlertSummary) return inFlightAlertSummary;
+  const build = buildLiveSiteDiagnosticsReport()
+    .then((report) => {
+      const summary = toLiveSiteAlertSummary(report);
+      cachedAlertSummary = { value: summary, expiresAt: Date.now() + LIVE_ALERT_SUMMARY_TTL_MS };
+      return summary;
+    })
+    .finally(() => {
+      if (inFlightAlertSummary === build) inFlightAlertSummary = null;
+    });
+  inFlightAlertSummary = build;
+  return build;
+}
+
 export async function getLiveSiteDiagnosticsReport(): Promise<LiveSiteDiagnosticsReport> {
+  const report = await buildLiveSiteDiagnosticsReport();
+  cachedAlertSummary = {
+    value: toLiveSiteAlertSummary(report),
+    expiresAt: Date.now() + LIVE_ALERT_SUMMARY_TTL_MS,
+  };
+  return report;
+}
+
+async function buildLiveSiteDiagnosticsReport(): Promise<LiveSiteDiagnosticsReport> {
   const [
     systemHealth,
     settings,

@@ -93,7 +93,12 @@ export async function POST(request: Request) {
   if (lockout.locked) return tooManyAttemptsResponse(lockout.retryAfterSeconds);
 
   try {
-    const userCount = await db.countUsers();
+    // Phase 34: two independent reads — one round trip instead of two in a row. (A locked
+    // client never gets here: credentials are only looked up after the lockout check.)
+    const [userCount, user] = await Promise.all([
+      db.countUsers(),
+      db.findUserByEmail(emailNormalized),
+    ]);
     if (userCount === 0) {
       return NextResponse.json(
         {
@@ -105,7 +110,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = await db.findUserByEmail(emailNormalized);
     const candidateHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
     const passwordValid = verifyPassword(parsed.data.password, candidateHash);
 
@@ -148,25 +152,28 @@ export async function POST(request: Request) {
       );
     }
 
-    await db.recordUserLogin(user.id);
     const safeUser = toSafeUser({
       ...user,
       lastLoginAt: new Date().toISOString(),
     });
     const token = createSessionToken(safeUser);
 
-    await db.recordAuditLog({
-      actorId: safeUser.id,
-      actorEmail: safeUser.email,
-      actorRole: safeUser.role,
-      action: "auth.login_success",
-      entityType: "auth",
-      entityId: safeUser.id,
-      summary: safeUser.mustChangePassword
-        ? `Staff user ${safeUser.name} (${safeUser.role}) signed in — forced first-login password replacement active.`
-        : `Staff user ${safeUser.name} (${safeUser.role}) signed in.`,
-      ipAddress: ip,
-    });
+    // Phase 34: two independent writes — run them together.
+    await Promise.all([
+      db.recordUserLogin(user.id),
+      db.recordAuditLog({
+        actorId: safeUser.id,
+        actorEmail: safeUser.email,
+        actorRole: safeUser.role,
+        action: "auth.login_success",
+        entityType: "auth",
+        entityId: safeUser.id,
+        summary: safeUser.mustChangePassword
+          ? `Staff user ${safeUser.name} (${safeUser.role}) signed in — forced first-login password replacement active.`
+          : `Staff user ${safeUser.name} (${safeUser.role}) signed in.`,
+        ipAddress: ip,
+      }),
+    ]);
 
     const response = NextResponse.json({
       ok: true,

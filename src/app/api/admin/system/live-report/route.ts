@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "@/lib/validation/zod";
 import {
+  getLiveSiteAlertSummary,
   getLiveSiteDiagnosticsReport,
-  type LiveSiteAlertSummary,
 } from "@/features/system/live-site-report";
 import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
@@ -18,24 +18,17 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const summaryOnly = url.searchParams.get("summary") === "1";
 
-  const report = await getLiveSiteDiagnosticsReport();
-
   if (summaryOnly) {
-    const summary: LiveSiteAlertSummary = {
-      overallStatus: report.overallStatus,
-      score: report.score,
-      criticalCount: report.criticalCount,
-      warningCount: report.warningCount,
-      healthyCount: report.healthyCount,
-      unresolvedIncidentCount: report.unresolvedIncidentCount,
-      topAlertTitle: report.topAlertTitle,
-      topAlertSeverity: report.topAlertSeverity,
-      checkedAt: report.checkedAt,
-    };
+    // Phase 34: sidebar badge — short per-instance cache (?fresh=1 bypasses it).
+    const summary = await getLiveSiteAlertSummary({
+      fresh: url.searchParams.get("fresh") === "1",
+    });
     return NextResponse.json(summary, {
       headers: { "Cache-Control": "no-store, max-age=0" },
     });
   }
+
+  const report = await getLiveSiteDiagnosticsReport();
 
   return NextResponse.json(report, {
     headers: { "Cache-Control": "no-store, max-age=0" },

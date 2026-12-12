@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { cache } from "react";
 import type { PermissionAction, SafeUser } from "@/types/auth";
 import type { SiteSettings } from "@/types/content";
 import { db, toSafeUser } from "@/lib/database";
@@ -46,10 +47,18 @@ export async function resolveAdminUserFromToken(
   return toSafeUser(liveUser);
 }
 
+// Phase 34: the Admin layout and the page both authenticate during one render. React
+// cache() memoises per server request (and is a plain pass-through outside React server
+// rendering), so the user row and site settings are read once per page view, not twice.
+const getCurrentAdminUserForRequest = cache(
+  async (token: string | undefined): Promise<SafeUser | null> => resolveAdminUserFromToken(token)
+);
+const getSiteSettingsForRequest = cache((): Promise<SiteSettings> => db.getSiteSettings());
+
 export async function getCurrentAdminUser(): Promise<SafeUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return resolveAdminUserFromToken(token);
+  return getCurrentAdminUserForRequest(token);
 }
 
 export async function requireAdminPageAuth(
@@ -67,7 +76,7 @@ export async function requireAdminPageAuth(
   if (user.mustChangePassword && !options?.allowUnchangedBootstrapPassword) {
     redirect("/admin/account?forcePasswordChange=1");
   }
-  const settings = await db.getSiteSettings();
+  const settings = await getSiteSettingsForRequest();
   const allowed = requiredAction
     ? hasPermission(user.role, requiredAction, settings.rolePolicies)
     : true;
