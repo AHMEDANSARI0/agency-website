@@ -29,32 +29,32 @@
     "verify:ci": "npm run verify && npm run audit:site"
   },
   "dependencies": {
-    "lenis": "^1.3.27",
-    "lucide-react": "1.77.0",
+    "lenis": "^1.3.30",
+    "lucide-react": "1.90.0",
     "next": "15.5.29",
     "postgres": "3.4.9",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-easy-crop": "6.2.5",
     "web-vitals": "^6.2.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^16.4.6",
+    "@next/bundle-analyzer": "^16.5.1",
     "@opennextjs/cloudflare": "1.20.20",
     "@types/node": "^20.19.0",
-    "@types/react": "19.1.2",
-    "@types/react-dom": "19.1.2",
-    "autoprefixer": "10.4.20",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
     "axe-core": "4.14.1",
     "eslint": "8.57.1",
     "eslint-config-next": "15.5.29",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "wrangler": "4.171.1"
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "postcss": "8.5.34",
