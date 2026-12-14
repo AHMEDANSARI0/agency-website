@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as rules from "../scripts/quality/seo-rules.mjs";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -137,7 +138,7 @@ describe("Phase 8 — accessibility regressions fixed by the gate", () => {
     for (const rel of sources) {
       expect(read(rel), rel).not.toMatch(/bg-\[(?:radial|linear|conic)-gradient\([^\]\s"]*\),#[0-9a-fA-F]{3,8}\]/);
     }
-    expect(read("src/app/(website)/about/page.tsx")).toContain("bg-[#18181b] bg-[radial-gradient(");
+    expect(readRouteSource("src/app/(website)/about/page.tsx")).toContain("bg-[#18181b] bg-[radial-gradient(");
   });
 
   it("pairs the primary button background with its label on dark surfaces", () => {

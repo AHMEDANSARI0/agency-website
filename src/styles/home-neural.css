@@ -2,6 +2,18 @@
  * Phase 18 — "Neural" home design. Every rule is scoped to .nx-home so the
  * classic home and all inner pages are untouched.
  * ========================================================================== */
+
+/* Phase 38 — two fonts on the Neural home instead of four: the header, footer
+ * and every theme-styled element of this page use the Neural pair (Manrope for
+ * text, Sora for headings), so Inter and Plus Jakarta Sans are never downloaded
+ * here. The theme font variables below resolve through these two, so the theme's
+ * own choices (weights, sizes, "system" font) keep working. Other pages keep the
+ * Theme editor fonts. Browsers without :has() simply keep the theme fonts. */
+body.of-theme-body:has(.nx-home) {
+  --font-sans: var(--font-mt-manrope);
+  --font-display: var(--font-mt-sora);
+  font-family: var(--font-mt-manrope), system-ui, sans-serif;
+}
 .nx-home {
   --nx-ink: var(--mt-color-heading);
   --nx-body: var(--mt-color-body);

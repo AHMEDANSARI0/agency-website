@@ -1,7 +1,6 @@
 import React from "react";
-import { preload } from "react-dom";
 import "@/styles/home-neural.css";
-import { FONT_PRELOAD_OPTIONS, SELF_HOSTED_FONTS } from "@/lib/fonts/self-hosted-fonts";
+import { latinFontFile } from "@/lib/fonts/theme-fonts";
 import type { PageSectionBlock } from "@/types/content";
 import { neuralBlockKind, type NeuralBlockKind } from "@/features/home-neural/neural-blocks";
 import { NeuralRuntime } from "@/components/sections/neural/NeuralClientParts";
@@ -73,12 +72,15 @@ export function NeuralHome({
   /** Editor preview keeps hidden blocks in the DOM (the canvas bridge hides them). */
   showHidden?: boolean;
 }) {
-  // Headings use Sora; preload its latin file only on this page.
-  const sora = SELF_HOSTED_FONTS.Sora.files.find((f) => f.includes("sora-latin."));
-  if (sora) preload(sora, FONT_PRELOAD_OPTIONS);
+  // Headings use Sora; preload its latin file only on this page (the one font
+  // preloaded here — Manrope comes from the CSS). Phase 38: a <link> element (React
+  // hoists it into <head>) instead of the react-dom helper: its hint also travels in
+  // the prefetch data of "/", so every other page used to download Sora too.
+  const sora = latinFontFile("Sora");
   const blocks = sections.filter((s) => s.type === "neural_block" && (showHidden || s.isVisible));
   return (
     <div id={NEURAL_HOME_ROOT_ID} className="nx-home">
+      {sora && <link rel="preload" href={sora} as="font" type="font/woff2" crossOrigin="anonymous" />}
       {blocks.map((section) => {
         const kind = neuralBlockKind(section);
         return (

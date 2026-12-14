@@ -1,29 +1,31 @@
 import type { PageSectionType } from "@/types/content";
 import type { CmsTab } from "@/features/admin/cms/cms-helpers";
+import { adminContentHref, adminContentHrefForLegacyTab } from "@/lib/admin/content-routes";
 
-/** Left icon rail of the theme editor (like Shopify's Sections / Theme settings). */
-export type EditorRailTab = "sections" | "theme" | "settings" | "content";
+/**
+ * Left icon rail of the theme editor. Phase 35: the editor is for the THEME
+ * only — page sections, colours, fonts, buttons, header, footer, animations.
+ * Pages (title/SEO/publish), content libraries, site settings and brand are
+ * Admin sidebar pages; the editor links to them.
+ */
+export type EditorRailTab = "sections" | "theme";
 
-/** Global site settings edited in the right inspector, saved with Save/Publish. */
+/** Kept for old deep links / selections; these panels now live in Admin → Site settings. */
 export type SettingsPanel = "business" | "pricing" | "notfound";
 
 /** Wide managers shown in the center instead of the canvas (own save buttons). */
-export type EditorWorkspace =
-  | { kind: "theme" }
-  | { kind: "brand" }
-  | { kind: "motion" }
-  | { kind: "content"; tab: CmsTab };
+export type EditorWorkspace = { kind: "theme" } | { kind: "motion" };
 
-export const THEME_WORKSPACES: { kind: "theme" | "brand" | "motion"; label: string; hint: string }[] = [
-  { kind: "theme", label: "Colors, typography & style", hint: "Theme presets, light/dark mode, motion" },
-  { kind: "brand", label: "Logo & brand", hint: "Logos, favicon and brand assets" },
+export const THEME_WORKSPACES: { kind: EditorWorkspace["kind"]; label: string; hint: string }[] = [
+  { kind: "theme", label: "Colors, typography & style", hint: "Colors, fonts, buttons, light/dark mode" },
   { kind: "motion", label: "Card animations", hint: "How cards animate in on scroll" },
 ];
 
-export const SETTINGS_PANELS: { id: SettingsPanel; label: string; hint: string }[] = [
-  { id: "business", label: "Business & contact details", hint: "Company name, email, phone, CTAs" },
-  { id: "pricing", label: "Pricing", hint: "Pricing page tiers and prices" },
-  { id: "notfound", label: "404 page", hint: "Not-found page text and buttons" },
+/** Site-wide areas managed from the Admin sidebar (opened in a new tab from the editor). */
+export const ADMIN_AREA_LINKS: { href: string; label: string; hint: string }[] = [
+  { href: "/admin/pages", label: "Pages, titles & SEO", hint: "New page, meta tags, publish" },
+  { href: "/admin/brand", label: "Logo & brand", hint: "Logos, favicon, brand assets" },
+  { href: "/admin/settings", label: "Site settings", hint: "Business details, pricing, 404 page" },
 ];
 
 export const CONTENT_TABS: { tab: CmsTab; label: string }[] = [
@@ -80,22 +82,37 @@ export interface EditorArea {
 }
 
 /**
- * Deep links into the editor (`/admin/editor?area=content&tab=blog`), used by
- * the old Storefront / Pages / Theme / Brand / Settings URLs that now redirect here.
+ * Deep links into the editor (`/admin/editor?area=theme`). Areas that moved to
+ * the Admin sidebar are answered by `movedEditorAreaHref` (a redirect) instead.
  */
 export function resolveEditorArea(
   area: string | undefined,
-  tab: string | undefined,
-  can: { theme: boolean; brand: boolean; settings: boolean }
+  _tab: string | undefined,
+  can: { theme: boolean; brand?: boolean; settings?: boolean }
 ): EditorArea | null {
   if (area === "theme" && can.theme) return { rail: "theme", workspace: { kind: "theme" } };
-  if (area === "brand" && can.brand) return { rail: "theme", workspace: { kind: "brand" } };
-  if (area === "settings" && can.settings) return { rail: "settings", workspace: null };
-  if (area === "content") {
-    const match = CONTENT_TABS.find((t) => t.tab === tab)?.tab ?? "service";
-    return { rail: "content", workspace: { kind: "content", tab: match } };
-  }
+  if (area === "motion" && can.theme) return { rail: "theme", workspace: { kind: "motion" } };
   return null;
+}
+
+/** Old editor deep links whose area is now an Admin sidebar page. */
+export function movedEditorAreaHref(area: string | undefined, tab: string | undefined): string | null {
+  if (area === "brand") return "/admin/brand";
+  if (area === "settings") return "/admin/settings";
+  if (area === "pages") return "/admin/pages";
+  if (area === "content") return adminContentHrefForLegacyTab(tab);
+  return null;
+}
+
+/** Where the content behind a section / page lives in the Admin. */
+export function adminHrefForContentTab(tab: CmsTab): string {
+  return adminContentHref(tab);
+}
+
+export function adminHrefForPageTarget(target: PageContentTarget): string {
+  return target.kind === "content"
+    ? adminContentHref(target.tab)
+    : `/admin/settings?section=${target.panel}`;
 }
 
 /** Maps a canvas pathname ("/blog") back to the editor page slug ("blog"). */

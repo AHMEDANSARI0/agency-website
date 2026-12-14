@@ -38,7 +38,7 @@ describe("Combined homepage changes",()=>{
   const response=await PUT(req);expect(response.status).toBe(200);const saved=save.mock.calls[0][0];expect(saved.sections).toEqual(existing.sections);expect(saved.draftSections[0].type).toBe('team_preview');expect(saved.draftSections[0].isVisible).toBe(false);
  });
  it("keeps existing home ordering/visibility and original image bundled locally",()=>{
-  const src=fs.readFileSync('src/app/(website)/page.tsx','utf8');for(const v of ['.filter((s) => s.isVisible)', '.sort((a, b) => a.order - b.order)', 'visibleTypes.has("team_preview")', 'section.subtitle', 'mt-light-surface'])expect(src).toContain(v);
+  const src=['src/app/(website)/page.tsx','src/features/page-sections/home-sections-view.tsx','src/features/page-sections/home-section-order.ts'].map((p)=>fs.readFileSync(p,'utf8')).join('\n'); /* Phase 36: shared section views */for(const v of ['.filter((s) => s.isVisible)', '.sort((a, b) => a.order - b.order)', 'visibleTypes.has("team_preview")', 'section.subtitle', 'mt-light-surface'])expect(src).toContain(v);
   expect(fs.statSync('public/images/mt-workflow-tubes.jpg').size).toBeLessThan(200000);
  });
 });

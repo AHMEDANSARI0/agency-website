@@ -25,6 +25,8 @@ import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminPageAuth } from "@/lib/auth/server";
 import { computeLeadDashboardMetrics, db } from "@/lib/database";
 import { findUnfilledPlaceholders } from "@/lib/placeholders";
+import { buildActivityReport } from "@/features/system/activity-report";
+import { LiveActivityReport } from "@/features/admin/dashboard/LiveActivityReport";
 import type { LeadStatus } from "@/types/content";
 
 const FUNNEL_STAGES: LeadStatus[] = [
@@ -82,6 +84,7 @@ export default async function AdminDashboardPage() {
     pages,
     users,
     auditLogs,
+    errorIncidents,
   ] = await Promise.all([
     getSystemHealthReport(),
     canViewLeads ? db.listLeads() : Promise.resolve([]),
@@ -94,7 +97,14 @@ export default async function AdminDashboardPage() {
     db.listPages(),
     canManageUsers ? db.listUsers() : Promise.resolve([]),
     canViewAudit ? db.listAuditLogs(8) : Promise.resolve([]),
+    db.listSiteErrorIncidents().catch(() => []),
   ]);
+  const activityReport = buildActivityReport({
+    leads,
+    leadsVisible: canViewLeads,
+    incidents: errorIncidents,
+    databaseErrors: db.getRecentErrors(),
+  });
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const metrics = computeLeadDashboardMetrics(leads);
@@ -185,7 +195,7 @@ export default async function AdminDashboardPage() {
               </div>
             </div>
             <Link
-              href="/admin/editor?area=settings"
+              href="/admin/settings"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
             >
               <span>Open Site Settings</span>
@@ -228,16 +238,25 @@ export default async function AdminDashboardPage() {
           )}
           {canEditPages && (
             <Link
-              href="/admin/editor"
+              href="/admin/builder?page=home"
               className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
             >
               <Layers className="h-3.5 w-3.5 text-primary" />
-              <span>Theme editor</span>
+              <span>Page builder</span>
+            </Link>
+          )}
+          {canEditPages && (
+            <Link
+              href="/admin/pages?new=1"
+              className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
+            >
+              <FileText className="h-3.5 w-3.5 text-primary" />
+              <span>New page</span>
             </Link>
           )}
           {canCreateDraft && (
             <Link
-              href="/admin/cms?tab=blog"
+              href="/admin/content/blog"
               className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
             >
               <FileEdit className="h-3.5 w-3.5 text-primary" />
@@ -262,6 +281,8 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      <LiveActivityReport initialReport={activityReport} />
 
       {health.issues.length > 0 && (
         <section
@@ -539,7 +560,7 @@ export default async function AdminDashboardPage() {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Link
-              href={canEditPages ? "/admin/editor" : "/admin"}
+              href={canEditPages ? "/admin/pages" : "/admin"}
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">
@@ -549,12 +570,12 @@ export default async function AdminDashboardPage() {
                 {pages.length}
               </p>
               <p className="mt-0.5 text-[11px] text-primary">
-                Homepage layout in Theme editor →
+                Pages · edit sections in the Page builder →
               </p>
             </Link>
 
             <Link
-              href={canEditPages ? "/admin/cms?tab=service" : "/admin/cms"}
+              href="/admin/content/services"
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">
@@ -572,7 +593,7 @@ export default async function AdminDashboardPage() {
             </Link>
 
             <Link
-              href={canEditPages ? "/admin/cms?tab=case_study" : "/admin/cms"}
+              href="/admin/content/case-studies"
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">
@@ -590,7 +611,7 @@ export default async function AdminDashboardPage() {
             </Link>
 
             <Link
-              href="/admin/cms?tab=blog"
+              href="/admin/content/blog"
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">Blog Insights</p>
@@ -606,7 +627,7 @@ export default async function AdminDashboardPage() {
             </Link>
 
             <Link
-              href={canEditPages ? "/admin/cms?tab=faq" : "/admin/cms"}
+              href="/admin/content/faqs"
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">FAQ Entries</p>
@@ -622,7 +643,7 @@ export default async function AdminDashboardPage() {
             </Link>
 
             <Link
-              href={canEditPages ? "/admin/cms?tab=testimonial" : "/admin/cms"}
+              href="/admin/content/testimonials"
               className="rounded-xl border border-line bg-surface-muted/50 p-4 transition-colors hover:border-primary/40"
             >
               <p className="text-xs font-semibold text-ink-muted">

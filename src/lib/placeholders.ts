@@ -1,4 +1,5 @@
 import type { BrandAssetConfig } from "@/types/brand";
+import { pageDesignHref, usesPageBuilder } from "@/features/admin/builder/builder-routes";
 import type {
   BlogPost,
   CaseStudyItem,
@@ -120,8 +121,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: "Starting Project Rate",
-        location: "Site Settings → Pricing Studio",
-        adminHref: "/admin/settings#pricing",
+        location: "Site settings → Pricing",
+        adminHref: "/admin/settings?section=pricing",
       });
     }
   }
@@ -134,8 +135,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token: PLACEHOLDER_TOKENS.FOUNDER_PHOTO_URL,
         fieldLabel: `Founder Photo (${member.name})`,
-        location: "CMS Studio → Leadership & Team",
-        adminHref: "/admin/cms?tab=team",
+        location: "Content → Team",
+        adminHref: "/admin/content/team",
       });
     }
   }
@@ -146,8 +147,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: `Page "${page.title}"`,
-        location: `Page Builder → /${page.slug === "home" ? "" : page.slug}`,
-        adminHref: "/admin/pages",
+        location: `${usesPageBuilder(page.slug) ? "Page builder" : "Theme editor"} → /${page.slug === "home" ? "" : page.slug}`,
+        adminHref: pageDesignHref(page.slug),
       });
     }
   }
@@ -157,8 +158,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: `FAQ "${faq.question.slice(0, 48)}"`,
-        location: "CMS Studio → FAQs",
-        adminHref: "/admin/cms",
+        location: "Content → FAQs",
+        adminHref: "/admin/content/faqs",
       });
     }
   }
@@ -168,8 +169,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: `Service "${service.title}"`,
-        location: "CMS Studio → Services",
-        adminHref: "/admin/cms",
+        location: "Content → Services",
+        adminHref: "/admin/content/services",
       });
     }
   }
@@ -179,8 +180,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: `Case Study "${cs.title}"`,
-        location: "CMS Studio → Case Studies",
-        adminHref: "/admin/cms",
+        location: "Content → Case Studies",
+        adminHref: "/admin/content/case-studies",
       });
     }
   }
@@ -190,8 +191,8 @@ export function findUnfilledPlaceholders(input: {
       pushUnique({
         token,
         fieldLabel: `Article "${post.title}"`,
-        location: "CMS Studio → Blog",
-        adminHref: "/admin/cms",
+        location: "Content → Blog",
+        adminHref: "/admin/content/blog",
       });
     }
   }

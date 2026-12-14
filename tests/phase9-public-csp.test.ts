@@ -88,7 +88,7 @@ describe("Phase 9 — hardened public CSP (cache-friendly, no nonce)", () => {
     expect(middleware).toContain("const adminCsp = isAdminRoute ? await createAdminCspHeaders() : null;");
     expect(middleware).not.toContain("public-csp");
     const home = fs.readFileSync(path.join(process.cwd(), "src/app/(website)/page.tsx"), "utf8");
-    expect(home).toContain("export const revalidate = 600");
+    expect(home).toContain("export const revalidate = 86400");
   });
 });
 

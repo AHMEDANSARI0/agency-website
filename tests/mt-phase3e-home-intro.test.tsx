@@ -7,7 +7,7 @@ import {BeforeAfterWorkflowCompare} from "@/components/sections/BeforeAfterWorkf
 
 describe("Homepage introductory outcomes area",()=>{
  it("keeps the published section title, subtitle, settings CTA, cards and comparison",()=>{
-  const src=fs.readFileSync("src/app/(website)/page.tsx","utf8");const code=src.slice(src.indexOf('case "problems_outcomes":'),src.indexOf('case "case_studies_highlight":'));
+  const src=fs.readFileSync("src/features/page-sections/home-sections-view.tsx","utf8"); /* Phase 36: home sections moved out of page.tsx */const code=src.slice(src.indexOf('case "problems_outcomes":'),src.indexOf('case "case_studies_highlight":'));
   for(const text of ['section.title','section.subtitle','settings.primaryCtaHref','settings.primaryCtaLabel','OUTCOME_BENTO_CARDS.map','LazyBeforeAfterWorkflowCompare','mt-light-surface'])expect(code).toContain(text);
  });
  it("retains supported tools without claiming clients or partner logos",()=>{

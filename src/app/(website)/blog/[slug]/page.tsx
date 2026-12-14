@@ -33,7 +33,7 @@ import {
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { resolvePageLabels } from "@/features/pages/page-labels";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const posts = await getCachedPublishedBlogPosts();

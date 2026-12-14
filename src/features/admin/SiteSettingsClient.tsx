@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   ExternalLink,
@@ -19,24 +19,46 @@ import { BusinessSettingsPanel } from "./site-settings/BusinessSettingsPanel";
 import { NavigationMenuEditor } from "./site-settings/NavigationMenuEditor";
 import { NotFoundPageEditor } from "./site-settings/NotFoundPageEditor";
 import {
-  settingsSections,
+  settingsSections as allSettingsSections,
   type PreviewViewport,
   type SiteSettingsSection,
 } from "./site-settings/site-settings-config";
+import { fetchLatestSettingsDraft, mergeChangedSettings } from "./site-settings/merge-settings";
+import { useLivePublishCheck } from "./live-publish/use-live-publish-check";
+import { LivePublishStatus } from "./live-publish/LivePublishStatus";
 
 interface SiteSettingsClientProps {
   initialSettings: SiteSettings;
   initialOwnerValues: OwnerValues;
+  /** Phase 35: Admin → Site settings shows business/pricing/404 only (header & footer are theme). */
+  sections?: SiteSettingsSection[];
+  initialSection?: SiteSettingsSection;
 }
 
 export function SiteSettingsClient({
   initialSettings,
   initialOwnerValues,
+  sections,
+  initialSection,
 }: SiteSettingsClientProps) {
+  const settingsSections = useMemo(
+    () =>
+      sections
+        ? allSettingsSections.filter((section) => sections.includes(section.id))
+        : allSettingsSections,
+    [sections]
+  );
+  const firstSection =
+    initialSection && settingsSections.some((section) => section.id === initialSection)
+      ? initialSection
+      : settingsSections[0]?.id ?? "navbar";
   const previewFrameRef = useRef<HTMLIFrameElement | null>(null);
   const [activeSection, setActiveSection] =
-    useState<SiteSettingsSection>("navbar");
-  const [previewPath, setPreviewPath] = useState("/");
+    useState<SiteSettingsSection>(firstSection);
+  const [previewPath, setPreviewPath] = useState(
+    firstSection === "notfound" ? "/404-preview" : firstSection === "pricing" ? "/pricing" : "/"
+  );
+  const liveCheck = useLivePublishCheck();
   const [previewViewport, setPreviewViewport] =
     useState<PreviewViewport>("desktop");
   const [settings, setSettings] = useState<SiteSettings>(() => {
@@ -47,6 +69,8 @@ export function SiteSettingsClient({
       pricingConfig: resolvePricingConfig(clean),
     };
   });
+  /** Settings as loaded/last saved: only fields changed since then are written. */
+  const baselineRef = useRef<SiteSettings>(initialSettings);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -100,17 +124,21 @@ export function SiteSettingsClient({
         "montolab:open-storefront-settings",
         onOpenSection
       );
-  }, []);
+  }, [settingsSections]);
 
   async function saveAll(publish: boolean) {
     if (saving) return;
     setSaving(true);
     setFeedback(null);
+    liveCheck.reset();
     try {
+      // Never undo header/footer edits made meanwhile in the theme editor.
+      const latest = await fetchLatestSettingsDraft();
+      const toSave = latest ? mergeChangedSettings(latest, baselineRef.current, settings) : settings;
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...settings, publish }),
+        body: JSON.stringify({ ...toSave, publish }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -120,11 +148,17 @@ export function SiteSettingsClient({
         });
         return;
       }
-      setSettings({
+      const stored: SiteSettings = {
         ...json.settings,
         navbarStyle: resolveNavbarStyleSettings(json.settings.navbarStyle),
         pricingConfig: resolvePricingConfig(json.settings),
-      });
+      };
+      baselineRef.current = stored;
+      setSettings(stored);
+      if (publish) {
+        const livePath = previewPath === "/404-preview" ? "/" : previewPath.split("?")[0] || "/";
+        void liveCheck.run([livePath]);
+      }
       setFeedback({
         type: "success",
         text: publish
@@ -147,6 +181,12 @@ export function SiteSettingsClient({
 
   return (
     <div className="space-y-3">
+      <LivePublishStatus
+        status={liveCheck.status}
+        onRetry={() =>
+          void liveCheck.run([previewPath === "/404-preview" ? "/" : previewPath.split("?")[0] || "/"], 0)
+        }
+      />
       {feedback && (
         <div
           role="status"

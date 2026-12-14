@@ -38,17 +38,16 @@ describe("Phase 6 — self-hosted fonts (no build-time Google Fonts fetch)", () 
     expect(read("next.config.ts")).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
   });
 
-  it("root layout loads fonts.css before globals.css and preloads only the two primary latin files", () => {
+  it("root layout loads fonts.css before globals.css and preloads only the theme heading font (Phase 38)", () => {
     const layout = read("src/app/layout.tsx");
     const fontsImport = layout.indexOf('import "@/styles/fonts.css";');
     const globalsImport = layout.indexOf('import "@/styles/globals.css";');
     expect(fontsImport).toBeGreaterThan(-1);
     expect(fontsImport).toBeLessThan(globalsImport);
-    expect(layout).toContain("preload(SELF_HOSTED_FONTS.Inter.preloadHref, FONT_PRELOAD_OPTIONS)");
-    expect(layout).toContain(
-      "preload(SELF_HOSTED_FONTS.Plus_Jakarta_Sans.preloadHref, FONT_PRELOAD_OPTIONS)"
-    );
-    expect(layout.match(/\bpreload\(/g)).toHaveLength(2);
+    // Phase 38: one preload (the heading font the theme uses), none with the Neural home.
+    expect(layout).toContain("if (headingFontHref) preload(headingFontHref, FONT_PRELOAD_OPTIONS);");
+    expect(layout).toContain("themeHeadingPreloadHref(themeConfig)");
+    expect(layout.match(/\bpreload\(/g)).toHaveLength(1);
     expect(FONT_PRELOAD_OPTIONS).toEqual({ as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
     const preloaded = Object.values(SELF_HOSTED_FONTS)

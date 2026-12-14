@@ -8,24 +8,33 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowUpRight,
+  BadgeCheck,
   Brush,
+  LayoutTemplate,
+  Briefcase,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Database,
   ExternalLink,
-  FileEdit,
+  FileText,
+  FolderKanban,
   Globe,
+  HelpCircle,
   Image as ImageIcon,
   Inbox,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareQuote,
+  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Settings,
   ShieldCheck,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -102,22 +111,55 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: "content",
+    id: "store",
     title: "Online store",
     items: [
       {
         href: "/admin/editor",
         label: "Theme editor",
-        shortDesc: "Customize everything: pages, sections, theme, brand, header, footer, settings & content",
+        shortDesc: "Theme only: colors, fonts, buttons, header & footer (plus the new home design)",
         icon: Brush,
         requiredPermission: "content:edit_any",
       },
       {
-        href: "/admin/cms",
-        label: "Content Studio",
-        shortDesc: "Services, Case Studies, Insights Blog, FAQs & Team",
-        icon: FileEdit,
-        hiddenWithPermission: "content:edit_any",
+        href: "/admin/builder",
+        label: "Page builder",
+        shortDesc: "Drag & drop sections for home, About, Services… and your created pages, with live preview",
+        icon: LayoutTemplate,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/pages",
+        label: "Pages",
+        shortDesc: "New page, page titles, SEO / meta tags, schedule & publish",
+        icon: FileText,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/settings",
+        label: "Site settings",
+        shortDesc: "Business & contact details, pricing tiers, 404 page",
+        icon: Settings,
+        requiredPermission: "settings:manage",
+      },
+      {
+        href: "/admin/brand",
+        label: "Logo & brand",
+        shortDesc: "Logos, favicon, social share card",
+        icon: BadgeCheck,
+        requiredPermission: "brand:manage",
+      },
+    ],
+  },
+  {
+    id: "content",
+    title: "Content",
+    items: [
+      {
+        href: "/admin/content/blog",
+        label: "Blog posts",
+        shortDesc: "Articles, guides & insights",
+        icon: Newspaper,
         anyOfPermissions: [
           "content:create_draft",
           "content:edit_own",
@@ -126,12 +168,53 @@ const NAV_SECTIONS: NavSection[] = [
         ],
       },
       {
+        href: "/admin/content/services",
+        label: "Services",
+        shortDesc: "Service pages & the services list",
+        icon: Briefcase,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/content/case-studies",
+        label: "Case studies",
+        shortDesc: "Projects & workflow blueprints",
+        icon: FolderKanban,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/content/faqs",
+        label: "FAQs",
+        shortDesc: "Questions & answers",
+        icon: HelpCircle,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/content/testimonials",
+        label: "Testimonials",
+        shortDesc: "Verified client quotes",
+        icon: MessageSquareQuote,
+        requiredPermission: "content:edit_any",
+      },
+      {
+        href: "/admin/content/team",
+        label: "Team",
+        shortDesc: "Founder & team members",
+        icon: UserRound,
+        requiredPermission: "content:edit_any",
+      },
+      {
         href: "/admin/media",
         label: "Media Library",
         shortDesc: "Brand images, portraits, diagrams, and alt-text tags",
         icon: ImageIcon,
         anyOfPermissions: ["media:manage"],
       },
+    ],
+  },
+  {
+    id: "marketing",
+    title: "Marketing",
+    items: [
       {
         href: "/admin/seo",
         label: "SEO & Analytics",
@@ -761,7 +844,7 @@ export function AdminShell({
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Sticky Workspace Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"

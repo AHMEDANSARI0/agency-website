@@ -34,6 +34,7 @@ import { FooterStyleEditor } from "@/features/admin/FooterStyleEditor";
 import { InnerPageExtrasControls } from "@/features/admin/page-builder/InnerPageExtrasControls";
 import { ProjectCardsEditor } from "@/features/admin/page-builder/ProjectCardsEditor";
 import { resolveFaqHeadingProps } from "@/features/home/home-section-props";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const nav = (id: string, href: string, extra: Partial<NavItem> = {}): NavItem => ({
@@ -246,7 +247,7 @@ describe("Phase 11 — contact, FAQ page and blog content", () => {
     expect(content.socialLinks).toHaveLength(1);
     expect(normalizeSocialLinks([{ platform: "evil", url: "https://a.b" }])[0].platform).toBe("facebook");
 
-    const page = read("src/app/(website)/contact/page.tsx");
+    const page = readRouteSource("src/app/(website)/contact/page.tsx");
     expect(page).toContain("SimpleContactForm");
     const form = read("src/components/sections/SimpleContactForm.tsx");
     for (const literal of ["inFlightRef", "AbortController", "Idempotency-Key", "company_fax_number", "Full name", "Subject"]) {

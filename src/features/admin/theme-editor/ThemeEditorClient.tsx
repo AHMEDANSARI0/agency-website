@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { pageDesignHref, usesPageBuilder } from "@/features/admin/builder/builder-routes";
+import { guardBuilderSelection } from "@/features/admin/theme-editor/builder-guard";
 import type { PageDocument, PageSectionBlock, PageSectionType, SiteSettings } from "@/types/content";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { createSectionOperations } from "@/features/admin/page-builder/section-operations";
@@ -25,6 +27,7 @@ import { ThemeInspector, type PageMetaState } from "@/features/admin/theme-edito
 import { ThemeLayerTree } from "@/features/admin/theme-editor/ThemeLayerTree";
 import { saveThemeEditorChanges } from "@/features/admin/theme-editor/theme-editor-save";
 import {
+  adminHrefForPageTarget,
   pageContentTarget,
   slugFromPathname,
   type EditorArea,
@@ -33,8 +36,9 @@ import {
 } from "@/features/admin/theme-editor/editor-targets";
 import { ThemeEditorRail } from "@/features/admin/theme-editor/ThemeEditorRail";
 import { useDraftTheme } from "@/features/admin/theme-editor/use-draft-theme";
-import { usePageManager } from "@/features/admin/theme-editor/use-page-manager";
-import { NewPageDialog } from "@/features/admin/pages/NewPageDialog";
+import { useEditorRoutes } from "@/features/admin/theme-editor/use-page-manager";
+import { useLivePublishCheck } from "@/features/admin/live-publish/use-live-publish-check";
+import { LivePublishStatus } from "@/features/admin/live-publish/LivePublishStatus";
 import { SiteLinksDatalist } from "@/features/admin/pages/SiteLinksDatalist";
 import {
   customPagePreviewPath,
@@ -50,6 +54,8 @@ import {
 } from "@/features/admin/theme-editor/ThemeEditorWorkspace";
 
 interface ThemeEditorClientProps {
+  /** Page opened first (`/admin/editor?page=about`), default home. */
+  initialSlug?: string;
   initialPages: PageDocument[];
   initialSettings: SiteSettings | null;
   settingsDraftPending: boolean;
@@ -62,10 +68,10 @@ const EMPTY_GLOBAL_DATA: ThemeEditorGlobalData = {
   theme: null,
   presets: [],
   cardMotion: null,
-  brand: null,
-  ownerValues: null,
-  content: null,
 };
+
+/** Toast with an optional link (e.g. "Manage services in Admin"). */
+type EditorFeedback = StudioFeedback & { href?: string; hrefLabel?: string };
 
 interface EditorDoc {
   sections: PageSectionBlock[];
@@ -79,6 +85,7 @@ type MobilePane = "sections" | "preview" | "settings";
  * (center) → full settings for the selection (right), with undo/redo.
  */
 export function ThemeEditorClient({
+  initialSlug = "home",
   initialPages,
   initialSettings,
   settingsDraftPending,
@@ -86,8 +93,10 @@ export function ThemeEditorClient({
   globalData = EMPTY_GLOBAL_DATA,
   initialArea = null,
 }: ThemeEditorClientProps) {
-  const initialSlug = "home";
-  const initialState = useMemo(() => readPageState(initialPages, initialSlug), [initialPages]);
+  const initialState = useMemo(
+    () => readPageState(initialPages, initialSlug),
+    [initialPages, initialSlug]
+  );
 
   const [pages, setPages] = useState(initialPages);
   const [slug, setSlug] = useState(initialSlug);
@@ -98,19 +107,22 @@ export function ThemeEditorClient({
   const { sections, settings } = history.present;
   const updateDoc = history.update;
 
+  /** Read-only here: title & SEO are edited in Admin → Pages. */
   const [meta, setMeta] = useState<PageMetaState>(initialState.meta);
   const [baseline, setBaseline] = useState(() => ({
     sections: JSON.stringify(initialState.sections),
     settings: JSON.stringify(initialSettings),
-    meta: JSON.stringify(initialState.meta),
   }));
+  /** Settings as last loaded/saved — only fields changed since then are saved. */
+  const settingsBaselineRef = useRef<SiteSettings | null>(initialSettings);
+  const liveCheck = useLivePublishCheck();
   const [settingsPending, setSettingsPending] = useState(settingsDraftPending);
 
-  const [selection, setSelection] = useState<EditorSelection>(() =>
-    initialState.sections[0]
-      ? { kind: "section", id: initialState.sections[0].id }
-      : { kind: "none" }
+  const [rawSelection, setSelection] = useState<EditorSelection>(() =>
+    initialState.sections[0] ? { kind: "section", id: initialState.sections[0].id } : { kind: "none" }
   );
+  const sectionsInBuilder = usesPageBuilder(slug); // Phase 37: sections are edited in the page builder
+  const selection = guardBuilderSelection(rawSelection, sectionsInBuilder);
   const [viewport, setViewport] = useState<StudioViewport>("desktop");
   const [pane, setPane] = useState<MobilePane>("preview");
   const { preview: draftTheme, refresh: refreshDraftTheme } = useDraftTheme(globalData.theme);
@@ -122,23 +134,16 @@ export function ThemeEditorClient({
   const [frameNonce, setFrameNonce] = useState(0);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<StudioFeedback | null>(null);
+  const [feedback, setFeedback] = useState<EditorFeedback | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   /** Section to scroll the canvas to on the next sync (e.g. one just added). */
   const pendingScrollRef = useRef<string | null>(null);
 
-  const [newPageOpen, setNewPageOpen] = useState(false);
   const isCustomPage = isCustomPageSlug(slug);
   /** Owner-created pages remove sections for real, like the home page. */
   const layoutSlug = isCustomPage || isHomeDesignSlug(slug) ? "home" : slug;
   const [liveHome, setLiveHome] = useState(() => resolveHomeVariant(initialSettings));
-  const pageManager = usePageManager({
-    pages,
-    setPages,
-    updateSettings: (fn) =>
-      updateDoc((prev) => (prev.settings ? { ...prev, settings: fn(prev.settings) } : prev)),
-    openPage: (nextSlug, nextPages) => openPageState(nextSlug, nextPages),
-  });
+  const pageManager = useEditorRoutes(pages);
   const route = useMemo(
     () =>
       pageManager.routes.find((r) => r.slug === slug) ?? {
@@ -150,9 +155,7 @@ export function ThemeEditorClient({
   );
   const activePage = pages.find((p) => p.slug === slug) ?? null;
 
-  const pageDirty =
-    JSON.stringify(sections) !== baseline.sections ||
-    JSON.stringify(meta) !== baseline.meta;
+  const pageDirty = JSON.stringify(sections) !== baseline.sections;
   const settingsDirty = JSON.stringify(settings) !== baseline.settings;
   const isDirty = pageDirty || settingsDirty;
 
@@ -208,7 +211,7 @@ export function ThemeEditorClient({
           selectedGlobal,
           scrollToSectionId: scrollToSectionId ?? null,
           canvasPositionDragMode: dragMode,
-          showSectionToolbar: true,
+          showSectionToolbar: true, sectionEditing: !sectionsInBuilder,
           sectionLabels: Object.fromEntries(
             sections.map((s) => [s.id, sectionLayerLabel(s, slug)])
           ),
@@ -236,7 +239,7 @@ export function ThemeEditorClient({
         );
       }
     },
-    [sections, selectedSectionId, selectedGlobal, dragMode, settings, slug, draftTheme]
+    [sections, selectedSectionId, selectedGlobal, dragMode, settings, slug, draftTheme, sectionsInBuilder]
   );
 
   useEffect(() => {
@@ -247,7 +250,7 @@ export function ThemeEditorClient({
 
   const openWorkspace = useCallback((next: EditorWorkspace) => {
     setWorkspace(next);
-    setRail(next.kind === "content" ? "content" : "theme");
+    setRail("theme");
     setPane("preview");
   }, []);
 
@@ -258,25 +261,30 @@ export function ThemeEditorClient({
     setFrameNonce((n) => n + 1);
   }, [workspace, refreshDraftTheme]);
 
-  /** One click on an inner page's body opens whatever that body is made of. */
+  /**
+   * One click on an inner page's body: its content (services, blog posts, …)
+   * is managed in the Admin sidebar, so point there; the hero stays editable here.
+   */
   const openPageContent = useCallback(
     (pageSlug: string) => {
       const target = pageContentTarget(pageSlug);
-      if (target?.kind === "content" && globalData.content) {
-        openWorkspace({ kind: "content", tab: target.tab });
-        return;
-      }
-      if (target?.kind === "settings" && settings) {
-        setSelection({ kind: "settings", panel: target.panel });
-        setPane("settings");
-        return;
-      }
       const hero = sections.find((s) => s.type === "hero");
       setRail("sections");
       setSelection(hero ? { kind: "section", id: hero.id } : { kind: "page" });
       setPane("settings");
+      if (target) {
+        setFeedback({
+          type: "success",
+          message:
+            target.kind === "settings"
+              ? "Pricing tiers are managed in Admin → Site settings."
+              : `This list comes from Admin → ${target.label}.`,
+          href: adminHrefForPageTarget(target),
+          hrefLabel: "Open in Admin",
+        });
+      }
     },
-    [globalData.content, openWorkspace, sections, settings]
+    [sections]
   );
 
   const runToolbarAction = useCallback(
@@ -305,7 +313,7 @@ export function ThemeEditorClient({
       if (data.type === "MONTOLAB_VE_READY") {
         setReady(true);
         postSync();
-      } else if (data.type === "MONTOLAB_VE_SECTION_CLICKED" && data.sectionId) {
+      } else if (data.type === "MONTOLAB_VE_SECTION_CLICKED" && data.sectionId && !sectionsInBuilder) {
         const hit =
           sections.find((s) => s.id === data.sectionId) ??
           sections.find((s) => s.type === data.sectionType);
@@ -335,26 +343,27 @@ export function ThemeEditorClient({
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [postSync, runToolbarAction, settings, updateHeroCanvas, sections, openPageContent, route.path]);
+  }, [postSync, runToolbarAction, settings, updateHeroCanvas, sections, openPageContent, route.path, sectionsInBuilder]);
 
   const handleSave = useCallback(
     async (publish: boolean) => {
       if (saving) return;
       setSaving(true);
       setFeedback(null);
+      liveCheck.reset();
       const result = await saveThemeEditorChanges({
         publish,
         page: {
           id: activePage?.id,
           slug,
           sections,
-          meta,
           include: pageDirty || publish,
         },
         settings:
           settings && (settingsDirty || (publish && settingsPending))
             ? settings
             : null,
+        settingsBaseline: settingsBaselineRef.current,
       });
       setSaving(false);
       if (result.page) {
@@ -369,17 +378,29 @@ export function ThemeEditorClient({
         setBaseline({
           sections: JSON.stringify(sections),
           settings: JSON.stringify(settings),
-          meta: JSON.stringify(meta),
         });
-        if (result.settingsSaved) setSettingsPending(!publish);
-        if (publish || isCustomPage) {
+        if (result.settingsSaved) {
+          setSettingsPending(!publish);
+          settingsBaselineRef.current = settings;
+        }
+        if (isCustomPage && !publish) {
           setReady(false);
           setFrameNonce((n) => n + 1);
         }
       }
       setFeedback({ type: result.ok ? "success" : "error", message: result.message });
+      if (result.ok && publish) {
+        // Confirm on the real live site, then reload the canvas (reloading right
+        // away could re-render the page before every server sees the new data).
+        const livePath = isCustomPage ? `/${slug}` : route.path.startsWith("/page-preview") ? "/" : route.path;
+        void liveCheck.run([livePath]).then(() => {
+          setFeedback(null);
+          setReady(false);
+          setFrameNonce((n) => n + 1);
+        });
+      }
     },
-    [saving, activePage?.id, slug, sections, meta, pageDirty, settings, settingsDirty, settingsPending, isCustomPage]
+    [saving, activePage?.id, slug, sections, pageDirty, settings, settingsDirty, settingsPending, isCustomPage, liveCheck, route.path]
   );
 
   useEffect(() => {
@@ -424,26 +445,16 @@ export function ThemeEditorClient({
 
   const selectPage = (nextSlug: string) => {
     if (nextSlug === slug) return;
-    if (pageDirty && !window.confirm("You have unsaved changes on this page. Discard them?")) {
-      return;
-    }
-    openPageState(nextSlug, pages);
-  };
-
-  function openPageState(nextSlug: string, sourcePages: PageDocument[]) {
-    const next = readPageState(sourcePages, nextSlug);
+    if (pageDirty && !window.confirm("You have unsaved changes on this page. Discard them?")) return;
+    const next = readPageState(pages, nextSlug);
     setSlug(nextSlug);
     history.reset({ sections: next.sections, settings });
     setMeta(next.meta);
-    setBaseline((prev) => ({
-      ...prev,
-      sections: JSON.stringify(next.sections),
-      meta: JSON.stringify(next.meta),
-    }));
+    setBaseline((prev) => ({ ...prev, sections: JSON.stringify(next.sections) }));
     setSelection(next.sections[0] ? { kind: "section", id: next.sections[0].id } : { kind: "none" });
     setReady(false);
     setFeedback(null);
-  }
+  };
 
   const select = (next: EditorSelection) => {
     if (workspace) closeWorkspace();
@@ -473,9 +484,7 @@ export function ThemeEditorClient({
 
   const availableRails: EditorRailTab[] = [
     "sections",
-    ...(globalData.theme || globalData.brand || globalData.cardMotion ? (["theme"] as const) : []),
-    ...(settings ? (["settings"] as const) : []),
-    ...(globalData.content ? (["content"] as const) : []),
+    ...(globalData.theme || globalData.cardMotion || settings ? (["theme"] as const) : []),
   ];
 
   const paneClass = (target: MobilePane) =>
@@ -488,10 +497,6 @@ export function ThemeEditorClient({
     >
       <ThemeEditorTopBar
         routes={pageManager.routes}
-        onNewPage={() => {
-          if (pageDirty && !window.confirm("You have unsaved changes on this page. Discard them?")) return;
-          setNewPageOpen(true);
-        }}
         selectedSlug={slug}
         routePath={route.path}
         viewport={viewport}
@@ -525,10 +530,10 @@ export function ThemeEditorClient({
         >
           {rail !== "sections" ? (
             <ThemeGlobalNav
-              tab={rail}
               selection={selection}
               workspace={workspace}
               canEditSettings={Boolean(settings)}
+              canEditTheme={Boolean(globalData.theme || globalData.cardMotion)}
               onSelect={select}
               onOpenWorkspace={openWorkspace}
             />
@@ -539,6 +544,7 @@ export function ThemeEditorClient({
             selection={selection}
             canReorder={isHomeDesignSlug(slug) || isCustomPage}
             headerSlot={isHomeDesignSlug(slug) ? <HomeDesignSwitcher slug={slug} liveHome={liveHome} onLiveHomeChange={setLiveHome} onOpenDesign={selectPage} /> : null}
+            builderHref={sectionsInBuilder ? pageDesignHref(slug) : undefined}
             canEditGlobals={Boolean(settings)}
             addableTypes={addableTypes}
             onSelect={select}
@@ -595,6 +601,7 @@ export function ThemeEditorClient({
         >
           <ThemeInspector
             selection={selection}
+            builderHref={sectionsInBuilder ? pageDesignHref(slug) : undefined}
             slug={slug}
             routePath={route.path}
             sections={sections}
@@ -609,25 +616,7 @@ export function ThemeEditorClient({
             onToggleVisibility={toggleVisibility}
             onRemoveSection={removeAt}
             onChangeSettings={setSettings}
-            onChangeMeta={(patch) => setMeta((prev) => ({ ...prev, ...patch }))}
-            ownerValues={globalData.ownerValues}
-            onSaveAll={handleSave}
-            onOpenWorkspace={openWorkspace}
-            onSelectSettings={(panel) => select({ kind: "settings", panel })}
             brand={settings?.companyName}
-            onDeletePage={
-              isCustomPage && canPublish
-                ? async () => {
-                    if (!window.confirm(`Delete the page "${meta.pageTitle}" (/${slug})? This cannot be undone.`)) return;
-                    const error = await pageManager.deletePage(slug);
-                    setFeedback(
-                      error
-                        ? { type: "error", message: error }
-                        : { type: "success", message: "Page deleted. Menu links to it were removed — Publish to update the menus." }
-                    );
-                  }
-                : undefined
-            }
           />
         </aside>
       </div>
@@ -652,20 +641,26 @@ export function ThemeEditorClient({
       </nav>
 
       <SiteLinksDatalist links={pageManager.siteLinks} />
-      {newPageOpen && (
-        <NewPageDialog
-          existingSlugs={pages.map((p) => p.slug)}
-          brand={settings?.companyName}
-          onCancel={() => setNewPageOpen(false)}
-          onCreate={async (input) => {
-            const error = await pageManager.createPage(input);
-            if (!error) {
-              setNewPageOpen(false);
-              setFeedback({ type: "success", message: `/${input.slug} created as a draft. Edit it, then Publish.` });
-            }
-            return error;
-          }}
-        />
+      {liveCheck.status.phase !== "idle" && (
+        <div className="fixed bottom-16 left-1/2 z-[90] w-[min(560px,92vw)] -translate-x-1/2 lg:bottom-6">
+          <LivePublishStatus
+            status={liveCheck.status}
+            className="bg-white shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+            onRetry={() => {
+              const livePath = isCustomPage ? `/${slug}` : route.path.startsWith("/page-preview") ? "/" : route.path;
+              void liveCheck.run([livePath], 0);
+            }}
+          />
+          {liveCheck.status.phase === "done" && (
+            <button
+              type="button"
+              onClick={liveCheck.reset}
+              className="mt-1 w-full text-center text-[12px] text-[#616161] hover:text-[#303030]"
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
       )}
 
       {feedback && (
@@ -676,6 +671,16 @@ export function ThemeEditorClient({
           }`}
         >
           <span>{feedback.message}</span>
+          {feedback.href && (
+            <a
+              href={feedback.href}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              {feedback.hrefLabel ?? "Open"}
+            </a>
+          )}
           <button
             type="button"
             onClick={() => setFeedback(null)}

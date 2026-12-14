@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { pathVariants, scheduleCdnPurge } from "@/lib/cache/cdn-revalidate";
 import postgres from "postgres";
 import { readMontolabEnv } from "@/lib/env-compat";
 import type { BrandAssetConfig } from "@/types/brand";
@@ -276,12 +277,16 @@ export function safeRevalidateNextCache(tags: string[], paths: string[]): void {
     }
   }
   for (const p of paths) {
-    try {
-      revalidatePath(p);
-    } catch {
-      // Safe outside Next.js request context
+    // Phase 35: literal + encoded path (opennextjs-netlify #3589).
+    for (const variant of pathVariants(p)) {
+      try {
+        revalidatePath(variant);
+      } catch {
+        // Safe outside Next.js request context
+      }
     }
   }
+  scheduleCdnPurge();
 }
 
 export function invalidatePgKvBundle(): void {

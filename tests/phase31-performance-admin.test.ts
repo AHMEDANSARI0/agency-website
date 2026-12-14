@@ -208,7 +208,7 @@ describe("Phase 31 — OpenNext cache-hit path", () => {
 
   it("public pages stay ISR and admin/API stay dynamic", () => {
     expect(read("src/app/api/redirects/route.ts")).toContain('export const dynamic = "force-dynamic"');
-    expect(read("src/app/(website)/[pageSlug]/page.tsx")).toContain("export const revalidate = 600");
+    expect(read("src/app/(website)/[pageSlug]/page.tsx")).toContain("export const revalidate = 86400");
   });
 });
 

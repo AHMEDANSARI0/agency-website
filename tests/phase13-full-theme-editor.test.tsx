@@ -8,8 +8,9 @@ import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
 import { BUILT_IN_THEME_PRESETS } from "@/features/themes/presets";
 import {
+  ADMIN_AREA_LINKS,
   CONTENT_TABS,
-  SETTINGS_PANELS,
+  adminHrefForPageTarget,
   contentTabForSection,
   pageContentTarget,
   slugFromPathname,
@@ -45,18 +46,6 @@ function globalData(): ThemeEditorGlobalData {
     theme: seed.themeConfig,
     presets: BUILT_IN_THEME_PRESETS,
     cardMotion: seed.cardMotion ?? null,
-    brand: seed.brandAssets,
-    ownerValues: null,
-    content: {
-      blogPosts: seed.blogPosts,
-      caseStudies: seed.caseStudies,
-      services: seed.services,
-      faqs: seed.faqs,
-      testimonials: seed.testimonials,
-      teamMembers: seed.teamMembers,
-      canEditAny: true,
-      canPublish: true,
-    },
   };
 }
 
@@ -73,7 +62,11 @@ describe("Phase 13 — editor targets", () => {
     expect(CONTENT_TABS.map((t) => t.tab).sort()).toEqual(
       ["blog", "case_study", "faq", "service", "team", "testimonial"]
     );
-    expect(SETTINGS_PANELS.map((p) => p.id)).toEqual(["business", "pricing", "notfound"]);
+    // Phase 35: that content is edited in its Admin sidebar page.
+    expect(adminHrefForPageTarget(pageContentTarget("blog")!)).toBe("/admin/content/blog");
+    expect(adminHrefForPageTarget(pageContentTarget("case-studies")!)).toBe("/admin/content/case-studies");
+    expect(adminHrefForPageTarget(pageContentTarget("pricing")!)).toBe("/admin/settings?section=pricing");
+    expect(ADMIN_AREA_LINKS.map((l) => l.href)).toEqual(["/admin/pages", "/admin/brand", "/admin/settings"]);
   });
 });
 
@@ -94,9 +87,14 @@ describe("Phase 13 — full theme editor UI", () => {
     expect(html).toContain('data-testid="theme-editor-left-panel"');
     expect(html).toContain('data-testid="theme-editor-right-panel"');
     expect(html).toContain('aria-label="Editor areas"');
-    for (const label of ["Sections", "Theme settings", "Site settings", "Content"]) {
+    for (const label of ["Sections", "Theme settings"]) {
       expect(html).toContain(`aria-label="${label}"`);
     }
+    // Phase 35: the theme editor is theme-only — no settings / content rails, no page creation.
+    for (const label of ["Site settings", "Content"]) {
+      expect(html).not.toContain(`aria-label="${label}"`);
+    }
+    expect(html).not.toContain('data-testid="add-page-button"');
     const right = html.split('data-testid="theme-editor-right-panel"')[1].split(">")[0];
     expect(right).toContain("overflow-y-auto");
     expect(right).toContain("data-lenis-prevent");
@@ -117,25 +115,27 @@ describe("Phase 13 — full theme editor UI", () => {
     expect(html).not.toContain('aria-label="Content"');
   });
 
-  it("global nav lists every site-wide area", () => {
+  it("global nav: theme areas + header/footer, everything else links to the Admin", () => {
     const base = {
       selection: { kind: "none" as const },
       workspace: null,
       canEditSettings: true,
+      canEditTheme: true,
       onSelect: noop,
       onOpenWorkspace: noop,
     };
-    const theme = renderToStaticMarkup(<ThemeGlobalNav {...base} tab="theme" />);
-    expect(theme).toContain("Colors, typography &amp; style");
-    expect(theme).toContain("Logo &amp; brand");
-    expect(theme).toContain("Card animations");
-    const settings = renderToStaticMarkup(<ThemeGlobalNav {...base} tab="settings" />);
-    for (const label of ["Header &amp; menu", "Footer", "Business &amp; contact details", "Pricing", "404 page"]) {
-      expect(settings).toContain(label);
+    const nav = renderToStaticMarkup(<ThemeGlobalNav {...base} />);
+    for (const label of ["Colors, typography &amp; style", "Card animations", "Header &amp; menu", "Footer"]) {
+      expect(nav).toContain(label);
     }
-    const content = renderToStaticMarkup(<ThemeGlobalNav {...base} tab="content" />);
-    expect(content).toContain("Blog posts");
-    expect(content).toContain("Team members");
+    const adminBlock = nav.split('data-testid="editor-admin-links"')[1];
+    expect(adminBlock).toBeTruthy();
+    for (const href of ["/admin/pages", "/admin/brand", "/admin/settings", "/admin/content/blog", "/admin/content/team"]) {
+      expect(adminBlock).toContain(`href="${href}"`);
+    }
+    expect(adminBlock).toContain('target="_blank"');
+    const noSettings = renderToStaticMarkup(<ThemeGlobalNav {...base} canEditSettings={false} />);
+    expect(noSettings).not.toContain("Header &amp; menu");
   });
 
   it("inspector edits pricing / 404 and links sections to their content", () => {
@@ -155,13 +155,12 @@ describe("Phase 13 — full theme editor UI", () => {
       onToggleVisibility: noop,
       onRemoveSection: noop,
       onChangeSettings: noop,
-      onChangeMeta: noop,
-      onOpenWorkspace: noop,
     };
     const pricing = renderToStaticMarkup(
       <ThemeInspector {...base} selection={{ kind: "settings", panel: "pricing" }} />
     );
     expect(pricing).toContain("Pricing");
+    expect(pricing).toContain('href="/admin/settings?section=pricing"');
     const notFound = renderToStaticMarkup(
       <ThemeInspector {...base} selection={{ kind: "settings", panel: "notfound" }} />
     );
@@ -173,15 +172,20 @@ describe("Phase 13 — full theme editor UI", () => {
     );
     expect(section).toContain('data-testid="section-content-links"');
     expect(section).toContain("faqs shown here");
+    expect(section).toContain('href="/admin/content/faqs"');
+    // Page title & SEO: preview + link to Admin → Pages (no SEO form in the editor).
+    const page = renderToStaticMarkup(<ThemeInspector {...base} selection={{ kind: "page" }} />);
+    expect(page).toContain('data-testid="theme-inspector-page-seo"');
+    expect(page).toContain('href="/admin/pages?edit=home"');
+    expect(page).not.toContain("<textarea");
   });
 
-  it("content workspace embeds the CMS for the chosen library", () => {
+  it("workspace shows only theme managers (colors/fonts and card motion)", () => {
     const html = renderToStaticMarkup(
-      <ThemeEditorWorkspace workspace={{ kind: "content", tab: "faq" }} data={globalData()} onClose={noop} />
+      <ThemeEditorWorkspace workspace={{ kind: "theme" }} data={globalData()} onClose={noop} />
     );
     expect(html).toContain('data-testid="theme-editor-workspace"');
     expect(html).toContain("Back to live preview");
-    expect(html).toContain("FAQs");
   });
 });
 

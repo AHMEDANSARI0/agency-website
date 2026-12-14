@@ -40,7 +40,7 @@ describe("preflight operational accuracy", () => {
     const secretUrl = run({ ...env, NEXT_PUBLIC_SITE_URL: "https://LEAKME:pass@agency.invalid", MONTOLAB_ALLOWED_WRITE_HOSTS: "agency.invalid" }, root, ["--mode=production"]);
     expect(secretUrl.text).not.toContain("LEAKME");
     expect(secretUrl.text).toContain(guardInstalled ? "must be a clean HTTPS origin" : "Write-host protection not detected");
-  });
+  }, 60_000);
   it("reports missing migration 0005 and handles truncated OG image without crashing", () => {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-preflight-test-"));
     try {
@@ -53,5 +53,6 @@ describe("preflight operational accuracy", () => {
       expect(r.text).toContain("public/og-image.png must be 1200x630");
       expect(r.text).not.toContain("RangeError");
     } finally { fs.rmSync(temp, { recursive: true, force: true }); }
-  });
+    // Copies the whole src/ tree: slow on Windows (antivirus scans every file).
+  }, 120_000);
 });

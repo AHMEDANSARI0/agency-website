@@ -2,44 +2,22 @@
 
 import React from "react";
 import { ArrowLeft } from "lucide-react";
-import type {
-  BlogPost,
-  CaseStudyItem,
-  FaqItem,
-  ServiceItem,
-  TeamMember,
-  TestimonialItem,
-} from "@/types/content";
-import type { BrandAssetConfig } from "@/types/brand";
 import type { ThemeConfiguration, ThemePreset } from "@/types/theme";
-import type { OwnerValues } from "@/lib/owner-config";
-import { BrandManagerClient } from "@/features/admin/BrandManagerClient";
 import { CardMotionManager } from "@/features/admin/CardMotionManager";
-import { CmsWorkspaceClient } from "@/features/admin/CmsWorkspaceClient";
 import { ThemeManagerClient } from "@/features/admin/ThemeManagerClient";
 import {
-  CONTENT_TABS,
   THEME_WORKSPACES,
   type EditorWorkspace,
 } from "@/features/admin/theme-editor/editor-targets";
 
-/** Everything beyond page sections that the theme editor can edit. */
+/**
+ * Theme-wide data the editor needs besides page sections. Phase 35: brand,
+ * business settings and the content libraries are Admin sidebar pages now.
+ */
 export interface ThemeEditorGlobalData {
   theme: ThemeConfiguration | null;
   presets: ThemePreset[];
   cardMotion: unknown | null;
-  brand: BrandAssetConfig | null;
-  ownerValues: OwnerValues | null;
-  content: {
-    blogPosts: BlogPost[];
-    caseStudies: CaseStudyItem[];
-    services: ServiceItem[];
-    faqs: FaqItem[];
-    testimonials: TestimonialItem[];
-    teamMembers: TeamMember[];
-    canEditAny: boolean;
-    canPublish: boolean;
-  } | null;
 }
 
 interface ThemeEditorWorkspaceProps {
@@ -49,9 +27,6 @@ interface ThemeEditorWorkspaceProps {
 }
 
 function workspaceTitle(workspace: EditorWorkspace): string {
-  if (workspace.kind === "content") {
-    return CONTENT_TABS.find((t) => t.tab === workspace.tab)?.label ?? "Content";
-  }
   return THEME_WORKSPACES.find((t) => t.kind === workspace.kind)?.label ?? "Theme";
 }
 
@@ -64,34 +39,15 @@ function NoAccess() {
 }
 
 /**
- * Center workspace for site-wide managers (theme, brand, animations, content
- * library). Scrolls on its own; the side panels stay fixed.
+ * Center workspace for theme-wide managers (colors/typography, animations).
+ * Scrolls on its own; the side panels stay fixed.
  */
 export function ThemeEditorWorkspace({ workspace, data, onClose }: ThemeEditorWorkspaceProps) {
   let body: React.ReactNode = <NoAccess />;
   if (workspace.kind === "theme" && data.theme) {
     body = <ThemeManagerClient initialConfig={data.theme} builtInPresets={data.presets} embedded />;
-  } else if (workspace.kind === "brand" && data.brand) {
-    body = <BrandManagerClient initialBrand={data.brand} />;
   } else if (workspace.kind === "motion" && data.cardMotion) {
     body = <CardMotionManager initial={data.cardMotion} />;
-  } else if (workspace.kind === "content" && data.content) {
-    const c = data.content;
-    body = (
-      <CmsWorkspaceClient
-        key={workspace.tab}
-        initialTab={workspace.tab}
-        initialBlogPosts={c.blogPosts}
-        initialCaseStudies={c.caseStudies}
-        initialServices={c.services}
-        initialFaqs={c.faqs}
-        initialTestimonials={c.testimonials}
-        initialTeamMembers={c.teamMembers}
-        canEditAny={c.canEditAny}
-        canPublish={c.canPublish}
-        embedded
-      />
-    );
   }
 
   return (

@@ -63,7 +63,7 @@ export function OwnerValuesForm({ initial }: { initial: OwnerValues }) {
         <p className="text-xs leading-5 text-ink-muted">
           These details are public. Never enter passwords or API keys. A published
           founder is required in{" "}
-          <Link className="underline underline-offset-2" href="/admin/cms">
+          <Link className="underline underline-offset-2" href="/admin/content/team">
             Content Studio
           </Link>
           .

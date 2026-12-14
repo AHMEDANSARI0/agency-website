@@ -39,8 +39,8 @@ describe("Phase 6 — Admin CMS, Theme Studio, Pricing & {{PLACEHOLDER}} Ergonom
     );
 
     expect(contactWarn?.adminHref).toBe("/admin/settings");
-    expect(priceWarn?.adminHref).toBe("/admin/settings#pricing");
-    expect(founderWarn?.adminHref).toBe("/admin/cms?tab=team");
+    expect(priceWarn?.adminHref).toBe("/admin/settings?section=pricing");
+    expect(founderWarn?.adminHref).toBe("/admin/content/team");
 
     // Once all 3 owner slots are populated, warnings drop to 0
     const filledPricing = JSON.parse(

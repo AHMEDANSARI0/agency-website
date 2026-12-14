@@ -22,6 +22,7 @@ import { servicePayloadSchema } from "@/features/admin/cms/cms-payload-schemas";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { SimpleContactForm } from "@/components/sections/SimpleContactForm";
 import { PageLabelsControls } from "@/features/admin/page-builder/PageLabelsControls";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 delete process.env.DATABASE_URL;
 
@@ -100,8 +101,8 @@ describe("Phase 22 — editable Blog / Contact / Services pages", () => {
     for (const s of ["Back to all insights", "On This Page", "Further Engineering Reading", "Try Interactive Demos"]) {
       expect(post).not.toContain(s);
     }
-    expect(read("src/app/(website)/blog/page.tsx")).not.toContain("Subscribe via RSS");
-    expect(read("src/app/(website)/services/page.tsx")).not.toContain("View Engagement Scopes");
+    expect(readRouteSource("src/app/(website)/blog/page.tsx")).not.toContain("Subscribe via RSS");
+    expect(readRouteSource("src/app/(website)/services/page.tsx")).not.toContain("View Engagement Scopes");
     expect(read("src/components/sections/BlogFilterList.tsx")).not.toContain("No articles matched your filter.");
     expect(read("src/components/ui/PageHeader.tsx")).toContain("hideHeaderButtons");
   });
@@ -193,8 +194,11 @@ describe("Phase 22.1 — hidden page header keeps exactly one h1", () => {
       "how-it-works", "pricing", "privacy-policy", "services", "solutions", "team", "terms-of-service",
     ];
     for (const slug of pages) {
-      const src = read(`src/app/(website)/${slug}/page.tsx`);
-      expect(src, slug).toContain(`<PageHeaderFallbackTitle pageSlug="${slug}" />`);
+      const src = readRouteSource(`src/app/(website)/${slug}/page.tsx`);
+      // Phase 37: the shared InnerPageView renders the hidden-header h1 for every inner page.
+      expect(src, slug).toContain("<InnerPageView");
+      expect(src, slug).toContain("<HiddenHeaderTitle pageDoc={pageDoc} />");
+      expect(src, slug).toContain(`pageSlug: "${slug}"`);
     }
   });
 

@@ -1,29 +1,38 @@
 import React from "react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AccessDeniedCard } from "@/components/admin/AccessDeniedCard";
 import { resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
 import { ThemeEditorClient } from "@/features/admin/theme-editor/ThemeEditorClient";
+import { PREVIEWABLE_SITE_ROUTES } from "@/features/admin/page-builder/studio-routes";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import { BUILT_IN_THEME_PRESETS } from "@/features/themes/presets";
-import { resolveOwnerValues } from "@/lib/owner-config";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminPageAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
-import { resolveEditorArea } from "@/features/admin/theme-editor/editor-targets";
+import {
+  movedEditorAreaHref,
+  resolveEditorArea,
+} from "@/features/admin/theme-editor/editor-targets";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Theme editor" };
 
 /**
  * Full-screen, standalone Shopify-style theme editor (its own page — no admin
- * sidebar): layer tree · live canvas · settings, plus theme, brand, global
- * site settings and the whole content library.
+ * sidebar). Phase 35: THEME ONLY — page sections with live preview, colours,
+ * fonts, buttons, header, footer and animations. Pages (title/SEO/publish),
+ * content, site settings and brand are Admin sidebar pages.
  */
 interface ThemeEditorPageProps {
-  searchParams?: Promise<{ area?: string; tab?: string }>;
+  searchParams?: Promise<{ area?: string; tab?: string; page?: string }>;
 }
 
 export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageProps) {
+  const params = await searchParams;
+  const moved = movedEditorAreaHref(params?.area, params?.tab);
+  if (moved) redirect(moved);
+
   const { user, settings } = await requireAdminPageAuth("dashboard:view");
   const can = (permission: Parameters<typeof hasPermission>[1]) =>
     hasPermission(user.role, permission, settings.rolePolicies);
@@ -31,7 +40,6 @@ export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageP
   const canPublish = can("content:publish");
   const canManageSettings = can("settings:manage");
   const canManageTheme = can("theme:manage");
-  const canManageBrand = can("brand:manage");
 
   if (!canEditPages) {
     return (
@@ -41,34 +49,12 @@ export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageP
     );
   }
 
-  const [
-    pages,
-    settingsDraft,
-    liveSettings,
-    team,
-    theme,
-    cardMotion,
-    brand,
-    blogPosts,
-    caseStudies,
-    services,
-    faqs,
-    testimonials,
-    teamMembers,
-  ] = await Promise.all([
+  const [pages, settingsDraft, liveSettings, theme, cardMotion] = await Promise.all([
     db.listPages(),
     canManageSettings ? db.getSiteSettingsDraft() : Promise.resolve(null),
     canManageSettings ? db.getSiteSettings() : Promise.resolve(null),
-    canManageSettings ? db.listTeamMembers(true) : Promise.resolve([]),
     canManageTheme ? db.getThemeConfig() : Promise.resolve(null),
     canManageTheme ? db.getCardMotionDraft() : Promise.resolve(null),
-    canManageBrand ? db.getBrandAssetsDraft() : Promise.resolve(null),
-    db.listBlogPosts(false),
-    db.listCaseStudies(false),
-    db.listServices(false),
-    db.listFaqs(false),
-    db.listTestimonials(false),
-    db.listTeamMembers(false),
   ]);
 
   const editorSettings = settingsDraft
@@ -83,15 +69,21 @@ export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageP
       ? JSON.stringify(settingsDraft) !== JSON.stringify(liveSettings)
       : false;
 
-  const params = await searchParams;
   const initialArea = resolveEditorArea(params?.area, params?.tab, {
     theme: canManageTheme,
-    brand: canManageBrand,
-    settings: canManageSettings,
   });
+  // `?page=about` (from Admin → Pages → "Edit design") opens that page.
+  const requestedPage = typeof params?.page === "string" ? params.page : "";
+  const initialSlug =
+    requestedPage &&
+    (pages.some((p) => p.slug === requestedPage) ||
+      PREVIEWABLE_SITE_ROUTES.some((r) => r.slug === requestedPage))
+      ? requestedPage
+      : "home";
 
   return (
     <ThemeEditorClient
+      initialSlug={initialSlug}
       initialArea={initialArea}
       initialPages={pages}
       initialSettings={editorSettings}
@@ -101,18 +93,6 @@ export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageP
         theme,
         presets: BUILT_IN_THEME_PRESETS,
         cardMotion,
-        brand,
-        ownerValues: settingsDraft ? resolveOwnerValues(settingsDraft, team).values : null,
-        content: {
-          blogPosts,
-          caseStudies,
-          services,
-          faqs,
-          testimonials,
-          teamMembers,
-          canEditAny: true,
-          canPublish,
-        },
       }}
     />
   );

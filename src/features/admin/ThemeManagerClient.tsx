@@ -462,7 +462,7 @@ export function ThemeManagerClient({
         </Link>
 
         <Link
-          href="/admin/editor?area=settings"
+          href="/admin/settings"
           className="group rounded-xl border border-line bg-surface-card p-4 transition hover:border-primary/40"
         >
           <div className="flex items-center justify-between">
@@ -479,7 +479,7 @@ export function ThemeManagerClient({
         </Link>
 
         <Link
-          href="/admin/editor?area=brand"
+          href="/admin/brand"
           className="group rounded-xl border border-line bg-surface-card p-4 transition hover:border-primary/40"
         >
           <div className="flex items-center justify-between">

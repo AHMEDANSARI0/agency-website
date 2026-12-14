@@ -198,13 +198,18 @@ describe("Phase 16 — public route, preview, sitemap, editor wiring", () => {
     expect(read("src/app/sitemap.ts")).toContain("isCustomPageSlug");
   });
 
-  it("the theme editor can add pages and suggests links in every link field", () => {
+  it("Admin → Pages adds/deletes pages; the editor suggests links in every link field", () => {
+    // Phase 35: page creation lives in the Admin sidebar (Pages), not in the theme editor.
+    const manager = read("src/features/admin/pages/PagesManagerClient.tsx");
+    expect(manager).toContain("NewPageDialog");
+    expect(manager).toContain('data-testid="new-page-button"');
+    expect(manager).toContain("buildPageNavItem");
+    expect(manager).toContain('"DELETE"');
     const client = read("src/features/admin/theme-editor/ThemeEditorClient.tsx");
-    expect(client).toContain("NewPageDialog");
+    expect(client).not.toContain("NewPageDialog");
     expect(client).toContain("SiteLinksDatalist");
     expect(client).toContain("customPagePreviewPath");
-    expect(read("src/features/admin/theme-editor/ThemeEditorTopBar.tsx")).toContain('data-testid="add-page-button"');
-    expect(read("src/features/admin/theme-editor/ThemeInspector.tsx")).toContain("Delete this page");
+    expect(read("src/features/admin/theme-editor/ThemeEditorTopBar.tsx")).not.toContain('data-testid="add-page-button"');
     for (const file of [
       "src/features/admin/site-settings/NavigationLinkCard.tsx",
       "src/features/admin/FooterStyleEditor.tsx",

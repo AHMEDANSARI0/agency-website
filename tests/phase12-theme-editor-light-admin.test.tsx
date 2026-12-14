@@ -139,7 +139,7 @@ describe("Phase 12 — saving reuses the admin APIs", () => {
     const result = await saveThemeEditorChanges(
       {
         publish: true,
-        page: { slug: "home", sections: home(), meta: META, include: true },
+        page: { slug: "home", sections: home(), include: true },
         settings,
       },
       fetcher
@@ -149,6 +149,43 @@ describe("Phase 12 — saving reuses the admin APIs", () => {
     expect(calls.map((c) => c.url)).toEqual(["/api/admin/pages", "/api/admin/settings"]);
     expect(calls[0].body.publish).toBe(true);
     expect(calls[1].body.publish).toBe(true);
+    // Phase 35: the editor never sends title / SEO — the server keeps Admin → Pages values.
+    expect(calls[0].body).not.toHaveProperty("seo");
+    expect(calls[0].body).not.toHaveProperty("title");
+    expect(calls[0].body).not.toHaveProperty("scheduledFor");
+  });
+
+  it("Phase 35: settings saves merge with the latest draft instead of overwriting it", async () => {
+    const seed = createInitialSeedSnapshot().siteSettings;
+    const baseline = structuredClone(seed);
+    // Meanwhile Admin → Site settings changed the contact email…
+    const latest = { ...structuredClone(seed), contactEmail: "new@montolab.com" };
+    // …while the editor changed only the tagline.
+    const current = { ...structuredClone(seed), tagline: "New tagline" };
+    const calls: { url: string; method: string; body: Record<string, unknown> | null }[] = [];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      calls.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : null });
+      if (method === "GET") return new Response(JSON.stringify({ settings: latest }), { status: 200 });
+      return new Response(JSON.stringify({ ok: true, settings: JSON.parse(String(init?.body)) }), { status: 200 });
+    });
+    const result = await saveThemeEditorChanges(
+      {
+        publish: false,
+        page: { slug: "home", sections: home(), include: false },
+        settings: current,
+        settingsBaseline: baseline,
+      },
+      fetcher
+    );
+    expect(result.ok).toBe(true);
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      "GET /api/admin/settings?draft=1",
+      "PUT /api/admin/settings",
+    ]);
+    expect(calls[1].body?.contactEmail).toBe("new@montolab.com");
+    expect(calls[1].body?.tagline).toBe("New tagline");
+    expect(result.savedSettings?.tagline).toBe("New tagline");
   });
 
   it("reports API errors and keeps edits", async () => {
@@ -156,7 +193,7 @@ describe("Phase 12 — saving reuses the admin APIs", () => {
       new Response(JSON.stringify({ error: "Invalid layout" }), { status: 400 })
     );
     const result = await saveThemeEditorChanges(
-      { publish: false, page: { slug: "home", sections: home(), meta: META, include: true }, settings: null },
+      { publish: false, page: { slug: "home", sections: home(), include: true }, settings: null },
       fetcher
     );
     expect(result.ok).toBe(false);
@@ -180,14 +217,17 @@ describe("Phase 12 — theme editor UI", () => {
     expect(html).toContain("Header &amp; menu");
     expect(html).toContain("Template");
     expect(html).toContain("Footer");
-    expect(html).toContain("Add section");
+    // Phase 37: home sections are edited in the page builder (the old list stays as a hidden fallback).
+    expect(html).toContain("Edit sections in the page builder");
+    expect(html).toContain('href="/admin/builder?page=home"');
+    expect(html).not.toContain("Add section");
     expect(html).toContain('title="Live storefront preview"');
     expect(html).toContain("/?ve=1");
     expect(html).toContain('aria-label="Undo"');
     expect(html).toContain('aria-label="Redo"');
     expect(html).toContain("Publish");
     expect(html).toContain('aria-label="Preview device"');
-    expect(html).toContain("Remove section");
+    expect(html).not.toContain("Remove section");
   });
 
   it("layer tree supports drag & drop only where the layout can be reordered", () => {
@@ -228,7 +268,6 @@ describe("Phase 12 — theme editor UI", () => {
       onToggleVisibility: noop,
       onRemoveSection: noop,
       onChangeSettings: noop,
-      onChangeMeta: noop,
     };
     const header = renderToStaticMarkup(<ThemeInspector {...base} selection={{ kind: "header" }} />);
     expect(header).toContain("Put this link inside a dropdown");

@@ -4,7 +4,10 @@ import { z } from "@/lib/validation/zod";
 import type { PageDocument, PageSectionBlock, PageSectionType } from "@/types/content";
 import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminApiAuth } from "@/lib/auth/server";
-import { revalidateAllPublicContent, revalidatePublicContent } from "@/lib/cache/public-cache";
+import {
+  revalidateAllPublicContent,
+  revalidateCustomPagePaths,
+} from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
@@ -15,8 +18,13 @@ import {
   customPagePath,
   isBuiltInPageSlug,
   isCustomPageSlug,
+  promotePageLinksToLive,
   stripLinksFromSettings,
 } from "@/features/pages/custom-pages";
+import {
+  PREVIEWABLE_SITE_ROUTES,
+  buildDefaultInnerPageSections,
+} from "@/features/admin/page-builder/studio-routes";
 
 const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "hero",
@@ -61,25 +69,76 @@ const sectionSchema = z.object({
     .optional(),
 });
 
+const seoSchema = z.object({
+  seoTitle: z.string().max(120).optional(),
+  seoDescription: z.string().max(240).optional(),
+  canonicalUrl: z.string().max(240).optional(),
+  ogTitle: z.string().max(120).optional(),
+  ogDescription: z.string().max(240).optional(),
+  ogImageUrl: z.string().max(300).optional(),
+  noIndex: z.boolean().optional(),
+});
+
+type SeoInput = z.infer<typeof seoSchema>;
+
+/**
+ * Phase 35: `title`, `seo` and `scheduledFor` are optional — the theme editor
+ * only sends sections now (title & SEO live in Admin → Pages), and whatever is
+ * omitted keeps its saved value instead of being overwritten.
+ */
 const savePageSchema = z.object({
   id: z.string().max(80).optional(),
   slug: z.string().trim().min(1).max(80),
-  title: z.string().trim().min(1).max(140),
+  title: z.string().trim().min(1).max(140).optional(),
   sections: z.array(sectionSchema).min(1).max(30),
   publish: z.boolean().optional(),
   scheduledFor: z.string().max(64).nullable().optional(),
-  seo: z
-    .object({
-      seoTitle: z.string().max(120).optional(),
-      seoDescription: z.string().max(240).optional(),
-      canonicalUrl: z.string().max(240).optional(),
-      ogTitle: z.string().max(120).optional(),
-      ogDescription: z.string().max(240).optional(),
-      ogImageUrl: z.string().max(300).optional(),
-      noIndex: z.boolean().optional(),
-    })
-    .optional(),
+  seo: seoSchema.optional(),
 });
+
+/** Admin → Pages: title, SEO, schedule and publish state — never the sections. */
+const patchPageSchema = z.object({
+  slug: z.string().trim().min(1).max(80),
+  action: z.enum(["save", "publish", "unpublish"]),
+  title: z.string().trim().min(1).max(140).optional(),
+  scheduledFor: z.string().max(64).nullable().optional(),
+  seo: seoSchema.optional(),
+});
+
+function mergeDraftSeo(
+  base: PageDocument["seo"] | undefined,
+  seo: SeoInput | undefined
+): PageDocument["seo"] {
+  const pick = (value: string | undefined, max: number, fallback: string | undefined) =>
+    typeof value === "string" ? sanitizePlainText(value, max) : fallback;
+  return {
+    seoTitle: pick(seo?.seoTitle, 120, base?.seoTitle),
+    seoDescription: pick(seo?.seoDescription, 240, base?.seoDescription),
+    canonicalUrl: pick(seo?.canonicalUrl, 240, base?.canonicalUrl),
+    ogTitle: pick(seo?.ogTitle, 120, base?.ogTitle),
+    ogDescription: pick(seo?.ogDescription, 240, base?.ogDescription),
+    ogImageUrl: pick(seo?.ogImageUrl, 300, base?.ogImageUrl),
+    noIndex: seo?.noIndex ?? base?.noIndex ?? false,
+  };
+}
+
+/** `undefined` keeps the saved schedule; `null`/"" clears it. */
+function resolveScheduledFor(
+  input: string | null | undefined,
+  existing: PageDocument | null
+): string | null {
+  if (input === undefined) return existing?.scheduledFor ?? null;
+  if (!input) return null;
+  return Number.isFinite(Date.parse(input)) ? new Date(input).toISOString() : null;
+}
+
+function isFutureDate(iso: string | null): boolean {
+  return Boolean(iso) && Date.parse(String(iso)) > Date.now();
+}
+
+function defaultPageTitle(slug: string): string {
+  return PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug)?.label.split(" (")[0] ?? slug;
+}
 
 export async function GET(request: Request) {
   const auth = await requireAdminApiAuth(request, "content:edit_any");
@@ -339,10 +398,8 @@ export async function PUT(request: Request) {
     };
   });
 
-  const isFutureScheduled =
-    Boolean(data.scheduledFor) &&
-    Number.isFinite(Date.parse(String(data.scheduledFor))) &&
-    Date.parse(String(data.scheduledFor)) > Date.now();
+  const scheduledFor = resolveScheduledFor(data.scheduledFor, existing ?? null);
+  const isFutureScheduled = isFutureDate(scheduledFor);
 
   const nextStatus: PageDocument["status"] = wantsPublish
     ? isFutureScheduled
@@ -354,34 +411,7 @@ export async function PUT(request: Request) {
       ? "published"
       : "draft";
 
-  const baseDraftSeo = existing?.draftSeo ?? existing?.seo;
-  const nextDraftSeo = {
-    seoTitle:
-      typeof data.seo?.seoTitle === "string"
-        ? sanitizePlainText(data.seo.seoTitle, 120)
-        : baseDraftSeo?.seoTitle,
-    seoDescription:
-      typeof data.seo?.seoDescription === "string"
-        ? sanitizePlainText(data.seo.seoDescription, 240)
-        : baseDraftSeo?.seoDescription,
-    canonicalUrl:
-      typeof data.seo?.canonicalUrl === "string"
-        ? sanitizePlainText(data.seo.canonicalUrl, 240)
-        : baseDraftSeo?.canonicalUrl,
-    ogTitle:
-      typeof data.seo?.ogTitle === "string"
-        ? sanitizePlainText(data.seo.ogTitle, 120)
-        : baseDraftSeo?.ogTitle,
-    ogDescription:
-      typeof data.seo?.ogDescription === "string"
-        ? sanitizePlainText(data.seo.ogDescription, 240)
-        : baseDraftSeo?.ogDescription,
-    ogImageUrl:
-      typeof data.seo?.ogImageUrl === "string"
-        ? sanitizePlainText(data.seo.ogImageUrl, 300)
-        : baseDraftSeo?.ogImageUrl,
-    noIndex: data.seo?.noIndex ?? baseDraftSeo?.noIndex ?? false,
-  };
+  const nextDraftSeo = mergeDraftSeo(existing?.draftSeo ?? existing?.seo, data.seo);
 
   const promoteToLiveNow = wantsPublish && !isFutureScheduled;
   const promoteNewScheduledDoc =
@@ -390,9 +420,11 @@ export async function PUT(request: Request) {
   const pageDoc: PageDocument = {
     id: existing?.id || data.id || `page_${randomBytes(6).toString("hex")}`,
     slug: cleanSlug,
-    title: sanitizePlainText(data.title, 140),
+    title: data.title
+      ? sanitizePlainText(data.title, 140)
+      : existing?.title || defaultPageTitle(cleanSlug),
     status: nextStatus,
-    scheduledFor: data.scheduledFor ?? null,
+    scheduledFor,
     draftSections: sanitizedBlocks,
     sections:
       promoteToLiveNow || promoteNewScheduledDoc
@@ -411,7 +443,7 @@ export async function PUT(request: Request) {
 
   if (wantsPublish) {
     revalidateAllPublicContent();
-    if (isCustomPageSlug(saved.slug)) revalidatePublicContent([], [customPagePath(saved.slug), "/sitemap.xml"]);
+    if (isCustomPageSlug(saved.slug)) revalidateCustomPagePaths(saved.slug);
   }
   await db.recordAuditLog({
     actorId: auth.user.id,
@@ -426,6 +458,131 @@ export async function PUT(request: Request) {
 
 
   return NextResponse.json({ ok: true, page: saved });
+}
+
+/**
+ * Phase 35 — Admin → Pages: update a page's title, SEO/meta and schedule, or
+ * publish / unpublish it, without touching its sections (those are edited in
+ * the theme editor). Publishing promotes the saved draft sections + draft SEO.
+ */
+export async function PATCH(request: Request) {
+  const auth = await requireAdminApiAuth(request, "content:edit_any");
+  if (!auth.ok) return auth.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+  const parsed = patchPageSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid page details." },
+      { status: 400 }
+    );
+  }
+  const data = parsed.data;
+  const canPublish = hasPermission(auth.user.role, "content:publish", auth.settings.rolePolicies);
+  if (data.action !== "save" && !canPublish) {
+    return NextResponse.json(
+      { error: "Your role cannot publish or unpublish pages. Save the details as a draft instead." },
+      { status: 403 }
+    );
+  }
+
+  const cleanSlug = data.slug === "home" ? "home" : sanitizeSlug(data.slug);
+  if (!cleanSlug || (!isBuiltInPageSlug(cleanSlug) && !isCustomPageSlug(cleanSlug))) {
+    return NextResponse.json({ error: "Unknown page." }, { status: 400 });
+  }
+  if (data.action === "unpublish" && !isCustomPageSlug(cleanSlug)) {
+    return NextResponse.json(
+      { error: "Built-in pages are always online. Only pages you created can be unpublished." },
+      { status: 400 }
+    );
+  }
+
+  const existing = await db.getPageBySlug(cleanSlug);
+  if (!existing && (cleanSlug === "home" || !isBuiltInPageSlug(cleanSlug))) {
+    return NextResponse.json({ error: "Page not found." }, { status: 404 });
+  }
+
+  // Built-in pages that were never saved start from their default layout.
+  const draftSections = structuredClone(
+    existing?.draftSections ?? existing?.sections ?? buildDefaultInnerPageSections(cleanSlug)
+  );
+  const draftSeo = mergeDraftSeo(existing?.draftSeo ?? existing?.seo, data.seo);
+  const scheduledFor = resolveScheduledFor(data.scheduledFor, existing ?? null);
+  const scheduleInFuture = isFutureDate(scheduledFor);
+  const wasPublished = existing?.status === "published";
+
+  let status: PageDocument["status"] = existing?.status ?? "draft";
+  let liveSections = existing?.sections ?? [];
+  let liveSeo = existing?.seo ?? { noIndex: false };
+  if (data.action === "publish") {
+    if (scheduleInFuture && !wasPublished) {
+      status = "scheduled";
+      liveSections = structuredClone(draftSections);
+      liveSeo = structuredClone(draftSeo);
+    } else if (!scheduleInFuture) {
+      status = "published";
+      liveSections = structuredClone(draftSections);
+      liveSeo = structuredClone(draftSeo);
+    }
+  } else if (data.action === "unpublish") {
+    status = "draft";
+  }
+
+  const pageDoc: PageDocument = {
+    id: existing?.id || `page_${randomBytes(6).toString("hex")}`,
+    slug: cleanSlug,
+    title: data.title
+      ? sanitizePlainText(data.title, 140)
+      : existing?.title || defaultPageTitle(cleanSlug),
+    status,
+    scheduledFor,
+    draftSections,
+    sections: liveSections,
+    seo: liveSeo,
+    draftSeo,
+    updatedAt: new Date().toISOString(),
+    updatedBy: auth.user.name,
+  };
+  const saved = await db.savePage(pageDoc);
+
+  if (data.action !== "save") {
+    if (data.action === "publish" && isCustomPageSlug(cleanSlug)) {
+      // Header/footer links added with the page go live together with it.
+      const [liveSettings, draftSettings] = await Promise.all([
+        db.getSiteSettings(),
+        db.getSiteSettingsDraft(),
+      ]);
+      const promoted = promotePageLinksToLive(liveSettings, draftSettings, customPagePath(cleanSlug));
+      if (promoted) await db.saveSiteSettings(promoted);
+    }
+    revalidateAllPublicContent();
+    if (isCustomPageSlug(cleanSlug)) revalidateCustomPagePaths(cleanSlug);
+  }
+
+  const actionLabel =
+    data.action === "publish" ? "Published" : data.action === "unpublish" ? "Unpublished" : "Saved details of";
+  await db.recordAuditLog({
+    actorId: auth.user.id,
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action:
+      data.action === "publish"
+        ? "page.published"
+        : data.action === "unpublish"
+          ? "page.unpublished"
+          : "page.draft_saved",
+    entityType: "page",
+    entityId: saved.slug,
+    summary: `${actionLabel} page "${saved.title}" (/${saved.slug === "home" ? "" : saved.slug}) from Admin → Pages.`,
+    ipAddress: extractClientIp(request.headers),
+  });
+
+  return NextResponse.json({ ok: true, page: saved, serverNow: Date.now() });
 }
 
 /** Deletes an owner-created page (built-in pages can only be edited). */
@@ -445,7 +602,7 @@ export async function DELETE(request: Request) {
   await db.saveSiteSettings(stripLinksFromSettings(liveSettings, href));
   await db.saveSiteSettingsDraft(stripLinksFromSettings(draftSettings, href));
   revalidateAllPublicContent();
-  revalidatePublicContent([], [href, "/sitemap.xml"]);
+  revalidateCustomPagePaths(slug);
   await db.recordAuditLog({
     actorId: auth.user.id,
     actorEmail: auth.user.email,

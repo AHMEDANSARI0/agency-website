@@ -450,9 +450,9 @@ async function buildLiveSiteDiagnosticsReport(): Promise<LiveSiteDiagnosticsRepo
           : "Zero published services available on public website",
       detail:
         "Visitors will see an incomplete homepage or empty services catalog.",
-      fixHref: visibleHomeSections === 0 ? "/admin/pages" : "/admin/cms",
+      fixHref: visibleHomeSections === 0 ? "/admin/builder?page=home" : "/admin/content/services",
       fixLabel:
-        visibleHomeSections === 0 ? "Open Page Builder" : "Open Content Studio",
+        visibleHomeSections === 0 ? "Open page builder" : "Open Services",
     });
   } else if (seoInspection.criticalRoutes > 0) {
     const topSeo = seoInspection.topAlerts[0];

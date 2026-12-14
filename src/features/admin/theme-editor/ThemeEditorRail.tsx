@@ -1,14 +1,12 @@
 "use client";
 
 import React from "react";
-import { FileText, LayoutTemplate, Palette, Settings } from "lucide-react";
+import { LayoutTemplate, Palette } from "lucide-react";
 import type { EditorRailTab } from "@/features/admin/theme-editor/editor-targets";
 
 const TABS: { id: EditorRailTab; label: string; icon: typeof LayoutTemplate }[] = [
   { id: "sections", label: "Sections", icon: LayoutTemplate },
   { id: "theme", label: "Theme settings", icon: Palette },
-  { id: "settings", label: "Site settings", icon: Settings },
-  { id: "content", label: "Content", icon: FileText },
 ];
 
 interface ThemeEditorRailProps {

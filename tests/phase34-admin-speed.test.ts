@@ -28,29 +28,32 @@ describe("Phase 34 — Admin panel speed", () => {
 
   it("legacy Admin URLs redirect from the middleware to the same places as their page files", () => {
     const params = (q = "") => new URLSearchParams(q);
-    expect(legacyAdminRedirectPath("/admin/pages", params())).toBe("/admin/storefront?tab=pages");
-    expect(legacyAdminRedirectPath("/admin/settings", params())).toBe("/admin/storefront?tab=site");
-    expect(legacyAdminRedirectPath("/admin/settings/", params())).toBe("/admin/storefront?tab=site");
-    expect(legacyAdminRedirectPath("/admin/cms", params())).toBe("/admin/storefront?tab=content");
-    expect(legacyAdminRedirectPath("/admin/cms", params("tab=blog"))).toBe(
-      "/admin/storefront?tab=content&type=blog"
-    );
-    expect(legacyAdminRedirectPath("/admin/cms", params("tab=case_study"))).toBe(
-      "/admin/storefront?tab=content&type=case_study"
-    );
+    // Phase 35: Pages / Site settings / Brand are real Admin pages again — no redirect.
+    for (const realPage of ["/admin/pages", "/admin/settings", "/admin/settings/", "/admin/brand"]) {
+      expect(legacyAdminRedirectPath(realPage, params())).toBeNull();
+    }
+    expect(legacyAdminRedirectPath("/admin/cms", params())).toBe("/admin/content/blog");
+    expect(legacyAdminRedirectPath("/admin/cms", params("tab=blog"))).toBe("/admin/content/blog");
+    expect(legacyAdminRedirectPath("/admin/cms", params("tab=case_study"))).toBe("/admin/content/case-studies");
+    expect(legacyAdminRedirectPath("/admin/cms/", params("type=faq"))).toBe("/admin/content/faqs");
     // Same validation as the page file: odd values are dropped, never echoed.
-    expect(legacyAdminRedirectPath("/admin/cms", params("tab=%22%3E%3Cx"))).toBe(
-      "/admin/storefront?tab=content"
+    expect(legacyAdminRedirectPath("/admin/cms", params("tab=%22%3E%3Cx"))).toBe("/admin/content/blog");
+    expect(legacyAdminRedirectPath("/admin/cms", params("tab=Blog"))).toBe("/admin/content/blog");
+    expect(legacyAdminRedirectPath("/admin/theme", params())).toBe("/admin/editor?area=theme");
+    expect(legacyAdminRedirectPath("/admin/storefront", params())).toBe("/admin/editor");
+    expect(legacyAdminRedirectPath("/admin/storefront", params("tab=pages"))).toBe("/admin/pages");
+    expect(legacyAdminRedirectPath("/admin/storefront", params("tab=site"))).toBe("/admin/settings");
+    expect(legacyAdminRedirectPath("/admin/storefront", params("tab=brand"))).toBe("/admin/brand");
+    expect(legacyAdminRedirectPath("/admin/storefront", params("tab=content&type=team"))).toBe(
+      "/admin/content/team"
     );
-    expect(legacyAdminRedirectPath("/admin/cms", params("tab=Blog"))).toBe("/admin/storefront?tab=content");
-    for (const other of ["/admin", "/admin/leads", "/admin/storefront", "/admin/pagesx", "/admin/cms/x", "/pages"]) {
+    for (const other of ["/admin", "/admin/leads", "/admin/pagesx", "/admin/cms/x", "/pages", "/admin/content/blog"]) {
       expect(legacyAdminRedirectPath(other, params())).toBeNull();
     }
 
-    // The page files (fallback) still point at the same destinations.
-    expect(read("src/app/admin/(protected)/pages/page.tsx")).toContain('"/admin/storefront?tab=pages"');
-    expect(read("src/app/admin/(protected)/settings/page.tsx")).toContain('"/admin/storefront?tab=site"');
-    expect(read("src/app/admin/(protected)/cms/page.tsx")).toContain("/admin/storefront?tab=content${type}");
+    // The page files (fallback) use the same mapping.
+    expect(read("src/app/admin/(protected)/cms/page.tsx")).toContain("adminContentHrefForLegacyTab(");
+    expect(read("src/app/admin/(protected)/storefront/page.tsx")).toContain("legacyAdminRedirectPath(");
   });
 
   it("the middleware only redirects legacy URLs after the session check", () => {

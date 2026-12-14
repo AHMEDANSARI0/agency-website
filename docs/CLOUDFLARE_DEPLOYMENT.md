@@ -125,7 +125,7 @@ Worker connects to Hyperdrive locally. The free plan includes 100,000 queries pe
    - Do not use the transaction pooler (port 6543). Hyperdrive already pools connections, and
      putting it in front of a transaction pooler is not recommended.
    - Turn caching off. Hyperdrive caches SELECT results for 60 s by default, so a page rebuilt
-     right after an Admin Publish could read the old rows and keep them for 10 minutes.
+     right after an Admin Publish could read the old rows and keep them for a whole day (Phase 38 cache period).
    - Keep the Hyperdrive connection limit below the Supabase pool size.
 2. Copy the configuration **ID** (32 characters).
 3. Use **one** of these two options:

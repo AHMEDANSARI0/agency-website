@@ -19,8 +19,8 @@ import {
 const ROOT = process.cwd();
 
 describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bundle & GPU Discipline)", () => {
-  it("enforces ISR (revalidate = 600) and zero force-dynamic across public layouts and marketing pages", () => {
-    expect(PUBLIC_ISR_REVALIDATE_SECONDS).toBe(600);
+  it("enforces ISR (revalidate = 86400, Phase 38) and zero force-dynamic across public layouts and marketing pages", () => {
+    expect(PUBLIC_ISR_REVALIDATE_SECONDS).toBe(86400);
 
     const rootLayout = fs.readFileSync(
       path.join(ROOT, "src/app/layout.tsx"),
@@ -49,7 +49,7 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
     );
     expect(adminLayout).toContain('dynamic = "force-dynamic"');
 
-    // Public ISR routes export revalidate = 600 and zero force-dynamic
+    // Public ISR routes export revalidate = 86400 and zero force-dynamic
     const isrRoutes = [
       "src/app/(website)/page.tsx",
       "src/app/(website)/services/page.tsx",
@@ -76,8 +76,8 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
       expect(content, `${rel} should not force-dynamic`).not.toContain(
         'dynamic = "force-dynamic"'
       );
-      expect(content, `${rel} should export revalidate = 600`).toContain(
-        "export const revalidate = 600"
+      expect(content, `${rel} should export revalidate = 86400`).toContain(
+        "export const revalidate = 86400"
       );
     }
   });
@@ -168,8 +168,12 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
       path.join(ROOT, "src/app/layout.tsx"),
       "utf8"
     );
-    expect(rootLayout).toContain("Inter");
-    expect(rootLayout).toContain("Plus_Jakarta_Sans");
+    // Phase 38: the layout preloads the one heading font the theme uses
+    // (Plus Jakarta Sans / Inter by default) — see src/lib/fonts/theme-fonts.ts.
+    expect(rootLayout).toContain("themeHeadingPreloadHref(themeConfig)");
+    const themeFonts = fs.readFileSync(path.join(ROOT, "src/lib/fonts/theme-fonts.ts"), "utf8");
+    expect(themeFonts).toContain('"Inter"');
+    expect(themeFonts).toContain('"Plus_Jakarta_Sans"');
     expect(rootLayout).not.toContain("JetBrains_Mono");
 
     const globalsCss = fs.readFileSync(

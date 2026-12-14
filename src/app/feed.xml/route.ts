@@ -5,7 +5,7 @@ import {
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function GET() {
   const baseUrl = getCanonicalSiteUrl();

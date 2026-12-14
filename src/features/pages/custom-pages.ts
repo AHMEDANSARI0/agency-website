@@ -219,6 +219,38 @@ export function buildPageNavItem(slug: string, label: string, existing: NavItem[
   };
 }
 
+function hasLinkTo(items: NavItem[], href: string): boolean {
+  return items.some((item) => item.href === href || hasLinkTo(item.children ?? [], href));
+}
+
+/**
+ * Phase 35: when a page is published from Admin → Pages, the header/footer links
+ * that were added for it (saved in the settings DRAFT) go live with it.
+ * Returns the updated live settings, or null when nothing had to change.
+ */
+export function promotePageLinksToLive(
+  live: SiteSettings,
+  draft: SiteSettings,
+  href: string
+): SiteSettings | null {
+  const pick = (draftItems: NavItem[] = [], liveItems: NavItem[] = []) =>
+    hasLinkTo(liveItems, href) ? [] : draftItems.filter((item) => item.href === href);
+  const nav = pick(draft.navigation, live.navigation);
+  const company = pick(draft.footerLinks?.company, live.footerLinks?.company);
+  const services = pick(draft.footerLinks?.services, live.footerLinks?.services);
+  if (nav.length === 0 && company.length === 0 && services.length === 0) return null;
+  const footer = live.footerLinks;
+  return {
+    ...live,
+    navigation: [...(live.navigation ?? []), ...nav],
+    footerLinks: {
+      ...footer,
+      company: [...(footer?.company ?? []), ...company],
+      services: [...(footer?.services ?? []), ...services],
+    },
+  };
+}
+
 /** Removes every menu link (and dropdown child) that points at a page. */
 export function removeNavLinksTo(items: NavItem[], href: string): NavItem[] {
   return items

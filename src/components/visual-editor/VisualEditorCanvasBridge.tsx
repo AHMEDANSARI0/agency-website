@@ -51,6 +51,8 @@ interface VeSyncPayload {
   themeMode?: "dark" | "light";
   selectedGlobal?: "header" | "footer" | null;
   showSectionToolbar?: boolean;
+  /** Phase 37: false = sections are edited in the page builder (no select/toolbar here). */
+  sectionEditing?: boolean;
   /** "basic" hides move/duplicate on pages with a fixed layout. */
   sectionToolbarMode?: "full" | "basic";
   sectionLabels?: Record<string, string>;
@@ -151,6 +153,8 @@ export function VisualEditorCanvasBridge() {
   const [selectedGlobal, setSelectedGlobal] = useState<string | null>(null);
   /** True inside the full theme editor: clicks select, links don't navigate. */
   const editorModeRef = useRef(false);
+  const sectionEditingRef = useRef(true);
+  const [sectionEditing, setSectionEditing] = useState(true);
   /** Section ids the editor has sent before — removed ones get hidden. */
   const knownIdsRef = useRef<Set<string>>(new Set());
   const [toolbar, setToolbar] = useState<VeToolbarState>({
@@ -232,9 +236,10 @@ export function VisualEditorCanvasBridge() {
         setSelectedGlobal(data.selectedGlobal);
       }
       if (data.showSectionToolbar) editorModeRef.current = true;
+      if (typeof data.sectionEditing === "boolean") setSectionEditing((sectionEditingRef.current = data.sectionEditing));
       if (data.showSectionToolbar && Array.isArray(data.sections)) {
         setToolbar({
-          enabled: true,
+          enabled: data.sectionEditing !== false,
           basic: data.sectionToolbarMode === "basic",
           labels: Object.fromEntries(
             data.sections.map((s) => [
@@ -369,6 +374,8 @@ export function VisualEditorCanvasBridge() {
         return;
       }
       const sectionId = wrapper.getAttribute("data-ve-section-id");
+      // Phase 37: sections of this page are edited in the page builder.
+      if (!sectionEditingRef.current) return void (editorMode && e.preventDefault());
       if (sectionId && window.parent !== window) {
         if (editorMode) e.preventDefault();
         setSelectedId(sectionId);
@@ -435,10 +442,10 @@ export function VisualEditorCanvasBridge() {
         position: relative;
         transition: outline-color 180ms ease;
       }
-      [data-ve-section-id]:hover {
+      ${sectionEditing ? `[data-ve-section-id]:hover {
         outline: 2px dashed rgba(56, 107, 183, 0.65);
         outline-offset: -2px;
-      }
+      }` : ""}
       [data-ve-section-id][data-ve-selected="true"] {
         outline: 2px solid #E24C4A !important;
         outline-offset: -2px;

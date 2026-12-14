@@ -12,6 +12,7 @@ import {
   normalizeStoredThemeConfig,
 } from "@/features/themes/presets";
 import type { ThemeConfiguration } from "@/types/theme";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 describe("Phase 5 — Inner Pages Cleanup, Dark Purple AI Palette Consistency & Plain-English Copy", () => {
   // Phase 24.2: the owner reverted the Phase 24 dark default — Montolab Classic Light
@@ -79,37 +80,22 @@ describe("Phase 5 — Inner Pages Cleanup, Dark Purple AI Palette Consistency & 
   });
 
   it("3. cleans inner pages (/pricing, /how-it-works, /about, /team, /contact, /services, /demos) with plain-English copy, consistent CTAs, and zero legacy 10-stage / Coming Soon references", () => {
-    const howSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/how-it-works/page.tsx"),
-      "utf8"
-    );
+    const howSrc = readRouteSource("src/app/(website)/how-it-works/page.tsx");
     expect(howSrc).toContain("Four Clear Steps From Workflow Review to Handover");
     expect(howSrc).not.toContain("10-stage");
     expect(howSrc).toContain("See live demo");
 
-    const aboutSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/about/page.tsx"),
-      "utf8"
-    );
+    const aboutSrc = readRouteSource("src/app/(website)/about/page.tsx");
     expect(aboutSrc).toContain("See 4-Phase Process");
     expect(aboutSrc).not.toContain("10-Stage Process");
 
-    const teamSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/team/page.tsx"),
-      "utf8"
-    );
+    const teamSrc = readRouteSource("src/app/(website)/team/page.tsx");
     expect(teamSrc).not.toContain("{{FOUNDER_PHOTO_URL}}");
 
-    const contactSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/contact/page.tsx"),
-      "utf8"
-    );
+    const contactSrc = readRouteSource("src/app/(website)/contact/page.tsx");
     expect(contactSrc).toContain("Free 25-Minute Workflow Review");
 
-    const bannerSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/components/sections/PageConversionBanner.tsx"),
-      "utf8"
-    );
+    const bannerSrc = ["src/components/sections/PageConversionBanner.tsx", "src/components/sections/PageConversionBannerView.tsx"].map((p) => readRouteSource(p)).join("\n") /* Phase 36: shared section views */;
     expect(bannerSrc.toLowerCase()).toContain("free 25-minute workflow review");
     expect(bannerSrc).toContain("See live demo");
   });

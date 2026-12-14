@@ -20,11 +20,19 @@ import { applyOwnerValues } from "@/lib/owner-config";
 import { isProductionEnvironment } from "@/lib/env";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { invalidateEdgeRedirectCache } from "@/lib/security/edge-redirect-cache";
+import { pathVariants, scheduleCdnPurge } from "@/lib/cache/cdn-revalidate";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 
 export { isPageDocumentLive };
 
-export const PUBLIC_ISR_REVALIDATE_SECONDS = 600;
+/**
+ * Phase 38 — public pages and their data stay cached for one day. Every Admin
+ * save/publish already clears them at once (revalidateTag / revalidatePath +
+ * Netlify CDN purge), so the time limit is only a safety net. Scheduled pages
+ * shorten it on their own (see wakeForScheduledPages).
+ * Keep in sync with the literal `export const revalidate = 86400` in the routes.
+ */
+export const PUBLIC_ISR_REVALIDATE_SECONDS = 86400;
 
 export const CACHE_TAGS = {
   settings: "settings",
@@ -63,7 +71,7 @@ function isTestRuntime(): boolean {
  *  "outside-production": the bundled seed/template content is only used in local
  *    development, tests and `next build`. In production the error propagates, so
  *    Next.js keeps serving the last good (build-time) page instead of caching
- *    template services, case studies and blog posts for 10 minutes and listing
+ *    template services, case studies and blog posts for a whole cache period and listing
  *    them in the sitemap.
  *  "always": harmless design defaults (theme, brand, card motion) or empty lists.
  */
@@ -289,12 +297,62 @@ export const getCachedPublishedTestimonials = createTaggedCachedReader<
     )
 );
 
-export const getCachedPages = createTaggedCachedReader<PageDocument[]>(
+const getCachedRawPages = createTaggedCachedReader<PageDocument[]>(
   "all-pages",
   [CACHE_TAGS.pages],
   () => db.listPages(),
   () => createInitialSeedSnapshot().pages
 );
+
+/** A scheduled page never goes live earlier than this many seconds after its time. */
+const SCHEDULED_WAKE_MIN_SECONDS = 15;
+
+/**
+ * Phase 38: seconds until the next scheduled page goes live, when that is sooner
+ * than the normal cache period (else null). A few seconds of margin so the
+ * re-render happens after the scheduled moment, not just before it.
+ */
+export function secondsUntilNextScheduledPage(
+  pages: readonly PageDocument[],
+  nowMs: number = Date.now()
+): number | null {
+  let next = Number.POSITIVE_INFINITY;
+  for (const page of pages) {
+    if (page.status !== "scheduled" || !page.scheduledFor) continue;
+    const ts = Date.parse(page.scheduledFor);
+    if (Number.isFinite(ts) && ts > nowMs && ts < next) next = ts;
+  }
+  if (!Number.isFinite(next)) return null;
+  const seconds = Math.ceil((next - nowMs) / 1000) + 5;
+  if (seconds >= PUBLIC_ISR_REVALIDATE_SECONDS) return null;
+  return Math.max(SCHEDULED_WAKE_MIN_SECONDS, seconds);
+}
+
+/**
+ * Phase 38: a page rendered while a scheduled page is waiting is cached only until
+ * that page's time (Next.js uses the shortest unstable_cache period of a render as
+ * the page's period), so "Scheduled" pages still go live on time with the one-day
+ * cache. Keyed by the target time, so it is one tiny cache entry per scheduled time.
+ */
+async function wakeForScheduledPages(pages: readonly PageDocument[]): Promise<void> {
+  if (isTestRuntime()) return;
+  const seconds = secondsUntilNextScheduledPage(pages);
+  if (seconds === null) return;
+  const wakeAt = String(Math.floor((Date.now() + seconds * 1000) / 60_000));
+  try {
+    await unstable_cache(async () => wakeAt, ["montolab-scheduled-wake", PUBLIC_CACHE_EPOCH, wakeAt], {
+      revalidate: seconds,
+    })();
+  } catch {
+    // Outside a Next.js render (scripts, tests): nothing is cached anyway.
+  }
+}
+
+export const getCachedPages = cache(async (): Promise<PageDocument[]> => {
+  const pages = await getCachedRawPages();
+  await wakeForScheduledPages(pages);
+  return pages;
+});
 
 export const getCachedActiveRedirects = createTaggedCachedReader<RedirectRule[]>(
   "active-redirects",
@@ -356,11 +414,24 @@ export function revalidatePublicContent(
     }
   }
   for (const p of paths) {
-    try {
-      revalidatePath(p);
-    } catch {
-      // No-op outside Next.js server request context
+    for (const variant of pathVariants(p)) {
+      try {
+        revalidatePath(variant);
+      } catch {
+        // No-op outside Next.js server request context
+      }
     }
+  }
+  scheduleCdnPurge();
+}
+
+/** Every route that renders an owner page document (`/[pageSlug]`). */
+export function revalidateCustomPagePaths(slug: string): void {
+  revalidatePublicContent([CACHE_TAGS.pages], [`/${slug}`, "/sitemap.xml"]);
+  try {
+    revalidatePath("/[pageSlug]", "page");
+  } catch {
+    // Standalone tests have no cache context
   }
 }
 
@@ -391,6 +462,8 @@ export function revalidateAllPublicContent(): void {
   ]);
   try {
     revalidatePath("/", "layout");
+    // Owner-created pages share one dynamic route; refresh all of them too.
+    revalidatePath("/[pageSlug]", "page");
   } catch {
     // Standalone tests have no cache context
   }

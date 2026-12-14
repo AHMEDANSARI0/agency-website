@@ -9,7 +9,7 @@ import {
 import { isCustomPageSlug } from "@/features/pages/custom-pages";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const STATIC_PUBLIC_ROUTES: {
   path: string;

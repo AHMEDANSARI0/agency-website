@@ -2,20 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 describe("Montolab Redesign Phase 4 — Inner Pages Redesign, Sticky Service Deck, Pricing Route & Legacy Redirects", () => {
   it("1. upgrades PageHeader, PageConversionBanner, WorkFilterGrid, and BlogFilterList to Montolab primitives", () => {
-    const headerSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/components/ui/PageHeader.tsx"),
-      "utf8"
-    );
+    const headerSrc = ["src/components/ui/PageHeader.tsx", "src/components/ui/PageHeaderView.tsx"].map((p) => readRouteSource(p)).join("\n") /* Phase 36: shared section views */;
     expect(headerSrc).toContain("MtEyebrow");
     expect(headerSrc).toContain("mt-h1");
 
-    const bannerSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/components/sections/PageConversionBanner.tsx"),
-      "utf8"
-    );
+    const bannerSrc = ["src/components/sections/PageConversionBanner.tsx", "src/components/sections/PageConversionBannerView.tsx"].map((p) => readRouteSource(p)).join("\n") /* Phase 36: shared section views */;
     expect(bannerSrc).toContain("MtArrowButton");
     expect(bannerSrc).toContain("MtEyebrow");
 
@@ -35,10 +30,7 @@ describe("Montolab Redesign Phase 4 — Inner Pages Redesign, Sticky Service Dec
   });
 
   it("2. implements sticky stacking service deck on /services and legacy slug redirects on /services/[slug]", () => {
-    const servicesIndexSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/services/page.tsx"),
-      "utf8"
-    );
+    const servicesIndexSrc = readRouteSource("src/app/(website)/services/page.tsx");
     expect(servicesIndexSrc).toContain("--service-sticky-top");
     expect(servicesIndexSrc).toContain("lg:sticky");
     expect(servicesIndexSrc).toContain("lg:grid-cols-[0.75fr_1fr]");
@@ -58,7 +50,7 @@ describe("Montolab Redesign Phase 4 — Inner Pages Redesign, Sticky Service Dec
       "src/app/(website)/pricing/page.tsx"
     );
     expect(fs.existsSync(pricingPagePath)).toBe(true);
-    const pricingSrc = fs.readFileSync(pricingPagePath, "utf8");
+    const pricingSrc = readRouteSource(pricingPagePath);
     expect(pricingSrc).toContain("MtPricingSection");
     expect(pricingSrc).toMatch(/MtFaqAccordion|LazyFaqAccordion/);
 

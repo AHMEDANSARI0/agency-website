@@ -471,7 +471,7 @@ export function CmsWorkspaceClient({
           </Link>
           {canEditAny && (
             <Link
-              href="/admin/editor?area=settings"
+              href="/admin/settings"
               className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 font-medium text-ink-heading hover:border-primary/40 hover:text-primary"
             >
               <Settings className="h-3.5 w-3.5 text-primary" />

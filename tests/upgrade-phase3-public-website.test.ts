@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Homepage & Inner Pages)", () => {
   let tempDir = "";
@@ -75,10 +76,7 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
   });
 
   it("eliminates legacy Phase 1 vermilion/amber hardcoded colors across public website pages", () => {
-    const homepageSource = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/page.tsx"),
-      "utf8"
-    );
+    const homepageSource = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => readRouteSource(p)).join("\n") /* Phase 36: shared section views */;
 
     expect(homepageSource).not.toContain("210,58,31");
     expect(homepageSource).not.toContain("#E6A92E");
@@ -104,7 +102,7 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
     ];
 
     for (const relPath of innerRoutes) {
-      const content = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
+      const content = readRouteSource(relPath);
       expect(content).toContain("PageConversionBanner");
     }
   });

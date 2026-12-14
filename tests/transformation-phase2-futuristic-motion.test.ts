@@ -59,10 +59,7 @@ describe("Transformation Phase 2 — Futuristic Design System, Interactive Visua
     expect(compareSrc).toContain("ArrowLeft");
     expect(compareSrc).toContain("before_after_");
 
-    const homeSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/page.tsx"),
-      "utf8"
-    );
+    const homeSrc = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => fs.readFileSync(path.join(process.cwd(), p), "utf8")).join("\n") /* Phase 36: shared section views */;
     expect(homeSrc).toContain("BeforeAfterWorkflowCompare");
     expect(homeSrc).toContain("IntegrationEcosystemVisualizer");
   });

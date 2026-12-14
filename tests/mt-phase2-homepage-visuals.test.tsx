@@ -177,10 +177,7 @@ describe("Phase 2 — Homepage Sections Reference Visual & Hover Parity", () => 
   });
 
   it("unifies page.tsx on mt-light-surface with horizontal dated blog rows and dark rounded closing island", () => {
-    const pageSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/page.tsx"),
-      "utf8"
-    );
+    const pageSrc = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => fs.readFileSync(path.join(process.cwd(), p), "utf8")).join("\n") /* Phase 36: shared section views */;
     expect(pageSrc).toContain(
       'id="of-home-sections-root"\n      className="mt-light-surface bg-canvas text-ink-body"'
     );

@@ -16,7 +16,9 @@ import {
 import { ThemeStyleTag } from "@/features/themes/ThemeStyleTag";
 import { ThemeProvider } from "@/features/themes/ThemeProvider";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
-import { FONT_PRELOAD_OPTIONS, SELF_HOSTED_FONTS } from "@/lib/fonts/self-hosted-fonts";
+import { FONT_PRELOAD_OPTIONS } from "@/lib/fonts/self-hosted-fonts";
+import { themeHeadingPreloadHref } from "@/lib/fonts/theme-fonts";
+import { resolveHomeVariant } from "@/features/home-neural/neural-blocks";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -88,12 +90,15 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Preload only the latin subsets of the two always-used families (same as the
-  // former next/font `preload: true`); Sora/Manrope stay opt-in and lazy.
-  preload(SELF_HOSTED_FONTS.Inter.preloadHref, FONT_PRELOAD_OPTIONS);
-  preload(SELF_HOSTED_FONTS.Plus_Jakarta_Sans.preloadHref, FONT_PRELOAD_OPTIONS);
+  const [themeConfig, settings] = await Promise.all([getCachedThemeConfig(), getCachedSiteSettings()]);
+  // Phase 38: preload ONE font — the heading font the theme really uses — so it
+  // never competes with the hero image; the body font comes from the CSS. With the
+  // new (Neural) home active, "/" draws everything in Sora + Manrope and preloads
+  // Sora itself (NeuralHome), so nothing is preloaded here (no wasted download).
+  const headingFontHref =
+    resolveHomeVariant(settings) === "neural" ? null : themeHeadingPreloadHref(themeConfig);
+  if (headingFontHref) preload(headingFontHref, FONT_PRELOAD_OPTIONS);
 
-  const themeConfig = await getCachedThemeConfig();
   const publicDefaultMode = themeConfig.publishedRender?.defaultMode ?? themeConfig.defaultMode;
   const initialDataTheme =
     publicDefaultMode === "dark" ? "dark" : "light";

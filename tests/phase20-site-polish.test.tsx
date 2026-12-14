@@ -7,6 +7,7 @@ import {
   sanitizeDesignSystemTokens,
 } from "@/features/themes/color-utils";
 import { designSystemSchema } from "@/features/themes/admin-theme-schemas";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 delete process.env.DATABASE_URL;
 
@@ -52,7 +53,7 @@ describe("Phase 20 — site polish", () => {
       "src/components/sections/mt/MtWorkShowcase.tsx",
       "src/components/sections/mt/MtServicesShowcase.tsx",
     ]) {
-      expect(read(file)).toContain("<WaveText text=");
+      expect(readRouteSource(file)).toContain("<WaveText text=");
     }
   });
 

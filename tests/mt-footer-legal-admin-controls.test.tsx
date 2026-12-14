@@ -8,6 +8,7 @@ import { resolveFooterConfig } from "@/features/admin/footer-style-defaults";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import type { BrandAssetConfig } from "@/types/brand";
 import type { PageDocument, SiteSettings } from "@/types/content";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 const brand: BrandAssetConfig = {
   brandName: "Montolab",
@@ -139,7 +140,7 @@ describe("Montolab Footer Studio & Legal Inner Page Admin Controls", () => {
       "src/app/(website)/blog/[slug]/page.tsx",
     ];
     for (const rel of routes) {
-      const src = fs.readFileSync(path.join(process.cwd(), rel), "utf8");
+      const src = readRouteSource(rel);
       expect(src).toContain("mt-light-surface");
     }
 

@@ -15,6 +15,7 @@ import {
 } from "@/features/themes/presets";
 import { fitPageTitle, PAGE_TITLE_MAX } from "@/lib/seo/title";
 import type { ThemeConfiguration, ThemeTokenSet } from "@/types/theme";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -103,7 +104,7 @@ describe("Phase 28 — button contrast guard (axe color-contrast on every route)
   });
 
   it("/team dark box opts into dark-island buttons; /demos active card has no faded text", () => {
-    expect(read("src/app/(website)/team/page.tsx")).toContain(
+    expect(readRouteSource("src/app/(website)/team/page.tsx")).toContain(
       'className="mt-button-on-dark rounded-2xl border border-line bg-[var(--mt-dark-island-surface)]'
     );
     expect(read("src/features/demos/InteractiveDemosHub.tsx")).not.toContain("opacity-85");

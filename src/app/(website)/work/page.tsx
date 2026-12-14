@@ -1,6 +1,6 @@
 import { permanentRedirect } from "next/navigation";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 /**
  * `/work` permanently consolidates into `/case-studies` (HTTP 308) so all

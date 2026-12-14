@@ -1,5 +1,8 @@
 import type { PageDocument, PageSectionBlock, SiteSettings } from "@/types/content";
-import type { PageMetaState } from "@/features/admin/theme-editor/ThemeInspector";
+import {
+  fetchLatestSettingsDraft,
+  mergeChangedSettings,
+} from "@/features/admin/site-settings/merge-settings";
 
 export interface ThemeEditorSaveInput {
   publish: boolean;
@@ -7,11 +10,12 @@ export interface ThemeEditorSaveInput {
     id?: string;
     slug: string;
     sections: PageSectionBlock[];
-    meta: PageMetaState;
     include: boolean;
   };
   /** Site settings to save alongside the page, or null when unchanged. */
   settings: SiteSettings | null;
+  /** Settings as loaded/last saved: only fields changed since then are written. */
+  settingsBaseline?: SiteSettings | null;
 }
 
 export interface ThemeEditorSaveResult {
@@ -19,7 +23,15 @@ export interface ThemeEditorSaveResult {
   message: string;
   page: PageDocument | null;
   settingsSaved: boolean;
+  /** Settings as stored by the server (includes the other screen's edits). */
+  savedSettings?: SiteSettings | null;
 }
+
+/**
+ * Phase 35: the editor sends the page LAYOUT only. Title, SEO/meta and the
+ * schedule are edited in Admin → Pages; leaving them out means the server keeps
+ * the saved values, so an editor save can never overwrite newer SEO edits.
+ */
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -56,27 +68,14 @@ export async function saveThemeEditorChanges(
   const { publish, page, settings } = input;
   let savedPage: PageDocument | null = null;
   let settingsSaved = false;
+  let savedSettings: SiteSettings | null = null;
   try {
     if (page.include) {
-      const { meta } = page;
       const res = await putJson(fetcher, "/api/admin/pages", {
         id: page.id,
         slug: page.slug,
-        title: meta.pageTitle,
         sections: page.sections,
         publish,
-        scheduledFor: meta.scheduledFor
-          ? new Date(meta.scheduledFor).toISOString()
-          : null,
-        seo: {
-          seoTitle: meta.seoTitle,
-          seoDescription: meta.seoDescription,
-          canonicalUrl: meta.canonicalUrl,
-          ogTitle: meta.ogTitle,
-          ogDescription: meta.ogDescription,
-          ogImageUrl: meta.ogImageUrl,
-          noIndex: meta.noIndex,
-        },
       });
       if (!res.ok) {
         return {
@@ -90,8 +89,13 @@ export async function saveThemeEditorChanges(
     }
 
     if (settings) {
+      let toSave = settings;
+      if (input.settingsBaseline) {
+        const latest = await fetchLatestSettingsDraft(fetcher);
+        if (latest) toSave = mergeChangedSettings(latest, input.settingsBaseline, settings);
+      }
       const res = await putJson(fetcher, "/api/admin/settings", {
-        ...settings,
+        ...toSave,
         publish,
       });
       if (!res.ok) {
@@ -106,6 +110,7 @@ export async function saveThemeEditorChanges(
         };
       }
       settingsSaved = true;
+      savedSettings = (res.json.settings as SiteSettings | undefined) ?? null;
     }
   } catch (err) {
     const timedOut = err instanceof DOMException && err.name === "AbortError";
@@ -121,8 +126,9 @@ export async function saveThemeEditorChanges(
 
   return {
     ok: true,
-    message: publish ? "Published — your changes are live." : "Saved as draft.",
+    message: publish ? "Published." : "Saved as draft.",
     page: savedPage,
     settingsSaved,
+    savedSettings,
   };
 }

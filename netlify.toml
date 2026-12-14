@@ -1,0 +1,12 @@
+# Phase 35 — Netlify only. Cloudflare (wrangler.jsonc) ignores this file.
+#
+# Build command, publish directory and environment variables stay exactly as
+# they are in the Netlify UI — this file only pins the Next.js adapter.
+#
+# Why: @netlify/plugin-nextjs 5.15.12 – 5.16.3 could keep serving an old page
+# after an Admin "Publish" (opennextjs-netlify issue #3536, fixed in 5.16.4).
+# Pinning the version from package.json (devDependencies) guarantees every
+# deploy runs a fixed, tested adapter instead of whatever the site last cached.
+# To upgrade later: npm install -D --save-exact @netlify/plugin-nextjs@<version>
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

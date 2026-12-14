@@ -19,6 +19,7 @@ import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
 import sitemap from "@/app/sitemap";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
+import { readRouteSource } from "./helpers/inner-route-source";
 
 describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Admin-Driven Nav & Real Inner-Page Studio", () => {
   let tempDir = "";
@@ -162,21 +163,15 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
     expect(navbarSrc).toContain("data-lenis-prevent");
     expect(navbarSrc).not.toContain("mega-panel-services");
 
-    const workPageSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/work/page.tsx"),
-      "utf8"
-    );
+    const workPageSrc = readRouteSource("src/app/(website)/work/page.tsx");
     expect(workPageSrc).toContain('permanentRedirect("/case-studies")');
     const redirectResponse = await middleware(new NextRequest("http://localhost:3000/work"));
     expect(redirectResponse.status).toBe(308);
     expect(redirectResponse.headers.get("location")).toBe("http://localhost:3000/case-studies");
 
-    const caseStudiesSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/app/(website)/case-studies/page.tsx"),
-      "utf8"
-    );
+    const caseStudiesSrc = readRouteSource("src/app/(website)/case-studies/page.tsx");
     expect(caseStudiesSrc).toContain("WorkFilterGrid");
-    expect(caseStudiesSrc).toContain('pageSlug="case-studies"');
+    expect(caseStudiesSrc).toMatch(/pageSlug(?:=|: )"case-studies"/); // Phase 37: header props object
 
     expect("work" in STATIC_ROUTE_SEO_DEFAULTS).toBe(false);
 
@@ -204,8 +199,8 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
     ] as const;
 
     for (const [slug, relPath] of staticInnerRoutes) {
-      const src = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
-      expect(src).toContain(`pageSlug="${slug}"`);
+      const src = readRouteSource(relPath);
+      expect(src).toMatch(new RegExp(`pageSlug(?:=|: )"${slug}"`)); // Phase 37: header props object
     }
 
     // Persist an inner-page override via PUT /api/admin/pages and verify DB persistence

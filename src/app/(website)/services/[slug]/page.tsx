@@ -39,7 +39,7 @@ import { PageConversionBanner } from "@/components/sections/PageConversionBanner
 import { fillLabel, resolvePageLabels } from "@/features/pages/page-labels";
 import { isSafeRedirectRule, safeRedirectDestination } from "@/lib/security/redirect-safety";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const services = await getCachedPublishedServices();

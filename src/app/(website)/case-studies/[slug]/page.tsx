@@ -27,7 +27,7 @@ import {
   buildCaseStudyJsonLd,
 } from "@/features/seo/json-ld";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const items = await getCachedPublishedCaseStudies();

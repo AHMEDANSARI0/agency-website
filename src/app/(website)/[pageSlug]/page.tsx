@@ -14,7 +14,7 @@ import { buildCustomPageMetadata } from "@/features/pages/custom-page-metadata";
 import { customPagePath, isCustomPageSlug } from "@/features/pages/custom-pages";
 
 /** Owner-created pages (Theme editor → New page), e.g. /projects. */
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const pages = await getCachedPages();
