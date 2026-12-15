@@ -384,7 +384,7 @@ export function PinnedHero({
                   href={effectivePrimaryHref}
                   className="mt-hero-discover-btn mt-button mt-button-primary"
                 >
-                  <span className="mt-hero-chevron" aria-hidden="true">
+                  <span className="mt-hero-chevron mt-button-own-chev" aria-hidden="true">
                     ›
                   </span>
                   <span>{effectivePrimaryText}</span>

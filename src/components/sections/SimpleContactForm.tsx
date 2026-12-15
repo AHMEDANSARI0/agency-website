@@ -187,7 +187,7 @@ export function SimpleContactForm({
             {submitting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronRight className="mt-button-own-chev h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>{submitting ? "Sending..." : buttonLabel}</span>
           </button>

@@ -97,7 +97,7 @@ export function FooterSubscribeForm({
           disabled={status === "submitting"}
           className="mt-footer-subscribe-btn mt-button mt-button-primary"
         >
-          <span aria-hidden="true">›</span>
+          <span className="mt-button-own-chev" aria-hidden="true">›</span>
           <span>
             {status === "submitting"
               ? "Saving…"

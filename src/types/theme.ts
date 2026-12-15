@@ -43,6 +43,10 @@ export interface ComponentStateTokens {
   /** Phase 28: when not false, button fills are nudged darker/lighter (same hue) so
       their text keeps WCAG AA contrast (4.5:1). Admin → Theme → Buttons. */
   buttonContrastGuard?: boolean;
+  /** Phase 38.2: when not false, every text button gets the hero "Discover" arrow
+      hover (› slides out, label nudges left, › fades in at the end).
+      Admin → Theme → Buttons. */
+  buttonArrowHover?: boolean;
   navbarBg: string;
   navbarBorder: string;
   navbarText?: string;

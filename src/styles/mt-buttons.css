@@ -242,3 +242,94 @@
 .nx-top.nx-top {
   transition: var(--mt-button-transition), opacity 350ms ease;
 }
+
+/* ---------- Phase 38.2 — one arrow hover for every button ----------
+   The hero "Discover" effect (home-neural.css .nx-btn) on every text button of
+   the site: a "›" before the label; on hover it slides right and fades, the
+   label moves 10px left and a second "›" fades in at the end. Same timings as
+   the hero button, and the button keeps its exact width while hovering (the
+   end arrow takes over the 10px the label gives up), so nothing next to it moves.
+   Admin → Theme → Buttons → "Arrow hover on every button" switches it off: the
+   theme style tag then sets
+     --mt-button-arrow-display: none   (no arrows)
+     --mt-button-arrow-shift: 0px      (label stays put)
+     --mt-button-own-chev-display: inline-block (buttons that drew their own
+                                       "›" show it again)
+   Not affected: round icon buttons, pills/tabs, buttons that carry their own
+   icon, and the Neural .nx-btn buttons (they have the effect built in). */
+:root {
+  --mt-button-arrow-display: block;
+  --mt-button-arrow-shift: 10px;
+  --mt-button-own-chev-display: none;
+  --mt-button-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E");
+}
+
+/* A button's own hand-made "›" gives way to the shared arrows. */
+.mt-button .mt-button-own-chev {
+  display: var(--mt-button-own-chev-display, none);
+}
+
+/* Text buttons (no icon of their own) + the label capsule of arrow CTAs. */
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev))) {
+  overflow: hidden;
+}
+
+.mt-arrow-btn .mt-arrow-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev)))::before,
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev)))::after,
+.mt-arrow-btn .mt-arrow-label::before,
+.mt-arrow-btn .mt-arrow-label::after {
+  content: "";
+  display: var(--mt-button-arrow-display, block);
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  -webkit-mask: var(--mt-button-arrow-mask) center / contain no-repeat;
+  mask: var(--mt-button-arrow-mask) center / contain no-repeat;
+  transition: transform 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
+}
+
+/* Start arrow: gives up 10px on hover, so the label slides left. */
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev)))::before,
+.mt-arrow-btn .mt-arrow-label::before {
+  margin-inline-end: 0;
+}
+
+/* End arrow: hidden at rest; on hover it takes the 10px back (width unchanged)
+   and fades in. Its box stays in the same place, only the label moves. */
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev)))::after,
+.mt-arrow-btn .mt-arrow-label::after {
+  margin-inline-start: -12px;
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev))):is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"])::before,
+.mt-arrow-btn:is(:hover, :focus-visible):not(:disabled) .mt-arrow-label::before {
+  margin-inline-end: calc(var(--mt-button-arrow-shift, 10px) * -1);
+  opacity: 0;
+  transform: translateX(var(--mt-button-arrow-shift, 10px));
+}
+
+.mt-button:not(.mt-button-icon):not(.mt-button-pill):not(.nx-btn):not(:has(svg:not(.mt-button-own-chev))):is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"])::after,
+.mt-arrow-btn:is(:hover, :focus-visible):not(:disabled) .mt-arrow-label::after {
+  margin-inline-start: calc(-12px + var(--mt-button-arrow-shift, 10px));
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-button::before,
+  .mt-button::after,
+  .mt-arrow-btn .mt-arrow-label::before,
+  .mt-arrow-btn .mt-arrow-label::after {
+    transition: opacity 0.2s ease;
+  }
+}

@@ -197,6 +197,10 @@ export function sanitizeTokenSet(
       safeComponents.buttonContrastGuard = input.components.buttonContrastGuard;
     }
 
+    if (typeof input.components.buttonArrowHover === "boolean") {
+      safeComponents.buttonArrowHover = input.components.buttonArrowHover;
+    }
+
     if (isValidCssShadow(input.components.shadowCard)) {
       safeComponents.shadowCard = input.components.shadowCard.trim();
     }
@@ -536,6 +540,15 @@ export function applyButtonContrastGuard(b: ResolvedButtonColors): ResolvedButto
   };
 }
 
+/** Phase 38.2 — CSS variables behind Admin → Theme → Buttons → "Arrow hover on every button". */
+export function buttonArrowCssLines(enabled: boolean): Array<[string, string]> {
+  return [
+    ["--mt-button-arrow-display", enabled ? "block" : "none"],
+    ["--mt-button-arrow-shift", enabled ? "10px" : "0px"],
+    ["--mt-button-own-chev-display", enabled ? "none" : "inline-block"],
+  ];
+}
+
 function buttonCssLines(prefix: string, b: ResolvedButtonColors): Array<[string, string]> {
   return [
     [`${prefix}-primary-bg`, b.primaryBg],
@@ -724,6 +737,8 @@ function tokenSetToCssDeclarations(
       dIsland.components.primaryButtonBg || dIsland.colors.primary,
     ],
     ...buttonCssLines("--mt-button", pageButtons),
+    // Phase 38.2: the shared arrow hover (mt-buttons.css), on unless switched off.
+    ...buttonArrowCssLines(comp.buttonArrowHover !== false),
     ...buttonCssLines("--mt-dark-island-button", islandButtons),
     ["--mt-dark-island-accent", dIsland.colors.accent],
     ["--mt-dark-island-accent-subtle", dIsland.colors.accentSubtle],

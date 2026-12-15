@@ -1,3 +1,8 @@
+// Phase 38.2: the Contact page design. Phase 37 moved this page out of
+// app/(website)/contact/page.tsx and the stylesheet import was lost (contact
+// details + form showed unstyled). It lives here now, next to the markup it
+// styles, so the public page and the page builder canvas both get it.
+import "@/styles/mt-contact-simple.css";
 import {
   resolveContactPageContent,
   SOCIAL_PLATFORMS,

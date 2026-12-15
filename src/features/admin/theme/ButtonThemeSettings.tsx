@@ -10,6 +10,7 @@ import {
 import {
   BUTTON_MIN_CONTRAST,
   applyButtonContrastGuard,
+  buttonArrowCssLines,
   getContrastRatio,
   type ResolvedButtonColors,
 } from "@/features/themes/color-utils";
@@ -153,6 +154,10 @@ export function ButtonThemeSettings({
   const [contrastGuard, setContrastGuard] = useState<boolean>(
     () => config.draft.light.components?.buttonContrastGuard !== false
   );
+  // Phase 38.2: the hero "Discover" arrow hover on every button — on unless turned off.
+  const [arrowHover, setArrowHover] = useState<boolean>(
+    () => config.draft.light.components?.buttonArrowHover !== false
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -216,6 +221,8 @@ export function ButtonThemeSettings({
       }
       light.components.buttonContrastGuard = contrastGuard;
       dark.components.buttonContrastGuard = contrastGuard;
+      light.components.buttonArrowHover = arrowHover;
+      dark.components.buttonArrowHover = arrowHover;
       const res = await fetch("/api/admin/theme", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -255,6 +262,7 @@ export function ButtonThemeSettings({
     "--mt-button-secondary-hover-bg": effective.secondaryHoverBg,
     "--mt-button-secondary-hover-text": effective.secondaryHoverText,
     "--mt-button-secondary-hover-border": effective.secondaryHoverBorder,
+    ...Object.fromEntries(buttonArrowCssLines(arrowHover)),
     background: editMode === "light" ? "#F7F7F8" : "#18181B",
   } as React.CSSProperties;
 
@@ -340,6 +348,26 @@ export function ButtonThemeSettings({
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">{SECONDARY_FIELDS.map(renderField)}</div>
         </div>
       </div>
+
+      <label
+        className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-surface-card p-3.5"
+        data-testid="button-arrow-hover"
+      >
+        <input
+          type="checkbox"
+          checked={arrowHover}
+          disabled={busy}
+          onChange={(e) => setArrowHover(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--mt-color-primary)]"
+        />
+        <span>
+          <span className="block text-xs font-semibold text-ink-heading">Arrow hover on every button</span>
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-muted">
+            The home hero &ldquo;Discover&rdquo; effect on all buttons: a › before the text; on hover it slides
+            away, the text moves a little left and a › appears at the end. Turn off for a colour-only hover.
+          </span>
+        </span>
+      </label>
 
       <div className="mt-4 rounded-xl border border-line bg-surface-card p-3.5" data-testid="button-contrast-panel">
         <label className="flex cursor-pointer items-start gap-2.5">

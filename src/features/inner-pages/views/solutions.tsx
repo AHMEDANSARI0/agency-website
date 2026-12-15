@@ -185,7 +185,8 @@ export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): In
                           href={rec.href}
                           className="mt-button mt-button-secondary px-3.5 py-1.5 text-xs font-medium"
                         >
-                          {rec.label} →
+                          {rec.label}
+                          <span className="mt-button-own-chev" aria-hidden="true">→</span>
                         </Link>
                       ))}
                     </div>

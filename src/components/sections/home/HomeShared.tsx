@@ -20,7 +20,7 @@ export function HomeGradientOutlinePill({
         tone === "dark" ? "mt-grad-pill-dark mt-button-on-dark" : ""
       }`.trim()}
     >
-      <span className="mt-grad-pill-chevron" aria-hidden="true">
+      <span className="mt-grad-pill-chevron mt-button-own-chev" aria-hidden="true">
         ›
       </span>
       <span>{label}</span>
