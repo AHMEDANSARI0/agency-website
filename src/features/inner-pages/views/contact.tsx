@@ -80,6 +80,16 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
                     </ul>
                   </div>
                 )}
+                {content.hoursLines.length > 0 && (
+                  <div>
+                    <h3 className="mt-contact-detail-title">{content.hoursHeading}</h3>
+                    <ul className="mt-contact-detail-lines">
+                      {content.hoursLines.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {content.socialLinks.length > 0 && (
                   <div>
                     <h3 className="mt-contact-detail-title">{content.socialHeading}</h3>

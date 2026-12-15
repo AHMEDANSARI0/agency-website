@@ -32,7 +32,7 @@ export const INNER_PAGE_DATA_NEEDS: Record<
 > = {
   about: [],
   services: ["services", "pillars"],
-  solutions: [],
+  solutions: ["services"],
   "case-studies": ["caseStudies"],
   pricing: ["faqs"],
   "how-it-works": [],

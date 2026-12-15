@@ -70,10 +70,12 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
       {/* 4-Column Montolab 24px Pricing Cards */}
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
         {pricing.packages.map((pkg, idx) => {
+          // Phase 40 (A7): with no PRICE_FROM the "From …" label is empty —
+          // show "Custom quote" (the package quote note stays below) instead of a blank headline.
           const scopeHeadline =
-            billingScope === "project"
+            (billingScope === "project"
               ? pkg.projectPriceLabel
-              : pkg.retainerPriceLabel;
+              : pkg.retainerPriceLabel)?.trim() || "Custom quote";
 
           return (
             <MtCard motionId={"components-sections-montolab-MtPricingSection.tsx:1" + ":" + String(pkg.id)}
@@ -119,7 +121,7 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
                   <p className="font-display text-xl font-semibold tracking-tight text-ink-heading">
                     {scopeHeadline}
                   </p>
-                  {pkg.comingSoonNote && (
+                  {pkg.comingSoonNote && pkg.comingSoonNote.trim() !== scopeHeadline && (
                     <p className="mt-1 text-xs text-ink-muted">
                       {pkg.comingSoonNote}
                     </p>

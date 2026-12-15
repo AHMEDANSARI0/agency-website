@@ -13,6 +13,11 @@ import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { sanitizeExtraSectionConfig } from "@/lib/pages/section-config-extras";
+import {
+  CONTENT_BLOCK_TYPE,
+  isContentBlockKind,
+  sanitizeContentBlockConfig,
+} from "@/features/content-blocks/content-blocks";
 import { sanitizeNeuralBlockConfig } from "@/features/home-neural/neural-sanitize";
 import {
   customPagePath,
@@ -47,6 +52,7 @@ const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "cta_banner",
   "rich_text",
   "neural_block",
+  "content_block",
 ];
 
 const sectionSchema = z.object({
@@ -67,7 +73,11 @@ const sectionSchema = z.object({
     })
     .passthrough()
     .optional(),
-});
+}).refine(
+  // Phase 41: a content block must name one of the known designs.
+  (sec) => sec.type !== CONTENT_BLOCK_TYPE || isContentBlockKind(sec.config?.block),
+  { message: "Unknown content block design." }
+);
 
 const seoSchema = z.object({
   seoTitle: z.string().max(120).optional(),
@@ -385,6 +395,7 @@ export async function PUT(request: Request) {
         ...(innerCards ? { innerCards } : {}),
         ...sanitizeExtraSectionConfig(rawCfg, safeAssetOrHref),
         ...(sec.type === "neural_block" ? sanitizeNeuralBlockConfig(rawCfg, safeAssetOrHref) : {}),
+        ...(sec.type === CONTENT_BLOCK_TYPE ? sanitizeContentBlockConfig(rawCfg) : {}),
         ...(sec.type === "hero" &&
         (rawCfg.bannerVariant === "default" ||
           rawCfg.bannerVariant === "image" ||

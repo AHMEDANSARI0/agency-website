@@ -5,6 +5,7 @@ import {
   getCachedPublishedBlogPosts,
   getCachedPublishedCaseStudies,
   getCachedPublishedServices,
+  getCachedPublishedTeamMembers,
 } from "@/lib/cache/public-cache";
 import { isCustomPageSlug } from "@/features/pages/custom-pages";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
@@ -54,12 +55,15 @@ function validDate(value: string | undefined): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getCanonicalSiteUrl();
 
-  const [pages, services, caseStudies, blogPosts] = await Promise.all([
+  const [pages, services, caseStudies, blogPosts, teamMembers] = await Promise.all([
     getCachedPages(),
     getCachedPublishedServices(),
     getCachedPublishedCaseStudies(),
     getCachedPublishedBlogPosts(),
+    getCachedPublishedTeamMembers(),
   ]);
+  // Phase 40 (A8): /team is a 404 while no team member is published.
+  const hasTeam = Array.isArray(teamMembers) && teamMembers.length > 0;
 
   const pagesBySlug = new Map<string, (typeof pages)[number]>();
   for (const page of pages) {
@@ -80,6 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slug = route.path === "/" ? "home" : route.path.slice(1);
     const page = pagesBySlug.get(slug.toLowerCase());
     if (page?.seo?.noIndex) continue;
+    if (route.path === "/team" && !hasTeam) continue;
     const url = `${baseUrl}${route.path === "/" ? "" : route.path}`;
     add(url, page?.seo?.canonicalUrl, page?.updatedAt, route.changeFrequency, route.priority);
   }

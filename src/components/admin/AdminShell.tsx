@@ -136,6 +136,13 @@ const NAV_SECTIONS: NavSection[] = [
         requiredPermission: "content:edit_any",
       },
       {
+        href: "/admin/positioning",
+        label: "Positioning pack",
+        shortDesc: "Worldwide company-profile copy as drafts, plus a scan for region / single-industry wording",
+        icon: Globe,
+        requiredPermission: "content:edit_any",
+      },
+      {
         href: "/admin/settings",
         label: "Site settings",
         shortDesc: "Business & contact details, pricing tiers, 404 page",

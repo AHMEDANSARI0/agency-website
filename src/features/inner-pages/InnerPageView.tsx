@@ -4,6 +4,7 @@ import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { PageHeaderView } from "@/components/ui/PageHeaderView";
 import { PageConversionBannerView } from "@/components/sections/PageConversionBannerView";
 import type { InnerPageData, InnerPageRenderer } from "@/features/inner-pages/inner-page-types";
+import { blockContactInfo } from "@/features/content-blocks/content-blocks";
 
 /**
  * Phase 22.1 — when the owner hides a page header the page would lose its only
@@ -46,7 +47,7 @@ export function InnerPageView({ render, settings, pageDoc: rawPageDoc, data = {}
       <HiddenHeaderTitle pageDoc={pageDoc} />
       <PageHeaderView {...parts.header} headerBlock={headerBlock} />
       {parts.body}
-      <PageConversionBannerView {...parts.banner} pageDoc={pageDoc} />
+      <PageConversionBannerView {...parts.banner} blockContact={blockContactInfo(settings)} pageDoc={pageDoc} />
     </div>
   );
 }

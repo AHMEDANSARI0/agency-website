@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { buildStaticRouteMetadata } from "@/lib/seo/static-route-metadata";
 import {
   getCachedPageBySlug,
+  getCachedPublishedServices,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
 import { InnerPageView } from "@/features/inner-pages/InnerPageView";
@@ -14,9 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SolutionsPage() {
-  const [settings, pageDoc] = await Promise.all([
+  const [settings, pageDoc, services] = await Promise.all([
     getCachedSiteSettings(),
     getCachedPageBySlug("solutions"),
+    getCachedPublishedServices(),
   ]);
 
   return (
@@ -24,6 +26,7 @@ export default async function SolutionsPage() {
       render={renderSolutionsPage}
       settings={settings}
       pageDoc={pageDoc}
+      data={{ services }}
     />
   );
 }

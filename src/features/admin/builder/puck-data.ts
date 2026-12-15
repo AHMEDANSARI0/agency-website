@@ -6,6 +6,12 @@ import {
   LEGACY_SIX_SECTION_TYPES,
 } from "@/features/page-sections/home-section-order";
 import { HOME_SECTION_DEFAULTS, resolveHomeTitle } from "@/features/home/home-defaults";
+import {
+  CONTENT_BLOCK_TYPE,
+  contentBlockMeta,
+  kindFromPuckType,
+  puckTypeForSection,
+} from "@/features/content-blocks/content-blocks";
 
 /**
  * Phase 36 — Puck page builder <-> page sections.
@@ -119,7 +125,8 @@ export function sectionsToPuckData(sections: PageSectionBlock[]): Data {
         subtitle: s.subtitle ?? "",
         visible: s.isVisible !== false,
       };
-      return { type: s.type, props };
+      // Phase 41: content blocks open as their design's component.
+      return { type: puckTypeForSection(s), props };
     });
   return { root: { props: {} }, content, zones: {} };
 }
@@ -177,17 +184,19 @@ export function puckDataToSections(
   const used = new Set<string>();
   const sections: PageSectionBlock[] = content.map((item, idx) => {
     const props = (isRecord(item.props) ? item.props : {}) as Record<string, unknown>;
-    const type = item.type as PageSectionType;
+    // Phase 41: "block_feature_grid" etc. are stored as content_block + config.block.
+    const blockKind = kindFromPuckType(String(item.type));
+    const type = (blockKind ? CONTENT_BLOCK_TYPE : item.type) as PageSectionType;
     let id = typeof props.id === "string" && props.id.trim() ? props.id.trim().slice(0, 80) : "";
     if (!id || used.has(id)) id = `sec_${type}_${idx + 1}_${Date.now().toString(36)}`.slice(0, 80);
     used.add(id);
-    const config = builderPropsToConfig(props);
+    const config = { ...builderPropsToConfig(props), ...(blockKind ? { block: blockKind } : {}) };
     const title = typeof props.title === "string" ? props.title.trim() : "";
     const subtitle = typeof props.subtitle === "string" ? props.subtitle : "";
     return {
       id,
       type,
-      title: title || defaultSectionTitle(type, labels),
+      title: title || (blockKind ? contentBlockMeta(blockKind).label : defaultSectionTitle(type, labels)),
       ...(subtitle.trim() ? { subtitle } : {}),
       isVisible: props.visible !== false,
       order: idx + 1,

@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { NxChevron } from "@/components/sections/neural/neural-ui";
 import { TurnstileWidget, isTurnstileConfigured, type TurnstileHandle } from "@/components/security/TurnstileWidget";
+import { HoneypotField, readHoneypot } from "@/components/security/HoneypotField";
 
 function newKey() {
   return `idem_nx_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -52,7 +53,7 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
           businessProblem: message,
           enquiryType: "workflow_enquiry",
           privacyConsent: data.get("privacyConsent") === "on",
-          honeypot: String(data.get("company_fax_number") || ""),
+          honeypot: readHoneypot(data),
           source: "home_neural_contact:enquiry",
           turnstileToken: turnstileTokenRef.current || undefined,
         }),
@@ -85,12 +86,7 @@ export function NeuralContactForm({ title, text }: { title: string; text: string
       <h3 className="nx-form-title">{title}</h3>
       {text && <p className="nx-form-text">{text}</p>}
       <form onSubmit={onSubmit}>
-        <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
-          <label>
-            Fax
-            <input type="text" name="company_fax_number" tabIndex={-1} autoComplete="off" />
-          </label>
-        </div>
+        <HoneypotField />
         <label className="nx-field">
           <span className="sr-only">Full name</span>
           <input name="name" type="text" required minLength={2} maxLength={120} autoComplete="name" placeholder="Full name" />

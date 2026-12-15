@@ -111,7 +111,7 @@ export function BusinessSettingsPanel({
                     .filter(Boolean),
                 })
               }
-              placeholder="United States, United Kingdom, Canada"
+              placeholder="Leave empty to show no location (worldwide)"
               className={fieldClass}
             />
           </label>

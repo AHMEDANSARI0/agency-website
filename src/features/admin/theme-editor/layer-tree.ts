@@ -99,6 +99,7 @@ const SHORT_SECTION_LABELS: Record<PageSectionType, string> = {
   testimonials: "Partner feedback",
   rich_text: "Rich text",
   neural_block: "New design block",
+  content_block: "Content block",
 };
 
 export function sectionLayerLabel(

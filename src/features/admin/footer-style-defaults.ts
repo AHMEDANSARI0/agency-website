@@ -19,8 +19,8 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   companyHeading: "Company & proof",
   legalHeading: "Governance",
   copyrightOverride: "",
-  bottomNote:
-    "Engineered for service businesses, consultants & boutique agencies · Zero fabricated claims.",
+  // Phase 39: no note unless the owner writes one (an empty saved value hides it).
+  bottomNote: "",
   rssLabel: "Insights RSS Feed",
   showRssLink: true,
   showCookieLink: true,
@@ -57,7 +57,8 @@ export function resolveFooterConfig(
     legalHeading: pickStr(raw?.legalHeading, DEFAULT_FOOTER_CONFIG.legalHeading),
     copyrightOverride:
       typeof raw?.copyrightOverride === "string" ? raw.copyrightOverride.trim() : "",
-    bottomNote: pickStr(raw?.bottomNote, DEFAULT_FOOTER_CONFIG.bottomNote),
+    bottomNote:
+      typeof raw?.bottomNote === "string" ? raw.bottomNote.trim() : DEFAULT_FOOTER_CONFIG.bottomNote,
     rssLabel: pickStr(raw?.rssLabel, DEFAULT_FOOTER_CONFIG.rssLabel),
     showRssLink:
       typeof raw?.showRssLink === "boolean"

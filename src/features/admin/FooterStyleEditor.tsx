@@ -241,7 +241,7 @@ export function FooterStyleEditor({ settings, onChange }: FooterStyleEditorProps
         {text("copyrightOverride", "Copyright text", `© ${settings.companyName} ${year}. All rights reserved.`, {
           hint: "Leave empty to keep the year up to date automatically.",
         })}
-        {text("bottomNote", "Note on the right", DEFAULT_FOOTER_CONFIG.bottomNote)}
+        {text("bottomNote", "Note on the right", "", { hint: "Optional — leave empty to show no note." })}
         {link("bottomNoteHref", "Note link (optional)", "")}
       </EditorSection>
     </div>

@@ -8,6 +8,7 @@ import { ProjectCardsEditor } from "@/features/admin/page-builder/ProjectCardsEd
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 import { SOCIAL_PLATFORMS } from "@/features/pages/inner-page-extras";
 import type { BuilderFieldSpec } from "@/features/admin/builder/builder-sections";
+import { BLOCK_ICONS, BLOCK_ICON_LABELS } from "@/features/content-blocks/content-blocks";
 
 /**
  * Phase 36 — turns the builder field specs into Puck fields. Built-in Puck
@@ -247,7 +248,51 @@ export function specToField(spec: BuilderFieldSpec): Field {
           url: { type: "text", label: "Link (https://…)" },
         },
       } as Field;
+    case "items":
+      return itemsField(spec);
     case "note":
       return noteField(spec);
   }
+}
+
+/** Phase 41: the item list of a content block (only the fields its design uses). */
+function itemsField(spec: Extract<BuilderFieldSpec, { kind: "items" }>): Field {
+  // Fields appear in the order the design lists them.
+  const arrayFields: Record<string, Field> = {};
+  for (const [key, label] of Object.entries(spec.itemFields) as [string, string][]) {
+    if (key === "icon") {
+      arrayFields.icon = {
+        type: "select",
+        label,
+        options: [{ value: "", label: "No icon" }, ...BLOCK_ICONS.map((icon) => ({ value: icon, label: BLOCK_ICON_LABELS[icon] }))],
+      };
+    } else if (key === "text") {
+      arrayFields.text = { type: "textarea", label };
+    } else if (key === "imageUrl") {
+      arrayFields.imageUrl = imageField(label);
+    } else if (key === "href") {
+      arrayFields.href = linkField(label);
+    } else {
+      arrayFields[key] = { type: "text", label };
+    }
+  }
+  const name = spec.itemName.toLowerCase();
+  return {
+    type: "array",
+    label: spec.label,
+    max: spec.max,
+    getItemSummary: (item: { title?: string; value?: string }, i?: number) =>
+      [item?.value, item?.title].filter(Boolean).join(" · ") || `${spec.itemName} ${(i ?? 0) + 1}`,
+    defaultItemProps: (i: number) => ({
+      id: `item_${Date.now().toString(36)}_${i}`,
+      title: `New ${name}`,
+      text: "",
+      value: "",
+      tag: "",
+      imageUrl: "",
+      href: "",
+      icon: "",
+    }),
+    arrayFields,
+  } as Field;
 }

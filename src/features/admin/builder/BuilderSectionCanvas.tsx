@@ -6,6 +6,7 @@ import { renderHomeSection } from "@/features/page-sections/home-sections-view";
 import { renderCustomPageSection } from "@/features/page-sections/custom-page-sections-view";
 import { builderPropsToSection } from "@/features/admin/builder/puck-data";
 import { useBuilderContext } from "@/features/admin/builder/builder-context";
+import { contentBlockEmptyReason } from "@/features/admin/builder/builder-blocks";
 import { ClassicIslandsProvider } from "@/components/sections/home/classic-home-islands";
 import { EAGER_CLASSIC_ISLANDS } from "@/components/sections/home/classic-home-islands-eager";
 
@@ -72,6 +73,7 @@ function emptyReason(type: PageSectionType, config: Record<string, unknown>, kin
     return "No published client quotes yet — add them in Admin → Content → Testimonials.";
   }
   if (type === "faq_section") return "No published FAQs yet — add them in Admin → Content → FAQs.";
+  if (type === "content_block") return contentBlockEmptyReason(config);
   return "This section has nothing to show yet, so it is skipped on the live site.";
 }
 

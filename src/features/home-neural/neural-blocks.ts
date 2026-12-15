@@ -155,19 +155,18 @@ export const NEURAL_KIND_SCHEMAS: Record<NeuralBlockKind, NeuralKindSchema> = {
   },
   testimonials: {
     label: "Testimonials",
-    hint: "Dark quote slider over an image with a big outline counter. Uses published testimonials first.",
+    hint: "Dark quote slider over an image. Shows only published, authorised and verified testimonials (Admin → Content → Testimonials); hidden completely until one exists.",
     fields: { eyebrow: "Label", title: "Heading", imageUrl: "Background image" },
-    items: { label: "Fallback quotes", max: 6, fields: { text: "Quote", title: "Author line" } },
-    stats: { label: "Counter", max: 1, fields: { value: "Number (e.g. 250+)", title: "Label" } },
+    stats: { label: "Counter (only a real, verified number)", max: 1, fields: { value: "Number", title: "Label" } },
   },
   cases: {
     label: "Case studies",
-    hint: "Two dark cards with tags, date badge and image. Uses published case studies first.",
+    hint: "Two dark cards with tags, date badge and image. Uses published case studies; an extra card shows only if its link is a published case-study page.",
     fields: { eyebrow: "Label", title: "Heading (Enter = new line)", cta: "Button" },
     items: {
       label: "Card images / fallback cards",
       max: 4,
-      fields: { imageUrl: "Image", title: "Fallback title", tag: "Tags (comma separated)", href: "Fallback link" },
+      fields: { imageUrl: "Image", title: "Card title", tag: "Tags (comma separated)", href: "Case-study page link (/case-studies/…)" },
     },
   },
   partners: {
@@ -180,7 +179,7 @@ export const NEURAL_KIND_SCHEMAS: Record<NeuralBlockKind, NeuralKindSchema> = {
     label: "Contact + form",
     hint: "Dark section with contact details and a white form card. Sends real leads.",
     fields: { eyebrow: "Label", title: "Heading (Enter = new line)", subtitle: "Paragraph", accent: "Form title", body2: "Form text" },
-    items: { label: "Contact details", max: 4, fields: { title: "Title", text: "Lines (one per line)", href: "Link for the first line" } },
+    items: { label: "Contact details", max: 4, fields: { title: "Title", text: "Lines (one per line; {{email}}, {{hours}}, {{location}} come from Settings, a blank value hides the item)", href: "Link for the first line" } },
   },
 };
 

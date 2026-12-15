@@ -46,6 +46,7 @@ import {
 import { INNER_PAGE_RENDERERS } from "@/features/inner-pages/registry";
 import { BuilderContextProvider } from "@/features/admin/builder/builder-context";
 import { InnerBuilderCanvas } from "@/features/admin/builder/InnerBuilderCanvas";
+import { BLOCK_PUCK_TYPES } from "@/features/content-blocks/content-blocks";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const seed = () => createInitialSeedSnapshot();
@@ -255,13 +256,13 @@ describe("Phase 37 — every inner page setting is kept by the pages API", () =>
 });
 
 describe("Phase 37 — builder config and canvas", () => {
-  it("header, content and banner are fixed; only text blocks can be added", () => {
+  it("header, content and banner are fixed; only text blocks (and Phase 41 content blocks) can be added", () => {
     const config = createBuilderConfig("inner", { slug: "about", headerVariant: "editorial" });
     for (const type of ["hero", INNER_CONTENT_TYPE, "cta_banner"]) {
       expect(config.components[type].permissions).toEqual({ drag: false, duplicate: false, delete: false, insert: false });
     }
     expect(config.components.rich_text.permissions).toBeUndefined();
-    expect(config.categories?.blocks?.components).toEqual(["rich_text"]);
+    expect(config.categories?.blocks?.components).toEqual(["rich_text", ...BLOCK_PUCK_TYPES]);
     expect(config.categories?.other?.visible).toBe(false);
     expect(sectionLabels("inner")[INNER_CONTENT_TYPE]).toBe("Page content");
     expect(Object.keys(config.components[INNER_CONTENT_TYPE].fields ?? {})).toEqual(

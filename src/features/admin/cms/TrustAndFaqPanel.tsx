@@ -248,7 +248,7 @@ export function TestimonialEditorPanel({
                 authorName: "",
                 authorRole: "",
                 companyName: "",
-                country: "United States",
+                country: "",
                 isVerified: false,
                 isAuthorized: false,
                 isPublished: false,
@@ -277,7 +277,7 @@ export function TestimonialEditorPanel({
                   authorName: tm.authorName,
                   authorRole: tm.authorRole,
                   companyName: tm.companyName,
-                  country: tm.country || "United States",
+                  country: tm.country || "",
                   isVerified: tm.isVerified,
                   isAuthorized: tm.isAuthorized,
                   isPublished: tm.isPublished,
@@ -364,7 +364,7 @@ export function TestimonialEditorPanel({
               onChange={(e) =>
                 setTmForm({ ...tmForm, country: e.target.value })
               }
-              placeholder="United States, UK, Canada..."
+              placeholder="Optional"
               className="mt-1 w-full rounded-control border border-line bg-surface px-3 py-2 text-xs text-ink-heading"
             />
           </div>
@@ -489,7 +489,7 @@ export function TeamEditorPanel({
                   isFounder: false,
                   bio: "",
                   focusAreasText: "AI Workflow Automation, Systems Integration",
-                  regionsServedText: "United States, United Kingdom, Canada",
+                  regionsServedText: "",
                   avatarUrl: "",
                   linkedinUrl: "",
                   order: team.length + 1,

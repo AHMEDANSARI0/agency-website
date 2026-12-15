@@ -19,6 +19,8 @@
  *   --env-file <path>     ALSO run `preflight --mode=production` with that env file
  *                         (e.g. after `vercel env pull .env.production.local`)
  *   --allow-http          local rehearsal against http://127.0.0.1 (skips HTTPS checks)
+ *   --alias <origin>      extra host that must 301 to the canonical site or answer noindex,
+ *                         e.g. --alias https://montolab.netlify.app (repeatable; or LAUNCH_ALIASES, comma-separated)
  * Exit codes: 0 ready · 1 blocking problems · 2 could not run.
  */
 import { spawnSync } from "node:child_process";
@@ -43,6 +45,7 @@ import {
   parseLaunchOrigin,
   readHeadMeta,
 } from "./quality/launch-rules.mjs";
+import { crawlInternalLinks, evaluateLinkCrawl } from "./quality/link-crawler.mjs";
 
 const TIMEOUT_MS = 20_000;
 const CORE_ROUTES = ["/", "/services", "/pricing", "/about", "/contact", "/blog", "/case-studies", "/faq"];
@@ -52,7 +55,7 @@ const headersObject = (res) => Object.fromEntries(res.headers.entries());
 /**
  * @param {{ origin: string, allowHttp?: boolean, maxPages?: number, fetchImpl?: typeof fetch, log?: (line: string) => void }} options
  */
-export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60, fetchImpl = fetch, log = () => {} }) {
+export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60, aliases = [], fetchImpl = fetch, log = () => {} }) {
   const canonicalOrigin = parseLaunchOrigin(origin, { allowHttp });
   const https = canonicalOrigin.startsWith("https:");
   const findings = [];
@@ -84,8 +87,16 @@ export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60,
     const twin = alternateHost(new URL(canonicalOrigin).hostname);
     if (twin) {
       const alt = await request(`https://${twin}/`);
-      add(`https://${twin}`, evaluateAlternateHost(alt.status === 0 ? { unreachable: true } : { status: alt.status, location: alt.headers.get("location") }, canonicalOrigin));
+      add(`https://${twin}`, evaluateAlternateHost(alt.status === 0 ? { unreachable: true } : { status: alt.status, location: alt.headers.get("location"), robots: alt.headers.get("x-robots-tag") }, canonicalOrigin));
     }
+  }
+  // Phase 40 (A10): extra hosts (e.g. https://<site>.netlify.app) must not serve an indexable copy.
+  for (const alias of aliases) {
+    let aliasOrigin = "";
+    try { aliasOrigin = new URL(alias).origin; } catch { add(alias, [{ level: "warn", rule: "canonical-host", message: "--alias is not a valid URL" }]); continue; }
+    if (aliasOrigin === canonicalOrigin) continue;
+    const res = await request(`${aliasOrigin}/about`);
+    add(aliasOrigin, evaluateAlternateHost(res.status === 0 ? { unreachable: true } : { status: res.status, location: res.headers.get("location"), robots: res.headers.get("x-robots-tag") }, canonicalOrigin));
   }
 
   // 3. Admin console headers, setup page, health.
@@ -125,6 +136,17 @@ export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60,
     add(route, pageFindings);
   }
 
+  // 5b. Phase 39: every internal link (nav, footer, cards, CTAs) must answer 200 / redirect.
+  log("· internal links");
+  const crawl = await crawlInternalLinks({
+    base: canonicalOrigin,
+    startPaths: routes,
+    maxPages: Math.max(maxPages * 4, 200),
+    headers: { "user-agent": "MontolabLaunchCheck/1.0" },
+    fetchImpl: (url, init) => fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }),
+  });
+  add("internal links", evaluateLinkCrawl(crawl));
+
   // 6. Social preview image.
   const ogImage = readHeadMeta(homeHtml).ogImage;
   if (ogImage) {
@@ -138,12 +160,13 @@ export async function runLaunchCheck({ origin, allowHttp = false, maxPages = 60,
 }
 
 function parseArgs(argv) {
-  const opts = { url: process.env.LAUNCH_URL || "", maxPages: 60, envFile: "", allowHttp: false };
+  const opts = { url: process.env.LAUNCH_URL || "", maxPages: 60, envFile: "", allowHttp: false, aliases: (process.env.LAUNCH_ALIASES || "").split(",").map((v) => v.trim()).filter(Boolean) };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--url") opts.url = argv[++i] || "";
     else if (a.startsWith("--url=")) opts.url = a.slice(6);
     else if (a === "--max-pages") opts.maxPages = Number(argv[++i]) || 60;
+    else if (a === "--alias") { const v = argv[++i]; if (v) opts.aliases.push(v); }
     else if (a === "--env-file") opts.envFile = argv[++i] || "";
     else if (a === "--allow-http") opts.allowHttp = true;
     else if (a === "--help" || a === "-h") opts.help = true;
@@ -179,7 +202,7 @@ async function main() {
     console.log("======================================================================");
     console.log(` Montolab launch check — ${opts.url}`);
     console.log("======================================================================");
-    result = await runLaunchCheck({ origin: opts.url, allowHttp: opts.allowHttp, maxPages: opts.maxPages, log: (l) => console.log(l) });
+    result = await runLaunchCheck({ origin: opts.url, allowHttp: opts.allowHttp, maxPages: opts.maxPages, aliases: opts.aliases, log: (l) => console.log(l) });
   } catch (error) {
     console.error(`[SETUP] ${error.message || error}`);
     process.exit(2);

@@ -9,6 +9,7 @@ import {
 import { PAGE_LABEL_GROUPS } from "@/features/pages/page-labels";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /**
  * Phase 37 — what the page builder shows for a built-in inner page.
@@ -217,6 +218,8 @@ const PAGE_CONTENT: Record<InnerBuilderSlug, { copy: CopyField[]; extra: Builder
       { key: "locationLines", kind: "textarea", label: "Address (one line per row)" },
       { key: "emailHeading", kind: "text", label: "Email block title" },
       { key: "emailLines", kind: "textarea", label: "Emails (one per line)" },
+      { key: "hoursHeading", kind: "text", label: "Hours block title" },
+      { key: "hoursLines", kind: "textarea", label: "Hours / response time (one per line, empty = site support hours)" },
       { key: "socialHeading", kind: "text", label: "Social block title" },
       { key: "socialLinks", kind: "socialLinks", label: "Social icons" },
       heading("contact_form", "Contact form"),
@@ -274,7 +277,7 @@ export function innerContentKeys(slug: InnerBuilderSlug): string[] {
  */
 export function innerContentDefaults(
   slug: InnerBuilderSlug,
-  settings: Pick<SiteSettings, "companyName" | "founderName" | "contactEmail" | "targetMarkets">
+  settings: Pick<SiteSettings, "companyName" | "founderName" | "contactEmail" | "targetMarkets"> & Partial<Pick<SiteSettings, "supportHours">>
 ): Record<string, unknown> {
   const copy = getInnerPageDefaults(slug, settings);
   const out: Record<string, unknown> = {};
@@ -284,8 +287,9 @@ export function innerContentDefaults(
   }
   if (slug === "contact") {
     Object.assign(out, CONTACT_DEFAULTS, {
-      locationLines: (settings.targetMarkets ?? []).join(" · "),
+      locationLines: resolveLocationLine(settings),
       emailLines: hasConfiguredContactEmail(settings.contactEmail) ? settings.contactEmail : "",
+      hoursLines: /\{\{/.test(settings.supportHours ?? "") ? "" : settings.supportHours ?? "",
       socialLinks: [],
     });
   }

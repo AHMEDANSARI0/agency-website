@@ -98,10 +98,15 @@ export function evaluateHttpRedirect(status, location, canonicalOrigin) {
   return findings;
 }
 
-/** The www/apex twin must redirect to the canonical host instead of serving a duplicate site. */
+/**
+ * The www/apex twin (and any `--alias` host such as <site>.netlify.app) must
+ * redirect to the canonical host — or, for preview hosts, at least answer with
+ * `X-Robots-Tag: noindex` — instead of serving an indexable duplicate site.
+ */
 export function evaluateAlternateHost(result, canonicalOrigin) {
   if (!result || result.unreachable) return [];
   const { status, location } = result;
+  if (status >= 200 && status < 300 && /\bnoindex\b/i.test(String(result.robots || ""))) return [];
   if ([301, 308, 302, 307].includes(status)) {
     try {
       if (new URL(location || "", canonicalOrigin).origin === canonicalOrigin) return [];
@@ -111,7 +116,7 @@ export function evaluateAlternateHost(result, canonicalOrigin) {
     return [warn("canonical-host", `alternate host redirects to ${location || "?"} instead of ${canonicalOrigin}`)];
   }
   if (status >= 200 && status < 300) {
-    return [warn("canonical-host", `alternate host serves a duplicate site (HTTP ${status}); set MONTOLAB_CANONICAL_REDIRECT=true or a Vercel domain redirect`)];
+    return [warn("canonical-host", `alternate host serves an indexable duplicate site (HTTP ${status}, no X-Robots-Tag noindex); set NEXT_PUBLIC_SITE_URL to the canonical URL and redeploy (Netlify: keep the custom domain as primary)`)];
   }
   return [];
 }
@@ -163,10 +168,84 @@ export function readHeadMeta(html) {
 const PLACEHOLDER = /\{\{\s*[A-Z][A-Z0-9_]{2,}\s*\}\}/g;
 const LOCAL_REF = /(?:https?:)?\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?[^\s"'<>]*/gi;
 
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rarr: "→", rsaquo: "›" };
+
+/**
+ * Phase 39 — the text a visitor (or Google) actually reads: scripts, styles,
+ * templates, comments, tags and attributes are removed, entities decoded.
+ * (Input placeholders and the RSC payload are attributes / scripts, so they
+ * never count — only real visible copy does.)
+ */
+export function visiblePageText(html) {
+  return String(html || "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|template|noscript|svg)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === "#") {
+        const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : " ";
+      }
+      return ENTITIES[e.toLowerCase()] ?? m;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Admin-facing / unfinished text that must never reach a public page.
+ * (Owner tokens such as {{CONTACT_EMAIL}} are covered by the PLACEHOLDER rule.)
+ */
+export const PUBLIC_TEXT_LEAKS = [
+  { label: "Admin ->", re: /\bAdmin\s*(?:->|→|›|>)/ },
+  { label: "Storefront Studio", re: /storefront studio/i },
+  { label: "Content Library", re: /content library/i },
+  { label: "TODO", re: /\bTODO\b/ },
+  { label: "Lorem", re: /\blorem\b/i },
+  { label: "Leave this field blank", re: /leave this field blank/i },
+];
+
+/** Every forbidden phrase found in the visible text, with a short excerpt. */
+export function findPublicTextLeaks(html) {
+  const text = visiblePageText(html);
+  const out = [];
+  for (const { label, re } of PUBLIC_TEXT_LEAKS) {
+    const m = re.exec(text);
+    if (m) out.push({ label, excerpt: text.slice(Math.max(0, m.index - 50), m.index + 70).trim() });
+  }
+  return out;
+}
+
+/** Headings (h1–h3) rendered with no text at all. */
+export function findEmptyHeadings(html) {
+  const out = [];
+  const src = String(html || "").replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ");
+  for (const m of src.matchAll(/<(h[1-3])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    if (!visiblePageText(m[2])) out.push(m[1].toLowerCase());
+  }
+  return out;
+}
+
 /** One live public page from the sitemap. */
+/**
+ * Phase 40 (A7): the public site hides an unset contact email / phone instead
+ * of printing {{CONTACT_EMAIL}} — so the launch gate warns when /contact offers
+ * no direct email or phone at all (the form still works).
+ */
+export function evaluateContactMethods(path, html) {
+  if (path !== "/contact") return [];
+  if (/href="(?:mailto|tel):[^"]+"/i.test(String(html || ""))) return [];
+  return [warn("contact-method", "the contact page shows no email or phone — set the contact email in Admin → Site settings → Business details (owner value)")];
+}
+
 export function evaluateLivePage({ path, status, html, canonicalOrigin }) {
   if (status !== 200) return [err("status", `${path} answered HTTP ${status}`)];
-  const findings = [];
+  const findings = [...evaluateContactMethods(path, html)];
+  for (const leak of findPublicTextLeaks(html)) {
+    findings.push(err("public-text", `visible text contains "${leak.label}" (…${leak.excerpt}…) — remove it in Admin (page builder / Content)`));
+  }
+  const empty = findEmptyHeadings(html);
+  if (empty.length) findings.push(err("empty-heading", `${empty.length} empty heading(s) (${[...new Set(empty)].join(", ")})`));
   const placeholders = [...new Set(String(html).match(PLACEHOLDER) || [])];
   if (placeholders.length) findings.push(err("placeholder", `unfilled owner content ${placeholders.slice(0, 5).join(", ")} — edit it in Admin Settings / CMS`));
   const locals = [...new Set(String(html).match(LOCAL_REF) || [])];

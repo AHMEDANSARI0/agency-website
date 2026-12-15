@@ -14,6 +14,7 @@ import { FooterSocialLinks } from "@/components/layout/FooterSocialLinks";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { resolveFooterConfig, resolveFooterIntro } from "@/features/admin/footer-style-defaults";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /** Visible footer links in admin order; "open in new tab" honoured. */
 function FooterLinkItems({ items }: { items: NavItem[] }) {
@@ -50,7 +51,7 @@ export function Footer({ brand, settings }: FooterProps) {
   const subscribeHeading =
     fc.subscribeHeading || "Subscribe for latest\nupdates & insights";
   const { intro, highlight } = resolveFooterIntro(fc, settings);
-  const marketsText = fc.marketsText || settings.targetMarkets.join(" · ");
+  const marketsText = resolveLocationLine(settings);
   const primaryLabel = fc.primaryCtaLabel || settings.primaryCtaLabel;
   const secondaryLabel = fc.secondaryCtaLabel || settings.secondaryCtaLabel;
   const hasEmail = hasConfiguredContactEmail(settings.contactEmail);
@@ -64,6 +65,12 @@ export function Footer({ brand, settings }: FooterProps) {
   const hasContactContent = showContactLink || showFounderLine || socialLinks.length > 0;
   const showContactColumn = fc.showContactColumn !== false && (Boolean(fc.showLogo) || hasContactContent);
   const socialInContactColumn = showContactColumn;
+  // Phase 40 (A9): a column with no visible link is not rendered (no empty headings).
+  const anyVisible = (items: NavItem[] | undefined) => Array.isArray(items) && items.some((i) => i.isVisible);
+  const showServices = fc.showServicesColumn !== false && anyVisible(settings.footerLinks.services);
+  const showSolutions = fc.showSolutionsColumn !== false && anyVisible(fc.solutionsLinks);
+  const showCompany = fc.showCompanyColumn !== false && anyVisible(settings.footerLinks.company);
+  const showLegal = fc.showLegalColumn !== false;
 
   return (
     <footer
@@ -189,7 +196,7 @@ export function Footer({ brand, settings }: FooterProps) {
             </div>
             )}
 
-            {fc.showServicesColumn !== false && (
+            {showServices && (
             <div
               data-reveal=""
               className="mt-footer-col"
@@ -202,7 +209,7 @@ export function Footer({ brand, settings }: FooterProps) {
             </div>
             )}
 
-            {fc.showSolutionsColumn !== false && (
+            {showSolutions && (
             <div
               data-reveal=""
               className="mt-footer-col"
@@ -215,12 +222,12 @@ export function Footer({ brand, settings }: FooterProps) {
             </div>
             )}
 
-            {(fc.showCompanyColumn !== false || fc.showLegalColumn !== false) && (
+            {(showCompany || showLegal) && (
             <div
               data-reveal=""
               className="mt-footer-pair grid gap-3 border-t border-[var(--mt-color-border)] pt-4 sm:col-span-2 sm:grid-cols-2 sm:gap-8 sm:pt-8"
             >
-              {fc.showCompanyColumn !== false && (
+              {showCompany && (
               <FooterLinkGroup id="footer-company" title={fc.companyHeading} className="mt-footer-col">
                 <ul className="space-y-2.5 text-sm leading-5">
                   <FooterLinkItems items={settings.footerLinks.company} />
@@ -228,7 +235,7 @@ export function Footer({ brand, settings }: FooterProps) {
               </FooterLinkGroup>
               )}
 
-              {fc.showLegalColumn !== false && (
+              {showLegal && (
               <FooterLinkGroup
                 id="footer-governance"
                 title={fc.legalHeading}

@@ -48,7 +48,7 @@ const STAGES: StageSpec[] = [
     subtitle: "Fit scoring, duplicate check, and policy boundaries",
     ruleType: "Deterministic Rules + Bounded Classification",
     sampleInput:
-      "Practice size: 14 consultants · Bottleneck: Manual inbox-to-CRM entry across EST/GMT",
+      "Practice size: 14 consultants · Bottleneck: Manual inbox-to-CRM entry across time zones",
     actionTaken: [
       "Checks existing CRM records for returning email addresses",
       "Assigns priority tier based on service fit and timeline clarity",

@@ -34,7 +34,7 @@ describe("opt-in canonical website host redirect", () => {
     vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("MONTOLAB_CANONICAL_REDIRECT", "true");
     vi.stubEnv("VERCEL_ENV", "production"); vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://agency.example");
     const res = await middleware(new NextRequest("https://www.agency.example/admin/login?next=%2Fadmin"));
-    expect(res.status).toBe(308);
+    expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://agency.example/admin/login?next=%2Fadmin");
     expect(res.headers.get("cache-control")).toContain("no-store");
   });

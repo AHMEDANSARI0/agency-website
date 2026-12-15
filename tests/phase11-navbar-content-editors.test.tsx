@@ -250,7 +250,7 @@ describe("Phase 11 — contact, FAQ page and blog content", () => {
     const page = readRouteSource("src/app/(website)/contact/page.tsx");
     expect(page).toContain("SimpleContactForm");
     const form = read("src/components/sections/SimpleContactForm.tsx");
-    for (const literal of ["inFlightRef", "AbortController", "Idempotency-Key", "company_fax_number", "Full name", "Subject"]) {
+    for (const literal of ["inFlightRef", "AbortController", "Idempotency-Key", "<HoneypotField", "Full name", "Subject"]) {
       expect(form).toContain(literal);
     }
     const controls = renderToStaticMarkup(

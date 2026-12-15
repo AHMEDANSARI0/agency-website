@@ -149,7 +149,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     );
     const resolvedDescription =
       homeDoc?.seo?.seoDescription?.trim() ||
-      "AI workflows that answer every lead, update your CRM, and support US, UK, and Canadian service teams with human approval gates.";
+      "AI workflows that answer every lead, update your CRM, and support service teams with human approval gates.";
     const canonicalUrl = homeDoc?.seo?.canonicalUrl?.trim() || baseUrl;
     const ogTitle = homeDoc?.seo?.ogTitle?.trim() || resolvedTitle;
     const ogDescription =

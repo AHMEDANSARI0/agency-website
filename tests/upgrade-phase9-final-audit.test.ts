@@ -49,11 +49,8 @@ describe("Upgrade Phase 9 — Final v1.0.0 Production Audit, Honesty Policy & Pr
 
     expect(settings.companyName).toBe("Montolab");
     expect(settings.founderName).toBe("Ahmed Ansari");
-    expect(settings.targetMarkets).toEqual([
-      "United States",
-      "United Kingdom",
-      "Canada",
-    ]);
+    // Phase 39: worldwide — no target regions out of the box (no location shown).
+    expect(settings.targetMarkets).toEqual([]);
     expect(theme.defaultMode).toBe("light"); // Phase 24.2: light default restored
 
     // Zero fake public testimonials shipped out-of-the-box

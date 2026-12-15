@@ -40,7 +40,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Industry Solutions",
     defaultTitle: "Solutions by Industry & Team",
     defaultDescription:
-      "Practical AI and workflow automation solutions tailored for service businesses, consultants, and agencies across the USA, UK, and Canada.",
+      "Practical AI and workflow automation solutions tailored for service businesses, consultants, and agencies.",
     primaryH1: "Practical Automation Playbooks by Industry",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.85,
@@ -52,7 +52,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Pricing & Scopes",
     defaultTitle: "Pricing & Written Scopes",
     defaultDescription:
-      "Clear fixed-scope automation pricing from Montolab — Starter, Growth, Scale, and Enterprise builds with 100% client ownership across US, UK, and Canada.",
+      "Clear fixed-scope automation pricing from Montolab — Starter, Growth, Scale, and Enterprise builds with 100% client ownership.",
     primaryH1: "Simple, Written Scope Before Any Build Starts",
     jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
     sitemapPriority: 0.9,
@@ -124,7 +124,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Founder & Team",
     defaultTitle: "Founder & Engineering Leadership",
     defaultDescription:
-      "Meet Ahmed Ansari, Founder of Montolab, and learn how our automation engineering engagements are led across the US, UK, and Canada.",
+      "Meet Ahmed Ansari, Founder of Montolab, and learn how our automation engineering engagements are led.",
     primaryH1: "Founder-Led Engineering With Direct Accountability",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.7,
@@ -136,7 +136,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "FAQ",
     defaultTitle: "Frequently Asked Questions",
     defaultDescription:
-      "Clear answers about Montolab’s AI automation process, data ownership, cost control, human guardrails, and US/UK/Canada engagement workflow.",
+      "Clear answers about Montolab’s AI automation process, data ownership, cost control, human guardrails, and how an engagement works.",
     primaryH1: "Straight Answers Before We Talk",
     jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
     sitemapPriority: 0.75,
@@ -160,7 +160,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     label: "Privacy Policy",
     defaultTitle: "Privacy Policy & Data Governance",
     defaultDescription:
-      "How Montolab collects, processes, protects, and retains business enquiry data across US, UK, and Canadian client operations.",
+      "How Montolab collects, processes, protects, and retains business enquiry data.",
     primaryH1: "Privacy Policy",
     jsonLdTypes: ["Organization", "WebSite"],
     sitemapPriority: 0.3,

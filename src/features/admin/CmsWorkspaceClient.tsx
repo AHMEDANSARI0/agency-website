@@ -197,7 +197,7 @@ export function CmsWorkspaceClient({
     authorName: initialTestimonials[0]?.authorName || "",
     authorRole: initialTestimonials[0]?.authorRole || "",
     companyName: initialTestimonials[0]?.companyName || "",
-    country: initialTestimonials[0]?.country || "United States",
+    country: initialTestimonials[0]?.country || "",
     isVerified: initialTestimonials[0]?.isVerified ?? false,
     isAuthorized: initialTestimonials[0]?.isAuthorized ?? false,
     isPublished: initialTestimonials[0]?.isPublished ?? false,
@@ -212,8 +212,7 @@ export function CmsWorkspaceClient({
       initialTeamMembers[0]?.focusAreas.join(", ") ||
       "AI Workflow Automation, Systems Integration",
     regionsServedText:
-      initialTeamMembers[0]?.regionsServed.join(", ") ||
-      "United States, United Kingdom, Canada",
+      initialTeamMembers[0]?.regionsServed.join(", ") || "",
     avatarUrl: initialTeamMembers[0]?.avatarUrl || "",
     linkedinUrl: initialTeamMembers[0]?.linkedinUrl || "",
     order: initialTeamMembers[0]?.order ?? 1,

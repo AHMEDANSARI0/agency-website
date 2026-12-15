@@ -6,6 +6,9 @@ import { PageHeaderView } from "@/components/ui/PageHeaderView";
 import { PageConversionBannerView } from "@/components/sections/PageConversionBannerView";
 import { builderPropsToSection } from "@/features/admin/builder/puck-data";
 import { useBuilderContext } from "@/features/admin/builder/builder-context";
+import { contentBlockEmptyReason } from "@/features/admin/builder/builder-blocks";
+import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
+import { blockContactInfo, kindFromPuckType } from "@/features/content-blocks/content-blocks";
 import {
   BuilderItemFrame,
   BuilderNotice,
@@ -45,7 +48,14 @@ export function InnerBuilderCanvas({
   const id = typeof props.id === "string" ? props.id : `${slug}_${type}`;
 
   let rendered: React.ReactNode = null;
-  if (type === INNER_CONTENT_TYPE) {
+  let emptyText = "This part has nothing to show yet.";
+  const blockKind = kindFromPuckType(type);
+  if (blockKind) {
+    // Phase 41: content blocks — the same markup as the live page.
+    const section = { ...builderPropsToSection("content_block", { ...props, block: blockKind }), isVisible: true };
+    rendered = contentBlockOrNull(section, blockContactInfo(preview.settings));
+    emptyText = contentBlockEmptyReason(section.config);
+  } else if (type === INNER_CONTENT_TYPE) {
     rendered = parts.body;
   } else if (type === "hero") {
     const section = builderPropsToSection("hero", props);
@@ -81,12 +91,12 @@ export function InnerBuilderCanvas({
   }
 
   return (
-    <BuilderItemFrame id={id} type={type} visible={visible}>
+    <BuilderItemFrame id={id} type={blockKind ? "content_block" : type} visible={visible}>
       {rendered ? (
         <SectionErrorBoundary label={label}>{rendered}</SectionErrorBoundary>
       ) : (
         <BuilderNotice tone="muted" title={label}>
-          This part has nothing to show yet.
+          {emptyText}
         </BuilderNotice>
       )}
     </BuilderItemFrame>

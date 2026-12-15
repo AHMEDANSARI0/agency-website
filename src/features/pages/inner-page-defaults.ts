@@ -1,4 +1,5 @@
 import type { PageDocument, SiteSettings } from "@/types/content";
+import { stripAdminHints } from "@/lib/site/public-text";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 
 export interface InnerPageCardItem {
@@ -44,7 +45,7 @@ export function getInnerPageDefaults(
         cardEyebrow: "Our Operating Standard",
         cardTitle: `Why ${company} Exists`,
         bodyParagraph1:
-          "Across the United States, United Kingdom, and Canada, thousands of strong service businesses, independent consultants, and small agencies lose hours every week to fragmented tools — copying form entries into CRMs, chasing missing onboarding info, and answering the same policy questions repeatedly.",
+          "Thousands of strong service businesses, independent consultants, and small agencies lose hours every week to fragmented tools — copying form entries into CRMs, chasing missing onboarding info, and answering the same policy questions repeatedly.",
         bodyParagraph2:
           "At the same time, many businesses have been burned by over-promised AI tools that hallucinate policies, lock clients into expensive SaaS tiers, or break silently when an upstream API changes.",
         bodyParagraph3: `Led by founder ${founder}, ${company} takes an engineering-first approach: deterministic business logic where rules are clear, policy-grounded AI only where language understanding adds genuine value, and complete transparency in everything we build and publish.`,
@@ -73,9 +74,9 @@ export function getInnerPageDefaults(
           {
             id: "about_3",
             tag: "03",
-            title: "US, UK & Canada Alignment",
+            title: "Clear, Async-Friendly Collaboration",
             description:
-              "Structured communication, asynchronous progress demos, and overlapping EST/GMT business-hour collaboration.",
+              "Structured communication, asynchronous progress demos, and calls scheduled around your team's working hours.",
           },
           {
             id: "about_4",
@@ -89,15 +90,16 @@ export function getInnerPageDefaults(
 
     case "services":
       return {
-        sectionEyebrow: "Full Practice Catalog (01 — 08)",
-        sectionHeading:
-          "Three flagship revenue & ops cores plus five modular practice pillars.",
+        // Phase 39: the range "(01 — N)" and an empty heading are computed from
+        // the published services (src/features/services/catalog-copy.ts).
+        sectionEyebrow: "Service Catalog",
+        sectionHeading: "",
         accentPhrase: "",
         sectionHeadingSuffix: "",
         cardEyebrow: "",
         cardTitle: "",
         bodyParagraph1:
-          "Scroll through our specialized implementations below — inspect the operational bottleneck eliminated, verified outcomes, and delivery architecture for each system.",
+          "Each service below shows the problem it removes, what gets automated, what stays with your team, and how it is delivered.",
         bodyParagraph2: "",
         bodyParagraph3: "",
         secondaryEyebrow: "Standard Engineering Deliverables",
@@ -363,10 +365,10 @@ export function getInnerPageDefaults(
           "Compare operational bottlenecks and proven automation patterns across service businesses, consultancies, and growing agencies.",
         bodyParagraph2: "",
         bodyParagraph3: "",
-        secondaryEyebrow: "Cross-Region Standards",
-        secondaryHeading: "Built for US, UK & Canadian Operations",
+        secondaryEyebrow: "Delivery Standards",
+        secondaryHeading: "Built for Real Service Operations",
         secondaryDescription:
-          "Timezone-aligned collaboration, clean data boundaries, and zero vendor lock-in.",
+          "Async-friendly collaboration, clean data boundaries, and zero vendor lock-in.",
         showBodySection: true,
         showSecondarySection: true,
         innerCards: [
@@ -403,7 +405,7 @@ export function getInnerPageDefaults(
         cardEyebrow: "Data Rights & Retention",
         cardTitle: "4. Data Security, Retention & Your Rights",
         bodyParagraph1:
-          "Enquiry records are stored in access-controlled databases protected by server-side authentication and role-based permissions. Business contacts in the United States, United Kingdom, Canada, and other jurisdictions may request access to, correction of, or deletion of their enquiry records at any time.",
+          "Enquiry records are stored in access-controlled databases protected by server-side authentication and role-based permissions. Business contacts may request access to, correction of, or deletion of their enquiry records at any time.",
         bodyParagraph2: "",
         bodyParagraph3: "",
         secondaryEyebrow: "",
@@ -565,7 +567,7 @@ export function resolveInnerPageCopy(
             tag: typeof obj.tag === "string" ? obj.tag.trim() : `0${idx + 1}`,
             title: typeof obj.title === "string" ? obj.title.trim() : "",
             description:
-              typeof obj.description === "string" ? obj.description.trim() : "",
+              typeof obj.description === "string" ? stripAdminHints(obj.description.trim()) : "",
             ...(bullets && bullets.length > 0 ? { bullets } : {}),
           };
         })
@@ -585,20 +587,22 @@ export function resolveInnerPageCopy(
         : defaults.sectionHeadingSuffix,
     cardEyebrow: pickStr(cfg.cardEyebrow, defaults.cardEyebrow),
     cardTitle: pickStr(cfg.cardTitle, defaults.cardTitle),
-    bodyParagraph1: pickStr(cfg.bodyParagraph1, defaults.bodyParagraph1),
-    bodyParagraph2:
+    // Phase 39 (A1): sentences that name an admin path never reach the public page.
+    bodyParagraph1: stripAdminHints(pickStr(cfg.bodyParagraph1, defaults.bodyParagraph1)),
+    bodyParagraph2: stripAdminHints(
       typeof cfg.bodyParagraph2 === "string"
         ? cfg.bodyParagraph2.trim()
-        : defaults.bodyParagraph2,
-    bodyParagraph3:
+        : defaults.bodyParagraph2
+    ),
+    bodyParagraph3: stripAdminHints(
       typeof cfg.bodyParagraph3 === "string"
         ? cfg.bodyParagraph3.trim()
-        : defaults.bodyParagraph3,
+        : defaults.bodyParagraph3
+    ),
     secondaryEyebrow: pickStr(cfg.secondaryEyebrow, defaults.secondaryEyebrow),
     secondaryHeading: pickStr(cfg.secondaryHeading, defaults.secondaryHeading),
-    secondaryDescription: pickStr(
-      cfg.secondaryDescription,
-      defaults.secondaryDescription
+    secondaryDescription: stripAdminHints(
+      pickStr(cfg.secondaryDescription, defaults.secondaryDescription)
     ),
     showBodySection:
       typeof cfg.showBodySection === "boolean"

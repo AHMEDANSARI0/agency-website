@@ -37,3 +37,80 @@ export function canonicalHostDestination(
     return null;
   }
 }
+
+/** Hosting platforms whose default hostnames duplicate the site. */
+const PLATFORM_HOST_SUFFIXES = [".netlify.app", ".vercel.app", ".pages.dev", ".workers.dev"];
+
+function isPlatformHost(host: string): boolean {
+  return PLATFORM_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix) && host.length > suffix.length);
+}
+
+export type PlatformHostAction =
+  | { kind: "redirect"; destination: URL }
+  | { kind: "noindex" }
+  | null;
+
+/**
+ * Phase 40 (A10) — hosting-platform hostnames such as `montolab.netlify.app`
+ * serve a full duplicate of the site. With a custom canonical origin:
+ * - the site's own primary Netlify subdomain (`<site>.netlify.app`, no `--`)
+ *   gets ONE 301 to the canonical URL (path + query kept), unless
+ *   `redirectEnabled` is false;
+ * - every other platform host (deploy previews / branch deploys contain `--`,
+ *   vercel.app, pages.dev, workers.dev) stays reachable for testing but is
+ *   marked `X-Robots-Tag: noindex` so it never competes in search.
+ * Custom domains are never touched here (the www/apex twin is handled by
+ * `canonicalHostDestination`), localhost / IPs are ignored, and nothing
+ * happens when the canonical origin itself is a platform host.
+ */
+export function platformHostAction(
+  requestUrl: URL,
+  canonicalSiteUrl: string | undefined,
+  requestHost: string | null | undefined,
+  redirectEnabled = true
+): PlatformHostAction {
+  const raw = canonicalSiteUrl?.trim();
+  if (!raw) return null;
+  let canonical: URL;
+  try {
+    canonical = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (canonical.protocol !== "https:" || canonical.port || canonical.username || canonical.password) return null;
+  const canonicalHost = canonical.hostname.toLowerCase();
+  if (isPlatformHost(canonicalHost)) return null;
+  const host = (requestHost ?? requestUrl.host).trim().toLowerCase().replace(/:(80|443)$/, "");
+  if (!host || host === canonicalHost || host.includes(":") || !isPlatformHost(host)) return null;
+  const label = host.split(".")[0] ?? "";
+  if (redirectEnabled && host.endsWith(".netlify.app") && host.split(".").length === 3 && !label.includes("--")) {
+    const destination = new URL(canonical.origin);
+    destination.pathname = requestUrl.pathname;
+    destination.search = requestUrl.search;
+    return { kind: "redirect", destination };
+  }
+  return { kind: "noindex" };
+}
+
+/**
+ * The canonical origin as the edge sees it: NEXT_PUBLIC_SITE_URL, but when
+ * Netlify's `URL` (primary domain) is its exact www/apex twin, Netlify's
+ * primary wins — so the edge can never redirect against Netlify's own
+ * domain redirect (no loop).
+ */
+export function edgeCanonicalSiteUrl(configured: string | undefined, netlifyPrimaryUrl: string | undefined): string | undefined {
+  const raw = configured?.trim();
+  if (!raw) return undefined;
+  try {
+    const site = new URL(raw);
+    const primary = netlifyPrimaryUrl?.trim() ? new URL(netlifyPrimaryUrl.trim()) : null;
+    if (primary && primary.protocol === "https:" && !primary.port) {
+      const a = site.hostname.toLowerCase().replace(/^www\./, "");
+      const b = primary.hostname.toLowerCase().replace(/^www\./, "");
+      if (a === b && site.hostname.toLowerCase() !== primary.hostname.toLowerCase()) return primary.origin;
+    }
+    return site.origin;
+  } catch {
+    return undefined;
+  }
+}

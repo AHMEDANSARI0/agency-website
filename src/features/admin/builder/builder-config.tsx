@@ -20,6 +20,46 @@ import {
   builderSectionsFor,
 } from "@/features/admin/builder/builder-sections";
 import { defaultSectionTitle, type BuilderPageKind } from "@/features/admin/builder/puck-data";
+import { CONTENT_BLOCK_BUILDER_SPECS } from "@/features/admin/builder/builder-blocks";
+import { CONTENT_BLOCK_TYPE, contentBlockMeta } from "@/features/content-blocks/content-blocks";
+
+/**
+ * Phase 41 (A11) — one Puck component per content-block design. They are
+ * stored as `content_block` sections; `render` gets the props with the design.
+ */
+function contentBlockComponents(
+  render: (puckType: string, label: string, props: Record<string, unknown>) => React.ReactElement
+): Config["components"] {
+  const components: Config["components"] = {};
+  for (const spec of CONTENT_BLOCK_BUILDER_SPECS) {
+    const meta = contentBlockMeta(spec.kind);
+    const fields: Record<string, Field> = {
+      visible: toggleField("Show on live site", true),
+      title: { type: "text", label: "Heading" },
+      subtitle: { type: "textarea", label: "Text under heading" },
+    };
+    for (const f of spec.fields) fields[f.key] = specToField(f);
+    components[spec.puckType] = {
+      label: spec.label,
+      fields,
+      defaultProps: {
+        title: meta.defaults.title,
+        subtitle: meta.defaults.subtitle,
+        visible: true,
+        block: spec.kind,
+        ...structuredClone(meta.defaults.config),
+      },
+      render: (props: Record<string, unknown>) => render(spec.puckType, spec.label, { ...props, block: spec.kind }),
+    };
+  }
+  return components;
+}
+
+const BLOCK_CATEGORY = {
+  title: "Content blocks",
+  components: CONTENT_BLOCK_BUILDER_SPECS.map((s) => s.puckType),
+  defaultExpanded: true,
+};
 
 /**
  * The site's scroll-reveal hides `[data-reveal]` until its runtime marks them
@@ -95,14 +135,25 @@ export function createBuilderConfig(
     };
   }
 
+  Object.assign(
+    components,
+    contentBlockComponents((_puckType, label, props) => (
+      <BuilderSectionCanvas type={CONTENT_BLOCK_TYPE} label={label} props={props} />
+    ))
+  );
+
   const all = specs.map((s) => s.type);
   const categories: Config["categories"] =
     kind === "home"
       ? {
           main: { title: "Main sections", components: HOME_CORE_TYPES, defaultExpanded: true },
+          blocks: BLOCK_CATEGORY,
           more: { title: "More sections", components: all.filter((t) => !HOME_CORE_TYPES.includes(t)), defaultExpanded: true },
         }
-      : { sections: { title: "Sections", components: all, defaultExpanded: true } };
+      : {
+          sections: { title: "Sections", components: all, defaultExpanded: true },
+          blocks: BLOCK_CATEGORY,
+        };
 
   return {
     categories,
@@ -178,11 +229,15 @@ function createInnerBuilderConfig(slug: InnerBuilderSlug, headerVariant: "editor
       },
       render: render("cta_banner"),
     },
+    // Phase 41: content blocks go between the page content and the banner, like text blocks.
+    ...contentBlockComponents((puckType, label, props) => (
+      <InnerBuilderCanvas type={puckType} label={label} props={props} />
+    )),
   };
 
   return {
     categories: {
-      blocks: { title: "Add to this page", components: ["rich_text"], defaultExpanded: true },
+      blocks: { title: "Add to this page", components: ["rich_text", ...BLOCK_CATEGORY.components], defaultExpanded: true },
       other: { visible: false },
     },
     components,

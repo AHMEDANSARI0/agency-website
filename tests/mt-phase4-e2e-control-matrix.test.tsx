@@ -14,6 +14,8 @@ vi.mock("@/lib/cache/public-cache", () => ({
   getCachedPageBySlug: vi.fn(),
   getCachedBrandAssets: vi.fn(),
   getCachedCardMotion: vi.fn(async () => ({})),
+  getCachedPublishedServices: vi.fn(async () => []),
+  getCachedPublishedTeamMembers: vi.fn(async () => []),
   getCachedSiteSettings: vi.fn(),
   getCachedThemeConfig: vi.fn(),
   revalidateAllPublicContent: vi.fn(),

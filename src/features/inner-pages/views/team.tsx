@@ -6,6 +6,7 @@ import { WaveText } from "@/components/animations/WaveText";
 import { MtArrowButton, MtCard, MtChip } from "@/components/ui/mt";
 import { sanitizeSafeUrl } from "@/lib/validation/common";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /**
  * Phase 37 — the Team page (moved from app/(website)/team/page.tsx):
@@ -132,12 +133,14 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                             </p>
                           </div>
 
+                          {resolveLocationLine(settings) && (
                           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3.5 py-1.5 text-xs text-ink-heading">
                             <Globe2 className="h-3.5 w-3.5 text-primary" />
                             <span>
-                              Serving: {settings.targetMarkets.join(" · ")}
+                              Serving: {resolveLocationLine(settings)}
                             </span>
                           </div>
+                          )}
                         </div>
 
                         <p className="text-base leading-relaxed text-ink-body">
@@ -177,7 +180,7 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                             <p className="mt-2.5 text-xs leading-relaxed text-white/75">
                               Every client receives written workflow
                               specifications, staged edge-case testing, and direct
-                              walkthroughs across EST and GMT business hours.
+                              walkthroughs at times that suit your team.
                             </p>
                             <div className="mt-4">
                               <MtArrowButton

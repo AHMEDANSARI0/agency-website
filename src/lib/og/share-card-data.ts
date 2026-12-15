@@ -24,6 +24,7 @@ import { isValidShareCardKey } from "@/lib/og/share-image";
 import { readableTextOn, type ShareCardLogo, type ShareCardModel } from "@/lib/og/share-card";
 import type { BrandAssetConfig, ShareCardSettings } from "@/types/brand";
 import type { SiteSettings } from "@/types/content";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /**
  * Phase 32 — which cards exist and what each one says. Pure data (no drawing),
@@ -279,7 +280,7 @@ export async function buildShareCardModel(
   } catch {
     domain = "";
   }
-  const markets = (settings.targetMarkets ?? []).filter(Boolean).join(" · ");
+  const markets = resolveLocationLine(settings);
 
   return {
     style: card.style,

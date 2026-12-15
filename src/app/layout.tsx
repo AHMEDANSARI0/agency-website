@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     resolveShareImage({ key: "home", brand, baseUrl, versionSeed: `${settings.tagline}|${settings.positioning}` }),
     brand.altText || settings.companyName
   );
-  const fullDescription = `${settings.tagline} Practical lead management, AI customer support, and workflow automation for service businesses in the USA, UK, and Canada.`;
+  const fullDescription = `${settings.tagline} Practical lead management, AI customer support, and workflow automation for service businesses.`;
 
   return {
     metadataBase: new URL(baseUrl),

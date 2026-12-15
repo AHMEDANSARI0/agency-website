@@ -85,7 +85,7 @@ export const DEFAULT_PRICING_CONFIG: PricingConfig = {
         "Custom internal dashboards, databases & APIs",
         "Role-based permissions & complete audit logs",
         "Security review & self-hosted deployment option",
-        "Direct founder oversight across US/UK/CA hours",
+        "Direct founder oversight from scope to handover",
       ],
       ctaLabel: "Book a free workflow review",
       ctaHref: "/contact?intent=call&tier=enterprise",

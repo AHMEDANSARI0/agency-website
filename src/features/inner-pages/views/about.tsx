@@ -8,6 +8,7 @@ import {
   MtEyebrow,
 } from "@/components/ui/mt";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /**
  * Phase 37 — the About page (moved from app/(website)/about/page.tsx):
@@ -17,7 +18,10 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 
 const PRINCIPLE_ICONS = [ShieldCheck, Workflow, Globe2, CheckCircle2] as const;
 
-export function renderAboutPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
+export function renderAboutPage({ settings, pageDoc, data }: InnerPageContext): InnerPageParts {
+  // Phase 40 (A8): the team button only when /team has published members.
+  // (The page builder canvas passes no team list — the button stays visible there.)
+  const showTeamLink = data?.teamMembers === undefined || data.teamMembers.length > 0;
   const copy = resolveInnerPageCopy(pageDoc, "about", settings);
 
   return {
@@ -26,7 +30,7 @@ export function renderAboutPage({ settings, pageDoc }: InnerPageContext): InnerP
       pageSlug: "about",
       variant: "editorial",
       breadcrumbs: [{ label: "About" }],
-      badge: `Founded by ${settings.founderName}`,
+      badge: settings.founderName?.trim() ? `Founded by ${settings.founderName.trim()}` : undefined,
       title: "Practical Engineering for Businesses That Value Reliability",
       description: "Montolab was founded on a straightforward premise: growing service teams don’t need flashy AI gimmicks — they need dependable workflows that capture leads, answer routine questions accurately, and eliminate manual copy-paste.",
       actions: (
@@ -34,9 +38,11 @@ export function renderAboutPage({ settings, pageDoc }: InnerPageContext): InnerP
           <MtArrowButton href={settings.primaryCtaHref} variant="primary">
             {settings.primaryCtaLabel}
           </MtArrowButton>
-          <MtArrowButton href="/team" variant="surface">
-            Meet Leadership &amp; Team
-          </MtArrowButton>
+          {showTeamLink && (
+            <MtArrowButton href="/team" variant="surface">
+              Meet Leadership &amp; Team
+            </MtArrowButton>
+          )}
         </>
       ),
     },
@@ -103,7 +109,7 @@ export function renderAboutPage({ settings, pageDoc }: InnerPageContext): InnerP
                     </div>
 
                     <div className="mt-8 space-y-3 border-t border-white/12 pt-6 text-xs text-white/70">
-                      <p>Regions: {settings.targetMarkets.join(" · ")}</p>
+                      {resolveLocationLine(settings) && <p>Regions: {resolveLocationLine(settings)}</p>}
                       <p>Schedule: {settings.supportHours}</p>
                       <div className="pt-2">
                         <MtArrowButton href="/demos" variant="surface" size="sm">

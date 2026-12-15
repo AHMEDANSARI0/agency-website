@@ -226,6 +226,7 @@ html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
   white-space: nowrap;
   max-height: 86%;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mt-inner-header-editorial .mt-inner-watermark {
@@ -286,6 +287,27 @@ html[data-motion="ready"] [data-reveal="heading"]:has(.mt-wave-text) {
     transparent 20px,
     var(--mt-color-bg) 20.5px
   );
+}
+
+/* Phase 39 (A4): long current-page titles end in "…" inside the tab. */
+.mt-breadcrumb-dock {
+  max-width: min(100%, 40rem);
+}
+
+.mt-breadcrumb-current {
+  display: inline-block;
+  min-width: 0;
+  max-width: min(46vw, 26rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+@media (max-width: 639px) {
+  .mt-breadcrumb-current {
+    max-width: 52vw;
+  }
 }
 
 .mt-breadcrumb-slash {

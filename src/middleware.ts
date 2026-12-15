@@ -2,7 +2,7 @@ import { readMontolabEnv } from "@/lib/env-compat";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { lookupEdgeRedirect, normalizeRedirectPath } from "@/lib/security/edge-redirect-cache";
-import { canonicalHostDestination } from "@/lib/security/canonical-host";
+import { canonicalHostDestination, edgeCanonicalSiteUrl, platformHostAction } from "@/lib/security/canonical-host";
 import { safeRedirectDestination } from "@/lib/security/redirect-safety";
 
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
@@ -146,18 +146,35 @@ function isProtectedAdminPath(pathname: string): boolean {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isProduction = process.env.NODE_ENV === "production";
+  // Phase 40 (A10): one 301 to the canonical origin. Netlify's primary domain
+  // (`URL`) wins over its www/apex twin, so this can never loop against
+  // Netlify's own domain redirect.
+  const canonicalSiteUrl = edgeCanonicalSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.URL);
   const canonical = canonicalHostDestination(
     request.nextUrl,
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.NODE_ENV === "production" && readMontolabEnv("CANONICAL_REDIRECT") === "true",
+    canonicalSiteUrl,
+    isProduction && readMontolabEnv("CANONICAL_REDIRECT") === "true",
     process.env.VERCEL_ENV,
     request.headers.get("host")
   );
   if (canonical) {
-    const response = NextResponse.redirect(canonical, 308);
+    const response = NextResponse.redirect(canonical, 301);
     response.headers.set("Cache-Control", "no-store, max-age=0");
     return response;
   }
+  // Hosting-platform hostnames (montolab.netlify.app, deploy previews): the
+  // primary Netlify subdomain 301s to the canonical site; previews are noindex.
+  const platform = isProduction
+    ? platformHostAction(request.nextUrl, canonicalSiteUrl, request.headers.get("host"), readMontolabEnv("CANONICAL_REDIRECT") !== "false")
+    : null;
+  if (platform?.kind === "redirect") {
+    const response = NextResponse.redirect(platform.destination, 301);
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+  const platformNoindex = platform?.kind === "noindex";
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   // Phase 27 bot policy: scanners and robots.txt-ignoring scrapers get a 403, exploit
@@ -236,6 +253,10 @@ export async function middleware(request: NextRequest) {
       headers: requestHeaders,
     },
   });
+
+  if (platformNoindex && !isAdminRoute) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   if (isAdminRoute) {
     response.headers.set("Cache-Control", "no-store, max-age=0");

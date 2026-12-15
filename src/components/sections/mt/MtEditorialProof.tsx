@@ -231,7 +231,7 @@ export function MtEditorialProof({
 
           <p className="mt-4 text-sm leading-relaxed text-ink-body">
             {founder?.bio ??
-              "Direct founder oversight from workflow review through staging walkthrough and handover — aligned with US, UK, and Canadian business hours."}
+              "Direct founder oversight from workflow review through staging walkthrough and handover."}
           </p>
 
           {founder?.focusAreas && founder.focusAreas.length > 0 && (

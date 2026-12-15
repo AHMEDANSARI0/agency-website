@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { resolvePageLabels } from "@/features/pages/page-labels";
+import { pad2, resolveCatalogCopy } from "@/features/services/catalog-copy";
 import { Container } from "@/components/ui/Container";
 import {
   MtArrowButton,
@@ -32,6 +33,11 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
   const copy = resolveInnerPageCopy(pageDoc, "services", settings);
   const L = resolvePageLabels(pageDoc, "services");
   const deliverableIcons = [FileCheck2, ShieldCheck, Workflow, Database] as const;
+  // Phase 39: heading / range / badges computed from the published services.
+  const catalog = resolveCatalogCopy(
+    { eyebrow: copy.sectionEyebrow, heading: copy.sectionHeading },
+    orderedServices
+  );
 
   return {
     className: "mt-services-page mt-light-surface bg-canvas text-ink-body",
@@ -55,13 +61,13 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
     },
     body: (
       <>
-        {copy.showBodySection && (
+        {copy.showBodySection && catalog.show && (
         <section className="mt-services-detail-list border-b border-line py-20 sm:py-28">
           <Container>
             <MtSectionHeader
               align="split"
-              eyebrow={copy.sectionEyebrow}
-              title={copy.sectionHeading}
+              eyebrow={catalog.eyebrow}
+              title={catalog.heading}
               description={copy.bodyParagraph1}
               action={
                 <MtArrowButton href={L.svcScopesHref} variant="outline" size="sm">
@@ -72,9 +78,9 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
 
             <div className="mt-14 space-y-8">
               {orderedServices.map((service, idx) => {
-                const matchingPillar = pillars.find(
-                  (p) => p.slug === service.slug
-                );
+                const matchingPillar = catalog.showPillarBadges
+                  ? pillars.find((p) => p.slug === service.slug)
+                  : undefined;
                 const stickyTopPx = 128 + Math.min(idx, 5) * 14;
 
                 return (
@@ -98,14 +104,14 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="rounded-full bg-[var(--mt-dark-island-surface)] px-3 py-1 font-mono text-xs font-semibold text-white">
-                              0{idx + 1}
+                              {pad2(idx + 1)}
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-ink-heading">
-                              {service.isFlagshipPriority && (
+                              {service.isFlagshipPriority && catalog.showPillarBadges && (
                                 <Sparkles className="h-3 w-3 text-accent" />
                               )}
                               {matchingPillar
-                                ? `${L.svcPillarPrefix} 0${matchingPillar.number} · ${service.badgeLabel}`
+                                ? `${L.svcPillarPrefix} ${pad2(matchingPillar.number)} · ${service.badgeLabel}`
                                 : service.badgeLabel}
                             </span>
                           </div>
@@ -149,7 +155,9 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
                         </div>
                       </div>
 
+                      {(service.benefits.length > 0 || service.processSteps.length > 0) && (
                       <div className="mt-media-frame flex flex-col justify-between border border-line bg-surface-muted/60 p-5 sm:p-7">
+                        {service.benefits.length > 0 && (
                         <div>
                           <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                             {L.svcOutcomesLabel}
@@ -167,18 +175,22 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
                             ))}
                           </ul>
                         </div>
+                        )}
 
-                        <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
+                        {service.processSteps.length > 0 && (
+                        <div className={`flex flex-wrap gap-2${service.benefits.length > 0 ? " mt-6 border-t border-line pt-4" : ""}`}>
                           {service.processSteps.slice(0, 4).map((step, sIdx) => (
                             <MtChip key={step.title} className="!bg-surface">
                               <span className="font-mono text-[0.68rem] text-ink-muted">
-                                0{sIdx + 1}
+                                {pad2(sIdx + 1)}
                               </span>
                               <span>{step.title}</span>
                             </MtChip>
                           ))}
                         </div>
+                        )}
                       </div>
+                      )}
                     </MtCard>
                   </div>
                 );

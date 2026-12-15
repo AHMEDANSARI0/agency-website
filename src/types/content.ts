@@ -394,7 +394,9 @@ export type PageSectionType =
   | "faq_section"
   | "cta_banner"
   | "rich_text"
-  | "neural_block";
+  | "neural_block"
+  /** Phase 41: builder content blocks — `config.block` picks the design. */
+  | "content_block";
 
 export interface PageSectionBlock {
   id: string;

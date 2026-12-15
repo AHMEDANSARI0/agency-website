@@ -158,25 +158,13 @@ export const NEURAL_BLOCK_DEFAULTS: Record<NeuralBlockKind, BlockSeed> = {
     },
   },
   testimonials: {
-    title: "Hear what our clients say about our AI workflows",
+    // Phase 39: shown only with published, authorised and verified testimonials.
+    title: "What our clients say",
     config: {
       eyebrow: "testimonials",
       imageUrl: `${IMG}/glass-blue.jpg`,
-      items: [
-        item("t_1", {
-          text: "Every workflow we build is documented, tested on your real data and handed over with full ownership. No lock-in, no black boxes, just systems your team understands.",
-          title: "Montolab delivery promise",
-        }),
-        item("t_2", {
-          text: "We start with the one workflow that costs you the most hours, prove the result within weeks, and only then scale what works across the business.",
-          title: "How every engagement starts",
-        }),
-        item("t_3", {
-          text: "Human approval stays on every step that matters. Automation handles the busywork, your team keeps the judgement and the client relationships.",
-          title: "Our working principle",
-        }),
-      ],
-      stats: [item("t_stat", { value: "8+", title: "Ready-to-run service workflows" })],
+      items: [],
+      stats: [],
     },
   },
   cases: {
@@ -186,8 +174,9 @@ export const NEURAL_BLOCK_DEFAULTS: Record<NeuralBlockKind, BlockSeed> = {
       ctaLabel: "More cases",
       ctaHref: "/case-studies",
       items: [
-        item("c_1", { imageUrl: `${IMG}/case-team.jpg`, title: "Automating lead response for a growing clinic", tag: "Workflow, Healthcare", href: "/case-studies" }),
-        item("c_2", { imageUrl: `${IMG}/case-billboard.jpg`, title: "Connecting CRM, inbox and reporting", tag: "Integration, Agency", href: "/case-studies" }),
+        // Phase 39: images for the live case-study cards; no invented fallback cards.
+        item("c_1", { imageUrl: `${IMG}/case-team.jpg` }),
+        item("c_2", { imageUrl: `${IMG}/case-billboard.jpg` }),
       ],
     },
   },
@@ -215,7 +204,7 @@ export const NEURAL_BLOCK_DEFAULTS: Record<NeuralBlockKind, BlockSeed> = {
       body2: "Define your goals and identify areas where AI can add value to your business",
       items: [
         item("ct_1", { title: "Book a call", text: "Free 25-minute review\nWorkflow & scope advice", href: "/contact?intent=call" }),
-        item("ct_2", { title: "Where we work", text: "United States · United Kingdom\nCanada · Remote-first" }),
+        item("ct_2", { title: "Where we work", text: "{{location}}" }),
         item("ct_3", { title: "Email", text: "{{email}}" }),
         item("ct_4", { title: "Support hours", text: "{{hours}}" }),
       ],

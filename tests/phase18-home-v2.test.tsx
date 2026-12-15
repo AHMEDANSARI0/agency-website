@@ -133,12 +133,10 @@ describe("Phase 18 — rendering", () => {
       "nx-feature-icon",
       "nx-plan nx-plan-popular",
       "nx-plan-tab",
-      "nx-testi-nav",
-      "nx-case-grid",
       "nx-logos",
       "nx-form-card",
       "Send a message",
-      'name="company_fax_number"',
+      'name="contact_reference"',
       'aria-label="Back to top"',
     ]) {
       expect(html, needle).toContain(needle);
@@ -169,6 +167,9 @@ describe("Phase 18 — rendering", () => {
     expect(withData).toContain("They automated our intake in two weeks.");
     expect(withData).toContain('href="/case-studies/clinic"');
     expect(withData).toContain("May / 26");
+    // Phase 39: these blocks only exist when real, published entries exist.
+    expect(withData).toContain("nx-testi-card");
+    expect(withData).toContain("nx-case-grid");
   });
 
   it("styles live in one scoped stylesheet with reduced-motion support", () => {

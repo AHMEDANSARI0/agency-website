@@ -243,7 +243,9 @@ export function HomeProcessPricingNote({
           Transparent Fixed-Scope Engagement
         </p>
         <p className="mt-1 text-sm text-ink-body">
-          {statusBannerText} — written deliverables, human approval gates, and 100% client code ownership.
+          {statusBannerText?.trim()
+            ? `${statusBannerText.trim()} — written deliverables, human approval gates, and 100% client code ownership.`
+            : "Written deliverables, human approval gates, and 100% client code ownership."}
         </p>
       </div>
       <MtArrowButton href="/pricing" variant="surface" size="sm">

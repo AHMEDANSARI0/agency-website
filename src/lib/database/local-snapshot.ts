@@ -333,6 +333,39 @@ function sleepSync(ms: number): void {
   }
 }
 
+/**
+ * Phase 38.3 — Windows-safe replace. On Windows a rename over a file that an
+ * antivirus scanner (Defender) or another reader briefly holds fails with
+ * EPERM/EBUSY/EACCES; the write used to be dropped silently and the next read
+ * brought the old file back (lost audit-log entry in admin-phase4 #5). Retry
+ * briefly, then fall back to writing the file in place; only then give up.
+ */
+export function replaceFileWithRetry(tempPath: string, filePath: string, contents: string): void {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    try {
+      fs.renameSync(tempPath, filePath);
+      return;
+    } catch (error) {
+      lastError = error;
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES") break;
+      sleepSync(25 * (attempt + 1));
+    }
+  }
+  try {
+    fs.writeFileSync(filePath, contents, "utf8");
+  } catch {
+    throw lastError;
+  } finally {
+    try {
+      fs.rmSync(tempPath, { force: true });
+    } catch {
+      /* best effort: a stray .tmp file is harmless */
+    }
+  }
+}
+
 export function writeLocalSnapshot(snapshot: MontolabDatabaseSnapshot): void {
   const filePath = getLocalDbFilePath();
   inMemoryFallbackSnapshot = snapshot;
@@ -341,8 +374,9 @@ export function writeLocalSnapshot(snapshot: MontolabDatabaseSnapshot): void {
     const dir = path.dirname(filePath);
     fs.mkdirSync(dir, { recursive: true });
     const tempPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-    fs.writeFileSync(tempPath, JSON.stringify(snapshot, null, 2), "utf8");
-    fs.renameSync(tempPath, filePath);
+    const json = JSON.stringify(snapshot, null, 2);
+    fs.writeFileSync(tempPath, json, "utf8");
+    replaceFileWithRetry(tempPath, filePath, json);
     const stat = fs.statSync(filePath);
     inMemorySnapshotMtimeMs = stat.mtimeMs;
     inMemorySnapshotSize = stat.size;

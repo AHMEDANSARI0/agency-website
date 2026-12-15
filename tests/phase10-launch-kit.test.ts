@@ -131,7 +131,7 @@ function fakeSite(opts: { placeholders?: boolean; sitemapHost?: string; httpRedi
     if (url.protocol === "http:") return opts.httpRedirect === false ? res(200, "plain") : res(308, "", { location: `${ORIGIN}${url.pathname}` });
     if (url.host === "www.montolab.test") return res(308, "", { location: `${ORIGIN}/` });
     const p = url.pathname;
-    if (pages.includes(p)) return res(200, pageHtml(p, opts.placeholders && p === "/pricing" ? "<p>From {{PRICE_FROM}}</p>" : ""), { ...publicHeaders(), "content-type": "text/html" });
+    if (pages.includes(p)) return res(200, pageHtml(p, opts.placeholders && p === "/pricing" ? "<p>From {{PRICE_FROM}}</p>" : p === "/contact" ? '<a href="mailto:hello@montolab.test">hello@montolab.test</a>' : ""), { ...publicHeaders(), "content-type": "text/html" });
     if (p === "/admin/login") return res(200, "<html></html>", adminHeaders());
     if (p === "/api/health") return res(200, "{}");
     if (p === "/robots.txt") return res(200, `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml`);

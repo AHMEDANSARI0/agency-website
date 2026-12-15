@@ -60,10 +60,13 @@ import {
   resolveFaqHeadingProps,
 } from "@/features/home/home-section-props";
 import { OUTCOME_BENTO_CARDS } from "@/features/home/home-static-content";
+import { isPublishedServiceHref } from "@/features/services/service-links";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import type { PageSectionBlock, PageSectionType, SiteSettings } from "@/types/content";
 import type { loadHomeCollections } from "@/features/home/home-content";
 import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
+import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
+import { blockContactInfo } from "@/features/content-blocks/content-blocks";
 
 /**
  * Phase 36 — the classic home page sections, shared by the public "/" route
@@ -193,15 +196,25 @@ export function renderHomeSection(
             />
             {cfg.showOutcomeCards === true && (
               <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
-                {OUTCOME_BENTO_CARDS.map((card) => (
-                  <Link
-                    key={card.code}
-                    href={card.href}
-                    className="rounded-2xl border border-line bg-surface-card p-5 text-sm font-medium text-ink-heading"
-                  >
-                    {card.title}
-                  </Link>
-                ))}
+                {OUTCOME_BENTO_CARDS.map((card) =>
+                  // Phase 39: a card only links to a service page that is published.
+                  isPublishedServiceHref(card.href, services) ? (
+                    <Link
+                      key={card.code}
+                      href={card.href}
+                      className="rounded-2xl border border-line bg-surface-card p-5 text-sm font-medium text-ink-heading"
+                    >
+                      {card.title}
+                    </Link>
+                  ) : (
+                    <div
+                      key={card.code}
+                      className="rounded-2xl border border-line bg-surface-card p-5 text-sm font-medium text-ink-heading"
+                    >
+                      {card.title}
+                    </div>
+                  )
+                )}
               </div>
             )}
             {cfg.showWorkflowCompare === true && (
@@ -654,6 +667,10 @@ export function renderHomeSection(
   /* 17. CUSTOM ADMIN RICH TEXT BLOCK */
   case "rich_text":
     return <HomeRichTextSection key={section.id} section={section} />;
+
+  /* 18. PHASE 41 CONTENT BLOCKS (feature grid, steps, stats, …) */
+  case "content_block":
+    return contentBlockOrNull(section, blockContactInfo(settings));
 
   default:
     return null;

@@ -104,7 +104,7 @@ export const HOME_SECTION_DEFAULTS = {
     paragraph1:
       "Growing consultancies, clinics, and service agencies rarely need experimental AI hype — they need dependable systems that validate enquiries, answer routine SOP questions accurately, and keep records synchronized.",
     paragraph2:
-      "Every Montolab workflow combines strict schema validation, human-in-the-loop approval on sensitive actions, plain-English runbooks, and 100% client admin ownership across US, UK, and Canadian time zones.",
+      "Every Montolab workflow combines strict schema validation, human-in-the-loop approval on sensitive actions, plain-English runbooks, and 100% client admin ownership.",
     ctaLabel: "About Montolab",
     ctaHref: "/about",
     integrationsHeadingTemplate:

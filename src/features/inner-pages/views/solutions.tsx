@@ -7,6 +7,8 @@ import {
   Users,
 } from "lucide-react";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
+import { resolveLocationLine } from "@/lib/site/location-line";
+import { resolveServiceLinks } from "@/features/services/service-links";
 import { Container } from "@/components/ui/Container";
 import {
   MtArrowButton,
@@ -39,16 +41,7 @@ const SEGMENTS = [
       "Automated routing by service area, postcode/ZIP, or job urgency",
       "Policy-grounded FAQ assistant for hours, service scope, and booking preparation",
     ],
-    recommendedLinks: [
-      {
-        label: "Lead Management & Qualification",
-        href: "/services/lead-management",
-      },
-      {
-        label: "Policy-Grounded AI Support",
-        href: "/services/ai-customer-support",
-      },
-    ],
+    preferredServiceSlugs: ["lead-management", "ai-customer-support"],
   },
   {
     id: "consultants",
@@ -68,16 +61,7 @@ const SEGMENTS = [
       "Triggered client onboarding checklist & folder provisioning once a proposal is signed",
       "Internal research & meeting-note synthesis grounded in your own methodology",
     ],
-    recommendedLinks: [
-      {
-        label: "AI Sales & Lead Intelligence",
-        href: "/services/ai-sales-intelligence",
-      },
-      {
-        label: "End-to-End Workflow Automation",
-        href: "/services/workflow-automation",
-      },
-    ],
+    preferredServiceSlugs: ["ai-sales-intelligence", "workflow-automation"],
   },
   {
     id: "agencies",
@@ -96,25 +80,27 @@ const SEGMENTS = [
       "Structured client request triage with SLA tracking and escalation rules",
       "Automated KPI digest drafts ready for account-manager review before sending",
     ],
-    recommendedLinks: [
-      { label: "AI Operations & Workflows", href: "/services/ai-operations" },
-      { label: "AI Data & Analytics", href: "/services/ai-analytics" },
-    ],
+    preferredServiceSlugs: ["ai-operations", "ai-analytics"],
   },
 ];
 
-export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
+export function renderSolutionsPage({ settings, pageDoc, data }: InnerPageContext): InnerPageParts {
   const copy = resolveInnerPageCopy(pageDoc, "solutions", settings);
+  const services = data.services ?? [];
+  const locationLine = resolveLocationLine(settings);
   const resolvedSegments = SEGMENTS.map((seg, idx) => {
     const override = copy.innerCards[idx];
+    // Phase 39: links are built from PUBLISHED services only (never a dead slug).
+    const recommendedLinks = resolveServiceLinks(services, seg.preferredServiceSlugs, 2);
     return override
       ? {
           ...seg,
+          recommendedLinks,
           badge: override.tag || seg.badge,
           title: override.title || seg.title,
           summary: override.description || seg.summary,
         }
-      : seg;
+      : { ...seg, recommendedLinks };
   });
 
   return {
@@ -123,7 +109,7 @@ export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): In
       variant: "image",
       pageSlug: "solutions",
       breadcrumbs: [{ label: "Solutions" }],
-      badge: "Industry Playbooks · USA · UK · Canada",
+      badge: "Industry Playbooks",
       title: "Automation Tailored to How Service Teams Actually Operate",
       description: "We focus exclusively on high-touch B2B and B2C service operations — where speed of response, accuracy, and client trust matter far more than novelty.",
     },
@@ -244,7 +230,8 @@ export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): In
           </Container>
         </section>
 
-        {/* Regional Alignment Block */}
+        {/* Regional Alignment Block — Phase 39: only when the owner set a location line */}
+        {locationLine && (
         <section className="bg-canvas-tertiary/40 py-16 sm:py-20">
           <Container>
             <MtCard motionId="app-(website)-solutions-page.tsx:2" className="grid items-center gap-8 p-7 sm:p-10 lg:grid-cols-12">
@@ -252,16 +239,16 @@ export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): In
                 <div className="inline-flex items-center gap-2 text-primary">
                   <Globe2 className="h-4 w-4" />
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                    Cross-Market Delivery
+                    Where We Work
                   </span>
                 </div>
                 <h2 className="mt-h3 mt-3 text-ink-heading">
-                  Aligned with {settings.targetMarkets.join(", ")} Business Hours
+                  {locationLine}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-body sm:text-base">
-                  {settings.supportHours}. Multi-currency workflows, regional
-                  privacy compliance, and clear English documentation come
-                  standard.
+                  {settings.supportHours?.trim() ? `${settings.supportHours.trim()}. ` : ""}
+                  Privacy-aware data handling, clear documentation and
+                  async-friendly collaboration come standard.
                 </p>
               </div>
               <div className="flex lg:col-span-4 lg:justify-end">
@@ -272,6 +259,7 @@ export function renderSolutionsPage({ settings, pageDoc }: InnerPageContext): In
             </MtCard>
           </Container>
         </section>
+        )}
       </>
     ),
     banner: {

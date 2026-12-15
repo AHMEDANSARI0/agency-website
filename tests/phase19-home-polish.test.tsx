@@ -26,7 +26,7 @@ describe("Phase 19 — neural home polish", () => {
     expect(read("src/components/sections/neural/NeuralClientParts.tsx")).not.toContain("function measureWords");
   });
 
-  it("always shows two case cards, topping up live case studies with editable ones", () => {
+  it("shows only real case cards (Phase 39: no invented top-up cards)", () => {
     const html = renderToStaticMarkup(
       <NeuralHome
         sections={buildNeuralHomeSections()}
@@ -36,7 +36,7 @@ describe("Phase 19 — neural home polish", () => {
         }}
       />
     );
-    expect(html.match(/<article class="nx-case"/g)?.length).toBe(2);
+    expect(html.match(/<article class="nx-case"/g)?.length).toBe(1);
     expect(html).toContain('href="/case-studies/clinic"');
   });
 

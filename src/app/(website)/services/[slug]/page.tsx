@@ -35,6 +35,7 @@ import {
   buildServiceJsonLd,
 } from "@/features/seo/json-ld";
 import { getServiceConversionBlueprint } from "@/features/services/blueprint";
+import { isPublishedServiceHref } from "@/features/services/service-links";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
 import { fillLabel, resolvePageLabels } from "@/features/pages/page-labels";
 import { isSafeRedirectRule, safeRedirectDestination } from "@/lib/security/redirect-safety";
@@ -77,11 +78,8 @@ export async function generateMetadata({
   params,
 }: ServiceDetailProps): Promise<Metadata> {
   const { slug } = await params;
-  const legacyTarget = LEGACY_SERVICE_SLUG_REDIRECTS[slug.toLowerCase()];
-  const resolvedSlug = legacyTarget
-    ? legacyTarget.replace(/^\/services\//, "")
-    : slug;
-  const service = await getCachedServiceBySlug(resolvedSlug);
+  // Metadata for the page itself; legacy aliases redirect before they render.
+  const service = await getCachedServiceBySlug(slug);
   if (!service || service.status !== "published") {
     return {
       title: "Service Not Found",
@@ -103,17 +101,20 @@ export async function generateMetadata({
 export default async function ServiceDetailPage({ params }: ServiceDetailProps) {
   const { slug } = await params;
 
-  const mappedLegacyTarget = LEGACY_SERVICE_SLUG_REDIRECTS[slug.toLowerCase()];
-  if (mappedLegacyTarget) {
-    permanentRedirect(mappedLegacyTarget);
-  }
-
   const [service, allServices, caseStudies, settings] = await Promise.all([
     getCachedServiceBySlug(slug),
     getCachedPublishedServices(),
     getCachedPublishedCaseStudies(),
     getCachedSiteSettings(),
   ]);
+
+  // Phase 39 (A3): an old alias only redirects to a service that is actually
+  // published — never 301 → 404. Otherwise an admin redirect rule or the
+  // /services hub (temporary, so it recovers once the service is published).
+  const mappedLegacyTarget = LEGACY_SERVICE_SLUG_REDIRECTS[slug.toLowerCase()];
+  if (mappedLegacyTarget && !(service && service.status === "published")) {
+    if (isPublishedServiceHref(mappedLegacyTarget, allServices)) permanentRedirect(mappedLegacyTarget);
+  }
 
   if (!service || service.status !== "published") {
     const targetPath = `/services/${slug}`.toLowerCase();
@@ -128,6 +129,7 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
       if (dbRule.permanent) permanentRedirect(safeDestination);
       redirect(safeDestination);
     }
+    if (mappedLegacyTarget) redirect("/services");
     notFound();
   }
 

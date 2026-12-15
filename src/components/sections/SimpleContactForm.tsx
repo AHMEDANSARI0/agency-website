@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { trackAnalyticsEvent } from "@/components/analytics/AnalyticsConsentManager";
 import { TurnstileWidget, isTurnstileConfigured, type TurnstileHandle } from "@/components/security/TurnstileWidget";
+import { HoneypotField, readHoneypot } from "@/components/security/HoneypotField";
 
 interface SimpleContactFormProps {
   title: string;
@@ -90,7 +91,7 @@ export function SimpleContactForm({
           businessProblem: message,
           enquiryType: "workflow_enquiry",
           privacyConsent: data.get("privacyConsent") === "on",
-          honeypot: String(data.get("company_fax_number") || ""),
+          honeypot: readHoneypot(data),
           source: "contact_page:simple",
           turnstileToken: turnstileTokenRef.current || undefined,
         }),
@@ -137,10 +138,7 @@ export function SimpleContactForm({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-simple-contact-form">
-          <div className="hidden" aria-hidden="true">
-            <label htmlFor="sc_company_fax_number">Leave this field blank</label>
-            <input id="sc_company_fax_number" name="company_fax_number" type="text" tabIndex={-1} autoComplete="off" />
-          </div>
+          <HoneypotField />
 
           <label className="mt-underline-field">
             <span className="sr-only">{L.name}</span>

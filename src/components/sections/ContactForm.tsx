@@ -16,6 +16,7 @@ import {
 import { MtArrowButton } from "@/components/ui/mt";
 import { Badge } from "@/components/ui/Badge";
 import { trackAnalyticsEvent } from "@/components/analytics/AnalyticsConsentManager";
+import { HoneypotField, readHoneypot } from "@/components/security/HoneypotField";
 
 interface ContactFormProps {
   defaultService?: string;
@@ -59,10 +60,11 @@ const CALL_WINDOWS = [
 ];
 
 const TIMEZONES = [
-  "US & Canada Eastern (EST / EDT)",
-  "US & Canada Central / Mountain / Pacific",
-  "United Kingdom (GMT / BST)",
-  "Europe / International (Flexible Overlap)",
+  "Americas (UTC−8 to UTC−3)",
+  "Europe & Africa (UTC+0 to UTC+3)",
+  "Middle East & South Asia (UTC+3 to UTC+6)",
+  "Asia-Pacific (UTC+7 to UTC+12)",
+  "Flexible / async is fine",
 ];
 
 export function ContactForm({
@@ -205,7 +207,7 @@ export function ContactForm({
       timeline: String(formData.get("timeline") || ""),
       additionalDetails: String(formData.get("additionalDetails") || ""),
       privacyConsent: formData.get("privacyConsent") === "on",
-      honeypot: String(formData.get("company_fax_number") || ""),
+      honeypot: readHoneypot(formData),
       source: `${attributedSource}${enquiryMode === "discovery_call" ? ":call" : ":enquiry"}`.slice(
         0,
         120
@@ -485,16 +487,7 @@ export function ContactForm({
       )}
 
       {/* Anti-spam honeypot field hidden from human and assistive users */}
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="company_fax_number">Leave this field blank</label>
-        <input
-          id="company_fax_number"
-          name="company_fax_number"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-        />
-      </div>
+      <HoneypotField />
 
       {/* Essential Minimal Fields (Fast 45-Second Completion) */}
       <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">

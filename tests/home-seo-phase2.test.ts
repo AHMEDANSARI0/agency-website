@@ -8,6 +8,7 @@ import * as cache from "@/lib/cache/public-cache";
 vi.mock("@/lib/cache/public-cache", () => ({
   getCachedPages: vi.fn(), getCachedPublishedServices: vi.fn(),
   getCachedPublishedCaseStudies: vi.fn(), getCachedPublishedBlogPosts: vi.fn(),
+  getCachedPublishedTeamMembers: vi.fn(async () => []),
 }));
 afterEach(() => {vi.restoreAllMocks(); vi.unstubAllEnvs();});
 
@@ -41,6 +42,10 @@ describe("sitemap accuracy and robust rendering", () => {
     expect(results.find(x=>x.url.endsWith("/about"))?.lastModified).toBeUndefined();
     expect(results.find(x=>x.url.endsWith("/services/lead-management"))?.lastModified).toEqual(new Date("2024-02-03T00:00:00Z"));
     expect(results.find(x=>x.url.endsWith("/contact"))?.lastModified).toBeUndefined();
+    // Phase 40 (A8): no published team member = /team is 404 and not in the sitemap.
+    expect(urls).not.toContain("https://agency.invalid/team");
+    vi.mocked(cache.getCachedPublishedTeamMembers).mockResolvedValue([{ id: "m1", name: "A", isPublished: true }] as never);
+    expect((await sitemap()).map(x=>x.url)).toContain("https://agency.invalid/team");
   });
   it("permits Next static assets for rendering while keeping private paths excluded", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://agency.invalid");

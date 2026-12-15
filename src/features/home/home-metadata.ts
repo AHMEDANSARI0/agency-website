@@ -24,7 +24,7 @@ export async function buildHomeMetadata(): Promise<Metadata> {
 
   const homeDescription =
     homePage?.seo?.seoDescription ||
-    "AI workflows that answer every lead, update your CRM, and support US, UK, and Canadian service teams with human approval gates.";
+    "AI workflows that answer every lead, update your CRM, and support service teams with human approval gates.";
   const ogTitle = homePage?.seo?.ogTitle?.trim() || homeTitle;
   const ogDescription = homePage?.seo?.ogDescription?.trim() || homeDescription;
   const share = shareImageMetadata(

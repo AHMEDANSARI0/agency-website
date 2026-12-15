@@ -4,39 +4,47 @@ import type {
   FaqItem,
   ServiceItem,
   SiteSettings,
+  TeamMember,
 } from "@/types/content";
 import type { BrandAssetConfig } from "@/types/brand";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 
 export function getCanonicalSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const fallback =
-    process.env.NODE_ENV === "production"
-      ? "https://montolab.com"
-      : "http://localhost:3000";
-  if (!raw) return fallback;
+  if (!raw) return "http://localhost:3000";
   const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
     const parsed = new URL(withProtocol);
-    if (
-      process.env.NODE_ENV === "production" &&
-      (parsed.protocol !== "https:" ||
-        parsed.username !== "" ||
-        parsed.password !== "" ||
-        parsed.pathname !== "/" ||
-        parsed.search !== "" ||
-        parsed.hash !== "" ||
-        parsed.hostname === "localhost" ||
-        parsed.hostname.endsWith(".localhost") ||
-        parsed.hostname.startsWith("127.") ||
-        parsed.hostname === "0.0.0.0" ||
-        parsed.hostname === "[::1]")
-    ) {
-      return fallback;
-    }
-    return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    const configured = parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    return preferPrimaryHost(configured, process.env.URL);
   } catch {
-    return fallback;
+    return "http://localhost:3000";
+  }
+}
+
+/**
+ * Phase 39 (www canonical): Netlify sets `URL` to the site's PRIMARY domain —
+ * the one that answers 200 while the other one 301-redirects to it. When the
+ * configured site URL is the same domain with / without "www.", canonical
+ * tags, sitemap <loc>s and JSON-LD use the primary host, so they never point
+ * at a redirecting URL. Any other difference keeps the configured value.
+ */
+export function preferPrimaryHost(configured: string, primaryUrl: string | undefined): string {
+  const raw = primaryUrl?.trim();
+  if (!raw) return configured;
+  try {
+    const want = new URL(configured);
+    const primary = new URL(raw);
+    if (primary.protocol !== "https:" || want.protocol !== "https:") return configured;
+    if (primary.port || primary.username || primary.password) return configured;
+    const a = want.hostname.toLowerCase();
+    const b = primary.hostname.toLowerCase();
+    if (a === b) return configured;
+    const sameSite = a === `www.${b}` || b === `www.${a}`;
+    if (!sameSite) return configured;
+    return `https://${b}${want.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return configured;
   }
 }
 
@@ -98,30 +106,27 @@ export function buildOrganizationAndWebsiteJsonLd(
       description: `${settings.positioning}. ${settings.tagline}`,
       url: baseUrl,
       ...(validEmail ? { email: validEmail } : {}),
-      founder: {
-        "@type": "Person",
-        name: settings.founderName,
-      },
+      ...(settings.founderName?.trim()
+        ? { founder: { "@type": "Person", name: settings.founderName.trim() } }
+        : {}),
+      // Phase 39: worldwide — no country list; the email only when it is configured.
       contactPoint: [
         {
           "@type": "ContactPoint",
           contactType: "sales and customer support",
           ...(validEmail ? { email: validEmail } : { url: `${baseUrl}/contact` }),
           availableLanguage: ["English"],
-          areaServed: ["US", "GB", "CA"],
         },
       ],
       knowsAbout: [
-        "Lead Qualification & CRM Automation",
-        "Grounded AI Customer Support",
-        "Deterministic Workflow Orchestration",
-        "Business Systems Integration",
+        "AI chatbots and customer-support automation",
+        "Workflow automation",
+        "Lead capture and CRM integration",
+        "Custom software and web applications",
+        "Reporting and analytics automation",
       ],
-      areaServed: [
-        { "@type": "Country", name: "United States" },
-        { "@type": "Country", name: "United Kingdom" },
-        { "@type": "Country", name: "Canada" },
-      ],
+      // Phase 39: worldwide by default — areaServed only if the owner lists markets.
+      ...areaServedFromSettings(settings),
       ...(resolvedLogo ? { logo: resolvedLogo } : {}),
     },
     {
@@ -156,8 +161,14 @@ export function buildServiceJsonLd(
       name: settings.companyName,
       url: baseUrl,
     },
-    areaServed: ["United States", "United Kingdom", "Canada"],
+    ...areaServedFromSettings(settings),
   };
+}
+
+/** Owner-listed markets (Admin → Settings) or nothing at all: no invented regions. */
+function areaServedFromSettings(settings: Pick<SiteSettings, "targetMarkets">): { areaServed?: { "@type": "Place"; name: string }[] } {
+  const markets = (settings.targetMarkets ?? []).map((m) => (typeof m === "string" ? m.trim() : "")).filter(Boolean);
+  return markets.length > 0 ? { areaServed: markets.map((name) => ({ "@type": "Place" as const, name })) } : {};
 }
 
 export function buildCaseStudyJsonLd(
@@ -262,4 +273,44 @@ export function buildFaqPageJsonLd(faqs: FaqItem[]) {
       },
     })),
   };
+}
+
+/**
+ * Phase 40 (A8) — Person entries for the published team (only real, published
+ * members; nothing is invented). Each person links to the Organization via
+ * worksFor; the photo and LinkedIn appear only when they are real https / site URLs.
+ */
+export function buildTeamPersonsJsonLd(
+  members: readonly TeamMember[],
+  baseUrl = getCanonicalSiteUrl()
+) {
+  const absolute = (value: string | null | undefined): string | undefined => {
+    const v = value?.trim();
+    if (!v || /\{\{/.test(v)) return undefined;
+    if (v.startsWith("/") && !v.startsWith("//")) return `${baseUrl}${v}`;
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" && !u.username && !u.password ? u.toString() : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  return members
+    .filter((m) => m.isPublished !== false && m.name?.trim())
+    .map((m) => {
+      const image = absolute(m.avatarUrl);
+      const linkedin = absolute(m.linkedinUrl);
+      const bio = m.bio?.trim();
+      return {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: m.name.trim(),
+        ...(m.role?.trim() ? { jobTitle: m.role.trim() } : {}),
+        ...(bio ? { description: bio.length > 300 ? `${bio.slice(0, 297).trimEnd()}…` : bio } : {}),
+        ...(image ? { image } : {}),
+        ...(linkedin ? { sameAs: [linkedin] } : {}),
+        url: `${baseUrl}/team`,
+        worksFor: { "@id": `${baseUrl}/#organization` },
+      };
+    });
 }

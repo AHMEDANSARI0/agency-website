@@ -34,7 +34,12 @@ export interface NeuralHomeData {
   contactEmail: string;
   supportHours: string;
   caseStudies: NeuralCaseCard[];
+  /** Only published, authorised and verified testimonials (never editor text). */
   testimonials: NeuralQuote[];
+  /** Phase 39: detail links of every published case study (fallback cards may only point here). */
+  caseStudyHrefs?: string[];
+  /** Phase 39: settings-driven location line for {{location}} (blank = the line is hidden). */
+  location?: string;
 }
 
 type BlockProps = { section: PageSectionBlock };
@@ -182,11 +187,24 @@ export function NeuralPricing({ section }: BlockProps) {
   );
 }
 
-export function NeuralTestimonials({ section, data }: BlockProps & { data: NeuralHomeData }) {
-  const fallback = nxItems(section)
-    .filter((q) => q.text.trim())
-    .map((q) => ({ id: q.id, quote: q.text, author: q.title }));
-  const quotes = data.testimonials.length > 0 ? data.testimonials : fallback;
+/** Editor-only note for a block that is hidden on the live site (never rendered publicly). */
+function EditorNote({ text }: { text: string }) {
+  return (
+    <p className="nx-container" style={{ padding: "18px 0", fontSize: 13, opacity: 0.7 }} data-editor-note="">
+      {text}
+    </p>
+  );
+}
+
+/**
+ * Phase 39 (honest proof): only published + authorised + verified testimonials.
+ * With none, the whole section (heading, counter, image) is not rendered at all.
+ */
+export function NeuralTestimonials({ section, data, preview = false }: BlockProps & { data: NeuralHomeData; preview?: boolean }) {
+  const quotes = data.testimonials;
+  if (quotes.length === 0) {
+    return preview ? <EditorNote text="Testimonials are hidden on the live site until a published, authorised and verified testimonial exists (Admin → Content → Testimonials)." /> : null;
+  }
   const counter = nxItems(section, "stats")[0];
   return (
     <section className="nx-testi" aria-labelledby={`${section.id}-h`}>
@@ -233,21 +251,27 @@ function formatDate(iso: string): { top: string; day: string } | null {
   return { top: `${month} / ${String(date.getUTCFullYear()).slice(2)}`, day: String(date.getUTCDate()).padStart(2, "0") };
 }
 
-export function NeuralCases({ section, data }: BlockProps & { data: NeuralHomeData }) {
+export function NeuralCases({ section, data, preview = false }: BlockProps & { data: NeuralHomeData; preview?: boolean }) {
   const items = nxItems(section);
   const live: NeuralCaseCard[] = data.caseStudies.slice(0, 2).map((c, i) => ({ ...c, imageUrl: items[i]?.imageUrl || c.imageUrl }));
+  // Phase 39: an editable card may only link to a real, published case-study page;
+  // cards pointing at the generic list (or anything unpublished) are not shown.
+  const realHrefs = new Set([...(data.caseStudyHrefs ?? []), ...data.caseStudies.map((c) => c.href)]);
+  const usedHrefs = new Set(live.map((c) => c.href));
   const fallback: NeuralCaseCard[] = items
-    .filter((i) => i.title.trim())
+    .filter((i) => i.title.trim() && realHrefs.has(i.href.trim()) && !usedHrefs.has(i.href.trim()))
     .map((i) => ({
       id: i.id,
       title: i.title,
-      href: i.href || "/case-studies",
+      href: i.href.trim(),
       tags: i.tag.split(",").map((t) => t.trim()).filter(Boolean),
       date: "",
       imageUrl: i.imageUrl,
     }));
-  // Always show two cards: top up live case studies with the editable ones.
-  const cards: NeuralCaseCard[] = [...live, ...fallback.slice(live.length)].slice(0, 2);
+  const cards: NeuralCaseCard[] = [...live, ...fallback].slice(0, 2);
+  if (cards.length === 0) {
+    return preview ? <EditorNote text="Case studies are hidden on the live site until a case study is published." /> : null;
+  }
   const cta = nxText(section, "ctaLabel");
   return (
     <section className="nx-cases" aria-labelledby={`${section.id}-h`}>
@@ -330,7 +354,10 @@ export function NeuralPartners({ section }: BlockProps) {
 }
 
 function fillTokens(text: string, data: NeuralHomeData): string {
-  return text.replace(/\{\{email\}\}/g, data.contactEmail).replace(/\{\{hours\}\}/g, data.supportHours);
+  return text
+    .replace(/\{\{email\}\}/g, data.contactEmail)
+    .replace(/\{\{hours\}\}/g, data.supportHours)
+    .replace(/\{\{location\}\}/g, data.location ?? "");
 }
 
 export function NeuralContact({ section, data }: BlockProps & { data: NeuralHomeData }) {

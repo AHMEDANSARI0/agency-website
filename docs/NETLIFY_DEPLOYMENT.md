@@ -41,3 +41,13 @@ Since Phase 33 the login message names the address, e.g.
 `MONTOLAB_CANONICAL_REDIRECT=true` sends every other host to `NEXT_PUBLIC_SITE_URL`. While the DNS of
 montolab.com still points to the old host, set `NEXT_PUBLIC_SITE_URL` to the address you actually test on
 (or turn the redirect off) so you are not bounced back to the old deployment.
+
+**Phase 40 — one canonical host (A10).** With `NEXT_PUBLIC_SITE_URL=https://www.montolab.com`:
+- `https://montolab.com/*` → `https://www.montolab.com/*` is Netlify's own domain redirect (one 301).
+  `http://montolab.com` first goes to `https://montolab.com` (Netlify forces HTTPS on the same host), then to www.
+- `https://<site>.netlify.app/*` → one 301 to `https://www.montolab.com/*` (path + query kept).
+- Deploy previews / branch deploys (`…--<site>.netlify.app`) stay usable for testing but send
+  `X-Robots-Tag: noindex, nofollow`, so Google never indexes a copy.
+- If Netlify's primary domain (`URL`) is the www/apex twin of `NEXT_PUBLIC_SITE_URL`, Netlify's primary
+  wins, so the site can never loop against Netlify's own redirect.
+- Check it: `npm run launch:check -- --url https://www.montolab.com --alias https://<site>.netlify.app`.

@@ -65,7 +65,7 @@ const SCENARIOS: WorkflowScenario[] = [
       {
         step: "M3",
         title: "Delayed owner assignment across time zones",
-        painPoint: "High-intent US/UK prospects wait overnight before anyone acknowledges receipt.",
+        painPoint: "High-intent prospects wait overnight before anyone acknowledges receipt.",
         frictionTag: "Lost Buyer Intent",
       },
       {

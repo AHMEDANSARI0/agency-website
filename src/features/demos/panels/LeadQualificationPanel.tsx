@@ -134,9 +134,10 @@ export function LeadQualificationPanel({
                   }
                   className={controlClasses}
                 >
-                  <option value="USA">United States (EST/CST/PST)</option>
-                  <option value="UK">United Kingdom (GMT/BST)</option>
-                  <option value="Canada">Canada (EST/PST)</option>
+                  <option value="Americas">Americas</option>
+                  <option value="Europe & UK">Europe &amp; UK</option>
+                  <option value="Middle East & Asia">Middle East &amp; Asia</option>
+                  <option value="Asia-Pacific">Asia-Pacific</option>
                 </select>
               </div>
 

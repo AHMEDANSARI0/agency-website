@@ -57,7 +57,7 @@ const ECOSYSTEM_NODES: EcosystemNode[] = [
     protocol: "OAuth 2.0 + SMTP/API",
     syncLabel: "Timezone-Aware",
     summary:
-      "Coordinate discovery bookings, send brand-safe confirmations, and align reminders across US, UK, and Canadian schedules.",
+      "Coordinate discovery bookings, send brand-safe confirmations, and align reminders across time zones.",
     platforms: ["Google Workspace", "Microsoft 365", "Cal.com", "Calendly", "Resend"],
     automatedFlow:
       "Discovery Request -> Timezone Matched -> Calendar Invite & Preparation Brief Sent",

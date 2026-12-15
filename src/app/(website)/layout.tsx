@@ -3,6 +3,8 @@ import "@/styles/mt-inner-pages.css";
 import {
   getCachedBrandAssets,
   getCachedCardMotion,
+  getCachedPublishedServices,
+  getCachedPublishedTeamMembers,
   getCachedSiteSettings,
   getCachedThemeConfig,
 } from "@/lib/cache/public-cache";
@@ -12,6 +14,7 @@ import {
 } from "@/features/themes/presets";
 import { Navbar } from "@/components/layout/Navbar";
 import { toNavbarSettings } from "@/components/layout/navbar-settings";
+import { withLivePublicLinks } from "@/lib/site/public-links";
 import { Footer } from "@/components/layout/Footer";
 import { FooterLivePreview } from "@/components/layout/FooterLivePreview";
 import { MotionRuntime } from "@/components/animations/MotionRuntime";
@@ -35,12 +38,19 @@ export default async function WebsiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [brand, settings, cardMotion, themeConfig] = await Promise.all([
+  const [brand, rawSettings, cardMotion, themeConfig, publishedServices, teamMembers] = await Promise.all([
     getCachedBrandAssets(),
     getCachedSiteSettings(),
     getCachedCardMotion(),
     getCachedThemeConfig(),
+    getCachedPublishedServices(),
+    getCachedPublishedTeamMembers(),
   ]);
+  // Phase 39/40: header / footer never link to an unpublished service or to an
+  // empty /team page; an empty footer Services column lists published services.
+  const settings = withLivePublicLinks(rawSettings, publishedServices, {
+    hasTeam: Array.isArray(teamMembers) && teamMembers.length > 0,
+  });
 
   const defaultTheme = createDefaultThemeConfiguration();
   const isCustomPalette =

@@ -13,6 +13,8 @@
  *           securitypolicyviolation events while the page loads/scrolls
  *           (the browser enforces the real policy — no CSP bypass).
  *     No-JS: with JavaScript disabled the <h1> and most text must be visible.
+ *     Links: every internal link found on any page (nav, footer, cards, CTAs)
+ *           must not answer 4xx / 5xx (Phase 39 crawler).
  * - Writes reports/site-audit.json and exits 1 on any error-level finding.
  *
  * Needs a Chromium for playwright-core once per machine:
@@ -32,6 +34,7 @@ import {
   evaluateSiteSeo,
   sitemapPaths,
 } from "./seo-rules.mjs";
+import { crawlInternalLinks, evaluateLinkCrawl } from "./link-crawler.mjs";
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -110,6 +113,16 @@ async function main() {
   const fromSitemap = smRes.ok ? sitemapPaths(smXml) : [];
   if (!smRes.ok || fromSitemap.length === 0) add("/sitemap.xml", [{ level: "error", rule: "sitemap", message: `sitemap.xml HTTP ${smRes.status} with ${fromSitemap.length} URLs` }]);
   const routes = [...new Set([...CORE_ROUTES, ...fromSitemap])].slice(0, MAX_ROUTES);
+
+  // ---------------- internal links (Phase 39) ----------------
+  // Any internal link in nav, footer, home cards, CTAs or page bodies that answers 4xx/5xx fails the gate.
+  const crawl = await crawlInternalLinks({
+    base,
+    startPaths: routes,
+    maxPages: Number(process.env.AUDIT_MAX_LINKS || 400),
+    aliasOrigins: ["https://montolab.com", "https://www.montolab.com"],
+  });
+  add("internal links", evaluateLinkCrawl(crawl));
 
   // ---------------- per page ----------------
   const axeSource = await loadAxeSource();

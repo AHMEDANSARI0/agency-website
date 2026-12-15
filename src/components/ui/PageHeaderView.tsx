@@ -32,6 +32,19 @@ function resolveBannerVariant(
 }
 
 /**
+ * Phase 39 (A4): the decorative side word is shortened at a word boundary with
+ * "…" (never cut mid-word); CSS adds an ellipsis too if it is still too tall.
+ */
+export function truncateWatermark(text: string, max = 26): string {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace >= Math.floor(max / 2) ? cut.slice(0, lastSpace) : cut;
+  return `${base.replace(/[\s,.;:–—-]+$/, "")}…`;
+}
+
+/**
  * Phase 36 — synchronous inner-page header (no data fetching), shared by the
  * public routes (via the async <PageHeader>) and the page builder canvas.
  */
@@ -50,11 +63,10 @@ export function PageHeaderView({
   }
 
   const defaultBannerVariant = variant === "editorial" ? "editorial" : "image";
-  const defaultWatermark = (
+  const defaultWatermark =
     breadcrumbs[breadcrumbs.length - 1]?.label ||
     pageSlug ||
-    ""
-  ).slice(0, 26);
+    "";
 
   const resolvedTitle = headerBlock?.title?.trim() || title;
   const resolvedDescription = headerBlock?.subtitle?.trim() || description;
@@ -97,7 +109,7 @@ export function PageHeaderView({
     headerBlock.config.watermarkLabel.trim()
       ? headerBlock.config.watermarkLabel.trim()
       : defaultWatermark;
-  const watermarkText = rawWatermark.slice(0, 26);
+  const watermarkText = truncateWatermark(rawWatermark);
 
   const veSectionId =
     headerBlock?.id || (pageSlug ? `sec_${pageSlug}_hero` : undefined);

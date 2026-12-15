@@ -2,6 +2,7 @@ import type { PageDocument, SiteSettings } from "@/types/content";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { PAGE_LABEL_HREF_KEYS, PAGE_LABEL_TEXT_LIMITS } from "@/features/pages/page-labels";
+import { resolveLocationLine } from "@/lib/site/location-line";
 
 /**
  * Owner-editable content for the Contact page, the FAQ list heading and the
@@ -57,6 +58,8 @@ export const EXTRA_TEXT_LIMITS: Record<string, number> = {
   locationLines: 300,
   emailHeading: 60,
   emailLines: 300,
+  hoursHeading: 60,
+  hoursLines: 300,
   socialHeading: 60,
   formTitle: 80,
   formSubtitle: 240,
@@ -107,6 +110,7 @@ export const CONTACT_DEFAULTS = {
   locationHeading: "Our Location",
   locationLines: "",
   emailHeading: "Email",
+  hoursHeading: "Hours",
   socialHeading: "Social network",
   formTitle: "Get in Touch",
   formSubtitle: "Define your goals and identify areas where automation can add value to your business",
@@ -175,9 +179,11 @@ export function normalizeSocialLinks(value: unknown): SocialLinkItem[] {
 
 export function resolveContactPageContent(
   pageDoc: PageDocument | null | undefined,
-  settings: Pick<SiteSettings, "contactEmail" | "targetMarkets">
+  settings: Pick<SiteSettings, "contactEmail" | "targetMarkets"> & Partial<Pick<SiteSettings, "supportHours">>
 ) {
   const cfg = heroConfigOf(pageDoc);
+  // Phase 40 (A7): rows with an unfilled {{TOKEN}} never render.
+  const realLines = (value: string) => lines(value).filter((line) => !/\{\{[A-Z0-9_]+\}\}/.test(line));
   const ownerEmail = hasConfiguredContactEmail(settings.contactEmail)
     ? settings.contactEmail
     : "";
@@ -186,13 +192,15 @@ export function resolveContactPageContent(
     heading: text(cfg, "contactHeading", CONTACT_DEFAULTS.contactHeading),
     text: text(cfg, "contactText", CONTACT_DEFAULTS.contactText),
     phoneHeading: text(cfg, "phoneHeading", CONTACT_DEFAULTS.phoneHeading),
-    phoneLines: lines(text(cfg, "phoneLines", "")),
+    phoneLines: realLines(text(cfg, "phoneLines", "")),
     locationHeading: text(cfg, "locationHeading", CONTACT_DEFAULTS.locationHeading),
     locationLines: lines(
-      text(cfg, "locationLines", (settings.targetMarkets ?? []).join(" · "))
+      text(cfg, "locationLines", resolveLocationLine(settings))
     ),
     emailHeading: text(cfg, "emailHeading", CONTACT_DEFAULTS.emailHeading),
-    emailLines: lines(text(cfg, "emailLines", ownerEmail)),
+    emailLines: realLines(text(cfg, "emailLines", ownerEmail)),
+    hoursHeading: text(cfg, "hoursHeading", CONTACT_DEFAULTS.hoursHeading),
+    hoursLines: realLines(text(cfg, "hoursLines", settings.supportHours?.trim() ?? "")),
     socialHeading: text(cfg, "socialHeading", CONTACT_DEFAULTS.socialHeading),
     socialLinks: normalizeSocialLinks(cfg.socialLinks),
     formTitle: text(cfg, "formTitle", CONTACT_DEFAULTS.formTitle),

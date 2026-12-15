@@ -177,13 +177,14 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
 
   const siteSettings: SiteSettings = {
     companyName: "Montolab",
-    positioning: "AI Automation & Business Operations Partner",
+    positioning: "AI automation & custom software for service businesses",
     tagline: "Automate the work. Accelerate the business.",
     founderName: "Ahmed Ansari",
-    targetMarkets: ["United States", "United Kingdom", "Canada"],
+    // Phase 39: Montolab serves clients worldwide — no location / market list by default.
+    targetMarkets: [],
     targetCustomers: ["Service Businesses", "Consultants & Advisory Firms", "Boutique & Small Agencies"],
     contactEmail: "{{CONTACT_EMAIL}}",
-    supportHours: "Monday – Friday, aligned with EST / GMT overlapping business hours",
+    supportHours: "Monday – Friday",
     bookingUrl: "/contact?intent=call",
     primaryCtaLabel: "Book a free workflow review",
     primaryCtaHref: "/contact?intent=call",
@@ -205,7 +206,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
         { id: "ft-s1", label: "Lead Management Systems", href: "/services/lead-management", isVisible: true, order: 1 },
         { id: "ft-s2", label: "AI Customer Support", href: "/services/ai-customer-support", isVisible: true, order: 2 },
         { id: "ft-s3", label: "Workflow Automation", href: "/services/workflow-automation", isVisible: true, order: 3 },
-        { id: "ft-s4", label: "All 5 Practice Pillars", href: "/services#pillars", isVisible: true, order: 4 },
+        { id: "ft-s4", label: "All Services", href: "/services", isVisible: true, order: 4 },
       ],
       company: [
         { id: "ft-c1", label: "About Montolab", href: "/about", isVisible: true, order: 1 },
@@ -297,7 +298,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
         { title: "4. Validation & Team Handover", description: "Test edge cases, spam protection, and fallback behaviour before going live." },
       ],
       benefits: [
-        "Consistent response speed across US, UK, and Canadian time zones",
+        "Consistent response speed across time zones",
         "Structured CRM pipeline visibility from first enquiry to proposal",
         "Elimination of manual spreadsheet copying and missed follow-ups",
         "Built-in duplicate flagging and spam protection",
@@ -331,7 +332,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       seo: {
         seoTitle: "Lead Management & AI Qualification Systems",
         seoDescription:
-          "Automated lead capture, qualification, and CRM routing for service businesses, consultants, and agencies in the USA, UK, and Canada.",
+          "Automated lead capture, qualification, and CRM routing for service businesses, consultants, and agencies.",
       },
       updatedAt: now,
     },
@@ -434,7 +435,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       seo: {
         seoTitle: "Business Workflow Automation for Agencies & Consultants",
         seoDescription:
-          "Reliable workflow automation connecting CRM, onboarding, operations, and reporting for US, UK, and Canadian businesses.",
+          "Reliable workflow automation connecting CRM, onboarding, operations, and reporting for growing businesses.",
       },
       updatedAt: now,
     },
@@ -541,7 +542,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       shortSummary:
         "Structured inbound qualification, pre-call prospect briefs, and automated follow-up tracking across your sales pipeline.",
       problemStatement:
-        "Unstructured enquiries and inconsistent follow-up rhythms cause qualified prospects in competitive US, UK, and Canadian markets to choose faster-responding competitors.",
+        "Unstructured enquiries and inconsistent follow-up rhythms cause qualified prospects in competitive markets to choose faster-responding competitors.",
       solutionOverview:
         "Montolab structures every inbound touchpoint into clean qualification rules, CRM stage transitions, and context-rich sales alerts.",
       processSteps: [
@@ -683,7 +684,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       industry: "B2B Advisory & Consulting",
       businessType: "10–25 Person Consultancy",
       problemSummary:
-        "Reference architecture addressing delayed inbound enquiry responses, unstructured discovery notes, and manual CRM entry across US/UK time zones.",
+        "Reference architecture addressing delayed inbound enquiry responses, unstructured discovery notes, and manual CRM entry across time zones.",
       manualProcessBefore: [
         "Website contact submissions arrived as plain-text emails in a shared inbox",
         "Partners manually read, copied details into a spreadsheet, and replied hours later",
@@ -873,7 +874,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       isPublished: true,
       question: "Which types of businesses does Montolab work with?",
       answer:
-        "Montolab specializes in service businesses, independent consultants, advisory practices, and small agencies operating across the USA, UK, and Canada.",
+        "Montolab specializes in service businesses, independent consultants, advisory practices, and small agencies worldwide.",
     },
     {
       id: "faq-2",
@@ -907,9 +908,9 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       category: "General",
       order: 5,
       isPublished: true,
-      question: "How do we collaborate across US, UK, and Canadian time zones?",
+      question: "How do we collaborate across time zones?",
       answer:
-        "Montolab aligns discovery calls, milestone reviews, and asynchronous progress updates with overlapping EST and GMT business hours so communication stays fast and predictable.",
+        "Montolab aligns discovery calls, milestone reviews, and asynchronous progress updates around your team's working hours, with clear written updates, so communication stays fast and predictable wherever you are.",
     },
     {
       id: "faq-6",
@@ -937,7 +938,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
         "Policy-Grounded AI Customer Support",
         "Cross-System Operational Workflows",
       ],
-      regionsServed: ["United States", "United Kingdom", "Canada"],
+      regionsServed: [],
       avatarUrl: null,
       linkedinUrl: null,
       order: 1,
@@ -957,7 +958,7 @@ export function createInitialSeedSnapshot(): MontolabDatabaseSnapshot {
       sections: homeSections,
       draftSections: structuredClone(homeSections),
       seo: {
-        seoTitle: "Montolab — AI Automation & Business Solutions for US, UK & Canada",
+        seoTitle: "Montolab — AI Automation & Custom Software for Service Businesses",
         seoDescription:
           "Montolab builds practical lead management, AI customer support, and workflow automation systems for service businesses, consultants, and small agencies.",
       },

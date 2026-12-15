@@ -9,7 +9,7 @@ export interface BreadcrumbItem {
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mt-breadcrumbs">
-      <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
+      <ol className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
         <li>
           <Link href="/" className="transition-colors hover:text-ink-heading">
             Home
@@ -20,7 +20,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           return (
             <li
               key={`${item.label}-${idx}`}
-              className="inline-flex items-center gap-2"
+              className={isLast ? "inline-flex min-w-0 max-w-full items-center gap-2" : "inline-flex items-center gap-2"}
             >
               <span
                 aria-hidden="true"
@@ -36,7 +36,8 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current="page" className="font-semibold text-ink-heading">
+                // Phase 39 (A4): a long page title ends in "…" instead of being cut or wrapping the tab.
+                <span aria-current="page" title={item.label} className="mt-breadcrumb-current font-semibold text-ink-heading">
                   {item.label}
                 </span>
               )}

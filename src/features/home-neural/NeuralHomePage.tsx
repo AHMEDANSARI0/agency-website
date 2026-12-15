@@ -6,6 +6,7 @@ import {
   getCachedPublishedTestimonials,
 } from "@/lib/cache/public-cache";
 import { resolveOwnerValues } from "@/lib/owner-config";
+import { resolveLocationLine } from "@/lib/site/location-line";
 import { NeuralHome } from "@/components/sections/neural/NeuralHome";
 import type { NeuralHomeData } from "@/components/sections/neural/NeuralSectionsB";
 import { NEURAL_HOME_SLUG, neuralBlockKind } from "@/features/home-neural/neural-blocks";
@@ -31,7 +32,7 @@ function caseCards(items: CaseStudyItem[]): NeuralHomeData["caseStudies"] {
 
 function quotes(items: TestimonialItem[]): NeuralHomeData["testimonials"] {
   return items
-    .filter((t) => t.isPublished && t.isAuthorized && t.quote.trim())
+    .filter((t) => t.isPublished && t.isAuthorized && t.isVerified && t.quote.trim())
     .slice(0, 6)
     .map((t) => ({
       id: t.id,
@@ -52,7 +53,9 @@ export async function loadNeuralHomeData(settings: SiteSettings, sections: PageS
     contactEmail: values.contactEmail,
     supportHours: settings.supportHours?.includes("{{") ? "" : settings.supportHours ?? "",
     caseStudies: caseCards(caseStudies),
+    caseStudyHrefs: caseStudies.map((c) => `/case-studies/${c.slug}`),
     testimonials: quotes(testimonials),
+    location: resolveLocationLine(settings),
   };
 }
 

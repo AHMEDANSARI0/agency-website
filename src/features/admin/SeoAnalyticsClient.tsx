@@ -348,7 +348,7 @@ export function SeoAnalyticsClient({
               rows={3}
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
-              placeholder="Automate the work. Accelerate the business. Grounded AI & deterministic workflow automation for US, UK, and Canadian teams."
+              placeholder="Automate the work. Accelerate the business. Grounded AI & deterministic workflow automation for service businesses."
               className="mt-1 w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink-heading"
             />
           </div>
@@ -395,7 +395,7 @@ export function SeoAnalyticsClient({
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-body">
               {(
                 seoDescription.trim() ||
-                "Automate the work. Accelerate the business. Grounded AI & deterministic workflow automation for US, UK, and Canadian teams."
+                "Automate the work. Accelerate the business. Grounded AI & deterministic workflow automation for service businesses."
               ).slice(0, 165)}
             </p>
           </div>

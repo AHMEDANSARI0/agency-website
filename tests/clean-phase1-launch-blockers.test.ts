@@ -189,6 +189,6 @@ describe("Phase 1 — Launch Blockers, Placeholders, Admin Hardening & Brand Ass
     expect(contactSrc).toContain("handleRetry");
     expect(contactSrc).toContain("Try Again");
     expect(contactSrc).toContain("Idempotency-Key");
-    expect(contactSrc).toContain("company_fax_number");
+    expect(contactSrc).toContain("<HoneypotField");
   });
 });

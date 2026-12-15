@@ -317,16 +317,12 @@ function getBuiltInBlueprint(service: ServiceItem): ServiceConversionBlueprint {
     };
   }
 
-  const byCategory = BLUEPRINTS_BY_SLUG[service.categorySlug];
-  if (byCategory) {
-    return {
-      ...byCategory,
-      implementationProcess: DEFAULT_IMPLEMENTATION_PROCESS,
-    };
-  }
-
+  // Phase 39 (A4): no fallback to another service's copy by category — a new
+  // service gets neutral wording built around its own summary until the owner
+  // fills in the detail fields (Admin → Content → Services).
   return {
     outcomeHeadline:
+      service.shortSummary?.trim() ||
       "Reduce repetitive manual work, respond faster to clients, and connect your everyday business tools reliably.",
     whatGetsAutomated: [
       "Structured data validation, routing, and cross-system record updates",

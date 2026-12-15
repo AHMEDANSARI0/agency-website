@@ -60,7 +60,8 @@ describe("Upgrade Phase 7 — Technical SEO, RSS 2.0, OpenGraph, Truthful Schema
     );
     const orgSerialized = serializeJsonLd(orgGraph);
     expect(orgSerialized).toContain("ContactPoint");
-    expect(orgSerialized).toContain("Lead Qualification");
+    expect(orgSerialized).toContain("Lead capture and CRM integration"); // Phase 39: generic knowsAbout
+    expect(orgSerialized).not.toContain("areaServed"); // Phase 39: worldwide by default
     expect(orgSerialized).not.toContain("aggregateRating");
 
     const sampleStudy = studies[0];

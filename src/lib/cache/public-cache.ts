@@ -17,6 +17,7 @@ import type { ThemeConfiguration } from "@/types/theme";
 import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { applyOwnerValues } from "@/lib/owner-config";
+import { toPublicSiteSettings } from "@/lib/site/public-settings";
 import { isProductionEnvironment } from "@/lib/env";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { invalidateEdgeRedirectCache } from "@/lib/security/edge-redirect-cache";
@@ -271,10 +272,8 @@ const getCachedRawPublishedTeamMembers = createTaggedCachedReader<
 export const getCachedSiteSettings = cache(async (): Promise<SiteSettings> => {
   const settings = await getCachedRawSiteSettings();
   const merged = applyOwnerValues(settings, []).settings;
-  return {
-    ...merged,
-    pricingConfig: resolvePricingConfig(merged),
-  };
+  // Phase 40 (A7): no unfilled {{TOKENS}} in public pages or their data.
+  return toPublicSiteSettings(merged, resolvePricingConfig(merged));
 });
 
 export const getCachedPublishedTeamMembers = cache(async () => {

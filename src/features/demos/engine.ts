@@ -18,7 +18,7 @@ export type DemoTabId =
 export interface LeadDemoInput {
   companyName: string;
   segment: "service_business" | "consultant" | "small_agency";
-  region: "USA" | "UK" | "Canada";
+  region: "Americas" | "Europe & UK" | "Middle East & Asia" | "Asia-Pacific";
   monthlyEnquiries: number;
   timeline: "immediate" | "near_term" | "exploratory";
   budgetDefined: boolean;
@@ -40,25 +40,25 @@ export interface LeadDemoResult {
 export const LEAD_DEMO_PRESETS: Array<{ id: string; label: string; data: LeadDemoInput }> = [
   {
     id: "uk-advisory",
-    label: "UK Advisory Firm (18 Staff)",
+    label: "Advisory Firm (18 Staff)",
     data: {
       companyName: "Kensington Tax & Advisory",
       segment: "consultant",
-      region: "UK",
+      region: "Europe & UK",
       monthlyEnquiries: 65,
       timeline: "immediate",
       budgetDefined: true,
       problemSummary:
-        "Partners manually triage 65+ monthly enquiries in a shared Outlook mailbox across GMT and EST hours, causing 48-hour reply delays.",
+        "Partners manually triage 65+ monthly enquiries in a shared Outlook mailbox across two time zones, causing 48-hour reply delays.",
     },
   },
   {
     id: "us-service",
-    label: "US Commercial Service Co",
+    label: "Commercial Service Company",
     data: {
       companyName: "Apex Facility Maintenance",
       segment: "service_business",
-      region: "USA",
+      region: "Americas",
       monthlyEnquiries: 120,
       timeline: "near_term",
       budgetDefined: true,
@@ -67,12 +67,12 @@ export const LEAD_DEMO_PRESETS: Array<{ id: string; label: string; data: LeadDem
     },
   },
   {
-    id: "ca-agency",
-    label: "Canadian Boutique Agency",
+    id: "gulf-agency",
+    label: "Boutique Agency (Gulf)",
     data: {
-      companyName: "Harbourfront Digital Studio",
+      companyName: "Marina Digital Studio",
       segment: "small_agency",
-      region: "Canada",
+      region: "Middle East & Asia",
       monthlyEnquiries: 22,
       timeline: "exploratory",
       budgetDefined: false,
@@ -214,13 +214,13 @@ const DOMAIN_POLICIES: Record<SupportDomainId, { name: string; entries: PolicyEn
         keywords: ["document", "upload", "checklist", "kickoff", "prepare"],
         title: "SOP-101: Client Kickoff & Document Portal Checklist",
         approvedAnswer:
-          "Before your kickoff call, please upload your prior-year summary statements and current entity structure to your encrypted client portal link. Our team reviews submissions Monday through Friday between 9:00 AM and 5:30 PM EST/GMT.",
+          "Before your kickoff call, please upload your prior-year summary statements and current entity structure to your encrypted client portal link. Our team reviews submissions Monday through Friday during local business hours.",
       },
       {
         keywords: ["reschedule", "calendar", "time", "hours", "book"],
         title: "SOP-104: Consultation Scheduling & Business Hours",
         approvedAnswer:
-          "Consultations can be rescheduled up to 24 hours in advance using the booking link in your confirmation email. Standard advisory hours cover overlapping US (EST) and UK (GMT) business days.",
+          "Consultations can be rescheduled up to 24 hours in advance using the booking link in your confirmation email. Advisory hours follow your local business day, with async replies across time zones.",
       },
     ],
   },
@@ -501,7 +501,7 @@ export const SAVINGS_SCENARIO_PRESETS: Array<{
 }> = [
   {
     id: "us-advisory",
-    label: "US Advisory Practice (5 Staff)",
+    label: "Advisory Practice (5 Staff)",
     currency: "USD",
     teamMembersCount: 5,
     manualHoursPerPersonPerWeek: 6,
@@ -510,7 +510,7 @@ export const SAVINGS_SCENARIO_PRESETS: Array<{
   },
   {
     id: "uk-agency",
-    label: "UK Boutique Agency (7 Staff)",
+    label: "Boutique Agency (7 Staff)",
     currency: "GBP",
     teamMembersCount: 7,
     manualHoursPerPersonPerWeek: 5,
@@ -519,7 +519,7 @@ export const SAVINGS_SCENARIO_PRESETS: Array<{
   },
   {
     id: "ca-service",
-    label: "Canadian Service Operator (4 Staff)",
+    label: "Field Service Operator (4 Staff)",
     currency: "CAD",
     teamMembersCount: 4,
     manualHoursPerPersonPerWeek: 8,

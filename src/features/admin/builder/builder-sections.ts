@@ -1,6 +1,7 @@
 import type { PageSectionType } from "@/types/content";
 import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
 import type { BuilderPageKind } from "@/features/admin/builder/puck-data";
+import type { ContentBlockItemField } from "@/features/content-blocks/content-blocks";
 
 /**
  * Phase 36 — what the page builder offers for each section: its name in the
@@ -19,6 +20,15 @@ export type BuilderFieldSpec =
   | { key: string; kind: "image"; label: string }
   | { key: string; kind: "partners" | "capabilities" | "projectCards" | "socialLinks"; label: string }
   | { key: string; kind: "cards"; label: string; tagLabel?: string; bullets?: boolean }
+  | {
+      /** Phase 41: the items of a content block (cards, steps, logos, files…). */
+      key: string;
+      kind: "items";
+      label: string;
+      itemName: string;
+      max: number;
+      itemFields: Partial<Record<ContentBlockItemField, string>>;
+    }
   | {
       key: `_note_${string}`;
       kind: "note";

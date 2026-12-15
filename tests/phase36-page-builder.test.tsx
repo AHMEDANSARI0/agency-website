@@ -39,6 +39,7 @@ import { pageDesignHref, usesPageBuilder } from "@/features/admin/builder/builde
 import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
 import { BuilderContextProvider } from "@/features/admin/builder/builder-context";
 import { BuilderSectionCanvas } from "@/features/admin/builder/BuilderSectionCanvas";
+import { BLOCK_PUCK_TYPES } from "@/features/content-blocks/content-blocks";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const seed = () => createInitialSeedSnapshot();
@@ -298,7 +299,8 @@ describe("Phase 36 — builder section catalogue", () => {
     for (const kind of ["home", "custom"] as const) {
       const config = createBuilderConfig(kind);
       const specs = builderSectionsFor(kind);
-      expect(Object.keys(config.components).sort()).toEqual(specs.map((s) => s.type).sort());
+      // Phase 41: plus one component per content-block design.
+      expect(Object.keys(config.components).sort()).toEqual([...specs.map((s) => s.type), ...BLOCK_PUCK_TYPES].sort());
       for (const spec of specs) {
         const comp = config.components[spec.type];
         expect(comp.label).toBe(spec.label);
@@ -309,7 +311,7 @@ describe("Phase 36 — builder section catalogue", () => {
         expect(comp.defaultProps?.visible).toBe(true);
       }
       const grouped = Object.values(config.categories ?? {}).flatMap((c) => c.components ?? []);
-      expect([...grouped].sort()).toEqual(specs.map((s) => s.type).sort());
+      expect([...grouped].sort()).toEqual([...specs.map((s) => s.type), ...BLOCK_PUCK_TYPES].sort());
     }
     expect(createBuilderConfig("home").components.cta_banner.defaultProps).toMatchObject({ showStandaloneCta: true });
   });

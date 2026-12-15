@@ -20,6 +20,8 @@ import {
 } from "@/features/home/home-section-props";
 import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
 import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
+import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
+import { CONTENT_BLOCK_TYPE, blockContactInfo } from "@/features/content-blocks/content-blocks";
 import type { HomeCollections } from "@/features/page-sections/home-sections-view";
 
 /**
@@ -39,7 +41,7 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 export function visibleCustomPageSections(sections: PageSectionBlock[]): PageSectionBlock[] {
   return [...sections]
     .filter((s) => s.isVisible && s.config?.removed !== true)
-    .filter((s) => CUSTOM_PAGE_SECTION_TYPES.includes(s.type))
+    .filter((s) => CUSTOM_PAGE_SECTION_TYPES.includes(s.type) || s.type === CONTENT_BLOCK_TYPE)
     .sort((a, b) => a.order - b.order);
 }
 
@@ -70,6 +72,8 @@ export function renderCustomPageSection(
       );
     case "rich_text":
       return <HomeRichTextSection section={section} />;
+    case "content_block":
+      return contentBlockOrNull(section, blockContactInfo(settings));
     case "case_studies_highlight":
       return (
         <section className="py-6 sm:py-10">

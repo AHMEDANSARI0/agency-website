@@ -25,7 +25,7 @@ import {
 
 export const NEURAL_HOME_ROOT_ID = "nx-home-root";
 
-function renderBlock(kind: NeuralBlockKind, section: PageSectionBlock, data: NeuralHomeData) {
+function renderBlock(kind: NeuralBlockKind, section: PageSectionBlock, data: NeuralHomeData, preview = false) {
   switch (kind) {
     case "hero":
       return <NeuralHero section={section} />;
@@ -46,9 +46,9 @@ function renderBlock(kind: NeuralBlockKind, section: PageSectionBlock, data: Neu
     case "pricing":
       return <NeuralPricing section={section} />;
     case "testimonials":
-      return <NeuralTestimonials section={section} data={data} />;
+      return <NeuralTestimonials section={section} data={data} preview={preview} />;
     case "cases":
-      return <NeuralCases section={section} data={data} />;
+      return <NeuralCases section={section} data={data} preview={preview} />;
     case "partners":
       return <NeuralPartners section={section} />;
     case "contact":
@@ -91,7 +91,7 @@ export function NeuralHome({
             data-ve-section-type={section.type}
             hidden={!section.isVisible || undefined}
           >
-            {renderBlock(kind, section, data)}
+            {renderBlock(kind, section, data, showHidden)}
           </div>
         );
       })}

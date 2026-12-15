@@ -8,6 +8,16 @@ import {
   innerHeaderFields,
 } from "@/features/inner-pages/inner-page-fields";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
+import {
+  CONTENT_BLOCK_TYPE,
+  contentBlockMeta,
+  isContentBlockSection,
+  kindFromPuckType,
+  puckTypeForSection,
+} from "@/features/content-blocks/content-blocks";
+
+/** Phase 41: the blocks an owner adds between the content and the banner. */
+const isAddedBlock = (s: PageSectionBlock) => s.type === "rich_text" || isContentBlockSection(s);
 
 /**
  * Phase 37 — built-in inner pages <-> page builder.
@@ -111,7 +121,7 @@ export function innerSectionsToPuckData(
   const sorted = [...sections].sort((a, b) => a.order - b.order);
   const hero = sorted.find((s) => s.type === "hero");
   const cta = sorted.find((s) => s.type === "cta_banner");
-  const texts = sorted.filter((s) => s.type === "rich_text" && !isRemoved(s));
+  const texts = sorted.filter((s) => isAddedBlock(s) && !isRemoved(s));
   const heroConfig = isRecord(hero?.config) ? hero.config : {};
 
   const content: Record<string, unknown> = { id: INNER_CONTENT_ID };
@@ -138,7 +148,7 @@ export function innerSectionsToPuckData(
     },
     { type: INNER_CONTENT_TYPE, props: content },
     ...texts.map((s) => ({
-      type: "rich_text",
+      type: puckTypeForSection(s),
       props: {
         ...structuredClone(isRecord(s.config) ? s.config : {}),
         id: s.id,
@@ -247,24 +257,28 @@ export function innerPuckDataToSections(
     });
   }
 
-  // Text blocks, in the builder's order.
+  // Text blocks and (Phase 41) content blocks, in the builder's order.
   const used = new Set(out.map((s) => s.id));
   content
-    .filter((c) => c.type === "rich_text")
+    .filter((c) => c.type === "rich_text" || kindFromPuckType(String(c.type)))
     .forEach((item, idx) => {
       const props = (isRecord(item.props) ? item.props : {}) as Record<string, unknown>;
+      const blockKind = kindFromPuckType(String(item.type));
+      const type = blockKind ? CONTENT_BLOCK_TYPE : "rich_text";
       let id = str(props.id).trim().slice(0, 80);
-      if (!id || used.has(id)) id = `sec_rich_text_${idx + 1}_${Date.now().toString(36)}`.slice(0, 80);
+      if (!id || used.has(id)) id = `sec_${type}_${idx + 1}_${Date.now().toString(36)}`.slice(0, 80);
       used.add(id);
       const subtitle = str(props.subtitle);
       out.push({
         id,
-        type: "rich_text",
-        title: str(props.title).trim() || defaultSectionTitle("rich_text", { rich_text: "Text block" }),
+        type,
+        title:
+          str(props.title).trim() ||
+          (blockKind ? contentBlockMeta(blockKind).label : defaultSectionTitle("rich_text", { rich_text: "Text block" })),
         ...(subtitle.trim() ? { subtitle } : {}),
         isVisible: props.visible !== false,
         order: 0,
-        config: builderPropsToConfig(props),
+        config: { ...builderPropsToConfig(props), ...(blockKind ? { block: blockKind } : {}) },
       });
     });
 
@@ -303,7 +317,7 @@ export function innerPuckDataToSections(
   const handled = new Set([prevHero, prevCta].filter(Boolean) as PageSectionBlock[]);
   for (const s of sortedPrev) {
     if (handled.has(s) || used.has(s.id)) continue;
-    if (s.type === "rich_text" && !isRemoved(s)) continue; // now edited in the builder
+    if (isAddedBlock(s) && !isRemoved(s)) continue; // now edited in the builder
     out.push(structuredClone(s));
   }
   if (out.length === 0) {

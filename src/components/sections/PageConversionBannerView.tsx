@@ -5,6 +5,8 @@ import { MtArrowButton, MtCard, MtEyebrow } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import type { PageDocument } from "@/types/content";
+import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
+import { CONTENT_BLOCK_TYPE, type BlockContactInfo } from "@/features/content-blocks/content-blocks";
 
 export interface PageConversionBannerProps {
   eyebrow?: string;
@@ -16,6 +18,8 @@ export interface PageConversionBannerProps {
   secondaryHref?: string;
   pageSlug?: string;
   onlyExplicitCta?: boolean;
+  /** Phase 41: email / hours for content-block contact cards (public settings). */
+  blockContact?: BlockContactInfo;
 }
 
 /**
@@ -32,13 +36,15 @@ export function PageConversionBannerView({
   secondaryHref = "/demos",
   pageSlug,
   onlyExplicitCta = false,
+  blockContact,
   pageDoc,
 }: PageConversionBannerProps & { pageDoc: PageDocument | null }) {
+  // Text blocks and (Phase 41) content blocks, in the order the owner placed them.
   const customEditorialBlocks =
     pageDoc?.sections.filter(
-      (s) => s.type === "rich_text" && s.isVisible
+      (s) => (s.type === "rich_text" || s.type === CONTENT_BLOCK_TYPE) && s.isVisible && s.config?.removed !== true
     ) ?? [];
-  if (onlyExplicitCta) customEditorialBlocks.sort((a, b) => a.order - b.order);
+  customEditorialBlocks.sort((a, b) => a.order - b.order);
   const ctaBlock =
     pageDoc?.sections.find((s) => s.type === "cta_banner") ?? null;
 
@@ -69,6 +75,9 @@ export function PageConversionBannerView({
   return (
     <>
       {customEditorialBlocks.map((sec) => {
+        if (sec.type === CONTENT_BLOCK_TYPE) {
+          return contentBlockOrNull(sec, blockContact, true);
+        }
         const md =
           typeof sec.config?.markdown === "string" ? sec.config.markdown : "";
         const parsed = parseSafeMarkdown(md);
