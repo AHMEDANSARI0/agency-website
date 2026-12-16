@@ -25,3 +25,22 @@ export function stripAdminHints(text: string): string {
     .replace(/\s{2,}/g, " ")
     .trim();
 }
+
+/**
+ * Phase 44.1 — the same rule for owner Markdown blocks (page text blocks,
+ * home rich-text): only the lines that contain an admin path are cleaned, so
+ * headings, lists and paragraph breaks stay exactly as written.
+ */
+export function stripAdminHintsFromMarkdown(markdown: string): string {
+  const value = String(markdown ?? "");
+  if (!hasAdminHint(value)) return value;
+  return value
+    .split("\n")
+    .map((line) => {
+      if (!hasAdminHint(line)) return line;
+      const prefix = line.match(/^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|>\s*)?/)?.[0] ?? "";
+      const cleaned = stripAdminHints(line.slice(prefix.length));
+      return cleaned ? `${prefix}${cleaned}` : "";
+    })
+    .join("\n");
+}

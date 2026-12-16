@@ -9,17 +9,56 @@ import type {
 import type { BrandAssetConfig } from "@/types/brand";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 
-export function getCanonicalSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return "http://localhost:3000";
-  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  try {
-    const parsed = new URL(withProtocol);
-    const configured = parsed.origin + parsed.pathname.replace(/\/+$/, "");
-    return preferPrimaryHost(configured, process.env.URL);
-  } catch {
-    return "http://localhost:3000";
+/** Owner decision (Phase 39): the one public address of the site. */
+export const PRODUCTION_SITE_URL = "https://www.montolab.com";
+const DEV_SITE_URL = "http://localhost:3000";
+
+const isLocalHost = (host: string) => /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(host);
+
+/**
+ * Phase 44.1 — a production build must never put "localhost" into canonical
+ * tags, the sitemap, robots.txt, JSON-LD or share images. When
+ * NEXT_PUBLIC_SITE_URL is missing (or points at localhost) in production, use
+ * Netlify's primary domain (`URL`, a real https domain), else the owner's
+ * address. Development keeps http://localhost:3000.
+ */
+export function resolveCanonicalSiteUrl(env: {
+  NEXT_PUBLIC_SITE_URL?: string;
+  URL?: string;
+  NODE_ENV?: string;
+}): string {
+  const production = env.NODE_ENV === "production";
+  const raw = env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
+    const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    try {
+      const parsed = new URL(withProtocol);
+      if (!(production && isLocalHost(parsed.hostname))) {
+        const configured = parsed.origin + parsed.pathname.replace(/\/+$/, "");
+        return preferPrimaryHost(configured, env.URL);
+      }
+    } catch {
+      // fall through to the fallback below
+    }
   }
+  if (!production) return DEV_SITE_URL;
+  try {
+    const primary = env.URL?.trim() ? new URL(env.URL.trim()) : null;
+    if (primary && primary.protocol === "https:" && !primary.port && !isLocalHost(primary.hostname) && !/\.netlify\.app$/i.test(primary.hostname)) {
+      return primary.origin;
+    }
+  } catch {
+    // ignore and use the owner's address
+  }
+  return PRODUCTION_SITE_URL;
+}
+
+export function getCanonicalSiteUrl(): string {
+  return resolveCanonicalSiteUrl({
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    URL: process.env.URL,
+    NODE_ENV: process.env.NODE_ENV,
+  });
 }
 
 /**

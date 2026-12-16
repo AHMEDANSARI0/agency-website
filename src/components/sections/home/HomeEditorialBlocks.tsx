@@ -9,6 +9,7 @@ import {
   MtSectionHeader,
 } from "@/components/ui/mt";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
+import { stripAdminHintsFromMarkdown } from "@/lib/site/public-text";
 import {
   CLIENT_PROFILES,
   GOVERNANCE_CARDS,
@@ -305,7 +306,7 @@ export function HomeFaqClosingBanner({ settings }: { settings: SiteSettings }) {
 export function HomeRichTextSection({ section }: SectionProps) {
   const markdown =
     typeof section.config?.markdown === "string" ? section.config.markdown : "";
-  const blocks = parseSafeMarkdown(markdown);
+  const blocks = parseSafeMarkdown(stripAdminHintsFromMarkdown(markdown));
   return (
     <section className="py-14 sm:py-18">
       <Container>

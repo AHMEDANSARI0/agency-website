@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { MtArrowButton, MtCard, MtEyebrow } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
+import { stripAdminHintsFromMarkdown } from "@/lib/site/public-text";
 import type { PageDocument } from "@/types/content";
 import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
 import { CONTENT_BLOCK_TYPE, type BlockContactInfo } from "@/features/content-blocks/content-blocks";
@@ -80,7 +81,8 @@ export function PageConversionBannerView({
         }
         const md =
           typeof sec.config?.markdown === "string" ? sec.config.markdown : "";
-        const parsed = parseSafeMarkdown(md);
+        // Phase 44.1: admin instructions in old saved text never reach visitors.
+        const parsed = parseSafeMarkdown(stripAdminHintsFromMarkdown(md));
         const blockCtaLabel =
           typeof sec.config?.ctaLabel === "string"
             ? sec.config.ctaLabel.trim()
