@@ -5,11 +5,6 @@ import {
   getCachedPublishedFaqs,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
-import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import {
-  buildBreadcrumbJsonLd,
-  buildFaqPageJsonLd,
-} from "@/features/seo/json-ld";
 import { InnerPageView } from "@/features/inner-pages/InnerPageView";
 import { renderFaqPage } from "@/features/inner-pages/views/faq";
 
@@ -25,21 +20,13 @@ export default async function FaqPage() {
     getCachedSiteSettings(),
     getCachedPageBySlug("faq"),
   ]);
-  const structuredData = [
-    ...(faqs.length > 0 ? [buildFaqPageJsonLd(faqs)] : []),
-    buildBreadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: "FAQ", path: "/faq" },
-    ]),
-  ];
-
   return (
     <InnerPageView
+      path="/faq"
       render={renderFaqPage}
       settings={settings}
       pageDoc={pageDoc}
       data={{ faqs }}
-      before={<JsonLdScript data={structuredData} />}
     />
   );
 }

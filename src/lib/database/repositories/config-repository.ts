@@ -316,4 +316,45 @@ export const configRepository = {
     );
   },
 
+  /**
+   * Phase 44 — small admin-only records in kv_configs (never public, never part
+   * of the settings bundle): the indexing checklist and the weekly sitemap monitor.
+   */
+  async getAdminKvRecord<T>(key: AdminKvKey): Promise<T | null> {
+    assertAdminKvKey(key);
+    return runWithDbFallback(
+      async (sql) => {
+        const rows = await sql<{ payload: unknown }[]>`SELECT payload FROM kv_configs WHERE key = ${key} LIMIT 1`;
+        return (rows[0]?.payload as T | undefined) ?? null;
+      },
+      () => ((readLocalSnapshot().adminKv?.[key] as T | undefined) ?? null)
+    );
+  },
+
+  async saveAdminKvRecord<T>(key: AdminKvKey, payload: T): Promise<T> {
+    assertAdminKvKey(key);
+    return runWithDbFallback(
+      async (sql) => {
+        await sql`
+          INSERT INTO kv_configs (key, payload, updated_at)
+          VALUES (${key}, ${sql.json(payload as unknown as postgres.JSONValue)}, NOW())
+          ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+        `;
+        return payload;
+      },
+      () => {
+        const snapshot = readLocalSnapshot();
+        snapshot.adminKv = { ...(snapshot.adminKv ?? {}), [key]: payload };
+        writeLocalSnapshot(snapshot);
+        return payload;
+      }
+    );
+  },
 };
+
+/** The only kv keys the admin record helpers may touch. */
+export const ADMIN_KV_KEYS = ["seo_indexing_checklist", "sitemap_monitor"] as const;
+export type AdminKvKey = (typeof ADMIN_KV_KEYS)[number];
+function assertAdminKvKey(key: string): asserts key is AdminKvKey {
+  if (!(ADMIN_KV_KEYS as readonly string[]).includes(key)) throw new Error(`Unknown admin kv key: ${key}`);
+}

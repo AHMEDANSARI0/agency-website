@@ -24,6 +24,7 @@ export function renderPricingPage({ settings, pageDoc, data }: InnerPageContext)
   const factorIcons = [Layers, ShieldCheck, FileCheck2] as const;
 
   return {
+    faqsShown: copy.showSecondarySection ? faqs.slice(0, 6) : [],
     className: "mt-secondary-inner mt-pricing-page mt-light-surface bg-canvas text-ink-body",
     header: {
       variant: "image",

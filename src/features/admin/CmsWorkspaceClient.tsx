@@ -44,6 +44,10 @@ import {
   type TestimonialFormState,
 } from "./cms/TrustAndFaqPanel";
 import { serviceDetailFormToPayload, serviceDetailToForm } from "./cms/service-detail-form";
+import { PublishedIndexingNotice } from "@/features/admin/seo/PublishedIndexingNotice";
+
+/** Phase 44 (C4): public detail path of a CMS entry that has its own page. */
+const CMS_DETAIL_PREFIX: Record<string, string> = { blog: "/blog/", case_study: "/case-studies/", service: "/services/" };
 
 interface CmsWorkspaceClientProps {
   initialTab?: CmsTab;
@@ -173,6 +177,7 @@ export function CmsWorkspaceClient({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [publishedPath, setPublishedPath] = useState<string | null>(null);
 
   const [blogForm, setBlogFormState] = useState<BlogFormState>(() =>
     postToBlogForm(initialBlogPosts[0])
@@ -315,6 +320,7 @@ export function CmsWorkspaceClient({
   ) {
     setSaving(true);
     setFeedback(null);
+    setPublishedPath(null);
     try {
       const res = await fetch("/api/admin/cms", {
         method: "POST",
@@ -331,6 +337,9 @@ export function CmsWorkspaceClient({
       }
       clearDraft(activeTab);
       setFeedback({ type: "success", text: successMsg });
+      const prefix = CMS_DETAIL_PREFIX[String(payload.entity)];
+      const item = json.item as { slug?: string; status?: string; seo?: { noIndex?: boolean } } | undefined;
+      if (prefix && item?.slug && item.status === "published" && !item.seo?.noIndex) setPublishedPath(`${prefix}${item.slug}`);
       return json.item;
     } catch {
       setFeedback({
@@ -545,6 +554,7 @@ export function CmsWorkspaceClient({
           <span>{feedback.text}</span>
         </div>
       )}
+      {publishedPath && <PublishedIndexingNotice path={publishedPath} onDismiss={() => setPublishedPath(null)} />}
 
       {/* BLOG EDITOR */}
       {activeTab === "blog" && (

@@ -18,6 +18,7 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <InnerPageView
+      path="/privacy-policy"
       render={renderPrivacyPolicyPage}
       settings={settings}
       pageDoc={pageDoc}

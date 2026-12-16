@@ -5,10 +5,7 @@ import {
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import {
-  buildBreadcrumbJsonLd,
-  buildInteractiveDemosJsonLd,
-} from "@/features/seo/json-ld";
+import { buildInteractiveDemosJsonLd } from "@/features/seo/json-ld";
 import { InnerPageView } from "@/features/inner-pages/InnerPageView";
 import { renderDemosPage } from "@/features/inner-pages/views/demos";
 
@@ -24,17 +21,14 @@ export default async function DemosPage() {
     getCachedPageBySlug("demos"),
   ]);
   const demosSchema = buildInteractiveDemosJsonLd(settings);
-  const breadcrumbSchema = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Interactive Demos", path: "/demos" },
-  ]);
 
   return (
     <InnerPageView
+      path="/demos"
       render={renderDemosPage}
       settings={settings}
       pageDoc={pageDoc}
-      before={<JsonLdScript data={[demosSchema, breadcrumbSchema]} />}
+      before={<JsonLdScript data={demosSchema} />}
     />
   );
 }

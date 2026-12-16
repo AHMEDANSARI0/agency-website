@@ -177,7 +177,9 @@ describe("Phase 40 · A7 — no unfilled tokens in public pages; contact rows; p
 describe("Phase 40 · A8 — team page only with real members; Person JSON-LD", () => {
   it("/team is 404 without published members and leaves the sitemap", () => {
     expect(read("src/app/(website)/team/page.tsx")).toMatch(/members\.length === 0\) notFound\(\)/);
-    expect(read("src/app/sitemap.ts")).toContain('route.path === "/team" && !hasTeam');
+    // Phase 43 (C2): generalised to every list page (LIST_ROUTE_NEEDS "/team": "team").
+    expect(read("src/app/sitemap.ts")).toContain('"/team": "team"');
+    expect(read("src/app/sitemap.ts")).toContain("if (need && counts[need] === 0) continue;");
   });
 
   it("Person JSON-LD: real fields only, linked to the Organization", () => {

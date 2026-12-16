@@ -251,6 +251,39 @@ export function promotePageLinksToLive(
   };
 }
 
+/** Phase 44 (C5): where the live site already links to `href` (header menu / footer). */
+export function pageLinkPlacement(settings: SiteSettings, href: string): { header: boolean; footer: boolean } {
+  const footer = settings.footerLinks;
+  return {
+    header: hasLinkTo(settings.navigation ?? [], href),
+    footer: hasLinkTo([...(footer?.company ?? []), ...(footer?.services ?? []), ...(footer?.legal ?? [])], href),
+  };
+}
+
+/**
+ * Phase 44 (C5): adds a header-menu and/or footer (Company column) link to a
+ * page — only where it is still missing, so calling it twice changes nothing.
+ */
+export function addPageLinks(
+  settings: SiteSettings,
+  slug: string,
+  label: string,
+  want: { header: boolean; footer: boolean }
+): SiteSettings {
+  const href = customPagePath(slug);
+  const has = pageLinkPlacement(settings, href);
+  const navigation = settings.navigation ?? [];
+  const footer = settings.footerLinks ?? { services: [], company: [], legal: [] };
+  return {
+    ...settings,
+    navigation: want.header && !has.header ? [...navigation, buildPageNavItem(slug, label, navigation)] : navigation,
+    footerLinks:
+      want.footer && !has.footer
+        ? { ...footer, company: [...(footer.company ?? []), buildPageNavItem(slug, label, footer.company ?? [])] }
+        : footer,
+  };
+}
+
 /** Removes every menu link (and dropdown child) that points at a page. */
 export function removeNavLinksTo(items: NavItem[], href: string): NavItem[] {
   return items

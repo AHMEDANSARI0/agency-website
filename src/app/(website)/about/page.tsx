@@ -23,6 +23,7 @@ export default async function AboutPage() {
 
   return (
     <InnerPageView
+      path="/about"
       render={renderAboutPage}
       settings={settings}
       pageDoc={pageDoc}

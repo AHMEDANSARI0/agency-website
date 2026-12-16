@@ -5,6 +5,8 @@ import { PageHeaderView } from "@/components/ui/PageHeaderView";
 import { PageConversionBannerView } from "@/components/sections/PageConversionBannerView";
 import type { InnerPageData, InnerPageRenderer } from "@/features/inner-pages/inner-page-types";
 import { blockContactInfo } from "@/features/content-blocks/content-blocks";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { innerPageStructuredData } from "@/features/seo/page-structured-data";
 
 /**
  * Phase 22.1 — when the owner hides a page header the page would lose its only
@@ -28,7 +30,9 @@ interface InnerPageViewProps {
   /** The stored page document (drafts / unpublished pages are ignored here). */
   pageDoc: PageDocument | null | undefined;
   data?: InnerPageData;
-  /** Rendered first inside the page wrapper (structured data). */
+  /** Public path ("/about") — Phase 44 (C5/C7): BreadcrumbList for every inner page. */
+  path: string;
+  /** Rendered first inside the page wrapper (extra structured data). */
   before?: React.ReactNode;
 }
 
@@ -37,12 +41,15 @@ interface InnerPageViewProps {
  * content, the owner's text blocks and the closing banner. The page builder
  * renders the very same parts, so what the owner edits is what visitors see.
  */
-export function InnerPageView({ render, settings, pageDoc: rawPageDoc, data = {}, before }: InnerPageViewProps) {
+export function InnerPageView({ render, settings, pageDoc: rawPageDoc, data = {}, path, before }: InnerPageViewProps) {
   const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
   const parts = render({ settings, pageDoc, data });
   const headerBlock = pageDoc?.sections.find((s) => s.type === "hero") ?? null;
+  // Breadcrumb + FAQ structured data match what the page shows (Phase 44, C7).
+  const structured = innerPageStructuredData({ path, breadcrumbs: parts.header.breadcrumbs, faqsShown: parts.faqsShown });
   return (
     <div className={parts.className}>
+      <JsonLdScript data={structured} />
       {before}
       <HiddenHeaderTitle pageDoc={pageDoc} />
       <PageHeaderView {...parts.header} headerBlock={headerBlock} />

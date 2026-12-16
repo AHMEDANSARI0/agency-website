@@ -260,7 +260,7 @@ export function buildArticleJsonLd(
   };
 }
 
-export function buildFaqPageJsonLd(faqs: FaqItem[]) {
+export function buildFaqPageJsonLd(faqs: readonly Pick<FaqItem, "question" | "answer">[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",

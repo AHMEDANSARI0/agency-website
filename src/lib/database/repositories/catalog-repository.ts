@@ -10,6 +10,7 @@ import type {
   TestimonialItem,
 } from "@/types/content";
 import { createInitialSeedSnapshot } from "../seed-data";
+import { resolveLiveUpdatedAt } from "@/lib/pages/page-live-stamp";
 import {
   readLocalSnapshot,
   writeLocalSnapshot,
@@ -655,7 +656,16 @@ export const catalogRepository = {
   },
 
   async savePage(page: PageDocument): Promise<PageDocument> {
-    const next: PageDocument = { ...page, updatedAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    // Phase 43 (C2): keep the sitemap lastmod tied to real live-content changes.
+    let previous: PageDocument | null = null;
+    try {
+      previous = await catalogRepository.getPageBySlug(page.slug);
+    } catch {
+      previous = null;
+    }
+    const liveUpdatedAt = resolveLiveUpdatedAt(page, previous, now);
+    const next: PageDocument = { ...page, updatedAt: now, ...(liveUpdatedAt ? { liveUpdatedAt } : {}) };
     invalidatePgPublicCatalog();
     return runWithDbFallback(
       async (sql) => {

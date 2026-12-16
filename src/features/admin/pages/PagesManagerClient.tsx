@@ -16,6 +16,7 @@ import { pageDesignHref, usesPageBuilder } from "@/features/admin/builder/builde
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { NewPageDialog, type NewPageInput } from "@/features/admin/pages/NewPageDialog";
 import { SearchResultPreview } from "@/features/admin/pages/SearchResultPreview";
+import { PageIndexQuality } from "@/features/admin/pages/PageIndexQuality";
 import {
   buildPageList,
   pageDetailsForm,
@@ -27,6 +28,7 @@ import { buildCustomPageSections, buildPageNavItem } from "@/features/pages/cust
 import { fetchLatestSettingsDraft } from "@/features/admin/site-settings/merge-settings";
 import { useLivePublishCheck } from "@/features/admin/live-publish/use-live-publish-check";
 import { LivePublishStatus } from "@/features/admin/live-publish/LivePublishStatus";
+import { PublishedIndexingNotice } from "@/features/admin/seo/PublishedIndexingNotice";
 
 interface PagesManagerClientProps {
   initialPages: PageDocument[];
@@ -93,6 +95,8 @@ export function PagesManagerClient({
   const [editing, setEditing] = useState<{ row: PageListRow; form: PageDetailsForm } | null>(null);
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<Banner>(null);
+  // Phase 44 (C4/C5): "request indexing" steps + menu/footer link offer after a publish.
+  const [publishedNotice, setPublishedNotice] = useState<{ path: string; slug: string; title: string } | null>(null);
   const liveCheck = useLivePublishCheck();
 
   const rows = useMemo(() => buildPageList(pages), [pages]);
@@ -129,6 +133,7 @@ export function PagesManagerClient({
     if (action === "unpublish" && !window.confirm(`Take "${row.title}" (${row.path}) offline?`)) return;
     setBusy(true);
     setBanner(null);
+    setPublishedNotice(null);
     liveCheck.reset();
     const details = form ?? pageDetailsForm(row);
     const { ok, json } = await sendJson("/api/admin/pages", "PATCH", pageDetailsPayload(row.slug, details, action));
@@ -154,6 +159,7 @@ export function PagesManagerClient({
       return;
     }
     setBanner({ type: "success", text: `Published “${saved.title}”.` });
+    if (!saved.seo?.noIndex) setPublishedNotice({ path: row.path, slug: saved.slug, title: saved.title });
     void liveCheck.run([row.path]);
   }
 
@@ -253,6 +259,14 @@ export function PagesManagerClient({
           if (liveCheck.status.phase === "done") void liveCheck.run([liveCheck.status.result.path], 0);
         }}
       />
+      {publishedNotice && (
+        <PublishedIndexingNotice
+          path={publishedNotice.path}
+          linkOfferSlug={publishedNotice.slug === "home" ? undefined : publishedNotice.slug}
+          linkLabel={publishedNotice.title}
+          onDismiss={() => setPublishedNotice(null)}
+        />
+      )}
       {banner && (
         <div
           role={banner.type === "error" ? "alert" : "status"}
@@ -423,6 +437,7 @@ export function PagesManagerClient({
                 description={form.seoDescription}
                 brand={brand}
               />
+              <PageIndexQuality row={editing.row} form={form} />
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-ink-heading">Page name (Admin &amp; menus)</span>
                 <input className={inputClass} value={form.title} maxLength={140} onChange={(e) => setForm({ title: e.target.value })} />

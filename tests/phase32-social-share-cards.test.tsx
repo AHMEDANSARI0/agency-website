@@ -228,7 +228,7 @@ describe("Phase 32 — no drawing on the live Worker", () => {
 
   it("missing cards fall back via an afterFiles rewrite; builds start clean; output is not committed", () => {
     const cfg = read("next.config.ts");
-    expect(cfg).toContain('afterFiles: [{ source: "/og/:path*", destination: "/og-render/:path*" }]');
+    expect(cfg).toMatch(/afterFiles: \[\s*\{ source: "\/og\/:path\*", destination: "\/og-render\/:path\*" \}/);
     expect(read(".gitignore")).toMatch(/^public\/og\/$/m);
     const snap = read("scripts/build-snapshot.mjs");
     expect(snap).toContain("export function cleanShareCards");

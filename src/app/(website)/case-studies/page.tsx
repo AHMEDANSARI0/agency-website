@@ -23,6 +23,7 @@ export default async function CaseStudiesPage() {
 
   return (
     <InnerPageView
+      path="/case-studies"
       render={renderCaseStudiesPage}
       settings={settings}
       pageDoc={pageDoc}

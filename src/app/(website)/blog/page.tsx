@@ -23,6 +23,7 @@ export default async function BlogIndexPage() {
 
   return (
     <InnerPageView
+      path="/blog"
       render={renderBlogPage}
       settings={settings}
       pageDoc={pageDoc}

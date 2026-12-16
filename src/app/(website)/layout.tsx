@@ -21,12 +21,10 @@ import { MotionRuntime } from "@/components/animations/MotionRuntime";
 import { CardMotionRuntime } from "@/components/animations/CardMotionRuntime";
 import { ScrollCardChoreography } from "@/components/animations/ScrollCardChoreography";
 import { ScrollProgressBar } from "@/components/animations/ScrollProgressBar";
-import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { AnalyticsConsentManager } from "@/components/analytics/AnalyticsConsentManager";
 import { ClientErrorMonitor } from "@/components/analytics/ClientErrorMonitor";
 import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { VisualEditorBridgeLoader } from "@/components/visual-editor/VisualEditorBridgeLoader";
-import { buildOrganizationAndWebsiteJsonLd } from "@/features/seo/json-ld";
 import { RENDER_STAMP_META_NAME } from "@/lib/cache/render-stamp";
 import {
   resolveNavbarBarHeightPx,
@@ -61,7 +59,6 @@ export default async function WebsiteLayout({
       JSON.stringify(themeConfig.published.dark.colors) !==
         JSON.stringify(defaultTheme.published.dark.colors));
 
-  const orgJsonLd = buildOrganizationAndWebsiteJsonLd(settings, brand);
   // Phase 35: when this HTML was rendered (ISR) — lets the Admin confirm a publish is live.
   const renderedAt = String(Date.now());
   // Public routes always use the centered pill header. Rendering the final nav
@@ -80,7 +77,6 @@ export default async function WebsiteLayout({
       className="mt-site-shell mt-light-surface flex min-h-screen flex-col bg-canvas text-ink-body"
     >
       <meta name={RENDER_STAMP_META_NAME} content={renderedAt} />
-      <JsonLdScript data={orgJsonLd} />
       <ScrollProgressBar />
       <MotionRuntime />
       <CardMotionRuntime settings={cardMotion} />

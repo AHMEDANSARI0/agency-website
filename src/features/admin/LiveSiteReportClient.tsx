@@ -17,6 +17,7 @@ import type {
   DiagnosticSeverity,
   LiveSiteDiagnosticsReport,
 } from "@/features/system/live-site-report";
+import { SitemapMonitorPanel } from "@/features/admin/seo/SitemapMonitorPanel";
 
 interface RouteProbeResult {
   route: string;
@@ -311,6 +312,9 @@ export function LiveSiteReportClient({
           </p>
         </div>
       </div>
+
+      {/* Phase 44 (C8): weekly sitemap monitor */}
+      <SitemapMonitorPanel />
 
       {/* Diagnostics & Actionable Fix Queue */}
       <section className="rounded-card border border-line bg-surface-card p-4 shadow-card sm:p-6">

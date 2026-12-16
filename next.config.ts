@@ -84,7 +84,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [],
-      afterFiles: [{ source: "/og/:path*", destination: "/og-render/:path*" }],
+      afterFiles: [
+        { source: "/og/:path*", destination: "/og-render/:path*" },
+        // Phase 43 (C3): IndexNow key file /<INDEXNOW_KEY>.txt (unknown names are a 404).
+        { source: "/:key([A-Za-z0-9-]{8,128}).txt", destination: "/api/indexnow-key/:key" },
+      ],
       fallback: [],
     };
   },

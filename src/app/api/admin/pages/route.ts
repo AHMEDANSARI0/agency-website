@@ -9,6 +9,8 @@ import {
   revalidateCustomPagePaths,
 } from "@/lib/cache/public-cache";
 import { db } from "@/lib/database";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import { queueIndexNow } from "@/lib/seo/indexnow";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
 import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
@@ -466,6 +468,9 @@ export async function PUT(request: Request) {
     summary: `${wantsPublish ? "Published" : "Saved draft"} section layout for page "${saved.title}" (${saved.draftSections.length} sections).`,
     ipAddress: extractClientIp(request.headers),
   });
+  if (wantsPublish) {
+    await pingPageChange(saved, existing, { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip: extractClientIp(request.headers) }, "page published");
+  }
 
 
   return NextResponse.json({ ok: true, page: saved });
@@ -592,8 +597,28 @@ export async function PATCH(request: Request) {
     summary: `${actionLabel} page "${saved.title}" (/${saved.slug === "home" ? "" : saved.slug}) from Admin → Pages.`,
     ipAddress: extractClientIp(request.headers),
   });
+  if (data.action !== "save") {
+    await pingPageChange(saved, existing, { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip: extractClientIp(request.headers) }, `page ${data.action === "publish" ? "published" : "unpublished"}`);
+  }
 
   return NextResponse.json({ ok: true, page: saved, serverNow: Date.now() });
+}
+
+/**
+ * Phase 43 (C3): tell IndexNow when what visitors see on a page changed
+ * (publish, live update, unpublish). Draft saves never ping.
+ */
+async function pingPageChange(
+  saved: PageDocument,
+  existing: PageDocument | null | undefined,
+  actor: { id: string; email: string; role: import("@/types/auth").UserRole; ip?: string },
+  reason: string
+): Promise<void> {
+  const wasLive = isPageDocumentLive(existing ?? null);
+  const isLive = isPageDocumentLive(saved);
+  if (!wasLive && !isLive) return;
+  if (existing && existing.liveUpdatedAt && saved.liveUpdatedAt === existing.liveUpdatedAt && wasLive === isLive) return;
+  await queueIndexNow({ paths: [saved.slug === "home" ? "/" : `/${saved.slug}`], actor, reason });
 }
 
 /** Deletes an owner-created page (built-in pages can only be edited). */
@@ -624,5 +649,12 @@ export async function DELETE(request: Request) {
     summary: `Deleted page "${existing.title}" (/${slug}).`,
     ipAddress: extractClientIp(request.headers),
   });
+  if (isPageDocumentLive(existing)) {
+    await queueIndexNow({
+      paths: [`/${slug}`],
+      actor: { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip: extractClientIp(request.headers) },
+      reason: "page deleted",
+    });
+  }
   return NextResponse.json({ ok: true, slug });
 }

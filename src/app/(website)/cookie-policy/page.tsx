@@ -18,6 +18,7 @@ export default async function CookiePolicyPage() {
 
   return (
     <InnerPageView
+      path="/cookie-policy"
       render={renderCookiePolicyPage}
       settings={settings}
       pageDoc={pageDoc}

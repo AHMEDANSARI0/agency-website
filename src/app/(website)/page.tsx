@@ -1,9 +1,12 @@
 import React from "react";
 import type { Metadata } from "next";
 import {
+  getCachedBrandAssets,
   getCachedPageBySlug,
   getCachedSiteSettings,
 } from "@/lib/cache/public-cache";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildOrganizationAndWebsiteJsonLd } from "@/features/seo/json-ld";
 import { loadHomeCollections } from "@/features/home/home-content";
 import { buildHomeMetadata } from "@/features/home/home-metadata";
 import { NeuralHomePage, shouldRenderNeuralHome } from "@/features/home-neural/home-variant-request";
@@ -22,11 +25,21 @@ export async function generateMetadata(): Promise<Metadata> {
  * canvas renders exactly what this route serves.
  */
 export default async function HomePage() {
-  const [settings, homePage] = await Promise.all([
+  const [settings, homePage, brand] = await Promise.all([
     getCachedSiteSettings(),
     getCachedPageBySlug("home"),
+    getCachedBrandAssets(),
   ]);
-  if (shouldRenderNeuralHome(settings)) return <NeuralHomePage settings={settings} />;
+  // Phase 44 (C7): Organization + WebSite only on the home page (not on every page).
+  const orgJsonLd = <JsonLdScript data={buildOrganizationAndWebsiteJsonLd(settings, brand)} />;
+  if (shouldRenderNeuralHome(settings)) {
+    return (
+      <>
+        {orgJsonLd}
+        <NeuralHomePage settings={settings} />
+      </>
+    );
+  }
 
   const orderedSections = normalizeHomeSections(homePage?.sections);
   const allDefinedTypes = new Set(
@@ -50,11 +63,14 @@ export default async function HomePage() {
   });
 
   return (
-    <HomeSectionsView
-      settings={settings}
-      collections={collections}
-      orderedSections={orderedSections}
-      allDefinedTypes={allDefinedTypes}
-    />
+    <>
+      {orgJsonLd}
+      <HomeSectionsView
+        settings={settings}
+        collections={collections}
+        orderedSections={orderedSections}
+        allDefinedTypes={allDefinedTypes}
+      />
+    </>
   );
 }

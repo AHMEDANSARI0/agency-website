@@ -42,6 +42,11 @@ export interface InnerPageParts {
   header: Omit<PageHeaderProps, "block">;
   body: React.ReactNode;
   banner: PageConversionBannerProps;
+  /**
+   * Phase 44 (C7): the FAQs this page really SHOWS — the public route emits
+   * FAQPage structured data from exactly these (never for hidden FAQs).
+   */
+  faqsShown?: FaqItem[];
 }
 
 export type InnerPageRenderer = (ctx: InnerPageContext) => InnerPageParts;

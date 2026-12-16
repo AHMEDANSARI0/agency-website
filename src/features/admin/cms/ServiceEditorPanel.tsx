@@ -9,6 +9,7 @@ import {
   type ServiceFormState,
 } from "./cms-helpers";
 import { SeoCompletenessBar } from "./SeoCompletenessBar";
+import { CmsIndexQuality } from "@/features/admin/seo/CmsIndexQuality";
 import { ServiceDetailFields } from "./ServiceDetailFields";
 
 interface ServiceEditorPanelProps {
@@ -307,6 +308,22 @@ export function ServiceEditorPanel({
             </label>
           </div>
         </div>
+
+        <CmsIndexQuality
+          path={`/services/${svcForm.slug || "your-slug"}`}
+          checkInput={{
+            title: svcForm.title,
+            slug: svcForm.slug,
+            summary: svcForm.shortSummary,
+            seoTitle: svcForm.seoTitle,
+            seoDescription: svcForm.seoDescription,
+            bodyText: `${svcForm.problemStatement}\n${svcForm.solutionOverview}\n${svcForm.benefitsText}`,
+          }}
+          status={svcForm.status}
+          savedSeo={services.find((s) => s.id === svcForm.id)?.seo}
+          currentId={svcForm.id}
+          siblings={services.map((s) => ({ id: s.id, path: `/services/${s.slug}`, title: s.seo?.seoTitle || s.title, description: s.seo?.seoDescription || s.shortSummary }))}
+        />
 
         <SeoCompletenessBar
           checkInput={{

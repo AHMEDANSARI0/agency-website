@@ -18,6 +18,7 @@ export default async function TermsOfServicePage() {
 
   return (
     <InnerPageView
+      path="/terms-of-service"
       render={renderTermsOfServicePage}
       settings={settings}
       pageDoc={pageDoc}

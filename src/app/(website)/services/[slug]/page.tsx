@@ -32,8 +32,10 @@ import {
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import {
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildServiceJsonLd,
 } from "@/features/seo/json-ld";
+import { faqsForSchema } from "@/features/seo/page-structured-data";
 import { getServiceConversionBlueprint } from "@/features/services/blueprint";
 import { isPublishedServiceHref } from "@/features/services/service-links";
 import { PageConversionBanner } from "@/components/sections/PageConversionBanner";
@@ -157,6 +159,8 @@ export default async function ServiceDetailPage({ params }: ServiceDetailProps) 
       { name: L.svcBreadcrumbLabel, path: "/services" },
       { name: service.title, path: `/services/${service.slug}` },
     ]),
+    // Phase 44 (C7): FAQPage only because these FAQs are shown on this page.
+    ...(faqsForSchema(service.faqs).length > 0 ? [buildFaqPageJsonLd(faqsForSchema(service.faqs))] : []),
   ];
 
   return (

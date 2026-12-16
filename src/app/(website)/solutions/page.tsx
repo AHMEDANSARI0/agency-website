@@ -23,6 +23,7 @@ export default async function SolutionsPage() {
 
   return (
     <InnerPageView
+      path="/solutions"
       render={renderSolutionsPage}
       settings={settings}
       pageDoc={pageDoc}

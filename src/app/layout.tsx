@@ -19,6 +19,7 @@ import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
 import { FONT_PRELOAD_OPTIONS } from "@/lib/fonts/self-hosted-fonts";
 import { themeHeadingPreloadHref } from "@/lib/fonts/theme-fonts";
 import { resolveHomeVariant } from "@/features/home-neural/neural-blocks";
+import { verificationMetadata } from "@/lib/seo/search-console";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -34,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getCachedBrandAssets(),
   ]);
   const baseUrl = getCanonicalSiteUrl();
+  const verification = verificationMetadata(settings);
   const fullTitle = `${settings.companyName} — ${settings.positioning}`;
   // Phase 32: same image chain as every page (Brand "My own image" or the home card).
   const share = shareImageMetadata(
@@ -82,6 +84,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description: settings.tagline,
       images: share.twitter,
     },
+    // Phase 44 (C4): optional Google / Bing verification meta tags (Admin → SEO → Search Console).
+    ...(verification ? { verification } : {}),
   };
 }
 

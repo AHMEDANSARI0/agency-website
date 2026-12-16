@@ -30,6 +30,7 @@ export default async function TeamPage() {
 
   return (
     <InnerPageView
+      path="/team"
       render={renderTeamPage}
       settings={settings}
       pageDoc={pageDoc}

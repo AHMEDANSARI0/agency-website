@@ -366,6 +366,25 @@ if (forceProdCheck) {
     warn("Turnstile keys not set: public forms rely on honeypot + rate limit only (recommended: add both Cloudflare Turnstile keys)");
   }
 
+  const indexNowKey = (process.env.INDEXNOW_KEY || "").trim();
+  if (!indexNowKey) {
+    warn("INDEXNOW_KEY not set: Bing/Yandex are not told about new pages at once (optional; Google uses the sitemap)");
+  } else if (!/^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)) {
+    fail("INDEXNOW_KEY must be 8-128 letters, digits or dashes (IndexNow is OFF with this value)");
+  } else {
+    pass("IndexNow key set (served at /<key>.txt; publishes ping api.indexnow.org)");
+  }
+
+  // Phase 44 (C8): weekly sitemap monitor (optional).
+  const monitorSecret = (process.env.SITEMAP_MONITOR_SECRET || "").trim();
+  if (!monitorSecret) {
+    warn("SITEMAP_MONITOR_SECRET not set: the weekly sitemap monitor is off (\"Run now\" in Live site report still works)");
+  } else if (monitorSecret.length < 16) {
+    fail("SITEMAP_MONITOR_SECRET must be at least 16 characters (32+ recommended); the monitor endpoint stays off");
+  } else {
+    pass("Weekly sitemap monitor secret set (netlify/functions/sitemap-monitor-weekly.mjs)");
+  }
+
   if (readEnv("STRICT_PRODUCTION") !== "true") {
     warn("MONTOLAB_STRICT_PRODUCTION is not \"true\": strict mode is still automatic in production, but setting it pins all fail-closed guards");
   }

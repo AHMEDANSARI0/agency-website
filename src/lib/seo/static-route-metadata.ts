@@ -16,6 +16,7 @@ export interface StaticRouteSeoDefault {
   defaultTitle: string;
   defaultDescription: string;
   primaryH1: string;
+  /** Top-level structured-data types the page emits (Phase 44: matches the real output; FAQPage / Person only when shown). */
   jsonLdTypes: string[];
   sitemapPriority: number;
   changeFrequency: "weekly" | "monthly" | "yearly";
@@ -30,7 +31,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Explore Montolab’s 8 core automation services: Lead Management, Grounded AI Customer Support, Workflow Automation, and specialized AI operations.",
     primaryH1: "Workflow & AI Systems Built Around Real Business Bottlenecks",
-    jsonLdTypes: ["Organization", "WebSite", "ItemList"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.9,
     changeFrequency: "weekly",
   },
@@ -42,7 +43,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Practical AI and workflow automation solutions tailored for service businesses, consultants, and agencies.",
     primaryH1: "Practical Automation Playbooks by Industry",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.85,
     changeFrequency: "weekly",
   },
@@ -54,7 +55,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Clear fixed-scope automation pricing from Montolab — Starter, Growth, Scale, and Enterprise builds with 100% client ownership.",
     primaryH1: "Simple, Written Scope Before Any Build Starts",
-    jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
+    jsonLdTypes: ["BreadcrumbList", "FAQPage"],
     sitemapPriority: 0.9,
     changeFrequency: "weekly",
   },
@@ -66,7 +67,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Our transparent 4-phase process for reviewing, building, testing, and handing over reliable AI workflow automation for growing service businesses.",
     primaryH1: "From Bottleneck Review to Live Workflow in Weeks",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.85,
     changeFrequency: "monthly",
   },
@@ -78,7 +79,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Detailed technical breakdowns of Montolab lead qualification, policy-grounded customer support, and agency onboarding automation architectures.",
     primaryH1: "Transparent Workflow Architectures & Scenario Proof",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.85,
     changeFrequency: "weekly",
   },
@@ -90,7 +91,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Test Montolab’s 5 live workflow demos: Lead Qualification, Grounded AI Support, Workflow Simulator, Multi-Currency ROI Calculator, and Readiness Check.",
     primaryH1: "Test Five Live Workflow Simulators in Your Browser",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["WebApplication", "BreadcrumbList"],
     sitemapPriority: 0.85,
     changeFrequency: "monthly",
   },
@@ -102,7 +103,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Operational articles and implementation guides on lead qualification, policy-grounded AI customer support, and reliable business workflows.",
     primaryH1: "Practical Implementation Guides & Operations Notes",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.8,
     changeFrequency: "weekly",
   },
@@ -114,7 +115,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Founded by Ahmed Ansari, Montolab builds dependable, transparent AI automation and business workflow systems for service businesses and agencies.",
     primaryH1: "Practical Engineering for Businesses That Value Reliability",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.75,
     changeFrequency: "monthly",
   },
@@ -126,7 +127,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Meet Ahmed Ansari, Founder of Montolab, and learn how our automation engineering engagements are led.",
     primaryH1: "Founder-Led Engineering With Direct Accountability",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList", "Person"],
     sitemapPriority: 0.7,
     changeFrequency: "monthly",
   },
@@ -138,7 +139,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Clear answers about Montolab’s AI automation process, data ownership, cost control, human guardrails, and how an engagement works.",
     primaryH1: "Straight Answers Before We Talk",
-    jsonLdTypes: ["Organization", "WebSite", "FAQPage"],
+    jsonLdTypes: ["BreadcrumbList", "FAQPage"],
     sitemapPriority: 0.75,
     changeFrequency: "monthly",
   },
@@ -150,7 +151,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Book a free 25-minute workflow review or send an enquiry to Montolab. Answer leads faster, stop manual copy-pasting, and keep human approval gates.",
     primaryH1: "Let’s Review One Workflow Bottleneck Together",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.9,
     changeFrequency: "monthly",
   },
@@ -162,7 +163,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "How Montolab collects, processes, protects, and retains business enquiry data.",
     primaryH1: "Privacy Policy",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.3,
     changeFrequency: "yearly",
   },
@@ -174,7 +175,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Website terms of use, interactive demonstration disclaimers, client IP ownership, and engagement principles for Montolab.",
     primaryH1: "Terms of Service",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.3,
     changeFrequency: "yearly",
   },
@@ -186,7 +187,7 @@ export const STATIC_ROUTE_SEO_DEFAULTS: Record<string, StaticRouteSeoDefault> = 
     defaultDescription:
       "Clear details on essential theme storage, admin authentication cookies, and optional consent-gated analytics on Montolab.",
     primaryH1: "Cookie Policy",
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.3,
     changeFrequency: "yearly",
   },
@@ -212,7 +213,7 @@ export async function buildStaticRouteMetadata(slug: string): Promise<Metadata> 
     defaultTitle: slug,
     defaultDescription: settings.tagline,
     primaryH1: slug,
-    jsonLdTypes: ["Organization", "WebSite"],
+    jsonLdTypes: ["BreadcrumbList"],
     sitemapPriority: 0.5,
     changeFrequency: "monthly" as const,
   };

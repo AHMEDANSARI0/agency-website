@@ -18,6 +18,7 @@ export default async function ContactPage() {
 
   return (
     <InnerPageView
+      path="/contact"
       render={renderContactPage}
       settings={settings}
       pageDoc={pageDoc}

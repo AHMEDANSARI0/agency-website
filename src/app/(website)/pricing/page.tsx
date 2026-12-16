@@ -23,6 +23,7 @@ export default async function PricingPage() {
 
   return (
     <InnerPageView
+      path="/pricing"
       render={renderPricingPage}
       settings={settings}
       pageDoc={pageDoc}

@@ -11,6 +11,7 @@ import { ArrowLeft, ExternalLink, Loader2, Save, Send, TriangleAlert } from "luc
 import type { PageDocument, PageSectionBlock, SiteSettings } from "@/types/content";
 import type { HomeCollections } from "@/features/page-sections/home-sections-view";
 import { SiteLinksDatalist } from "@/features/admin/pages/SiteLinksDatalist";
+import { PublishedIndexingNotice } from "@/features/admin/seo/PublishedIndexingNotice";
 import { LivePublishStatus } from "@/features/admin/live-publish/LivePublishStatus";
 import { useLivePublishCheck } from "@/features/admin/live-publish/use-live-publish-check";
 import { BuilderContextProvider } from "@/features/admin/builder/builder-context";
@@ -190,6 +191,8 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
   const [draftAhead, setDraftAhead] = useState(props.hasUnpublishedDraft);
   const [busy, setBusy] = useState<null | "draft" | "publish">(null);
   const [banner, setBanner] = useState<Banner>(null);
+  // Phase 44 (C4/C5): request-indexing steps + menu/footer link offer after a publish.
+  const [showIndexingNotice, setShowIndexingNotice] = useState(false);
   const liveCheck = useLivePublishCheck();
 
   const live = useMemo(
@@ -228,6 +231,7 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
       }
       setBusy(publish ? "publish" : "draft");
       setBanner(null);
+      setShowIndexingNotice(false);
       liveCheck.reset();
       try {
         const res = await fetch("/api/admin/pages", {
@@ -249,7 +253,10 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
             tone: "success",
             text: json.page.status === "scheduled" ? "Published — goes live at the scheduled time." : "Published.",
           });
-          if (json.page.status !== "scheduled") void liveCheck.run([pagePath]);
+          if (json.page.status !== "scheduled") {
+            void liveCheck.run([pagePath]);
+            if (!json.page.seo?.noIndex) setShowIndexingNotice(true);
+          }
         } else {
           setBanner({ tone: "success", text: "Draft saved. Visitors still see the published version." });
         }
@@ -369,6 +376,16 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
           </span>
         )}
       </div>
+      {showIndexingNotice && (
+        <div className="border-b border-[#E5E7EB] bg-white px-4 py-2">
+          <PublishedIndexingNotice
+            path={pagePath}
+            linkOfferSlug={kind === "home" ? undefined : slug}
+            linkLabel={pageTitle}
+            onDismiss={() => setShowIndexingNotice(false)}
+          />
+        </div>
+      )}
       {props.neuralHomeActive && kind === "home" && (
         <div className="flex items-center gap-2 border-b border-[#F3D9A4] bg-[#FFF8EC] px-4 py-2 text-[12.5px] text-[#6B4A10]">
           <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -4,6 +4,10 @@ import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
 import { buildHomeAbsoluteTitle, fitPageTitle, stripTrailingBrand } from "@/lib/seo/title";
 import type { SeoMetadataFields } from "@/types/content";
 import { resolveShareImage } from "@/lib/og/share-image";
+import { customPagePath, isCustomPageSlug } from "@/features/pages/custom-pages";
+import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
+import { buildInboundLinkMap } from "@/features/seo/internal-links";
 
 
 /** Phase 28: tells the owner when the saved SEO title is longer than what the site renders. */
@@ -41,7 +45,8 @@ export interface SeoPageIssue {
     | "schema"
     | "robots"
     | "placeholder"
-    | "imageAlt";
+    | "imageAlt"
+    | "links";
   message: string;
   recommendation: string;
 }
@@ -117,13 +122,24 @@ function hasDuplicateBrand(fullTitle: string, brand: string): boolean {
 }
 
 export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
-  const [settings, pages, services, caseStudies, blogPosts] = await Promise.all([
+  const [settings, pages, services, caseStudies, blogPosts, publishedFaqs, publishedTeam] = await Promise.all([
     db.getSiteSettings(),
     db.listPages(),
     db.listServices(true),
     db.listCaseStudies(true),
     db.listBlogPosts(true),
+    db.listFaqs(true).catch(() => []),
+    db.listTeamMembers(true).catch(() => []),
   ]);
+  // Phase 44 (C7): FAQPage / Person are emitted only when they are shown.
+  const staticJsonLdTypes = (slug: string, base: string[], doc: (typeof pages)[number] | undefined): string[] => {
+    const types = base.filter((t) => t !== "FAQPage" && t !== "Person");
+    const hasFaqs = publishedFaqs.some((f) => f.question?.trim() && f.answer?.trim());
+    if (slug === "faq" && hasFaqs) types.push("FAQPage");
+    if (slug === "pricing" && hasFaqs && resolveInnerPageCopy(isPageDocumentLive(doc) ? doc ?? null : null, "pricing", settings).showSecondarySection) types.push("FAQPage");
+    if (slug === "team" && publishedTeam.length > 0) types.push("Person");
+    return types;
+  };
   // Phase 32: report the image the page really shares (own image → Brand image → auto card).
   const brandAssets = await db.getBrandAssets().catch(() => null);
   const shareUrl = (key: string, own?: string | null) =>
@@ -241,11 +257,59 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       twitterCard: "summary_large_image",
       noIndex,
       inSitemap: !noIndex,
-      jsonLdTypes: def.jsonLdTypes,
+      jsonLdTypes: staticJsonLdTypes(slug, def.jsonLdTypes, doc),
       hasCustomOverride: Boolean(
         doc?.seo?.seoTitle || doc?.seo?.seoDescription
       ),
       rawSeo: doc?.seo ?? {},
+      suggestedSeoTitle: smartTrim(cleanChild, 46),
+      suggestedSeoDescription: smartTrim(resolvedDescription, 155),
+      issues: autoShortenedTitleIssues(cleanChild, brand, fittedTitle),
+    });
+  }
+
+  // 2b. Phase 44 (C5): LIVE PAGES CREATED IN ADMIN (/[pageSlug])
+  const livePages = pages.filter((p) => isCustomPageSlug(p.slug) && isPageDocumentLive(p) && p.sections.length > 0);
+  for (const page of livePages) {
+    const seo = page.seo ?? { noIndex: false };
+    const hero = page.sections.find((s) => s.type === "hero");
+    const path = customPagePath(page.slug);
+    const cleanChild = stripTrailingBrand(seo.seoTitle?.trim() || page.title, brand);
+    const fittedTitle = fitPageTitle(cleanChild, brand);
+    const resolvedTitle = fittedTitle.display;
+    const resolvedDescription = seo.seoDescription?.trim() || hero?.subtitle?.trim() || settings.tagline || "";
+    const rawCanon = seo.canonicalUrl?.trim();
+    const canonicalUrl = rawCanon
+      ? /^https?:\/\//i.test(rawCanon)
+        ? rawCanon
+        : `${baseUrl}${rawCanon.startsWith("/") ? "" : "/"}${rawCanon}`
+      : `${baseUrl}${path}`;
+    const noIndex = Boolean(seo.noIndex);
+    records.push({
+      key: `page:${page.slug}`,
+      entityKind: "page",
+      entitySlug: page.slug,
+      entityId: page.id,
+      routePath: path,
+      groupLabel: "Core Pages",
+      pageLabel: page.title,
+      score: 100,
+      status: "pass",
+      resolvedTitle,
+      titleLength: resolvedTitle.length,
+      resolvedDescription,
+      descriptionLength: resolvedDescription.length,
+      primaryH1: hero && hero.isVisible !== false ? hero.title?.trim() || "" : "",
+      canonicalUrl,
+      ogTitle: seo.ogTitle?.trim() || resolvedTitle,
+      ogDescription: seo.ogDescription?.trim() || resolvedDescription,
+      ogImageUrl: shareUrl(`p/${page.slug}`, seo.ogImageUrl),
+      twitterCard: "summary_large_image",
+      noIndex,
+      inSitemap: !noIndex,
+      jsonLdTypes: ["BreadcrumbList"],
+      hasCustomOverride: Boolean(seo.seoTitle || seo.seoDescription),
+      rawSeo: seo,
       suggestedSeoTitle: smartTrim(cleanChild, 46),
       suggestedSeoDescription: smartTrim(resolvedDescription, 155),
       issues: autoShortenedTitleIssues(cleanChild, brand, fittedTitle),
@@ -295,7 +359,6 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       noIndex,
       inSitemap: !noIndex,
       jsonLdTypes: [
-        "Organization",
         "Service",
         "BreadcrumbList",
         ...(svc.faqs?.length ? ["FAQPage"] : []),
@@ -352,7 +415,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       twitterCard: "summary_large_image",
       noIndex,
       inSitemap: !noIndex,
-      jsonLdTypes: ["Organization", "Article", "BreadcrumbList"],
+      jsonLdTypes: ["TechArticle", "BreadcrumbList"],
       hasCustomOverride: Boolean(cs.seo?.seoTitle || cs.seo?.seoDescription),
       rawSeo: cs.seo ?? {},
       suggestedSeoTitle: smartTrim(cleanChild, 46),
@@ -415,7 +478,7 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
       twitterCard: "summary_large_image",
       noIndex,
       inSitemap: !noIndex,
-      jsonLdTypes: ["Organization", "Article", "BreadcrumbList"],
+      jsonLdTypes: ["Article", "BreadcrumbList"],
       hasCustomOverride: Boolean(
         post.seo?.seoTitle || post.seo?.seoDescription
       ),
@@ -453,9 +516,35 @@ export async function runFullSiteSeoInspection(): Promise<SiteSeoAuditSummary> {
     .filter(([, paths]) => paths.length > 1)
     .map(([description, paths]) => ({ description, paths }));
 
+  // Phase 44 (C5): internal links read from menus, footer, sections and articles.
+  const inbound = buildInboundLinkMap({
+    siteOrigin: baseUrl,
+    settings,
+    pages: [
+      { path: "/", sections: pageBySlug.get("home")?.sections ?? [] },
+      ...Object.entries(STATIC_ROUTE_SEO_DEFAULTS).map(([slug, def]) => ({ path: def.path, sections: pageBySlug.get(slug.toLowerCase())?.sections ?? [] })),
+      ...livePages.map((p) => ({ path: customPagePath(p.slug), sections: p.sections })),
+    ],
+    blogPosts: blogPosts.map((p) => ({ path: `/blog/${p.slug}`, markdown: p.contentMarkdown })),
+    services: services.map((s) => ({ path: `/services/${s.slug}`, ctaHref: s.ctaHref })),
+    caseStudies: caseStudies.map((c) => ({ path: `/case-studies/${c.slug}`, relatedServiceSlugs: c.relatedServiceSlugs })),
+  });
+
   // EVALUATE PER-PAGE RULES & SCORE (0 - 100)
   for (const rec of records) {
     const issues = [...rec.issues];
+
+    // 0. Phase 44 (C5): orphan page — nothing on the site links to it.
+    if (rec.routePath !== "/" && !rec.noIndex && !(inbound.get(rec.routePath)?.size)) {
+      issues.push({
+        id: "orphan_page",
+        severity: "warning",
+        field: "links",
+        message: "Orphan page: no menu, footer or other page links to it.",
+        recommendation:
+          "Add it to the header menu or footer (Pages → publish → Add links), or link to it from a related page. Google finds and trusts pages through internal links.",
+      });
+    }
 
     // 1. Title rules
     if (!rec.resolvedTitle.trim()) {

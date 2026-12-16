@@ -21,6 +21,7 @@ export default async function HowItWorksPage() {
 
   return (
     <InnerPageView
+      path="/how-it-works"
       render={renderHowItWorksPage}
       settings={settings}
       pageDoc={pageDoc}

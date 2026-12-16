@@ -22,6 +22,7 @@
     "audit:site": "node scripts/quality/site-audit.mjs",
     "audit:links": "node scripts/quality/audit-links.mjs",
     "launch:check": "node scripts/launch-check.mjs",
+    "index:check": "node scripts/index-check.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

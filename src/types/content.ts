@@ -212,6 +212,11 @@ export interface FooterConfig {
 }
 
 export interface SiteSettings {
+  /**
+   * Phase 44 (C4): optional Search Console / Bing verification meta tags. The
+   * recommended Google method is still a DNS TXT record (Domain property).
+   */
+  searchConsole?: { googleSiteVerification?: string; bingSiteVerification?: string };
   companyName: string;
   positioning: string;
   tagline: string;
@@ -419,6 +424,8 @@ export interface PageDocument {
   seo: SeoMetadataFields;
   draftSeo?: SeoMetadataFields;
   updatedAt: string;
+  /** Phase 43 (C2): when the LIVE content last changed (sitemap lastmod). */
+  liveUpdatedAt?: string;
   updatedBy?: string;
 }
 

@@ -22,6 +22,7 @@ import {
   sanitizeSlug,
 } from "@/lib/validation/common";
 import { revalidateAllPublicContent } from "@/lib/cache/public-cache";
+import { changedPublicPaths, isPublicItemLive, queueIndexNow } from "@/lib/seo/indexnow";
 
 export type CmsMutationInput = z.infer<typeof cmsMutationSchema>;
 export type CmsMutationEntity = CmsMutationInput["entity"];
@@ -153,6 +154,17 @@ export async function saveBlogEntity(
     summary: `Saved blog post "${saved.title}" (${saved.status}).`,
     ipAddress: ip,
   });
+  await queueIndexNow({
+    paths: changedPublicPaths({
+      path: `/blog/${saved.slug}`,
+      previousPath: existing?.slug ? `/blog/${existing.slug}` : null,
+      wasLive: isPublicItemLive(existing),
+      isLive: isPublicItemLive(saved),
+      listPath: "/blog",
+    }),
+    actor: { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip },
+    reason: "blog post saved",
+  });
   return NextResponse.json({ ok: true, item: saved });
 }
 
@@ -238,6 +250,17 @@ export async function saveCaseStudyEntity(
     entityId: saved.id,
     summary: `Saved case study "${saved.title}" [${saved.workType}, ${saved.status}].`,
     ipAddress: ip,
+  });
+  await queueIndexNow({
+    paths: changedPublicPaths({
+      path: `/case-studies/${saved.slug}`,
+      previousPath: existing?.slug ? `/case-studies/${existing.slug}` : null,
+      wasLive: isPublicItemLive(existing),
+      isLive: isPublicItemLive(saved),
+      listPath: "/case-studies",
+    }),
+    actor: { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip },
+    reason: "case study saved",
   });
   return NextResponse.json({ ok: true, item: saved });
 }
@@ -331,6 +354,17 @@ export async function saveServiceEntity(
     entityId: saved.id,
     summary: `Saved service "${saved.title}" (${saved.status}).`,
     ipAddress: ip,
+  });
+  await queueIndexNow({
+    paths: changedPublicPaths({
+      path: `/services/${saved.slug}`,
+      previousPath: existing?.slug ? `/services/${existing.slug}` : null,
+      wasLive: isPublicItemLive(existing),
+      isLive: isPublicItemLive(saved),
+      listPath: "/services",
+    }),
+    actor: { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip },
+    reason: "service saved",
   });
   return NextResponse.json({ ok: true, item: saved });
 }
@@ -455,6 +489,23 @@ export async function deleteCmsEntity(
 ): Promise<NextResponse> {
   const { auth, ip } = ctx;
 let deleted = false;
+// Phase 43 (C3): remember the public URL of a live item before it is deleted.
+let goneLivePath: string | null = null;
+let goneListPath: string | null = null;
+try {
+  if (entity === "blog") {
+    const post = await db.getBlogPostById(id);
+    if (post && isPublicItemLive(post)) [goneLivePath, goneListPath] = [`/blog/${post.slug}`, "/blog"];
+  } else if (entity === "case_study") {
+    const cs = (await db.listCaseStudies(false)).find((c) => c.id === id);
+    if (cs && isPublicItemLive(cs)) [goneLivePath, goneListPath] = [`/case-studies/${cs.slug}`, "/case-studies"];
+  } else if (entity === "service") {
+    const svc = (await db.listServices(false)).find((x) => x.id === id);
+    if (svc && isPublicItemLive(svc)) [goneLivePath, goneListPath] = [`/services/${svc.slug}`, "/services"];
+  }
+} catch {
+  // IndexNow is best-effort only.
+}
 switch (entity) {
   case "blog":
     deleted = await db.deleteBlogPost(id);
@@ -494,6 +545,13 @@ await db.recordAuditLog({
   summary: `Deleted ${entity} item (${id}).`,
   ipAddress: ip,
 });
+if (goneLivePath) {
+  await queueIndexNow({
+    paths: [goneLivePath, goneListPath],
+    actor: { id: auth.user.id, email: auth.user.email, role: auth.user.role, ip },
+    reason: `${entity} deleted`,
+  });
+}
 
 return NextResponse.json({ ok: true });
 }

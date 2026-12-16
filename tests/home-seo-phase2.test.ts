@@ -9,6 +9,7 @@ vi.mock("@/lib/cache/public-cache", () => ({
   getCachedPages: vi.fn(), getCachedPublishedServices: vi.fn(),
   getCachedPublishedCaseStudies: vi.fn(), getCachedPublishedBlogPosts: vi.fn(),
   getCachedPublishedTeamMembers: vi.fn(async () => []),
+  getCachedPublishedFaqs: vi.fn(async () => [{ id: "f1" }]),
 }));
 afterEach(() => {vi.restoreAllMocks(); vi.unstubAllEnvs();});
 

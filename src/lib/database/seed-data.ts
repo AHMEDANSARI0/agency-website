@@ -85,6 +85,8 @@ export interface MontolabDatabaseSnapshot {
   >;
   databaseBackups?: StoredDatabaseBackup[];
   siteErrorIncidents?: SiteErrorIncident[];
+  /** Phase 44: admin-only kv records (indexing checklist, sitemap monitor) for the local store. */
+  adminKv?: Record<string, unknown>;
 }
 
 export function buildBootstrapSuperAdmin(nowIso = new Date().toISOString()): UserRecord | null {

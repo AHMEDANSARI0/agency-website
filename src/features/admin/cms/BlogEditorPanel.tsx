@@ -19,6 +19,10 @@ import {
 } from "./cms-helpers";
 import { MediaPickerModal } from "./MediaPickerModal";
 import { SeoCompletenessBar } from "./SeoCompletenessBar";
+import { computeSeoCompleteness } from "./cms-helpers";
+import { IndexQualityPanel } from "@/features/admin/seo/IndexQualityPanel";
+import { useSiteSeoOthers } from "@/features/admin/seo/use-site-seo-others";
+import { evaluateIndexQuality, markdownContentStats } from "@/lib/seo/index-quality";
 
 interface BlogEditorPanelProps {
   blogPosts: BlogPost[];
@@ -399,6 +403,8 @@ export function BlogEditorPanel({
             <span>Auto-generate sticky Table of Contents</span>
           </label>
 
+          <BlogIndexQuality blogForm={blogForm} blogPosts={blogPosts} />
+
           <SeoCompletenessBar
             checkInput={{
               title: blogForm.title,
@@ -478,4 +484,43 @@ export function BlogEditorPanel({
       </div>
     </>
   );
+}
+
+/** Phase 44 (C6): index-quality warnings + "in sitemap / indexable" before publishing. */
+function BlogIndexQuality({ blogForm, blogPosts }: { blogForm: BlogFormState; blogPosts: BlogPost[] }) {
+  const siteOthers = useSiteSeoOthers();
+  const origin = typeof window === "undefined" ? "https://www.montolab.com" : window.location.origin;
+  const path = `/blog/${blogForm.slug || "your-slug"}`;
+  const stats = markdownContentStats(blogForm.contentMarkdown, origin);
+  const missingFeaturedAlt = blogForm.featuredImageUrl.trim() && !blogForm.featuredImageAlt.trim() ? 1 : 0;
+  const readiness = computeSeoCompleteness({
+    title: blogForm.title,
+    slug: blogForm.slug,
+    summary: blogForm.excerpt,
+    seoTitle: blogForm.seoTitle,
+    seoDescription: blogForm.seoDescription,
+    bodyText: blogForm.contentMarkdown,
+  }).score;
+  const others = [
+    ...siteOthers,
+    ...blogPosts
+      .filter((p) => p.id !== blogForm.id)
+      .map((p) => ({ path: `/blog/${p.slug}`, title: p.seo?.seoTitle || p.title, description: p.seo?.seoDescription || p.excerpt })),
+  ];
+  const report = evaluateIndexQuality({
+    path,
+    title: blogForm.seoTitle.trim() || blogForm.title,
+    description: blogForm.seoDescription.trim() || blogForm.excerpt,
+    hasH1: Boolean(blogForm.title.trim()),
+    bodyText: stats.text,
+    internalLinkCount: stats.internalLinks,
+    imagesMissingAlt: stats.imagesMissingAlt + missingFeaturedAlt,
+    readinessScore: readiness,
+    others,
+    noIndex: Boolean(blogPosts.find((p) => p.id === blogForm.id)?.seo?.noIndex),
+    canonicalUrl: blogPosts.find((p) => p.id === blogForm.id)?.seo?.canonicalUrl ?? null,
+    siteOrigin: origin,
+    liveAfterPublish: blogForm.status === "published",
+  });
+  return <IndexQualityPanel report={report} />;
 }

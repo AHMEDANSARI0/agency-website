@@ -13,6 +13,7 @@ import {
   type CaseStudyFormState,
 } from "./cms-helpers";
 import { SeoCompletenessBar } from "./SeoCompletenessBar";
+import { CmsIndexQuality } from "@/features/admin/seo/CmsIndexQuality";
 
 interface CaseStudyEditorPanelProps {
   caseStudies: CaseStudyItem[];
@@ -362,6 +363,22 @@ export function CaseStudyEditorPanel({
           </div>
         </div>
 
+        <CmsIndexQuality
+          path={`/case-studies/${csForm.slug || "your-slug"}`}
+          checkInput={{
+            title: csForm.title,
+            slug: csForm.slug,
+            summary: csForm.problemSummary,
+            seoTitle: csForm.seoTitle,
+            seoDescription: csForm.seoDescription,
+            bodyText: `${csForm.problemSummary}\n${csForm.proposedAutomation}\n${csForm.automatedWorkflowAfterText}`,
+          }}
+          status={csForm.status}
+          savedSeo={caseStudies.find((c) => c.id === csForm.id)?.seo}
+          currentId={csForm.id}
+          siblings={caseStudies.map((c) => ({ id: c.id, path: `/case-studies/${c.slug}`, title: c.seo?.seoTitle || c.title, description: c.seo?.seoDescription || c.problemSummary }))}
+        />
+
         <SeoCompletenessBar
           checkInput={{
             title: csForm.title,
@@ -371,7 +388,7 @@ export function CaseStudyEditorPanel({
             seoDescription: csForm.seoDescription,
             bodyText: `${csForm.problemSummary}\n${csForm.proposedAutomation}\n${csForm.automatedWorkflowAfterText}`,
           }}
-          urlPathPreview={`/work/${csForm.slug || "your-slug"}`}
+          urlPathPreview={`/case-studies/${csForm.slug || "your-slug"}`}
           seoTitle={csForm.seoTitle}
           seoDescription={csForm.seoDescription}
           onChangeSeoTitle={(seoTitle) => setCsForm({ ...csForm, seoTitle })}

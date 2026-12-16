@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { Activity, Route, SearchCheck } from "lucide-react";
+import { Activity, Globe2, Route, SearchCheck } from "lucide-react";
 import type { PageDocument, RedirectRule } from "@/types/content";
 import type { SeoAuditRow } from "@/app/api/admin/seo/route";
 import type { SiteSeoAuditSummary } from "@/features/seo/site-seo-inspector";
 import { SeoInspectorClient } from "@/features/admin/SeoInspectorClient";
 import { SeoAnalyticsClient } from "@/features/admin/SeoAnalyticsClient";
+import { SearchConsolePanel } from "@/features/admin/seo/SearchConsolePanel";
 
 interface UnifiedSeoHubClientProps {
   initialAudit: SiteSeoAuditSummary;
@@ -31,7 +32,7 @@ export function UnifiedSeoHubClient({
   canEditSeo,
   canManageAnalytics,
 }: UnifiedSeoHubClientProps) {
-  const [activeTab, setActiveTab] = useState<"inspector" | "redirects_analytics">(
+  const [activeTab, setActiveTab] = useState<"inspector" | "redirects_analytics" | "search_console">(
     "inspector"
   );
 
@@ -64,9 +65,25 @@ export function UnifiedSeoHubClient({
           301 Redirects, Sitemap &amp; Privacy Analytics
           <Activity className="h-3.5 w-3.5 opacity-70" />
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("search_console")}
+          data-testid="seo-tab-search-console"
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            activeTab === "search_console"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-ink-muted hover:text-ink-heading"
+          }`}
+        >
+          <Globe2 className="h-4 w-4" />
+          Search Console &amp; Indexing
+        </button>
       </div>
 
-      {activeTab === "inspector" ? (
+      {activeTab === "search_console" ? (
+        <SearchConsolePanel />
+      ) : activeTab === "inspector" ? (
         <SeoInspectorClient initialAudit={initialAudit} canEdit={canEditSeo} />
       ) : (
         <SeoAnalyticsClient

@@ -25,6 +25,7 @@ export default async function ServicesIndexPage() {
 
   return (
     <InnerPageView
+      path="/services"
       render={renderServicesPage}
       settings={settings}
       pageDoc={pageDoc}

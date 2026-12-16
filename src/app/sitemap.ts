@@ -4,13 +4,32 @@ import {
   getCachedPages,
   getCachedPublishedBlogPosts,
   getCachedPublishedCaseStudies,
+  getCachedPublishedFaqs,
   getCachedPublishedServices,
   getCachedPublishedTeamMembers,
 } from "@/lib/cache/public-cache";
 import { isCustomPageSlug } from "@/features/pages/custom-pages";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import { pageSitemapDate } from "@/lib/pages/page-live-stamp";
 
+/**
+ * One-day cache (Phase 38). Every Admin publish/unpublish revalidates
+ * /sitemap.xml at once, and getCachedPages() shortens this period to the next
+ * scheduled page's time (Phase 38 wake), so scheduled pages appear on time.
+ */
 export const revalidate = 86400;
+
+/**
+ * Phase 43 (C2): built-in index pages that are only worth listing when they show
+ * real items (an empty list page is thin content). /team is a 404 without members.
+ */
+export const LIST_ROUTE_NEEDS: Readonly<Record<string, "services" | "caseStudies" | "blogPosts" | "faqs" | "team">> = Object.freeze({
+  "/services": "services",
+  "/case-studies": "caseStudies",
+  "/blog": "blogPosts",
+  "/faq": "faqs",
+  "/team": "team",
+});
 
 const STATIC_PUBLIC_ROUTES: {
   path: string;
@@ -55,15 +74,22 @@ function validDate(value: string | undefined): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getCanonicalSiteUrl();
 
-  const [pages, services, caseStudies, blogPosts, teamMembers] = await Promise.all([
+  const [pages, services, caseStudies, blogPosts, teamMembers, faqs] = await Promise.all([
     getCachedPages(),
     getCachedPublishedServices(),
     getCachedPublishedCaseStudies(),
     getCachedPublishedBlogPosts(),
     getCachedPublishedTeamMembers(),
+    getCachedPublishedFaqs().catch(() => [] as unknown[]),
   ]);
-  // Phase 40 (A8): /team is a 404 while no team member is published.
-  const hasTeam = Array.isArray(teamMembers) && teamMembers.length > 0;
+  // Phase 40 (A8) + Phase 43 (C2): list pages need real items.
+  const counts = {
+    services: Array.isArray(services) ? services.length : 0,
+    caseStudies: Array.isArray(caseStudies) ? caseStudies.length : 0,
+    blogPosts: Array.isArray(blogPosts) ? blogPosts.length : 0,
+    faqs: Array.isArray(faqs) ? faqs.length : 0,
+    team: Array.isArray(teamMembers) ? teamMembers.length : 0,
+  };
 
   const pagesBySlug = new Map<string, (typeof pages)[number]>();
   for (const page of pages) {
@@ -83,16 +109,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const route of STATIC_PUBLIC_ROUTES) {
     const slug = route.path === "/" ? "home" : route.path.slice(1);
     const page = pagesBySlug.get(slug.toLowerCase());
+    // Built-in pages are always online (Phase 35): the LIVE document decides noindex/canonical.
     if (page?.seo?.noIndex) continue;
-    if (route.path === "/team" && !hasTeam) continue;
+    const need = LIST_ROUTE_NEEDS[route.path];
+    if (need && counts[need] === 0) continue;
     const url = `${baseUrl}${route.path === "/" ? "" : route.path}`;
-    add(url, page?.seo?.canonicalUrl, page?.updatedAt, route.changeFrequency, route.priority);
+    add(url, page?.seo?.canonicalUrl, pageSitemapDate(page), route.changeFrequency, route.priority);
   }
   // Owner-created pages (Theme editor → New page), e.g. /projects.
   for (const page of pages) {
     if (!isCustomPageSlug(page.slug) || !isPageDocumentLive(page) || page.seo?.noIndex) continue;
     if (!page.sections?.length) continue;
-    add(`${baseUrl}/${page.slug}`, page.seo?.canonicalUrl, page.updatedAt, "monthly", 0.8);
+    add(`${baseUrl}/${page.slug}`, page.seo?.canonicalUrl, pageSitemapDate(page), "monthly", 0.8);
   }
   const serviceSlugs = new Set<string>();
   for (const svc of services) {

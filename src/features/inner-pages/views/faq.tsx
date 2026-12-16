@@ -23,6 +23,7 @@ export function renderFaqPage({ settings, pageDoc, data }: InnerPageContext): In
   const categories = Array.from(new Set(faqs.map((f) => f.category)));
 
   return {
+    faqsShown: faqs,
     className: "mt-secondary-inner mt-faq-page mt-light-surface bg-canvas text-ink-body",
     header: {
       variant: "image",
