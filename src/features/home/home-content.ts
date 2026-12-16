@@ -35,3 +35,6 @@ export async function loadHomeCollections(needs: HomeCollectionNeeds) {
 
   return { pillars, services, caseStudies, blogPosts, faqs, testimonials, team };
 }
+
+/** The collections a page-builder / custom page section can show (cards, posts, FAQs, team…). */
+export type HomeCollections = Awaited<ReturnType<typeof loadHomeCollections>>;

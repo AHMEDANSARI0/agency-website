@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { resolveShareImage, shareImageMetadata } from "@/lib/og/share-image";
-import { preload } from "react-dom";
 // Self-hosted fonts (Phase 6): identical Google Fonts binaries served from /fonts,
 // so `next build` never depends on fonts.googleapis.com.
 import "@/styles/fonts.css";
@@ -16,9 +15,6 @@ import {
 import { ThemeStyleTag } from "@/features/themes/ThemeStyleTag";
 import { ThemeProvider } from "@/features/themes/ThemeProvider";
 import { getCanonicalSiteUrl } from "@/features/seo/json-ld";
-import { FONT_PRELOAD_OPTIONS } from "@/lib/fonts/self-hosted-fonts";
-import { themeHeadingPreloadHref } from "@/lib/fonts/theme-fonts";
-import { resolveHomeVariant } from "@/features/home-neural/neural-blocks";
 import { verificationMetadata } from "@/lib/seo/search-console";
 
 export const viewport: Viewport = {
@@ -94,14 +90,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [themeConfig, settings] = await Promise.all([getCachedThemeConfig(), getCachedSiteSettings()]);
-  // Phase 38: preload ONE font — the heading font the theme really uses — so it
-  // never competes with the hero image; the body font comes from the CSS. With the
-  // new (Neural) home active, "/" draws everything in Sora + Manrope and preloads
-  // Sora itself (NeuralHome), so nothing is preloaded here (no wasted download).
-  const headingFontHref =
-    resolveHomeVariant(settings) === "neural" ? null : themeHeadingPreloadHref(themeConfig);
-  if (headingFontHref) preload(headingFontHref, FONT_PRELOAD_OPTIONS);
+  const themeConfig = await getCachedThemeConfig();
+  // Phase 38/45: no font preload here — the home design draws everything in
+  // Sora + Manrope and preloads Sora itself (NeuralHome), so a layout-level
+  // preload would be a wasted download.
 
   const publicDefaultMode = themeConfig.publishedRender?.defaultMode ?? themeConfig.defaultMode;
   const initialDataTheme =
@@ -119,7 +111,7 @@ export default async function RootLayout({
         <script
           id="of-motion-init"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--mt-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";try{if(location.pathname==="/"&&sessionStorage.getItem("of_hero_seen")!=="1"){d.dataset.ofIntro="play";setTimeout(function(){delete d.dataset.ofIntro;},1300);}}catch(e){}setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){delete d.dataset.motion;return;}var s=getComputedStyle(d).getPropertyValue("--mt-motion-scale").trim();if(s!==""&&Number(s)<=0){delete d.dataset.motion;return;}d.dataset.motion="ready";setTimeout(function(){if(!d.dataset.motionRuntime)delete d.dataset.motion;},5000);}catch(e){}})();`,
           }}
         />
       </head>

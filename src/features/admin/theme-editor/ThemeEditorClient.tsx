@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { pageDesignHref, usesPageBuilder } from "@/features/admin/builder/builder-routes";
 import { guardBuilderSelection } from "@/features/admin/theme-editor/builder-guard";
 import type { PageDocument, PageSectionBlock, PageSectionType, SiteSettings } from "@/types/content";
-import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { createSectionOperations } from "@/features/admin/page-builder/section-operations";
 import type { StudioFeedback, StudioViewport } from "@/features/admin/page-builder/studio-routes";
 import { isTypingTarget, readPageState } from "@/features/admin/theme-editor/editor-page-state";
@@ -45,9 +44,8 @@ import {
   isCustomPageSlug,
 } from "@/features/pages/custom-pages";
 import { ThemeGlobalNav } from "@/features/admin/theme-editor/ThemeGlobalNav";
-import { NEURAL_ADD_OPTIONS, addNeuralBlock, editorAddableTypes, homeFrameOverride, isHomeDesignSlug } from "@/features/admin/theme-editor/editor-page-rules";
-import { HomeDesignSwitcher } from "@/features/admin/theme-editor/HomeDesignSwitcher";
-import { NEURAL_HOME_SLUG, resolveHomeVariant } from "@/features/home-neural/neural-blocks";
+import { NEURAL_ADD_OPTIONS, addNeuralBlock, editorAddableTypes, isHomeDesignSlug } from "@/features/admin/theme-editor/editor-page-rules";
+import { NEURAL_HOME_SLUG } from "@/features/home-neural/neural-blocks";
 import {
   ThemeEditorWorkspace,
   type ThemeEditorGlobalData,
@@ -85,7 +83,7 @@ type MobilePane = "sections" | "preview" | "settings";
  * (center) → full settings for the selection (right), with undo/redo.
  */
 export function ThemeEditorClient({
-  initialSlug = "home",
+  initialSlug = NEURAL_HOME_SLUG,
   initialPages,
   initialSettings,
   settingsDraftPending,
@@ -130,7 +128,6 @@ export function ThemeEditorClient({
   const [workspace, setWorkspace] = useState<EditorWorkspace | null>(
     initialArea?.workspace ?? null
   );
-  const [dragMode, setDragMode] = useState(false);
   const [frameNonce, setFrameNonce] = useState(0);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -142,7 +139,6 @@ export function ThemeEditorClient({
   const isCustomPage = isCustomPageSlug(slug);
   /** Owner-created pages remove sections for real, like the home page. */
   const layoutSlug = isCustomPage || isHomeDesignSlug(slug) ? "home" : slug;
-  const [liveHome, setLiveHome] = useState(() => resolveHomeVariant(initialSettings));
   const pageManager = useEditorRoutes(pages);
   const route = useMemo(
     () =>
@@ -182,18 +178,7 @@ export function ThemeEditorClient({
     []
   );
 
-  const noop = () => undefined;
-  const { updateHeroCanvas, updateSectionField, toggleVisibility } =
-    createSectionOperations({
-      sections,
-      setSections,
-      setSelectedSectionId: selectSectionId,
-      setIsDirty: noop,
-      setFeedback,
-      setShowAddDrawer: noop,
-      addSectionType: "rich_text",
-      selectedSlug: slug,
-    });
+  const { updateSectionField, toggleVisibility } = createSectionOperations({ setSections });
 
   const selectedSectionId = selection.kind === "section" ? selection.id : null;
   const selectedGlobal =
@@ -210,7 +195,6 @@ export function ThemeEditorClient({
           selectedSectionId,
           selectedGlobal,
           scrollToSectionId: scrollToSectionId ?? null,
-          canvasPositionDragMode: dragMode,
           showSectionToolbar: true, sectionEditing: !sectionsInBuilder,
           sectionLabels: Object.fromEntries(
             sections.map((s) => [s.id, sectionLayerLabel(s, slug)])
@@ -239,7 +223,7 @@ export function ThemeEditorClient({
         );
       }
     },
-    [sections, selectedSectionId, selectedGlobal, dragMode, settings, slug, draftTheme, sectionsInBuilder]
+    [sections, selectedSectionId, selectedGlobal, settings, slug, draftTheme, sectionsInBuilder]
   );
 
   useEffect(() => {
@@ -333,17 +317,11 @@ export function ThemeEditorClient({
         openPageContent(slugFromPathname(data.pathname ?? route.path));
       } else if (data.type === "MONTOLAB_VE_SECTION_ACTION" && data.sectionId && data.action) {
         runToolbarAction(data.sectionId, data.action);
-      } else if (
-        data.type === "MONTOLAB_VE_GLOBE_DRAGGED" &&
-        typeof data.offsetX === "number" &&
-        typeof data.offsetY === "number"
-      ) {
-        updateHeroCanvas({ globeOffsetX: data.offsetX, globeOffsetY: data.offsetY });
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [postSync, runToolbarAction, settings, updateHeroCanvas, sections, openPageContent, route.path, sectionsInBuilder]);
+  }, [postSync, runToolbarAction, settings, sections, openPageContent, route.path, sectionsInBuilder]);
 
   const handleSave = useCallback(
     async (publish: boolean) => {
@@ -469,10 +447,6 @@ export function ThemeEditorClient({
   );
 
   const nodes = useMemo(() => buildLayerTree(sections, slug), [sections, slug]);
-  const heroCanvasConfig = useMemo(
-    () => normalizeHeroCanvasConfig(sections.find((s) => s.type === "hero")?.config?.heroCanvas),
-    [sections]
-  );
 
   const removeAt = (index: number) => {
     const next = removeSectionAt(sections, index, layoutSlug);
@@ -543,7 +517,6 @@ export function ThemeEditorClient({
             nodes={nodes}
             selection={selection}
             canReorder={isHomeDesignSlug(slug) || isCustomPage}
-            headerSlot={isHomeDesignSlug(slug) ? <HomeDesignSwitcher slug={slug} liveHome={liveHome} onLiveHomeChange={setLiveHome} onOpenDesign={selectPage} /> : null}
             builderHref={sectionsInBuilder ? pageDesignHref(slug) : undefined}
             canEditGlobals={Boolean(settings)}
             addableTypes={addableTypes}
@@ -568,7 +541,7 @@ export function ThemeEditorClient({
               setPane("settings");
             }}
             onAdd={(type) => {
-              const added = addSection(type, slug, sections);
+              const added = addSection(type, sections);
               setSections(added.sections);
               pendingScrollRef.current = added.id;
               setSelection({ kind: "section", id: added.id });
@@ -583,8 +556,8 @@ export function ThemeEditorClient({
             <ThemeEditorWorkspace workspace={workspace} data={globalData} onClose={closeWorkspace} />
           ) : (
           <ThemeEditorCanvas
-            src={`${isCustomPage ? customPagePreviewPath(slug) : homeFrameOverride(slug, liveHome) ?? route.path}?ve=1`}
-            frameKey={`${slug}-${frameNonce}-${liveHome}`}
+            src={`${isCustomPage ? customPagePreviewPath(slug) : route.path}?ve=1`}
+            frameKey={`${slug}-${frameNonce}`}
             viewport={viewport}
             ready={ready}
             iframeRef={iframeRef}
@@ -607,11 +580,6 @@ export function ThemeEditorClient({
             sections={sections}
             settings={settings}
             meta={meta}
-            heroCanvasConfig={heroCanvasConfig}
-            canvasPositionDragMode={dragMode}
-            onToggleDragMode={() => setDragMode((v) => !v)}
-            onSwitchToHome={() => selectPage("home")}
-            onUpdateHeroCanvas={updateHeroCanvas}
             onUpdateSection={updateSectionField}
             onToggleVisibility={toggleVisibility}
             onRemoveSection={removeAt}

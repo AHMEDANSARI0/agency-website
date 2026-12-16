@@ -8,7 +8,7 @@ import { GET as exportLeadsHandler } from "@/app/api/admin/leads/export/route";
 import { POST as importLeadsHandler } from "@/app/api/admin/leads/import/route";
 import { PUT as putThemeHandler } from "@/app/api/admin/theme/route";
 import { computeSeoCompleteness, slugifyValue } from "@/features/admin/cms/cms-helpers";
-import { SECTION_CATALOG } from "@/features/admin/PageBuilderClient";
+import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 import { parseLeadsCsv, serializeLeadsToCsv } from "@/features/leads/csv";
 import {
   buildThemeCssVariables,
@@ -217,7 +217,8 @@ describe("Transformation Phase 3 — Admin Panel & Business Operations", () => {
   });
 
   it("5. validates Page Builder section catalog and Theme Studio designSystem tokens + CSS generation", async () => {
-    expect(SECTION_CATALOG.length).toBe(19);
+    // Phase 45: only the types a page can still hold (the Classic home flow was removed).
+    expect(SECTION_CATALOG.length).toBe(9);
     expect(SECTION_CATALOG.some((s) => s.type === "team_preview")).toBe(true);
     expect(SECTION_CATALOG.some((s) => s.type === "hero")).toBe(true);
 

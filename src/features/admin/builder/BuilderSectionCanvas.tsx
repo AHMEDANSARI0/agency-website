@@ -2,13 +2,10 @@
 
 import React from "react";
 import type { PageSectionType } from "@/types/content";
-import { renderHomeSection } from "@/features/page-sections/home-sections-view";
 import { renderCustomPageSection } from "@/features/page-sections/custom-page-sections-view";
 import { builderPropsToSection } from "@/features/admin/builder/puck-data";
 import { useBuilderContext } from "@/features/admin/builder/builder-context";
 import { contentBlockEmptyReason } from "@/features/admin/builder/builder-blocks";
-import { ClassicIslandsProvider } from "@/components/sections/home/classic-home-islands";
-import { EAGER_CLASSIC_ISLANDS } from "@/components/sections/home/classic-home-islands-eager";
 
 /** Keeps one broken section from taking the whole editor down. */
 export class SectionErrorBoundary extends React.Component<
@@ -62,10 +59,7 @@ export function BuilderNotice({
 }
 
 /** Why a section renders nothing — shown in the canvas so it stays clickable. */
-function emptyReason(type: PageSectionType, config: Record<string, unknown>, kind: string): string {
-  if (type === "cta_banner" && kind === "home" && config.showStandaloneCta !== true) {
-    return "This banner is switched off. Turn on “Show this banner on the home page” in the panel on the right.";
-  }
+function emptyReason(type: PageSectionType, config: Record<string, unknown>): string {
   if (type === "how_it_works" || type === "team_preview") {
     return "No published team members yet — add them in Admin → Content → Team.";
   }
@@ -87,37 +81,26 @@ export function BuilderSectionCanvas({
   label: string;
   props: Record<string, unknown>;
 }) {
-  const { preview, live } = useBuilderContext();
+  const { preview } = useBuilderContext();
   const section = builderPropsToSection(type, props);
 
-  let rendered: React.ReactNode = null;
-  if (preview.kind === "home") {
-    rendered = renderHomeSection(section, {
-      settings: preview.settings,
-      collections: preview.collections,
-      orderedSections: live.visibleSections,
-      allDefinedTypes: live.allDefinedTypes,
-    });
-  } else {
-    rendered = renderCustomPageSection(section, {
-      settings: preview.settings,
-      pageTitle: preview.pageTitle,
-      collections: preview.collections,
-    });
-  }
+  const rendered = renderCustomPageSection(section, {
+    settings: preview.settings,
+    pageTitle: preview.pageTitle,
+    collections: preview.collections,
+  });
 
   const body = rendered ? (
     <SectionErrorBoundary label={label}>{rendered}</SectionErrorBoundary>
   ) : (
     <BuilderNotice tone="muted" title={label}>
-      {emptyReason(type, section.config, preview.kind)}
+      {emptyReason(type, section.config)}
     </BuilderNotice>
   );
 
   return (
     <BuilderItemFrame id={section.id} type={section.type} visible={section.isVisible}>
-      {/* Phase 38: instant (non-lazy) classic sections inside the editor. */}
-      <ClassicIslandsProvider value={EAGER_CLASSIC_ISLANDS}>{body}</ClassicIslandsProvider>
+      {body}
     </BuilderItemFrame>
   );
 }

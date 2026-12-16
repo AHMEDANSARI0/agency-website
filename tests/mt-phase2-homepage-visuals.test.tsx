@@ -3,13 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StackLogoBar } from "@/components/sections/StackLogoBar";
 import { MtServicesShowcase } from "@/components/sections/mt/MtServicesShowcase";
 import { MtWorkShowcase } from "@/components/sections/mt/MtWorkShowcase";
 import { HomeTeamPreview } from "@/components/sections/HomeTeamPreview";
 import { Footer } from "@/components/layout/Footer";
 import type {
-  BlogPost,
   CaseStudyItem,
   ServiceItem,
   SiteSettings,
@@ -108,16 +106,6 @@ const sampleSettings = {
 } as unknown as SiteSettings;
 
 describe("Phase 2 — Homepage Sections Reference Visual & Hover Parity", () => {
-  it("renders StackLogoBar with rounded #1F1F1F statement ticker band and single accessible marquee", () => {
-    const html = renderToStaticMarkup(<StackLogoBar />);
-    expect(html).toContain("Works with your stack");
-    expect(html).toContain("mt-ticker-band");
-    expect(html).toContain("mt-dark-surface");
-    expect(html).toContain("animate-marquee");
-    expect(html).toContain("sr-only");
-    expect(html).not.toContain("animate-marquee-reverse");
-    expect(html).not.toContain("Trusted by");
-  });
 
   it("renders Services oversized /Title/ rows with 262deg active gradient and rounded dark feature banner", () => {
     const html = renderToStaticMarkup(
@@ -174,19 +162,5 @@ describe("Phase 2 — Homepage Sections Reference Visual & Hover Parity", () => 
     expect(html).toContain("mt-footer-highlight");
     expect(html).toContain("mt-footer-bottom-bar");
     expect(html).toContain("Built with human approval gates");
-  });
-
-  it("unifies page.tsx on mt-light-surface with horizontal dated blog rows and dark rounded closing island", () => {
-    const pageSrc = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => fs.readFileSync(path.join(process.cwd(), p), "utf8")).join("\n") /* Phase 36: shared section views */;
-    expect(pageSrc).toContain(
-      'id="of-home-sections-root"\n      className="mt-light-surface bg-canvas text-ink-body"'
-    );
-    expect(pageSrc).toContain("mt-blog-row");
-    expect(pageSrc).toContain("mt-closing-banner mt-dark-surface");
-
-    const samplePost: Partial<BlogPost> = {
-      publishedAt: "2026-10-14T00:00:00.000Z",
-    };
-    expect(new Date(samplePost.publishedAt!).getUTCDate()).toBe(14);
   });
 });

@@ -3,11 +3,9 @@
 import React from "react";
 import { ArrowUpRight, Eye, EyeOff, LayoutTemplate, MousePointerClick, Trash2 } from "lucide-react";
 import type { PageSectionBlock, SiteSettings } from "@/types/content";
-import type { HeroCanvasConfig } from "@/types/hero-canvas";
 import { FooterStyleEditor } from "@/features/admin/FooterStyleEditor";
 import { NavbarStyleEditor } from "@/features/admin/NavbarStyleEditor";
 import { resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
-import { HeroGlobeStudioPanel } from "@/features/admin/page-builder/HeroGlobeStudioPanel";
 import { SearchResultPreview } from "@/features/admin/pages/SearchResultPreview";
 import { SectionInlineEditor } from "@/features/admin/page-builder/SectionInlineEditor";
 import { NeuralBlockInspector } from "@/features/admin/theme-editor/NeuralBlockInspector";
@@ -44,11 +42,6 @@ interface ThemeInspectorProps {
   sections: PageSectionBlock[];
   settings: SiteSettings | null;
   meta: PageMetaState;
-  heroCanvasConfig: HeroCanvasConfig;
-  canvasPositionDragMode: boolean;
-  onToggleDragMode: () => void;
-  onSwitchToHome: () => void;
-  onUpdateHeroCanvas: (patch: Partial<HeroCanvasConfig>) => void;
   onUpdateSection: (index: number, patch: Partial<PageSectionBlock>) => void;
   onToggleVisibility: (index: number) => void;
   onRemoveSection: (index: number) => void;
@@ -85,11 +78,6 @@ export function ThemeInspector({
   sections,
   settings,
   meta,
-  heroCanvasConfig,
-  canvasPositionDragMode,
-  onToggleDragMode,
-  onSwitchToHome,
-  onUpdateHeroCanvas,
   onUpdateSection,
   onToggleVisibility,
   onRemoveSection,
@@ -281,23 +269,6 @@ export function ThemeInspector({
             selectedSlug={slug}
             updateSectionField={onUpdateSection}
           />
-        )}
-        {section.type === "hero" && slug === "home" && (
-          <details className="border-t border-[#E3E3E3] px-4 py-3">
-            <summary className="cursor-pointer text-[13px] font-semibold text-[#303030]">
-              Hero media, video pill &amp; globe
-            </summary>
-            <div className="mt-3">
-              <HeroGlobeStudioPanel
-                selectedSlug={slug}
-                heroCanvasConfig={heroCanvasConfig}
-                canvasPositionDragMode={canvasPositionDragMode}
-                onToggleDragMode={onToggleDragMode}
-                onSwitchToHome={onSwitchToHome}
-                onUpdateHeroCanvas={onUpdateHeroCanvas}
-              />
-            </div>
-          </details>
         )}
       </div>
 

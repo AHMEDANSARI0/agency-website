@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/database";
 import { PUT as putPage } from "@/app/api/admin/pages/route";
-import { GET as getVariant, POST as postVariant } from "@/app/api/admin/pages/home-variant/route";
 import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { NeuralHome } from "@/components/sections/neural/NeuralHome";
 import type { NeuralHomeData } from "@/components/sections/neural/NeuralSectionsB";
@@ -15,7 +14,6 @@ import {
   NEURAL_HOME_SLUG,
   NEURAL_KIND_SCHEMAS,
   neuralBlockKind,
-  resolveHomeVariant,
 } from "@/features/home-neural/neural-blocks";
 import { buildNeuralHomeSections, createNeuralBlock } from "@/features/home-neural/neural-defaults";
 import { sanitizeNeuralBlockConfig } from "@/features/home-neural/neural-sanitize";
@@ -23,12 +21,10 @@ import { BUILT_IN_PAGE_SLUGS, isCustomPageSlug } from "@/features/pages/custom-p
 import {
   addNeuralBlock,
   editorAddableTypes,
-  homeFrameOverride,
   isHomeDesignSlug,
   NEURAL_ADD_OPTIONS,
 } from "@/features/admin/theme-editor/editor-page-rules";
 import { NeuralBlockInspector } from "@/features/admin/theme-editor/NeuralBlockInspector";
-import { HomeDesignSwitcher } from "@/features/admin/theme-editor/HomeDesignSwitcher";
 import { PREVIEWABLE_SITE_ROUTES } from "@/features/admin/page-builder/studio-routes";
 import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 
@@ -64,14 +60,8 @@ describe("Phase 18 — new home design model", () => {
     }
   });
 
-  it("classic stays the default; only an explicit switch shows the new design", () => {
-    expect(resolveHomeVariant(undefined)).toBe("classic");
-    expect(resolveHomeVariant({ homeVariant: undefined })).toBe("classic");
-    expect(resolveHomeVariant({ homeVariant: "neural" })).toBe("neural");
-  });
-
   it("keeps the section catalog and public URLs unchanged", () => {
-    expect(SECTION_CATALOG).toHaveLength(19);
+    expect(SECTION_CATALOG).toHaveLength(9); // Phase 45: Classic home flow removed
     expect(BUILT_IN_PAGE_SLUGS).toContain("home");
     expect(BUILT_IN_PAGE_SLUGS).toContain(NEURAL_HOME_SLUG);
     expect(isCustomPageSlug(NEURAL_HOME_SLUG)).toBe(false);
@@ -181,8 +171,8 @@ describe("Phase 18 — rendering", () => {
 });
 
 describe("Phase 18 — editor", () => {
-  it("both home designs get the full editor; the new one adds its own block designs", () => {
-    expect(isHomeDesignSlug("home")).toBe(true);
+  it("the home design gets the full editor with its own block designs (Phase 45: Classic removed)", () => {
+    expect(isHomeDesignSlug("home")).toBe(false);
     expect(isHomeDesignSlug(NEURAL_HOME_SLUG)).toBe(true);
     expect(isHomeDesignSlug("about")).toBe(false);
     expect(editorAddableTypes(NEURAL_HOME_SLUG, false, [])).toEqual(["neural_block"]);
@@ -194,12 +184,6 @@ describe("Phase 18 — editor", () => {
     expect(addNeuralBlock("unknown", base)).toBeNull();
   });
 
-  it("previews the classic home on its own route while the new design is live", () => {
-    expect(homeFrameOverride("home", "neural")).toBe("/page-preview/home");
-    expect(homeFrameOverride("home", "classic")).toBeNull();
-    expect(homeFrameOverride(NEURAL_HOME_SLUG, "neural")).toBeNull();
-  });
-
   it("the inspector shows schema fields, image pickers and item lists", () => {
     const block = createNeuralBlock("pricing", "nx_pricing", 1);
     const out = renderToStaticMarkup(<NeuralBlockInspector section={block} index={0} onUpdateSection={() => undefined} />);
@@ -208,32 +192,18 @@ describe("Phase 18 — editor", () => {
     expect(out).toContain("Price suffix");
   });
 
-  it("the switcher marks the live design and offers Make live for the draft one", () => {
-    const out = renderToStaticMarkup(
-      <HomeDesignSwitcher slug={NEURAL_HOME_SLUG} liveHome="classic" onLiveHomeChange={() => undefined} onOpenDesign={() => undefined} />
-    );
-    expect(out).toContain('data-testid="home-design-switcher"');
-    expect(out).toContain("Make live");
-    expect(out).toContain("Live");
-    expect(out).toContain("Draft");
-    const live = renderToStaticMarkup(
-      <HomeDesignSwitcher slug="home" liveHome="classic" onLiveHomeChange={() => undefined} onOpenDesign={() => undefined} />
-    );
-    expect(live).not.toContain("Make live");
-  });
-
-  it("the theme editor wires the switcher, preview route and home branch", () => {
+  it("the theme editor and site only know the one home design (Phase 45)", () => {
     const client = read("src/features/admin/theme-editor/ThemeEditorClient.tsx");
-    expect(client).toContain("HomeDesignSwitcher");
-    expect(client).toContain("homeFrameOverride");
-    expect(read("src/app/(website)/page.tsx")).toContain("shouldRenderNeuralHome(settings)");
+    expect(client).not.toContain("HomeDesignSwitcher");
+    expect(client).not.toContain("homeFrameOverride");
+    expect(read("src/app/(website)/page.tsx")).toContain("NeuralHomePage");
     const preview = read("src/app/(website)/page-preview/[pageSlug]/page.tsx");
     expect(preview).toContain("NeuralLivePreview");
-    expect(preview).toContain("forceClassicHomeForThisRequest");
+    expect(preview).not.toContain("forceClassicHomeForThisRequest");
   });
 });
 
-describe("Phase 18 — switch API", () => {
+describe("Phase 18 — pages API", () => {
   let tempDir = "";
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "montolab-p18-"));
@@ -262,45 +232,6 @@ describe("Phase 18 — switch API", () => {
       Cookie: `${SESSION_COOKIE_NAME}=${token}`,
     };
   }
-
-  const url = "http://localhost:3000/api/admin/pages/home-variant";
-
-  it("switches to the new design (publishing it once) and back, keeping both", async () => {
-    const h = await headers();
-    const before = await (await getVariant(new Request(url, { headers: h }))).json();
-    expect(before.active).toBe("classic");
-    expect(before.neural.exists).toBe(false);
-
-    const res = await postVariant(new Request(url, { method: "POST", headers: h, body: JSON.stringify({ variant: "neural" }) }));
-    expect(res.status).toBe(200);
-    expect((await db.getSiteSettings()).homeVariant).toBe("neural");
-    expect((await db.getSiteSettingsDraft()).homeVariant).toBe("neural");
-    const page = await db.getPageBySlug(NEURAL_HOME_SLUG);
-    expect(page?.sections).toHaveLength(13);
-    expect(page?.seo?.noIndex).toBe(true);
-    expect((await db.getPageBySlug("home"))?.slug ?? "home").toBe("home");
-
-    const back = await postVariant(new Request(url, { method: "POST", headers: h, body: JSON.stringify({ variant: "classic" }) }));
-    expect(back.status).toBe(200);
-    expect(resolveHomeVariant(await db.getSiteSettings())).toBe("classic");
-    expect((await db.getPageBySlug(NEURAL_HOME_SLUG))?.sections).toHaveLength(13);
-    const audit = await db.listAuditLogs?.();
-    if (Array.isArray(audit)) expect(audit.some((a) => a.action === "settings.home_variant_changed")).toBe(true);
-  });
-
-  it("rejects missing origin, bad input and anonymous callers", async () => {
-    const noOrigin = await postVariant(
-      new Request(url, { method: "POST", headers: await headers(false), body: JSON.stringify({ variant: "neural" }) })
-    );
-    expect(noOrigin.status).toBe(403);
-    const bad = await postVariant(new Request(url, { method: "POST", headers: await headers(), body: JSON.stringify({ variant: "x" }) }));
-    expect(bad.status).toBe(400);
-    const anon = await postVariant(
-      new Request(url, { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", Host: "localhost:3000" }, body: "{}" })
-    );
-    expect([401, 403]).toContain(anon.status);
-    expect(resolveHomeVariant(await db.getSiteSettings())).toBe("classic");
-  });
 
   it("saves the new design's blocks through the normal pages API", async () => {
     const h = await headers();

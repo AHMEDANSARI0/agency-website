@@ -20,25 +20,6 @@ interface VeToolbarState {
   order: string[];
 }
 
-const VE_PLACEHOLDER_ATTR = "data-ve-placeholder";
-
-/** Shows newly added (not yet published) sections as placeholders in the canvas. */
-function syncPlaceholder(root: HTMLElement, sec: PageSectionBlock, idx: number) {
-  let node = root.querySelector<HTMLElement>(
-    `[data-ve-section-id="${CSS.escape(sec.id)}"]`
-  );
-  if (!node) {
-    node = document.createElement("div");
-    node.setAttribute("data-ve-section-id", sec.id);
-    node.setAttribute(VE_PLACEHOLDER_ATTR, "true");
-    root.appendChild(node);
-  }
-  if (node.getAttribute(VE_PLACEHOLDER_ATTR) !== "true") return node;
-  node.textContent = `${sec.title || "New section"} — new section: content appears here after you publish.`;
-  node.style.order = String(idx + 1);
-  return node;
-}
-
 interface VeSyncPayload {
   type:
     | "MONTOLAB_VE_SYNC"
@@ -47,7 +28,6 @@ interface VeSyncPayload {
   sections?: PageSectionBlock[];
   selectedSectionId?: string | null;
   scrollToSectionId?: string | null;
-  canvasPositionDragMode?: boolean;
   themeMode?: "dark" | "light";
   selectedGlobal?: "header" | "footer" | null;
   showSectionToolbar?: boolean;
@@ -252,46 +232,8 @@ export function VisualEditorCanvasBridge() {
       }
 
       if (Array.isArray(data.sections)) {
-        const rootContainer = document.getElementById("of-home-sections-root");
-        const heroSec = data.sections.find((s) => s.type === "hero");
-        if (heroSec && rootContainer) {
-          window.dispatchEvent(
-            new CustomEvent("montolab:ve-hero-update", {
-              detail: {
-                section: heroSec,
-                canvasPositionDragMode: Boolean(data.canvasPositionDragMode),
-              },
-            })
-          );
-        }
-
-        if (rootContainer) {
-          rootContainer.style.display = "flex";
-          rootContainer.style.flexDirection = "column";
-        }
-
-        if (rootContainer) {
-          const liveIds = new Set(data.sections.map((s) => s.id));
-          rootContainer
-            .querySelectorAll<HTMLElement>(":scope > [data-ve-section-id]")
-            .forEach((child) => {
-              const id = child.getAttribute("data-ve-section-id") ?? "";
-              if (liveIds.has(id)) return;
-              if (child.getAttribute(VE_PLACEHOLDER_ATTR) === "true") {
-                child.remove();
-              } else {
-                child.style.display = "none";
-              }
-            });
-          if (data.showSectionToolbar) {
-            data.sections.forEach((sec, idx) =>
-              syncPlaceholder(rootContainer, sec, idx)
-            );
-          }
-        }
-
         // Sections removed in the editor (no longer in the list) disappear
-        // from the preview on inner pages too, not only on the home page.
+        // from the preview.
         const liveSectionIds = new Set(data.sections.map((s) => s.id));
         knownIdsRef.current.forEach((id) => {
           if (liveSectionIds.has(id)) return;
@@ -303,31 +245,22 @@ export function VisualEditorCanvasBridge() {
         });
         liveSectionIds.forEach((id) => knownIdsRef.current.add(id));
 
-        data.sections.forEach((sec, idx) => {
-          const scope: ParentNode = rootContainer ?? document;
+        data.sections.forEach((sec) => {
           const node =
-            scope.querySelector<HTMLElement>(
+            document.querySelector<HTMLElement>(
               `[data-ve-section-id="${CSS.escape(sec.id)}"]`
             ) ??
-            (!rootContainer
-              ? document.querySelector<HTMLElement>(
-                  `[data-ve-section-type="${CSS.escape(sec.type)}"]`
-                )
-              : null);
+            document.querySelector<HTMLElement>(
+              `[data-ve-section-type="${CSS.escape(sec.type)}"]`
+            );
           if (!node) return;
           // Align inner-page nodes with the editor's ids so clicks, the
           // outline and the floating toolbar all target the same section.
           if (node.getAttribute("data-ve-section-id") !== sec.id) {
             node.setAttribute("data-ve-section-id", sec.id);
           }
-          if (rootContainer) {
-            node.style.order = String(idx + 1);
-          }
           node.style.display = sec.isVisible ? "" : "none";
-
-          if (!rootContainer || sec.type !== "hero") {
-            syncInnerPageSectionDom(node, sec);
-          }
+          syncInnerPageSectionDom(node, sec);
         });
       }
 
@@ -478,17 +411,7 @@ export function VisualEditorCanvasBridge() {
         outline: 2px solid #005BD3;
         outline-offset: -2px;
       }
-      [data-ve-global-element]:hover { outline: 2px dashed rgba(0, 91, 211, 0.55); outline-offset: -2px; cursor: pointer; }
-      [${VE_PLACEHOLDER_ATTR}="true"] {
-        margin: 16px;
-        padding: 40px 24px;
-        border: 2px dashed #B5B5B5;
-        border-radius: 12px;
-        background: #F7F7F7;
-        color: #616161;
-        font: 500 14px/1.5 system-ui, -apple-system, sans-serif;
-        text-align: center;
-      }` : ""}
+      [data-ve-global-element]:hover { outline: 2px dashed rgba(0, 91, 211, 0.55); outline-offset: -2px; cursor: pointer; }` : ""}
     `}</style>
     </>
   );

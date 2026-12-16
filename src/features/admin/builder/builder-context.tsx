@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
-import type { PageSectionBlock, PageSectionType, SiteSettings } from "@/types/content";
-import type { HomeCollections } from "@/features/page-sections/home-sections-view";
+import type { SiteSettings } from "@/types/content";
+import type { HomeCollections } from "@/features/home/home-content";
 import type { BuilderPageKind } from "@/features/admin/builder/puck-data";
 import type { InnerBuilderDefaults } from "@/features/admin/builder/inner-puck-data";
 import type { InnerPageParts } from "@/features/inner-pages/inner-page-types";
@@ -18,10 +18,8 @@ export interface BuilderPreviewData {
   innerDefaults?: InnerBuilderDefaults;
 }
 
-/** Page-wide facts that change while editing (some home sections depend on their neighbours). */
+/** Page-wide facts that change while editing. */
 export interface BuilderLiveState {
-  visibleSections: PageSectionBlock[];
-  allDefinedTypes: Set<PageSectionType>;
   /** Phase 37: an inner page rendered from the current edits (header, content, banner). */
   innerParts?: InnerPageParts;
 }

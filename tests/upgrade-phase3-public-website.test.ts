@@ -76,13 +76,10 @@ describe("Upgrade Phase 3 — Public Website Redesign (Mega-Menu, 16-Section Hom
   });
 
   it("eliminates legacy Phase 1 vermilion/amber hardcoded colors across public website pages", () => {
-    const homepageSource = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => readRouteSource(p)).join("\n") /* Phase 36: shared section views */;
+    const homepageSource = readRouteSource("src/app/(website)/page.tsx");
 
     expect(homepageSource).not.toContain("210,58,31");
     expect(homepageSource).not.toContain("#E6A92E");
-    expect(homepageSource).toContain("HomeAutomationLabPreview");
-    expect(homepageSource).toContain("architecture_governance");
-    expect(homepageSource).toContain("roi_framing");
   });
 
   it("wires reusable PageConversionBanner across core inner public routes", () => {

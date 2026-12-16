@@ -124,7 +124,7 @@ const NAV_SECTIONS: NavSection[] = [
       {
         href: "/admin/builder",
         label: "Page builder",
-        shortDesc: "Drag & drop sections for home, About, Services… and your created pages, with live preview",
+        shortDesc: "Drag & drop sections for About, Services… and your created pages, with live preview",
         icon: LayoutTemplate,
         requiredPermission: "content:edit_any",
       },

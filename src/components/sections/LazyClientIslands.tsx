@@ -3,32 +3,14 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { LazyViewportBlock } from "@/components/ui/LazyViewportBlock";
-import type { PricingConfig } from "@/types/content";
 import type { DemoTabId } from "@/features/demos/engine";
 import { MtProcessSection } from "@/components/sections/mt/MtProcessSection";
-import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
 import { MtFaqAccordion } from "@/components/sections/mt/MtFaqAccordion";
 
 const BeforeAfterDynamic = dynamic(
   () =>
     import("@/components/sections/BeforeAfterWorkflowCompare").then(
       (m) => m.BeforeAfterWorkflowCompare
-    ),
-  { ssr: false }
-);
-
-const AutomationLabDynamic = dynamic(
-  () =>
-    import("@/components/sections/HomeAutomationLabPreview").then(
-      (m) => m.HomeAutomationLabPreview
-    ),
-  { ssr: false }
-);
-
-const IntegrationEcosystemDynamic = dynamic(
-  () =>
-    import("@/components/sections/IntegrationEcosystemVisualizer").then(
-      (m) => m.IntegrationEcosystemVisualizer
     ),
   { ssr: false }
 );
@@ -69,30 +51,6 @@ export function LazyBeforeAfterWorkflowCompare({
   );
 }
 
-export function LazyHomeAutomationLabPreview({
-  className = "",
-}: {
-  className?: string;
-}) {
-  return (
-    <LazyViewportBlock minHeight={480} className={className}>
-      <AutomationLabDynamic />
-    </LazyViewportBlock>
-  );
-}
-
-export function LazyIntegrationEcosystemVisualizer({
-  className = "",
-}: {
-  className?: string;
-}) {
-  return (
-    <LazyViewportBlock minHeight={420} className={className}>
-      <IntegrationEcosystemDynamic />
-    </LazyViewportBlock>
-  );
-}
-
 export function LazyMtProcessSection({
   className = "", title, description,
 }: {
@@ -102,16 +60,6 @@ export function LazyMtProcessSection({
     <div className={className}>
       <MtProcessSection title={title} description={description} />
     </div>
-  );
-}
-
-export function LazyMtPricingSection({
-  pricing,
-}: {
-  pricing: PricingConfig;
-}) {
-  return (
-    <MtPricingSection pricing={pricing} />
   );
 }
 

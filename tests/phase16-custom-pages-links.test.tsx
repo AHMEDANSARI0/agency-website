@@ -214,7 +214,6 @@ describe("Phase 16 — public route, preview, sitemap, editor wiring", () => {
       "src/features/admin/site-settings/NavigationLinkCard.tsx",
       "src/features/admin/FooterStyleEditor.tsx",
       "src/features/admin/page-builder/SectionInlineEditor.tsx",
-      "src/features/admin/page-builder/HomeSectionControls.tsx",
     ]) {
       expect(read(file), file).toContain("list={SITE_LINKS_LIST_ID}");
     }

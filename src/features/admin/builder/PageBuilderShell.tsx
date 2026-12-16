@@ -7,9 +7,9 @@ import "@/styles/mt-inner-pages.css";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Puck, createUsePuck, type Data, type Viewports } from "@puckeditor/core";
-import { ArrowLeft, ExternalLink, Loader2, Save, Send, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2, Save, Send } from "lucide-react";
 import type { PageDocument, PageSectionBlock, SiteSettings } from "@/types/content";
-import type { HomeCollections } from "@/features/page-sections/home-sections-view";
+import type { HomeCollections } from "@/features/home/home-content";
 import { SiteLinksDatalist } from "@/features/admin/pages/SiteLinksDatalist";
 import { PublishedIndexingNotice } from "@/features/admin/seo/PublishedIndexingNotice";
 import { LivePublishStatus } from "@/features/admin/live-publish/LivePublishStatus";
@@ -54,8 +54,6 @@ export interface PageBuilderShellProps {
   canPublish: boolean;
   /** The saved draft differs from what is live. */
   hasUnpublishedDraft: boolean;
-  /** The home page currently shows the Neural design instead of these sections. */
-  neuralHomeActive: boolean;
   pages: BuilderPageOption[];
   siteLinks: { href: string; label: string }[];
   /** Phase 37: built-in inner pages — the template's defaults and listed collections. */
@@ -148,7 +146,6 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
   useState(() => {
     if (typeof document !== "undefined") {
       delete document.documentElement.dataset.motion;
-      delete document.documentElement.dataset.ofIntro;
     }
     return true;
   });
@@ -197,11 +194,9 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
 
   const live = useMemo(
     () => ({
-      visibleSections: sections.filter((s) => s.isVisible && s.config?.removed !== true),
-      allDefinedTypes: new Set(sections.map((s) => s.type)),
       innerParts,
     }),
-    [sections, innerParts]
+    [innerParts]
   );
   const preview = useMemo(
     () => ({
@@ -380,18 +375,10 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         <div className="border-b border-[#E5E7EB] bg-white px-4 py-2">
           <PublishedIndexingNotice
             path={pagePath}
-            linkOfferSlug={kind === "home" ? undefined : slug}
+            linkOfferSlug={slug}
             linkLabel={pageTitle}
             onDismiss={() => setShowIndexingNotice(false)}
           />
-        </div>
-      )}
-      {props.neuralHomeActive && kind === "home" && (
-        <div className="flex items-center gap-2 border-b border-[#F3D9A4] bg-[#FFF8EC] px-4 py-2 text-[12.5px] text-[#6B4A10]">
-          <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Your home page currently shows the <strong>Neural</strong> design. These classic sections are
-          saved, but visitors only see them after you switch the home design to Classic in{" "}
-          <Link href="/admin/editor?page=home" className="font-semibold underline">Theme editor</Link>.
         </div>
       )}
       <div className="min-h-0 flex-1" data-testid="builder-puck">

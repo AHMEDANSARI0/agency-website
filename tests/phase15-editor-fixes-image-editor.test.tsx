@@ -4,7 +4,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PageSectionBlock } from "@/types/content";
-import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
+import { SAMPLE_NINE_SECTIONS as CLEAN_HOME_9_SECTIONS } from "./helpers/sample-sections";
 import {
   addSection,
   buildLayerTree,
@@ -23,8 +23,6 @@ import {
   rotatedSize,
 } from "@/features/admin/image-editor/image-processing";
 import { ImagePlacementPreview } from "@/features/admin/image-editor/ImagePlacementPreview";
-import { resolveHeroPreviewText } from "@/features/home/home-section-props";
-import { HOME_SECTION_DEFAULTS } from "@/features/home/home-defaults";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const home = (): PageSectionBlock[] => structuredClone(CLEAN_HOME_9_SECTIONS);
@@ -58,7 +56,7 @@ describe("Phase 15 — removing sections and blocks", () => {
     expect(buildLayerTree(next, "about").map((n) => n.id)).toEqual(["about-cta"]);
 
     // Adding it back restores the same block instead of duplicating it.
-    const restored = addSection("hero", "about", next);
+    const restored = addSection("hero", next);
     expect(restored.id).toBe("about-hero");
     expect(restored.sections).toHaveLength(2);
     expect(restored.sections[0].isVisible).toBe(true);
@@ -81,18 +79,6 @@ describe("Phase 15 — removing sections and blocks", () => {
 });
 
 describe("Phase 15 — editor canvas matches the site", () => {
-  it("hero preview text applies the same legacy mapping as the site", () => {
-    const legacy = resolveHeroPreviewText({
-      title: "Automate the work. Accelerate the business.",
-      config: { ctaLabel: "Book a free workflow review", ctaHref: "/contact?intent=call" },
-    });
-    expect(legacy.ctaLabel).toBe(HOME_SECTION_DEFAULTS.hero.ctaLabel);
-    expect(legacy.ctaHref).toBe(HOME_SECTION_DEFAULTS.hero.ctaHref);
-    const custom = resolveHeroPreviewText({ title: "Hello", config: { ctaLabel: "Go" } });
-    expect(custom.headline).toBe("Hello");
-    expect(custom.ctaLabel).toBe("Go");
-    expect(read("src/components/sections/PinnedHero.tsx")).toContain("resolveHeroPreviewText");
-  });
 
   it("the canvas renders the draft theme (what Publish makes live)", () => {
     const preview = buildDraftThemePreview({

@@ -1,5 +1,4 @@
 import type { PageSectionBlock, PageSectionType } from "@/types/content";
-import { DEFAULT_HERO_CANVAS_CONFIG } from "@/types/hero-canvas";
 import { SECTION_CATALOG } from "@/features/admin/page-builder/section-catalog";
 import type { SettingsPanel } from "@/features/admin/theme-editor/editor-targets";
 import { neuralBlockLabel } from "@/features/home-neural/neural-blocks";
@@ -266,7 +265,6 @@ export function removeSectionAt(
  */
 export function addSection(
   type: PageSectionType,
-  slug: string,
   sections: PageSectionBlock[]
 ): { sections: PageSectionBlock[]; id: string } {
   const removed = sections.find((s) => s.type === type && isRemovedSection(s));
@@ -281,15 +279,11 @@ export function addSection(
       }),
     };
   }
-  const block = createSectionBlock(type, slug, sections);
+  const block = createSectionBlock(type, sections);
   return { sections: [...sections, block], id: block.id };
 }
 
-export function createSectionBlock(
-  type: PageSectionType,
-  slug: string,
-  sections: PageSectionBlock[]
-): PageSectionBlock {
+export function createSectionBlock(type: PageSectionType, sections: PageSectionBlock[]): PageSectionBlock {
   if (type === "neural_block") {
     return createNeuralBlock("statement", uniqueSectionId("sec", sections), sections.length + 1);
   }
@@ -308,9 +302,7 @@ export function createSectionBlock(
             ctaLabel: "Book a Free Workflow Review",
             ctaHref: "/contact?intent=call",
           }
-        : type === "hero" && slug === "home"
-          ? { heroCanvas: { ...DEFAULT_HERO_CANVAS_CONFIG } }
-          : {},
+        : {},
   };
 }
 

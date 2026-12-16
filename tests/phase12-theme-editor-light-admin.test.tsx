@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { PageSectionBlock } from "@/types/content";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
-import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
+import { SAMPLE_NINE_SECTIONS as CLEAN_HOME_9_SECTIONS } from "./helpers/sample-sections";
 import {
   applyToolbarAction,
   buildLayerTree,
@@ -26,7 +26,6 @@ import { saveThemeEditorChanges } from "@/features/admin/theme-editor/theme-edit
 import { ThemeEditorClient } from "@/features/admin/theme-editor/ThemeEditorClient";
 import { ThemeInspector, type PageMetaState } from "@/features/admin/theme-editor/ThemeInspector";
 import { ThemeLayerTree } from "@/features/admin/theme-editor/ThemeLayerTree";
-import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const lines = (rel: string) => read(rel).split("\n").length;
@@ -85,7 +84,7 @@ describe("Phase 12 — layer tree model", () => {
     expect(removeSectionAt(sections, 0)).toHaveLength(sections.length - 1);
     expect(removeSectionAt([sections[0]], 0)).toHaveLength(1);
 
-    const added = createSectionBlock("rich_text", "home", sections);
+    const added = createSectionBlock("rich_text", sections);
     expect(added.order).toBe(sections.length + 1);
     expect(String(added.config?.markdown)).toContain("##");
     expect(sections.some((s) => s.id === added.id)).toBe(false);
@@ -217,17 +216,16 @@ describe("Phase 12 — theme editor UI", () => {
     expect(html).toContain("Header &amp; menu");
     expect(html).toContain("Template");
     expect(html).toContain("Footer");
-    // Phase 37: home sections are edited in the page builder (the old list stays as a hidden fallback).
-    expect(html).toContain("Edit sections in the page builder");
-    expect(html).toContain('href="/admin/builder?page=home"');
-    expect(html).not.toContain("Add section");
+    // Phase 45: the editor opens the home design (its blocks are edited right here).
+    expect(html).not.toContain("Edit sections in the page builder");
+    expect(html).not.toContain("/admin/builder?page=home");
+    expect(html).toContain("Add section");
     expect(html).toContain('title="Live storefront preview"');
-    expect(html).toContain("/?ve=1");
+    expect(html).toContain('src="/page-preview/home-neural?ve=1"');
     expect(html).toContain('aria-label="Undo"');
     expect(html).toContain('aria-label="Redo"');
     expect(html).toContain("Publish");
     expect(html).toContain('aria-label="Preview device"');
-    expect(html).not.toContain("Remove section");
   });
 
   it("layer tree supports drag & drop only where the layout can be reordered", () => {
@@ -259,11 +257,6 @@ describe("Phase 12 — theme editor UI", () => {
       sections: home(),
       settings: seed.siteSettings,
       meta: META,
-      heroCanvasConfig: normalizeHeroCanvasConfig(undefined),
-      canvasPositionDragMode: false,
-      onToggleDragMode: noop,
-      onSwitchToHome: noop,
-      onUpdateHeroCanvas: noop,
       onUpdateSection: noop,
       onToggleVisibility: noop,
       onRemoveSection: noop,
@@ -282,12 +275,13 @@ describe("Phase 12 — theme editor UI", () => {
     expect(none).toContain("Select a section");
   });
 
-  it("canvas bridge: lazy floating toolbar, placeholders for new sections, removed sections hidden", () => {
+  it("canvas bridge: lazy floating toolbar, removed sections hidden", () => {
     const bridge = read("src/components/visual-editor/VisualEditorCanvasBridge.tsx");
     expect(bridge).toContain('import("@/components/visual-editor/VisualEditorSectionToolbar")');
     expect(bridge).toContain("ssr: false");
-    expect(bridge).toContain("data-ve-placeholder");
-    expect(bridge).toContain("liveIds.has(id)");
+    // Phase 45: the Classic home root (and its placeholder rows) is gone.
+    expect(bridge).not.toContain("of-home-sections-root");
+    expect(bridge).toContain("liveSectionIds.has(id)");
     expect(bridge).toContain("selectedGlobal");
     const toolbar = read("src/components/visual-editor/VisualEditorSectionToolbar.tsx");
     expect(toolbar).toContain("MONTOLAB_VE_SECTION_ACTION");

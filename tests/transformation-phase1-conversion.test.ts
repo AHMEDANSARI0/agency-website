@@ -48,37 +48,6 @@ describe("Transformation Phase 1 — Brand Positioning, Hero Command Center & Co
     process.env.MONTOLAB_LOCAL_DB_PATH = path.join(tempDir, "trans-p1-db.json");
   });
 
-  it("2. renders the Reference Dark Purple AI Hero & Workflow Command Center with Sample data badge", () => {
-    const heroSource = fs.readFileSync(
-      path.join(process.cwd(), "src/components/sections/PinnedHero.tsx"),
-      "utf8"
-    );
-
-    const requiredHeroElements = [
-      "AI automation for service businesses",
-      "Automate the work.",
-      "Accelerate the business.",
-      "Workflow command center",
-      "Sample data",
-      "Enquiries answered",
-      "Recent runs",
-      "Lead scored",
-      "CRM updated",
-      "Quote reply",
-      "Needs approval",
-      "WhatsApp alert",
-    ];
-
-    for (const label of requiredHeroElements) {
-      expect(heroSource).toContain(label);
-    }
-
-    expect(heroSource).toContain("prefers-reduced-motion: reduce");
-    expect(heroSource).toContain("document.hidden");
-    expect(heroSource).toContain("Book a free workflow review");
-    expect(heroSource).toContain("See live demo");
-  });
-
   it("3. accepts minimal frictionless enquiries AND persists Discovery Call slot preferences in CRM", async () => {
     // Minimal 3-field quick enquiry (no company/industry/service required upfront)
     const quickReq = new Request("http://localhost:3000/api/leads", {

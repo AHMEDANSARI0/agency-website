@@ -57,12 +57,10 @@ describe("Phase 38.2 — the hero arrow hover on every button", () => {
   });
 
   it("buttons that drew their own › hand it over to the shared arrows", () => {
-    expect(read("src/components/sections/PinnedHero.tsx")).toContain('className="mt-hero-chevron mt-button-own-chev"');
     expect(read("src/components/sections/home/HomeShared.tsx")).toContain('className="mt-grad-pill-chevron mt-button-own-chev"');
     expect(read("src/components/layout/FooterSubscribeForm.tsx")).toContain('<span className="mt-button-own-chev" aria-hidden="true">›</span>');
     expect(read("src/components/sections/SimpleContactForm.tsx")).toContain('className="mt-button-own-chev h-3.5 w-3.5"');
     expect(read("src/features/inner-pages/views/solutions.tsx")).toContain('<span className="mt-button-own-chev" aria-hidden="true">→</span>');
-    expect(read("src/components/sections/home/HomeSections.tsx")).toContain('<span className="mt-button-own-chev" aria-hidden="true">›</span>');
   });
 
   it("Admin → Theme → Buttons switch: on by default, off gives a colour-only hover", () => {

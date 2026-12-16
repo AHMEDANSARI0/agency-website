@@ -14,11 +14,6 @@ import { runFullSiteSeoInspection } from "@/features/seo/site-seo-inspector";
 import { getLiveSiteDiagnosticsReport } from "@/features/system/live-site-report";
 import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { db } from "@/lib/database";
-import {
-  DEFAULT_HERO_CANVAS_CONFIG,
-  HERO_CANVAS_PRESETS,
-  normalizeHeroCanvasConfig,
-} from "@/types/hero-canvas";
 
 let tempDir = "";
 
@@ -71,107 +66,7 @@ describe("Phase 9 — 3D Interactive Globe Studio, Shopify Live Customizer & Eve
     expect(cleanScript).toContain("src/app/favicon.ico/route.ts");
   });
 
-  it("2. normalizes HeroCanvasConfig across all 4 presets (Orbital Halo, Quip Quantum Sphere, BlueOrbit Horizon Arc, Hybrid) and persists via PUT /api/admin/pages", async () => {
-    expect(HERO_CANVAS_PRESETS).toHaveLength(4);
-    expect(HERO_CANVAS_PRESETS.map((p) => p.config.visualMode)).toEqual([
-      "orbital_halo",
-      "quantum_sphere",
-      "horizon_arc",
-      "halo_plus_globe",
-    ]);
-
-    const clamped = normalizeHeroCanvasConfig({
-      visualMode: "quantum_sphere",
-      layoutAlign: "split_left",
-      globeScale: 99,
-      globeOffsetX: -999,
-      globeOffsetY: 500,
-      rotationSpeed: -5,
-      particleDensity: "dense",
-      primaryGlowColor: "#4db1c0",
-      secondaryGlowColor: "not-a-hex",
-      glowIntensity: 1.8,
-    });
-
-    expect(clamped.visualMode).toBe("quantum_sphere");
-    expect(clamped.layoutAlign).toBe("split_left");
-    expect(clamped.globeScale).toBe(1.65);
-    expect(clamped.globeOffsetX).toBe(-280);
-    expect(clamped.globeOffsetY).toBe(200);
-    expect(clamped.rotationSpeed).toBe(0);
-    expect(clamped.primaryGlowColor).toBe("#4DB1C0");
-    expect(clamped.secondaryGlowColor).toBe(
-      DEFAULT_HERO_CANVAS_CONFIG.secondaryGlowColor
-    );
-    expect(clamped.glowIntensity).toBe(1);
-
-    // Persist 3D Globe configuration onto Home page via Admin API
-    const headers = await buildSuperAdminHeaders();
-    const home = await db.getPageBySlug("home");
-    expect(home).not.toBeNull();
-
-    const updatedSections = home!.sections.map((sec) =>
-      sec.type === "hero"
-        ? {
-            ...sec,
-            config: {
-              ...sec.config,
-              ctaLabel: "Launch Global Workflow",
-              heroCanvas: {
-                visualMode: "horizon_arc",
-                layoutAlign: "centered",
-                globeScale: 1.15,
-                globeOffsetX: 24,
-                globeOffsetY: -16,
-                rotationSpeed: 1.4,
-                particleDensity: "dense",
-                primaryGlowColor: "#2C5DB7",
-                secondaryGlowColor: "#38BDF8",
-                showOrbitalRing: false,
-                showSignalArcs: true,
-                interactiveDrag: true,
-                showCommandCenter: true,
-              },
-            },
-          }
-        : sec
-    );
-
-    const res = await putAdminPage(
-      new Request("http://localhost:3000/api/admin/pages", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
-          id: home!.id,
-          slug: "home",
-          title: home!.title,
-          sections: updatedSections,
-          publish: true,
-        }),
-      })
-    );
-    expect(res.status).toBe(200);
-
-    const savedHome = await db.getPageBySlug("home");
-    const savedHero = savedHome?.sections.find((s) => s.type === "hero");
-    expect(savedHero?.config?.heroCanvas).toMatchObject({
-      visualMode: "horizon_arc",
-      layoutAlign: "centered",
-      globeScale: 1.15,
-      globeOffsetX: 24,
-      globeOffsetY: -16,
-      primaryGlowColor: "#2C5DB7",
-    });
-  });
-
-  it("3. wires zero-dependency InteractiveGlobeCanvas, VisualEditorCanvasBridge, and Shopify split-screen PageBuilderClient", () => {
-    const globeSrc = fs.readFileSync(
-      path.join(
-        process.cwd(),
-        "src/components/animations/InteractiveGlobeCanvas.tsx"
-      ),
-      "utf8"
-    );
+  it("3. wires the VisualEditorCanvasBridge (Phase 45: the globe and old studio were removed)", () => {
     const bridgeSrc = fs.readFileSync(
       path.join(
         process.cwd(),
@@ -179,22 +74,9 @@ describe("Phase 9 — 3D Interactive Globe Studio, Shopify Live Customizer & Eve
       ),
       "utf8"
     );
-    const builderSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/features/admin/PageBuilderClient.tsx"),
-      "utf8"
-    );
-
-    expect(globeSrc).toContain("quantum_sphere");
-    expect(globeSrc).toContain("horizon_arc");
-    expect(globeSrc).not.toContain("three");
-    expect(globeSrc).not.toContain("framer-motion");
 
     expect(bridgeSrc).toContain("MONTOLAB_VE_SYNC");
     expect(bridgeSrc).toContain("MONTOLAB_VE_SECTION_CLICKED");
-
-    expect(builderSrc).toContain("MONTOLAB_VE_GLOBE_DRAGGED");
-    expect(builderSrc).toContain("onDragStart");
-    expect(builderSrc).toContain("?ve=1");
   });
 
   it("4. audits all static & dynamic routes in Site SEO Inspector, applies 1-click inline metadata fixes, updates generateMetadata() + sitemap.xml, and fires global Admin alerts on critical SEO issues", async () => {

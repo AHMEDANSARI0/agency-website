@@ -8,13 +8,12 @@ import {
   NEURAL_KIND_SCHEMAS,
   isNeuralBlockKind,
   neuralBlockKind,
-  type HomeVariant,
 } from "@/features/home-neural/neural-blocks";
 import { createNeuralBlock } from "@/features/home-neural/neural-defaults";
 
-/** The two home designs (classic + new) both get the full, freely ordered layout. */
+/** The home design gets the full, freely ordered layout (Phase 45: the only home design). */
 export function isHomeDesignSlug(slug: string): boolean {
-  return slug === "home" || slug === NEURAL_HOME_SLUG;
+  return slug === NEURAL_HOME_SLUG;
 }
 
 /** Section types the layer tree's "Add section" offers on a page. */
@@ -24,21 +23,12 @@ export function editorAddableTypes(
   sections: PageSectionBlock[]
 ): PageSectionType[] {
   if (slug === NEURAL_HOME_SLUG) return ["neural_block"];
-  if (slug === "home") return SECTION_CATALOG.map((c) => c.type);
   if (isCustomPage) return CUSTOM_PAGE_SECTION_TYPES;
   return SECTION_CATALOG.map((c) => c.type).filter(
     (t) =>
       INNER_PAGE_EDITOR_TYPES.includes(t) &&
       (t !== "hero" || sections.some((s) => s.type === "hero" && isRemovedSection(s)))
   );
-}
-
-/**
- * While the new design is live, "/" shows it — so the classic home is edited
- * on its admin-only preview route instead.
- */
-export function homeFrameOverride(slug: string, liveHome: HomeVariant): string | null {
-  return slug === "home" && liveHome === "neural" ? "/page-preview/home" : null;
 }
 
 /** "Add section" choices on the new home: one per block design. */

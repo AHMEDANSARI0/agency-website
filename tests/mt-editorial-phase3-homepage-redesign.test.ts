@@ -27,17 +27,8 @@ describe("Montolab Redesign Phase 3 — Homepage Redesign, Card Architecture & O
   });
 
   it("2. wires all Montolab Homepage section components, 10-stage process pills, frosted work cards, and split FAQ into page.tsx", () => {
-    const homeSrc = ["src/app/(website)/page.tsx", "src/features/page-sections/home-sections-view.tsx", "src/features/page-sections/home-section-order.ts"].map((p) => fs.readFileSync(path.join(process.cwd(), p), "utf8")).join("\n") /* Phase 36: shared section views */;
-
-    expect(homeSrc).toContain("PinnedHero");
-    expect(homeSrc).toContain("MtWorkShowcase");
-    expect(homeSrc).toContain("MtServicesShowcase");
-    expect(homeSrc).toContain("MtProcessSection");
-    expect(homeSrc).toContain("MtEditorialProof");
-    expect(homeSrc).toContain("MtPricingSection");
-    expect(homeSrc).toContain("MtFaqAccordion");
-    expect(homeSrc).toContain('data-card-motion-id="home-standalone-cta"');
-
+    // Phase 45: the Classic home view that wired these sections was removed;
+    // the shared section components themselves stay.
     const workSrc = fs.readFileSync(
       path.join(
         process.cwd(),

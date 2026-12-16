@@ -44,10 +44,8 @@ describe("Phase 6 — self-hosted fonts (no build-time Google Fonts fetch)", () 
     const globalsImport = layout.indexOf('import "@/styles/globals.css";');
     expect(fontsImport).toBeGreaterThan(-1);
     expect(fontsImport).toBeLessThan(globalsImport);
-    // Phase 38: one preload (the heading font the theme uses), none with the Neural home.
-    expect(layout).toContain("if (headingFontHref) preload(headingFontHref, FONT_PRELOAD_OPTIONS);");
-    expect(layout).toContain("themeHeadingPreloadHref(themeConfig)");
-    expect(layout.match(/\bpreload\(/g)).toHaveLength(1);
+    // Phase 45: no root-layout preload (it only ran for the removed Classic home).
+    expect(layout).not.toMatch(/\bpreload\(/);
     expect(FONT_PRELOAD_OPTIONS).toEqual({ as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
     const preloaded = Object.values(SELF_HOSTED_FONTS)

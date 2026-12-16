@@ -238,11 +238,11 @@ export default async function AdminDashboardPage() {
           )}
           {canEditPages && (
             <Link
-              href="/admin/builder?page=home"
+              href="/admin/editor?page=home-neural"
               className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-heading hover:bg-surface-muted"
             >
               <Layers className="h-3.5 w-3.5 text-primary" />
-              <span>Page builder</span>
+              <span>Edit home page</span>
             </Link>
           )}
           {canEditPages && (

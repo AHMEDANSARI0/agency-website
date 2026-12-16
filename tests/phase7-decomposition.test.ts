@@ -8,11 +8,6 @@ import {
   leadSourceOf,
   parseProposalValue,
 } from "@/features/admin/leads/lead-pipeline";
-import {
-  CLEAN_HOME_9_SECTIONS,
-  SECTION_CATALOG,
-} from "@/features/admin/PageBuilderClient";
-import { DEFAULT_HOME_SECTIONS } from "@/lib/database/seed-data";
 import type { LeadRecord } from "@/types/content";
 
 const root = process.cwd();
@@ -27,7 +22,6 @@ const listDir = (rel: string) =>
 describe("Phase 7 — large file decomposition", () => {
   it("keeps the former monoliths within their new line budgets", () => {
     expect(lines("src/app/(website)/page.tsx")).toBeLessThanOrEqual(760);
-    expect(lines("src/features/admin/PageBuilderClient.tsx")).toBeLessThanOrEqual(700);
     expect(lines("src/features/admin/SiteSettingsClient.tsx")).toBeLessThanOrEqual(700);
     expect(lines("src/features/admin/LeadsCrmClient.tsx")).toBeLessThanOrEqual(700);
   });
@@ -36,33 +30,19 @@ describe("Phase 7 — large file decomposition", () => {
     const modules = [
       ...listDir("src/features/admin/leads"),
       ...listDir("src/features/admin/site-settings"),
-      "src/features/admin/page-builder/AddSectionDrawer.tsx",
       "src/features/admin/page-builder/SectionInlineEditor.tsx",
-      "src/features/admin/page-builder/SectionRowHeader.tsx",
-      "src/features/admin/page-builder/StudioCanvasPanel.tsx",
-      "src/features/admin/page-builder/StudioFeedbackBanner.tsx",
-      "src/features/admin/page-builder/StudioSidebarTabs.tsx",
-      "src/features/admin/page-builder/StudioViewControls.tsx",
       "src/features/admin/page-builder/section-catalog.ts",
       "src/features/admin/page-builder/section-operations.ts",
       "src/features/admin/page-builder/studio-routes.ts",
       "src/features/home/home-content.ts",
       "src/features/home/home-metadata.ts",
       "src/features/home/home-section-props.ts",
-      "src/features/home/home-static-content.ts",
       "src/components/sections/home/HomeEditorialBlocks.tsx",
     ];
-    expect(modules.length).toBeGreaterThanOrEqual(25);
+    expect(modules.length).toBeGreaterThanOrEqual(18);
     for (const rel of modules) {
       expect(lines(rel), rel).toBeLessThanOrEqual(500);
     }
-  });
-
-  it("still exposes the page-builder catalog through PageBuilderClient", () => {
-    expect(CLEAN_HOME_9_SECTIONS).toEqual(DEFAULT_HOME_SECTIONS);
-    expect(SECTION_CATALOG.slice(0, 9).map((c) => c.type)).toEqual(
-      DEFAULT_HOME_SECTIONS.map((s) => s.type)
-    );
   });
 });
 

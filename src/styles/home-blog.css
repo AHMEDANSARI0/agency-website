@@ -1,8 +1,5 @@
 /* Horizontal dated Blog / Insights rows
    and the rounded dark conversion island. */
-.mt-blog-area {
-  color: var(--mt-color-body);
-}
 
 .mt-blog-list {
   margin-top: 2.5rem;
@@ -56,85 +53,6 @@
   color: var(--mt-color-muted);
 }
 
-.mt-blog-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.74rem;
-  color: var(--mt-color-muted);
-}
-
-.mt-blog-category {
-  color: var(--mt-color-heading);
-  font-weight: 600;
-}
-
-.mt-blog-title {
-  margin-top: 0.55rem;
-  font-family: var(--mt-font-heading);
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-  font-weight: var(--mt-heading-weight, 400);
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  color: var(--mt-color-heading);
-}
-
-.mt-blog-title a {
-  color: inherit;
-  transition: color 240ms ease;
-}
-
-.mt-blog-row:hover .mt-blog-title a,
-.mt-blog-row:focus-within .mt-blog-title a {
-  color: var(--mt-color-heading);
-  background-image: var(--mt-gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.mt-blog-excerpt {
-  margin-top: 0.6rem;
-  max-width: 64ch;
-  font-size: 0.92rem;
-  line-height: 1.68;
-  color: var(--mt-color-body);
-}
-
-.mt-blog-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--mt-color-heading);
-}
-
-.mt-blog-cta-circle {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  /* Colours: global Secondary button (mt-buttons.css). */
-}
-
-.mt-blog-cta-circle svg {
-  width: 1.05rem;
-  height: 1.05rem;
-}
-
-/* Row hover = the shared Secondary hover. */
-.mt-blog-row:hover .mt-blog-cta-circle.mt-button,
-.mt-blog-cta:focus-visible .mt-blog-cta-circle.mt-button {
-  background-color: var(--mt-button-secondary-hover-bg, #1E1E1E);
-  border-color: var(--mt-button-secondary-hover-border, #1E1E1E);
-  color: var(--mt-button-secondary-hover-text, #FFFFFF);
-  transform: var(--mt-button-lift, translate3d(0, -1px, 0));
-}
-
 /* Rounded dark conversion island (theme dark-island surface + brand glow) */
 .mt-closing-banner.mt-horizon-card,
 [data-theme="dark"] .mt-closing-banner.mt-horizon-card,
@@ -152,12 +70,4 @@
 
 .mt-closing-banner .mt-horizon-beam {
   background: linear-gradient(262deg, transparent 0%, var(--mt-color-primary) 30%, var(--mt-color-electric) 70%, transparent 100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mt-blog-cta-circle,
-  .mt-blog-title a {
-    transition: none !important;
-    transform: none !important;
-  }
 }

@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCounter";
 import { MtWorkShowcase } from "@/components/sections/mt/MtWorkShowcase";
 import { HomeTeamPreview } from "@/components/sections/HomeTeamPreview";
-import { PinnedHero } from "@/components/sections/PinnedHero";
 import { MtSectionHeader } from "@/components/ui/mt";
 import type { CaseStudyItem, TeamMember } from "@/types/content";
 
@@ -20,11 +19,6 @@ describe("Phase 1 — Reference Motion, Sticky Header, Drawers & Counters", () =
     expect(css).toContain("clip-path: inset(0 -4% 100% -4%)");
     expect(css).toContain("[data-reveal=\"heading\"].in");
     expect(css).toContain("html[data-motion=\"ready\"] [data-reveal]:not(.in):focus-within");
-
-    const heroHtml = renderToStaticMarkup(
-      <PinnedHero headlineOverride="Progressive headline" />
-    );
-    expect(heroHtml).toContain('data-reveal="heading"');
 
     const sectionHeaderHtml = renderToStaticMarkup(
       <MtSectionHeader eyebrow="Eyebrow" title="Section heading" />

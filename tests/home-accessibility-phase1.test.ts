@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { MtFaqAccordion } from "@/components/sections/mt/MtFaqAccordion";
-import { LazyMtFaqAccordion, LazyMtPricingSection, LazyMtProcessSection } from "@/components/sections/LazyClientIslands";
+import { LazyMtFaqAccordion, LazyMtProcessSection } from "@/components/sections/LazyClientIslands";
+import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
 import { MtWorkShowcase } from "@/components/sections/mt/MtWorkShowcase";
 import { FooterLinkGroup } from "@/components/layout/FooterLinkGroup";
 import { MtArrowButton } from "@/components/ui/mt/MtArrowButton";
@@ -22,7 +23,7 @@ describe("homepage progressive accessibility", () => {
     expect(html).not.toContain('role="region"');
   });
   it("server-renders important homepage content instead of blank viewport placeholders", () => {
-    const html = renderToStaticMarkup(React.createElement(React.Fragment, null, React.createElement(LazyMtFaqAccordion, {faqs: faq, contactEmail: ""}), React.createElement(LazyMtProcessSection, {}), React.createElement(LazyMtPricingSection, {pricing: DEFAULT_PRICING_CONFIG})));
+    const html = renderToStaticMarkup(React.createElement(React.Fragment, null, React.createElement(LazyMtFaqAccordion, {faqs: faq, contactEmail: ""}), React.createElement(LazyMtProcessSection, {}), React.createElement(MtPricingSection, {pricing: DEFAULT_PRICING_CONFIG})));
     expect(html).toContain("Who owns it?");
     expect(html).toContain("Four clear phases");
     expect(html).toContain(DEFAULT_PRICING_CONFIG.sectionTitle);
@@ -32,10 +33,9 @@ describe("homepage progressive accessibility", () => {
     expect(work).toContain('aria-pressed="true"');
     expect(work).toContain("No published blueprints");
     expect(work).not.toContain('role="tab"');
-    const hero = src("src/components/sections/PinnedHero.tsx");
     const pricing = src("src/components/sections/mt/MtPricingSection.tsx");
     const process = src("src/components/sections/mt/MtProcessSection.tsx");
-    for (const text of [hero, pricing, process]) expect(text).toContain("aria-pressed=");
+    for (const text of [pricing, process]) expect(text).toContain("aria-pressed=");
     expect(process).toContain("onFocusCapture={() => setUserPinned(true)}");
     const top = src("src/components/animations/ScrollProgressBar.tsx");
     expect(top).toContain("tabIndex={showTopBtn ? 0 : -1}");
@@ -47,7 +47,7 @@ describe("homepage progressive accessibility", () => {
     expect(motion).toContain("decodeURIComponent"); expect(motion).toContain("catch { return; }");
     expect(src("src/styles/globals.css")).toContain('[data-reveal]:not(.in):focus-within');
     expect(src("src/components/animations/useReducedMotionChange.ts")).toContain('addEventListener("change"');
-    for (const file of ["MotionRuntime.tsx", "ScrollCardChoreography.tsx", "InteractiveGlobeCanvas.tsx"]) {
+    for (const file of ["MotionRuntime.tsx", "ScrollCardChoreography.tsx"]) {
       expect(src(`src/components/animations/${file}`)).toContain("motionPreferenceVersion");
     }
   });

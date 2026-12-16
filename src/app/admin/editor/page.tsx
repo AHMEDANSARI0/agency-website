@@ -5,6 +5,7 @@ import { AccessDeniedCard } from "@/components/admin/AccessDeniedCard";
 import { resolveNavbarStyleSettings } from "@/features/admin/navbar-style-defaults";
 import { ThemeEditorClient } from "@/features/admin/theme-editor/ThemeEditorClient";
 import { PREVIEWABLE_SITE_ROUTES } from "@/features/admin/page-builder/studio-routes";
+import { NEURAL_HOME_SLUG } from "@/features/home-neural/neural-blocks";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
 import { BUILT_IN_THEME_PRESETS } from "@/features/themes/presets";
 import { hasPermission } from "@/lib/auth/rbac";
@@ -73,13 +74,15 @@ export default async function ThemeEditorPage({ searchParams }: ThemeEditorPageP
     theme: canManageTheme,
   });
   // `?page=about` (from Admin → Pages → "Edit design") opens that page.
-  const requestedPage = typeof params?.page === "string" ? params.page : "";
+  // Phase 45: "home" (the old Classic home) opens the home design.
+  const rawPage = typeof params?.page === "string" ? params.page : "";
+  const requestedPage = rawPage === "home" ? NEURAL_HOME_SLUG : rawPage;
   const initialSlug =
     requestedPage &&
     (pages.some((p) => p.slug === requestedPage) ||
       PREVIEWABLE_SITE_ROUTES.some((r) => r.slug === requestedPage))
       ? requestedPage
-      : "home";
+      : NEURAL_HOME_SLUG;
 
   return (
     <ThemeEditorClient

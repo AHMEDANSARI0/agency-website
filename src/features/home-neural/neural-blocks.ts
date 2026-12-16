@@ -1,34 +1,13 @@
-import type { PageSectionBlock, SiteSettings } from "@/types/content";
+import type { PageSectionBlock } from "@/types/content";
 
 /**
- * "Neural" home design (Phase 18): a second, fully editable home page that the
- * owner can switch to with one click. Its content is stored as a normal page
+ * The home page design (Phase 18 "Neural"; Phase 45: the only home design —
+ * the old Classic home was removed). Its content is stored as a normal page
  * document under NEURAL_HOME_SLUG, made of `neural_block` sections whose
  * `config.block` picks the design of each block.
  */
 export const NEURAL_HOME_SLUG = "home-neural";
 export const NEURAL_BLOCK_TYPE = "neural_block" as const;
-
-export type HomeVariant = "classic" | "neural";
-export const HOME_VARIANTS: { id: HomeVariant; slug: string; label: string; description: string }[] = [
-  {
-    id: "classic",
-    slug: "home",
-    label: "Classic home",
-    description: "The original Montolab home page.",
-  },
-  {
-    id: "neural",
-    slug: NEURAL_HOME_SLUG,
-    label: "New home (Neural design)",
-    description: "Rounded hero slider, outline counters, dark service cards and an inline contact form.",
-  },
-];
-
-/** Which home design visitors see at "/". Anything unknown falls back to classic. */
-export function resolveHomeVariant(settings: Pick<SiteSettings, "homeVariant"> | null | undefined): HomeVariant {
-  return settings?.homeVariant === "neural" ? "neural" : "classic";
-}
 
 export const NEURAL_BLOCK_KINDS = [
   "hero",

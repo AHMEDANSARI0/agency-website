@@ -21,7 +21,8 @@ export function useEditorRoutes(pages: PageDocument[]) {
 
   const routes: EditorRoute[] = useMemo(
     () => [
-      ...PREVIEWABLE_SITE_ROUTES.map(({ slug, label, path }) => ({ slug, label, path })),
+      // Phase 45: "home" is only the SEO record of "/" — the home page is designed as NEURAL_HOME_SLUG.
+      ...PREVIEWABLE_SITE_ROUTES.filter((r) => r.slug !== "home").map(({ slug, label, path }) => ({ slug, label, path })),
       ...customPages.map((p) => ({
         slug: p.slug,
         label: `${p.title} (/${p.slug})${p.status === "published" ? "" : " · draft"}`,
@@ -34,10 +35,11 @@ export function useEditorRoutes(pages: PageDocument[]) {
   /** Every page as a link suggestion for menu/button link fields. */
   const siteLinks = useMemo(
     () => [
-      ...routes.filter((r) => r.slug !== NEURAL_HOME_SLUG).map((r) => ({ href: r.path, label: r.label })),
+      ...PREVIEWABLE_SITE_ROUTES.filter((r) => r.slug !== NEURAL_HOME_SLUG).map((r) => ({ href: r.path, label: r.label })),
+      ...customPages.map((p) => ({ href: customPagePath(p.slug), label: `${p.title} (/${p.slug})${p.status === "published" ? "" : " · draft"}` })),
       { href: "/contact?intent=call", label: "Contact — book a call" },
     ],
-    [routes]
+    [customPages]
   );
 
   return { routes, siteLinks, customPages };

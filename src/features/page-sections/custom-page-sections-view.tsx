@@ -22,7 +22,7 @@ import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
 import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
 import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
 import { CONTENT_BLOCK_TYPE, blockContactInfo } from "@/features/content-blocks/content-blocks";
-import type { HomeCollections } from "@/features/page-sections/home-sections-view";
+import type { HomeCollections } from "@/features/home/home-content";
 
 /**
  * Phase 36 — sections of an owner-created page, shared by the public

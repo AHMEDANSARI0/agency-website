@@ -239,14 +239,11 @@ describe("Phase 24 — footer social links", () => {
     expect(linkHtml).not.toContain('href="#"');
   });
 
-  it("the entrance intro is CSS-only, session-skipped, and never blocks the hero", () => {
+  it("the Classic hero entrance intro is gone with the Classic home (Phase 45)", () => {
     const script = read("src/lib/security/inline-bootstrap-scripts.ts");
-    expect(script).toContain('sessionStorage.getItem("of_hero_seen")');
-    expect(script).toContain('d.dataset.ofIntro="play"');
-    const css = read("src/styles/home-hero.css");
-    expect(css).toContain('html[data-of-intro="play"] .of-hero-intro');
-    expect(css).toMatch(/of-intro-mark 1100ms/);
-    expect(css).toContain("prefers-reduced-motion: reduce");
+    expect(script).not.toContain("of_hero_seen");
+    expect(script).not.toContain("ofIntro");
+    expect(fs.existsSync(path.join(process.cwd(), "src/styles/home-hero.css"))).toBe(false);
     expect(read("src/components/animations/MotionRuntime.tsx")).toContain("root.dataset.tabHidden");
   });
 

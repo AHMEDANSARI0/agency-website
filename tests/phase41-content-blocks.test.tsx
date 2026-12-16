@@ -103,8 +103,8 @@ describe("Phase 41 — block catalogue", () => {
     expect(kindFromPuckType("block_unknown")).toBeNull();
   });
 
-  it("adds every design to the builder of the home page, created pages and built-in pages", () => {
-    for (const kind of ["home", "custom"] as const) {
+  it("adds every design to the builder of created pages and built-in pages", () => {
+    for (const kind of ["custom"] as const) {
       const config = createBuilderConfig(kind);
       for (const t of BLOCK_PUCK_TYPES) expect(config.components[t]).toBeDefined();
       expect(config.categories?.blocks?.title).toBe("Content blocks");
@@ -524,7 +524,7 @@ describe("Phase 41 — builder canvas", () => {
         <BuilderContextProvider
           value={{
             preview: { kind: "custom", slug: "projects", pageTitle: "Projects", settings: s, collections: EMPTY_COLLECTIONS },
-            live: { visibleSections: [], allDefinedTypes: new Set() },
+            live: {},
           }}
         >
           <BuilderSectionCanvas type={CONTENT_BLOCK_TYPE} label="Stats row" props={props} />

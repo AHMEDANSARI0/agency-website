@@ -143,10 +143,5 @@ describe("Montolab Footer Studio & Legal Inner Page Admin Controls", () => {
       const src = readRouteSource(rel);
       expect(src).toContain("mt-light-surface");
     }
-
-    const pageBuilderLines = fs
-      .readFileSync(path.join(process.cwd(), "src/features/admin/PageBuilderClient.tsx"), "utf8")
-      .split("\n").length;
-    expect(pageBuilderLines).toBeLessThan(1500);
   });
 });

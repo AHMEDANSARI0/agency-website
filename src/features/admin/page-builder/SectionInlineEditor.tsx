@@ -3,8 +3,6 @@ import type { PageSectionBlock } from "@/types/content";
 import { InnerPageBannerControls } from "@/features/admin/InnerPageBannerControls";
 import { InnerPageExtrasControls } from "@/features/admin/page-builder/InnerPageExtrasControls";
 import { PageLabelsControls } from "@/features/admin/page-builder/PageLabelsControls";
-import { HomeSectionControls } from "@/features/admin/page-builder/HomeSectionControls";
-import { resolveHeroPreviewText } from "@/features/home/home-section-props";
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 
 interface SectionInlineEditorProps {
@@ -14,31 +12,19 @@ interface SectionInlineEditorProps {
   updateSectionField: (index: number, patch: Partial<PageSectionBlock>) => void;
 }
 
-/** Expanded section editor: headline, lead, CTA, banner/home controls, markdown. */
+/** Expanded section editor: headline, lead, CTA, banner controls, markdown. */
 export function SectionInlineEditor({
   section,
   idx,
   selectedSlug,
   updateSectionField,
 }: SectionInlineEditorProps) {
-  // The home hero maps old seed copy to the current defaults on the site, so
-  // show exactly what visitors see (not the stale stored text).
-  const shown =
-    selectedSlug === "home" && section.type === "hero" ? resolveHeroPreviewText(section) : null;
   return (
     <div className="space-y-3 border-t border-line-subtle px-3 py-3">
       <div>
         <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
           Headline
         </label>
-        {shown ? (
-          <textarea
-            rows={3}
-            value={shown.headline}
-            onChange={(e) => updateSectionField(idx, { title: e.target.value })}
-            className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading focus:border-primary/50 focus:outline-none"
-          />
-        ) : (
         <input
           value={section.title}
           onChange={(e) =>
@@ -48,7 +34,6 @@ export function SectionInlineEditor({
           }
           className="w-full rounded-lg border border-line-subtle bg-surface-card px-2.5 py-1.5 text-xs text-ink-heading focus:border-primary/50 focus:outline-none"
         />
-        )}
       </div>
 
       <div>
@@ -57,7 +42,7 @@ export function SectionInlineEditor({
         </label>
         <textarea
           rows={2}
-          value={shown ? shown.subtitle : section.subtitle ?? ""}
+          value={section.subtitle ?? ""}
           onChange={(e) =>
             updateSectionField(idx, {
               subtitle: e.target.value,
@@ -77,9 +62,7 @@ export function SectionInlineEditor({
               CTA Label
             </label>
             <input
-              value={
-                shown ? shown.ctaLabel : (section.config?.ctaLabel as string) ?? ""
-              }
+              value={(section.config?.ctaLabel as string) ?? ""}
               onChange={(e) =>
                 updateSectionField(idx, {
                   config: {
@@ -97,9 +80,7 @@ export function SectionInlineEditor({
               CTA Link
             </label>
             <input
-              value={
-                shown ? shown.ctaHref : (section.config?.ctaHref as string) ?? ""
-              }
+              value={(section.config?.ctaHref as string) ?? ""}
               onChange={(e) =>
                 updateSectionField(idx, {
                   config: {
@@ -115,8 +96,7 @@ export function SectionInlineEditor({
         </div>
       )}
 
-      {section.type === "hero" &&
-        selectedSlug !== "home" && (
+      {section.type === "hero" && (
           <InnerPageBannerControls pageSlug={selectedSlug}
             config={section.config}
             onChange={(nextConfig) =>
@@ -147,20 +127,6 @@ export function SectionInlineEditor({
           onChange={(patch) =>
             updateSectionField(idx, {
               config: { ...section.config, ...patch },
-            })
-          }
-        />
-      )}
-
-      {selectedSlug === "home" && (
-        <HomeSectionControls
-          section={section}
-          onChangeConfig={(patch) =>
-            updateSectionField(idx, {
-              config: {
-                ...section.config,
-                ...patch,
-              },
             })
           }
         />

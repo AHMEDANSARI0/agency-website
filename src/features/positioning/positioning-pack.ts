@@ -82,7 +82,7 @@ export const PACK_PAGE_SEO: Record<string, PackPageSeo> = {
 export const PACK_PAGE_SLUGS = Object.keys(PACK_PAGE_SEO);
 
 /** Hero config keys that are design / behaviour (kept); every other text key is reset. */
-const KEEP_CONFIG_KEY = /^(bannerVariant|heroCanvas|partnerItems|show[A-Z]\w*|hide[A-Z]\w*|\w*(Image|ImageUrl|Url|Href|Variant|Align|Alignment|Padding|Height|Width|Color|Colour|Opacity|Layout|Style|Position|Size|Theme|Overlay))$/;
+const KEEP_CONFIG_KEY = /^(bannerVariant|show[A-Z]\w*|hide[A-Z]\w*|\w*(Image|ImageUrl|Url|Href|Variant|Align|Alignment|Padding|Height|Width|Color|Colour|Opacity|Layout|Style|Position|Size|Theme|Overlay))$/;
 
 /** A copy of a hero config with every copy text removed (design settings stay). */
 export function stripCopyFromConfig(config: Record<string, unknown> | undefined): Record<string, unknown> {

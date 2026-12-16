@@ -2,13 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { PinnedHero } from "@/components/sections/PinnedHero";
-import {
-  HomeAboutSplitSection,
-  HomeFeatureBannerSection,
-  HomeBlogSection,
-  HomePartnerAndShowcase,
-} from "@/components/sections/home/HomeSections";
+import { HomeBlogSection } from "@/components/sections/home/HomeSections";
 import { MtServicesShowcase } from "@/components/sections/mt/MtServicesShowcase";
 import { MtWorkShowcase } from "@/components/sections/mt/MtWorkShowcase";
 import { Footer } from "@/components/layout/Footer";
@@ -16,7 +10,6 @@ import {
   buildNavbarCssVariables,
   resolveNavbarStyleSettings,
 } from "@/features/admin/navbar-style-defaults";
-import { DEFAULT_PARTNER_MARKS } from "@/features/home/home-defaults";
 import type {
   BlogPost,
   CaseStudyItem,
@@ -96,97 +89,7 @@ describe("Montolab Editorial Exact Navbar & 100% Admin-Controlled Homepage", () 
     expect(uploadedMark).toContain("/uploads/custom-node.svg");
   });
 
-  it("renders Montolab Hero with Line-1 inline pill, Watch Video pill, Discover CTA, and Admin overrides", () => {
-    const html = renderToStaticMarkup(
-      <PinnedHero
-        headlineOverride="Admin Controlled Headline"
-        subtitleOverride="Admin Controlled Subtitle"
-        primaryCtaLabel="Discover"
-        primaryCtaHref="/services"
-        secondaryCtaLabel="Watch video"
-        secondaryCtaHref="/demos"
-        heroCanvas={{
-          heroMediaUrl: "/images/mt-ribbon-flow.jpg",
-          videoPillImageUrl: "/images/mt-systems-core.jpg",
-          videoPillLabel: "Custom Video Label",
-          videoPillHref: "/case-studies",
-          showWaveLines: true,
-        }}
-      />
-    );
-    expect(html).toContain("Admin Controlled Headline");
-    expect(html).toContain("Admin Controlled Subtitle");
-    expect(html).toContain("mt-hero-line1-spacer");
-    expect(html).toContain("mt-hero-discover-btn");
-    expect(html).toContain('href="/services"');
-    expect(html).toContain("Custom Video Label");
-    expect(html).toContain('href="/case-studies"');
-    expect(html).toContain("/images/mt-systems-core.jpg");
-  });
-
-  it("renders Partner Strip, Marquee Ribbon, and 3-Column Bento with 100% Admin-editable fields", () => {
-    const html = renderToStaticMarkup(
-      <HomePartnerAndShowcase
-        partners={[
-          ...DEFAULT_PARTNER_MARKS.slice(0, 5),
-          { id: "custom-p", name: "ACME CORP", logoUrl: "/uploads/acme.svg" },
-        ]}
-        marqueeText="Admin Marquee Phrase"
-        stat1Value="250+"
-        stat1Label="Admin Metric One"
-        stat2Value="99%"
-        stat2Label="Admin Metric Two"
-        centerBrandLabel="CUSTOM CORE"
-        videoCtaLabel="Play Reel"
-        videoCtaHref="/demos"
-        watermarkLabel="CustomMark"
-        settings={sampleSettings}
-      />
-    );
-    expect(html).toContain("/uploads/acme.svg");
-    expect(html).toContain("Admin Marquee Phrase");
-    expect(html).toContain("Admin Metric One");
-    expect(html).toContain("Admin Metric Two");
-    expect(html).toContain("CUSTOM CORE");
-    expect(html).toContain("Play Reel");
-    expect(html).toContain("CustomMark");
-  });
-
-  it("renders / about / split, 3D Feature Banner, / services / island, / projects / dark island, / blog / rows, and Footer white cutout", () => {
-    const aboutHtml = renderToStaticMarkup(
-      <HomeAboutSplitSection
-        badgeLabel="/ custom-about /"
-        title="Admin About Heading"
-        paragraph1="Paragraph one from admin."
-        paragraph2="Paragraph two from admin."
-        ctaLabel="Read Story"
-        ctaHref="/about"
-        capabilities={[
-          {
-            id: "c1",
-            tag: "01",
-            title: "Custom Cap",
-            description: "Custom Cap Desc",
-          },
-        ]}
-      />
-    );
-    expect(aboutHtml).toContain("/ custom-about /");
-    expect(aboutHtml).toContain("Admin About Heading");
-    expect(aboutHtml).toContain("Custom Cap");
-
-    const bannerHtml = renderToStaticMarkup(
-      <HomeFeatureBannerSection
-        title="Admin Banner Title"
-        subtitle="Admin Banner Caption"
-        ctaLabel="Open Lab"
-        ctaHref="/demos"
-      />
-    );
-    expect(bannerHtml).toContain("Admin Banner Title");
-    expect(bannerHtml).toContain("Admin Banner Caption");
-    expect(bannerHtml).toContain("Open Lab");
-
+  it("renders / services / island, / projects / dark island, / blog / rows, and Footer white cutout", () => {
     const srvHtml = renderToStaticMarkup(
       <MtServicesShowcase
         services={[

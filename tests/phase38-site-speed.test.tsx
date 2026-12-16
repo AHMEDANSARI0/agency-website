@@ -135,10 +135,10 @@ describe("Phase 38 — fonts: two per page, one preload", () => {
     expect(themeHeadingPreloadHref(null)).toBe(SELF_HOSTED_FONTS.Plus_Jakarta_Sans.preloadHref);
   });
 
-  it("the root layout preloads one font, and none while the Neural home is live", () => {
+  it("the root layout preloads no font; the Neural home preloads its own (Phase 45)", () => {
     const layout = read("src/app/layout.tsx");
-    expect(layout.match(/\bpreload\(/g)).toHaveLength(1);
-    expect(layout).toContain('resolveHomeVariant(settings) === "neural" ? null : themeHeadingPreloadHref(themeConfig)');
+    expect(layout).not.toMatch(/\bpreload\(/);
+    expect(layout).not.toContain("resolveHomeVariant");
     expect(layout).not.toContain("SELF_HOSTED_FONTS.Inter.preloadHref");
     const neural = read("src/components/sections/neural/NeuralHome.tsx");
     expect(neural).toContain('const sora = latinFontFile("Sora");');
@@ -157,65 +157,19 @@ describe("Phase 38 — fonts: two per page, one preload", () => {
 });
 
 describe("Phase 38 — lighter JavaScript", () => {
-  it("the Neural home no longer downloads the classic home's client code", () => {
-    const view = read("src/features/page-sections/home-sections-view.tsx");
-    expect(view).toContain('from "@/components/sections/home/classic-home-islands";');
-    for (const direct of [
-      "@/components/sections/PinnedHero",
-      "@/components/sections/LazyClientIslands",
-      "@/components/sections/mt/MtEditorialProof",
-      "@/components/sections/mt/MtServicesShowcase",
-      "@/components/sections/mt/MtWorkShowcase",
+  it("the home page ships only the Neural home (Phase 45: Classic code removed)", () => {
+    const page = read("src/app/(website)/page.tsx");
+    expect(page).toContain("NeuralHomePage");
+    for (const gone of ["HomeSectionsView", "classic-home-islands", "shouldRenderNeuralHome", "PinnedHero"]) {
+      expect(page).not.toContain(gone);
+    }
+    for (const rel of [
+      "src/features/page-sections/home-sections-view.tsx",
+      "src/components/sections/home/classic-home-islands.tsx",
+      "src/components/sections/home/classic-home-islands-eager.tsx",
     ]) {
-      expect(view).not.toContain(`from "${direct}"`);
+      expect(fs.existsSync(path.join(ROOT, rel)), rel).toBe(false);
     }
-    // Same stylesheets, still static (unchanged CSS order).
-    for (const css of ["home-hero.css", "home-services.css", "home-work.css"]) {
-      expect(view).toContain(`import "@/styles/${css}";`);
-    }
-    const islands = read("src/components/sections/home/classic-home-islands.tsx");
-    expect(islands.startsWith('"use client";')).toBe(true);
-    expect(islands).not.toContain("ssr: false");
-    for (const name of [
-      "PinnedHero",
-      "MtEditorialProof",
-      "MtServicesShowcase",
-      "MtWorkShowcase",
-      "LazyBeforeAfterWorkflowCompare",
-      "LazyHomeAutomationLabPreview",
-      "LazyIntegrationEcosystemVisualizer",
-      "LazyMtFaqAccordion",
-      "LazyMtPricingSection",
-      "LazyMtProcessSection",
-    ]) {
-      expect(islands).toContain(`const Dyn${name} = dynamic(`);
-    }
-    expect(read("src/app/(website)/page.tsx")).toContain("shouldRenderNeuralHome(settings)");
-  });
-
-  it("the page builder canvas still gets the classic sections instantly (eager override)", () => {
-    const islands = read("src/components/sections/home/classic-home-islands.tsx");
-    const eager = read("src/components/sections/home/classic-home-islands-eager.tsx");
-    const canvas = read("src/features/admin/builder/BuilderSectionCanvas.tsx");
-    for (const name of ["PinnedHero", "MtEditorialProof", "MtServicesShowcase", "MtWorkShowcase", "LazyMtPricingSection", "LazyMtFaqAccordion"]) {
-      expect(islands).toContain(`export const ${name} = withOverride("${name}", Dyn${name});`);
-      expect(eager).toMatch(new RegExp(`^  ${name},\r?$`, "m"));
-    }
-    expect(canvas).toContain("<ClassicIslandsProvider value={EAGER_CLASSIC_ISLANDS}>{body}</ClassicIslandsProvider>");
-    // The public website never imports the eager map.
-    // Plain Node file walk (no shell tools, so it runs the same on Windows and Linux).
-    const importers: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
-        const rel = `${dir}/${entry.name}`;
-        if (entry.isDirectory()) walk(rel);
-        else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.startsWith("classic-home-islands-eager")) {
-          if (fs.readFileSync(path.join(ROOT, rel), "utf8").includes("classic-home-islands-eager")) importers.push(rel);
-        }
-      }
-    };
-    walk("src");
-    expect(importers).toEqual(["src/features/admin/builder/BuilderSectionCanvas.tsx"]);
   });
 
   it("the theme-editor bridge only downloads inside the editor preview", () => {

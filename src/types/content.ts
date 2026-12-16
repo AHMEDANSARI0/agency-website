@@ -240,8 +240,6 @@ export interface SiteSettings {
   footerConfig?: FooterConfig;
   pricingConfig?: PricingConfig;
   notFoundConfig?: NotFoundPageConfig;
-  /** Home design shown at "/" (Phase 18): "classic" (default) or "neural". */
-  homeVariant?: "classic" | "neural";
   /** Public launch information entered in the owner settings form. */
   ownerValues?: { contactEmail: string; priceFrom: string; founderPhotoUrl: string };
   analytics: {

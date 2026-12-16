@@ -6,7 +6,7 @@ import { hasPermission } from "@/lib/auth/rbac";
 import { requireAdminPageAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
 import { loadHomeCollections } from "@/features/home/home-content";
-import { resolveHomeVariant } from "@/features/home-neural/neural-blocks";
+import { NEURAL_HOME_SLUG } from "@/features/home-neural/neural-blocks";
 import { PREVIEWABLE_SITE_ROUTES } from "@/features/admin/page-builder/studio-routes";
 import {
   customPagePath,
@@ -44,9 +44,10 @@ interface PageBuilderPageProps {
 }
 
 /**
- * Phase 36 — full-screen Puck page builder (no admin sidebar), for the home
- * page and every page created in Admin → Pages. Built-in inner pages (About,
- * Services, …) keep the theme editor until they move to the builder.
+ * Phase 36 — full-screen Puck page builder (no admin sidebar), for the
+ * built-in inner pages (Phase 37) and every page created in Admin → Pages.
+ * Phase 45: the home page is edited in Theme editor → Home (block design);
+ * the old Classic home sections were removed from the builder.
  */
 export default async function PageBuilderPage({ searchParams }: PageBuilderPageProps) {
   const params = await searchParams;
@@ -62,33 +63,35 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
     );
   }
 
-  const requested = typeof params?.page === "string" && params.page ? params.page : "home";
-  // The new home design (blocks) stays in the theme editor.
-  if (requested !== "home" && isBuiltInPageSlug(requested) && !isInnerBuilderSlug(requested)) {
+  const requested = typeof params?.page === "string" && params.page ? params.page : "";
+  // Phase 45: no page chosen → the Pages list (pick a page to design there).
+  if (!requested) redirect("/admin/pages");
+  // The home design (blocks) is edited in the theme editor.
+  if (requested === "home" || requested === NEURAL_HOME_SLUG) {
+    redirect(`/admin/editor?page=${NEURAL_HOME_SLUG}`);
+  }
+  if (isBuiltInPageSlug(requested) && !isInnerBuilderSlug(requested)) {
     redirect(`/admin/editor?page=${encodeURIComponent(requested)}`);
   }
 
   const pages = await db.listPages();
   const doc = pages.find((p) => p.slug === requested) ?? null;
-  const kind: BuilderPageKind | null =
-    requested === "home"
-      ? "home"
-      : isInnerBuilderSlug(requested)
-        ? "inner"
-        : isCustomPageSlug(requested) && doc
-          ? "custom"
-          : null;
+  const kind: BuilderPageKind | null = isInnerBuilderSlug(requested)
+    ? "inner"
+    : isCustomPageSlug(requested) && doc
+      ? "custom"
+      : null;
   if (!kind) redirect("/admin/pages");
 
   const stored = doc?.draftSections?.length ? doc.draftSections : doc?.sections ?? [];
-  const initialSections = initialBuilderSections(kind, stored);
+  const initialSections = initialBuilderSections(stored);
   const hasUnpublishedDraft = Boolean(
     doc &&
       (!isPageDocumentLive(doc) ||
         sectionsFingerprint(doc.draftSections ?? []) !== sectionsFingerprint(doc.sections ?? []))
   );
 
-  // Home + created pages render the shared section views; inner pages bring their own data.
+  // Created pages render the shared section views; inner pages bring their own data.
   const collections =
     kind === "inner"
       ? { pillars: [], services: [], caseStudies: [], blogPosts: [], faqs: [], testimonials: [], team: [] }
@@ -113,7 +116,6 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
   const customPages = listCustomPages(pages);
   const routeLabel = (slug: string) => PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug)?.label ?? `/${slug}`;
   const pageOptions = [
-    { slug: "home", title: "Home" },
     ...INNER_BUILDER_SLUGS.map((s) => ({ slug: s, title: routeLabel(s) })),
     ...customPages.map((p) => ({ slug: p.slug, title: `${p.title} (/${p.slug})` })),
   ];
@@ -161,7 +163,7 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
     ...customPages.map((p) => ({ href: customPagePath(p.slug), label: p.title })),
   ];
 
-  const pagePath = kind === "home" ? "/" : kind === "inner" ? `/${requested}` : customPagePath(requested);
+  const pagePath = kind === "inner" ? `/${requested}` : customPagePath(requested);
   // Built-in pages are always on the site (their saved edits show once published).
   const isLive = kind !== "custom" || isPageDocumentLive(doc);
 
@@ -170,7 +172,7 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
       kind={kind}
       slug={requested}
       pageId={doc?.id}
-      pageTitle={doc?.title || (kind === "home" ? "Home" : kind === "inner" ? routeLabel(requested).replace(/ \(.*\)$/, "") : requested)}
+      pageTitle={doc?.title || (kind === "inner" ? routeLabel(requested).replace(/ \(.*\)$/, "") : requested)}
       pagePath={pagePath}
       viewPath={isLive ? pagePath : customPagePreviewPath(requested)}
       initialSections={initialSections}
@@ -178,7 +180,6 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
       collections={lightCollections}
       canPublish={can("content:publish")}
       hasUnpublishedDraft={hasUnpublishedDraft}
-      neuralHomeActive={resolveHomeVariant(settings) === "neural"}
       pages={pageOptions}
       siteLinks={siteLinks}
       inner={inner}

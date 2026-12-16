@@ -1,11 +1,5 @@
 import type { Data } from "@puckeditor/core";
 import type { PageSectionBlock, PageSectionType } from "@/types/content";
-import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
-import {
-  CANONICAL_HOME_TYPES,
-  LEGACY_SIX_SECTION_TYPES,
-} from "@/features/page-sections/home-section-order";
-import { HOME_SECTION_DEFAULTS, resolveHomeTitle } from "@/features/home/home-defaults";
 import {
   CONTENT_BLOCK_TYPE,
   contentBlockMeta,
@@ -25,8 +19,8 @@ import {
  *   { type: section.type, props: { id, title, subtitle, visible, ...config } }
  */
 
-/** Phase 37: "inner" = the built-in pages (About, Services, …). */
-export type BuilderPageKind = "home" | "custom" | "inner";
+/** Phase 37: "inner" = the built-in pages (About, Services, …). Phase 45: no "home" (Classic home removed). */
+export type BuilderPageKind = "custom" | "inner";
 
 /** Props owned by the section itself — everything else is `config`. */
 export const RESERVED_PROPS = ["id", "title", "subtitle", "visible"] as const;
@@ -48,57 +42,10 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 /** Soft-deleted sections (config.removed) stay out of the builder but are never lost. */
 const isRemoved = (s: PageSectionBlock) => s.config?.removed === true;
 
-/**
- * Home sections whose old seed/placeholder titles are swapped for the built-in
- * headline on the live site. The builder shows that real headline in the
- * Headline field (instead of the hidden seed text) — the live page renders the
- * same words either way.
- */
-const HOME_TITLE_DEFAULTS: Partial<Record<PageSectionType, string>> = {
-  hero: HOME_SECTION_DEFAULTS.hero.title,
-  trust_strip: HOME_SECTION_DEFAULTS.trust_strip.title,
-  case_studies_highlight: HOME_SECTION_DEFAULTS.projects.title,
-  flagship_systems: HOME_SECTION_DEFAULTS.services.title,
-  interactive_demos_preview: HOME_SECTION_DEFAULTS.featureBanner.title,
-};
-
-function withDisplayedHomeTitle(section: PageSectionBlock): PageSectionBlock {
-  const fallback = HOME_TITLE_DEFAULTS[section.type];
-  if (!fallback) return section;
-  const shown = resolveHomeTitle(section, section.type as Parameters<typeof resolveHomeTitle>[1], fallback);
-  return shown === section.title ? section : { ...section, title: shown };
-}
-
-/**
- * Sections the builder opens with. Home without saved sections starts from the
- * standard 9-section layout; the legacy 6-section seed is upgraded exactly like
- * the public home route does — but hidden sections are kept (not filtered) so
- * the owner can switch them back on.
- */
-export function initialBuilderSections(
-  kind: BuilderPageKind,
-  stored: PageSectionBlock[] | undefined | null
-): PageSectionBlock[] {
+/** Sections the builder opens with, in page order. */
+export function initialBuilderSections(stored: PageSectionBlock[] | undefined | null): PageSectionBlock[] {
   const list = Array.isArray(stored) ? [...stored] : [];
-  if (kind === "home") return homeBuilderSections(list).map(withDisplayedHomeTitle);
   return list.sort((a, b) => a.order - b.order);
-}
-
-function homeBuilderSections(list: PageSectionBlock[]): PageSectionBlock[] {
-  if (list.length === 0) return structuredClone(CLEAN_HOME_9_SECTIONS);
-  const sorted = list.sort((a, b) => a.order - b.order);
-  const isLegacySix =
-    sorted.length === 6 && sorted.every((s, i) => s.type === LEGACY_SIX_SECTION_TYPES[i]);
-  if (!isLegacySix) return sorted;
-  const byType = new Map(sorted.map((s) => [s.type, s]));
-  const defaults = new Map(CLEAN_HOME_9_SECTIONS.map((s) => [s.type, s]));
-  return CANONICAL_HOME_TYPES.map((type, idx) => {
-    const existing = byType.get(type) ?? defaults.get(type);
-    return {
-      ...(structuredClone(existing) as PageSectionBlock),
-      order: idx + 1,
-    };
-  });
 }
 
 /** Saved sections -> Puck data (removed sections are skipped). */
@@ -108,16 +55,6 @@ export function sectionsToPuckData(sections: PageSectionBlock[]): Data {
     .sort((a, b) => a.order - b.order)
     .map((s) => {
       const config = isRecord(s.config) ? { ...s.config } : {};
-      // The classic editor saved the left bento image as `bentoArchitectImageUrl`,
-      // but the site reads `bentoLeftImageUrl` — carry the owner's image over.
-      if (
-        s.type === "trust_strip" &&
-        typeof config.bentoArchitectImageUrl === "string" &&
-        config.bentoArchitectImageUrl &&
-        !config.bentoLeftImageUrl
-      ) {
-        config.bentoLeftImageUrl = config.bentoArchitectImageUrl;
-      }
       const props: BuilderSectionProps = {
         ...structuredClone(config),
         id: s.id,
@@ -131,10 +68,19 @@ export function sectionsToPuckData(sections: PageSectionBlock[]): Data {
   return { root: { props: {} }, content, zones: {} };
 }
 
+/** Built-in fallback headings (kept from the former default layout). */
+const DEFAULT_SECTION_TITLES: Partial<Record<PageSectionType, string>> = {
+  hero: "Automate the work. Accelerate the business.",
+  flagship_systems: "Three Flagship Automation Services",
+  case_studies_highlight: "Workflow Blueprints & Founder Accountability",
+  faq_section: "Frequently Asked Questions",
+  cta_banner: "Start with one bottleneck. Leave with a clear, written automation plan.",
+};
+
 /** Fallback heading when the owner clears the title (the API needs one). */
 export function defaultSectionTitle(type: PageSectionType, labels?: Record<string, string>): string {
   return (
-    CLEAN_HOME_9_SECTIONS.find((s) => s.type === type)?.title ||
+    DEFAULT_SECTION_TITLES[type] ||
     labels?.[type] ||
     type.replace(/_/g, " ")
   );

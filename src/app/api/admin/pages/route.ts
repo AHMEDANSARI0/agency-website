@@ -13,7 +13,6 @@ import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { queueIndexNow } from "@/lib/seo/indexnow";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText, sanitizeSlug } from "@/lib/validation/common";
-import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 import { sanitizeExtraSectionConfig } from "@/lib/pages/section-config-extras";
 import {
   CONTENT_BLOCK_TYPE,
@@ -403,9 +402,6 @@ export async function PUT(request: Request) {
           rawCfg.bannerVariant === "image" ||
           rawCfg.bannerVariant === "editorial")
           ? { bannerVariant: rawCfg.bannerVariant }
-          : {}),
-        ...(sec.type === "hero" && rawCfg.heroCanvas
-          ? { heroCanvas: normalizeHeroCanvasConfig(rawCfg.heroCanvas) }
           : {}),
       },
     };

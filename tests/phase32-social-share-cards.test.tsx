@@ -247,7 +247,6 @@ describe("Phase 32 — no drawing on the live Worker", () => {
     expect(preview).toContain('logoMode: "url"');
     const ui = read("src/features/admin/BrandManagerClient.tsx");
     expect(ui).toContain("<ShareCardSettingsPanel");
-    expect(read("src/features/admin/page-builder/PageSeoPanel.tsx")).toContain("<AdminImageField");
   });
 });
 

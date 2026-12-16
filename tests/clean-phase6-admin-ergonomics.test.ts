@@ -2,11 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  CLEAN_HOME_9_SECTIONS,
-  SECTION_CATALOG,
-} from "@/features/admin/PageBuilderClient";
-import {
-  DEFAULT_HOME_SECTIONS,
   createInitialSeedSnapshot,
 } from "@/lib/database/seed-data";
 import {
@@ -95,23 +90,5 @@ describe("Phase 6 — Admin CMS, Theme Studio, Pricing & {{PLACEHOLDER}} Ergonom
     expect(themeClientSrc).toContain("Light (default)");
     expect(themeClientSrc).toContain("Default");
     expect(themeClientSrc).toContain("<ButtonThemeSettings");
-  });
-
-  it("4. keeps PageBuilderClient CLEAN_HOME_9_SECTIONS in 1:1 parity with DEFAULT_HOME_SECTIONS and exposes Core 01..09 + Restore Default 9-Section Home", () => {
-    expect(CLEAN_HOME_9_SECTIONS).toEqual(DEFAULT_HOME_SECTIONS);
-
-    const firstNineTypes = SECTION_CATALOG.slice(0, 9).map((c) => c.type);
-    expect(firstNineTypes).toEqual(DEFAULT_HOME_SECTIONS.map((s) => s.type));
-
-    const builderSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/features/admin/PageBuilderClient.tsx"),
-      "utf8"
-    );
-    expect(builderSrc).toContain("Restore Default 9-Section Home");
-    expect(
-      fs.readFileSync(path.join(process.cwd(), "src/styles/globals.css"), "utf8")
-    ).toContain(
-      '#of-home-sections-root [data-of-theme-spacing="true"] > section'
-    );
   });
 });

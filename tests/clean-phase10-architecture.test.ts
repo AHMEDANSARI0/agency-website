@@ -8,11 +8,6 @@ import {
   DEFAULT_HOME_SECTIONS,
   createInitialSeedSnapshot,
 } from "@/lib/database/seed-data";
-import {
-  DEFAULT_HERO_CANVAS_CONFIG,
-  HERO_CANVAS_PRESETS,
-  normalizeHeroCanvasConfig,
-} from "@/types/hero-canvas";
 import { PUT as putAdminPage } from "@/app/api/admin/pages/route";
 import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
@@ -55,33 +50,6 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
       Cookie: `${SESSION_COOKIE_NAME}=${token}`,
     };
   }
-
-  it("1. harmonizes 3D Globe defaults & canvas renderer with Montolab Dark Purple AI (#A855F7 Orchid & #FB923C Sunset Orange) in Dark & Light modes", () => {
-    expect(DEFAULT_HERO_CANVAS_CONFIG.visualMode).toBe("quantum_sphere");
-    expect(DEFAULT_HERO_CANVAS_CONFIG.layoutAlign).toBe("split_left");
-    expect(DEFAULT_HERO_CANVAS_CONFIG.showCommandCenter).toBe(false);
-    expect(DEFAULT_HERO_CANVAS_CONFIG.primaryGlowColor).toBe("#A855F7");
-    expect(DEFAULT_HERO_CANVAS_CONFIG.secondaryGlowColor).toBe("#FB923C");
-    expect(DEFAULT_HERO_CANVAS_CONFIG.glowIntensity).toBe(0.72);
-
-    const normalized = normalizeHeroCanvasConfig(undefined);
-    expect(normalized).toEqual(DEFAULT_HERO_CANVAS_CONFIG);
-    expect(HERO_CANVAS_PRESETS).toHaveLength(4);
-    expect(HERO_CANVAS_PRESETS[0]?.config.primaryGlowColor).toBe("#A855F7");
-
-    const globeSrc = fs.readFileSync(
-      path.join(
-        process.cwd(),
-        "src/components/animations/InteractiveGlobeCanvas.tsx"
-      ),
-      "utf8"
-    );
-    expect(globeSrc).toContain("isLightMode");
-    expect(globeSrc).toContain("#A855F7");
-    expect(globeSrc).toContain("#FB923C");
-    expect(globeSrc).not.toContain("three");
-    expect(globeSrc).not.toContain("framer-motion");
-  });
 
   it("2. enforces the recommended 9-section Homepage flow and migrates legacy snapshots to v18", async () => {
     expect(CURRENT_SEED_VERSION).toBe(18);
@@ -143,14 +111,6 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
     expect((await db.getSiteSettingsDraft()).navbarStyle?.topOffset).toBe(0);
     expect(await db.getCardMotionDraft()).toEqual(await db.getCardMotion());
     expect(await db.getBrandAssetsDraft()).toEqual(await db.getBrandAssets());
-    expect(
-      normalizeHeroCanvasConfig(upgradedHome?.sections[0]?.config?.heroCanvas)
-    ).toMatchObject({
-      visualMode: "quantum_sphere",
-      primaryGlowColor: "#A855F7",
-      secondaryGlowColor: "#FB923C",
-      showCommandCenter: false,
-    });
   });
 
   it("3. powers Navbar 100% from Admin Settings -> Navigation and consolidates /work into /case-studies via 308 permanentRedirect", async () => {
@@ -257,15 +217,7 @@ describe("Phase 10 — Theme-Harmonized 3D Globe, Recommended 9-Section Home, Ad
       "Custom Engineered AI Workflow Systems"
     );
 
-    // Modularized PageBuilderClient + Unified SEO Hub + ContactForm hardening
-    const builderSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/features/admin/PageBuilderClient.tsx"),
-      "utf8"
-    );
-    expect(builderSrc.split("\n").length).toBeLessThan(1500);
-    expect(builderSrc).toContain("HeroGlobeStudioPanel");
-    expect(builderSrc).toContain("PageSeoPanel");
-    expect(builderSrc).toContain("INNER_PAGE_SUPPORTED_TYPES");
+    // Unified SEO Hub + ContactForm hardening (Phase 45: the old PageBuilderClient studio was removed)
 
     const adminShellSrc = fs.readFileSync(
       path.join(process.cwd(), "src/components/admin/AdminShell.tsx"),

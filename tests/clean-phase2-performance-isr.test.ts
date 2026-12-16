@@ -168,9 +168,9 @@ describe("Phase 2 — Performance Without Compromising Motion (ISR, Caching, Bun
       path.join(ROOT, "src/app/layout.tsx"),
       "utf8"
     );
-    // Phase 38: the layout preloads the one heading font the theme uses
-    // (Plus Jakarta Sans / Inter by default) — see src/lib/fonts/theme-fonts.ts.
-    expect(rootLayout).toContain("themeHeadingPreloadHref(themeConfig)");
+    // Phase 45: the root layout preloads no font (the heading-font preload only
+    // ran for the removed Classic home; the Neural home preloads its own font).
+    expect(rootLayout).not.toMatch(/\bpreload\(/);
     const themeFonts = fs.readFileSync(path.join(ROOT, "src/lib/fonts/theme-fonts.ts"), "utf8");
     expect(themeFonts).toContain('"Inter"');
     expect(themeFonts).toContain('"Plus_Jakarta_Sans"');

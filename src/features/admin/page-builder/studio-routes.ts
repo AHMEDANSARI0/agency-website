@@ -20,7 +20,8 @@ export const PREVIEWABLE_SITE_ROUTES: {
   defaultSubtitle: string;
 }[] = [
   { slug: "home", label: "Home Page (/)", path: "/", defaultTitle: "Home", defaultSubtitle: "AI workflows that answer every lead, update your CRM and alert your team." },
-  { slug: NEURAL_HOME_SLUG, label: "Home · New design (/)", path: `/page-preview/${NEURAL_HOME_SLUG}`, defaultTitle: "Home (new design)", defaultSubtitle: "" },
+  // Phase 45: the home design (the only home page design; edited in the theme editor on its draft preview).
+  { slug: NEURAL_HOME_SLUG, label: "Home Page (/)", path: `/page-preview/${NEURAL_HOME_SLUG}`, defaultTitle: "Home", defaultSubtitle: "" },
   { slug: "services", label: "Services (/services)", path: "/services", defaultTitle: "Workflow & AI Systems Built Around Real Business Bottlenecks", defaultSubtitle: "Core automation and custom software services, built with human approval gates and full client ownership." },
   { slug: "solutions", label: "Solutions (/solutions)", path: "/solutions", defaultTitle: "Practical Automation Playbooks by Industry", defaultSubtitle: "Tailored workflows for service businesses, consultancies, and agencies." },
   { slug: "case-studies", label: "Case Studies (/case-studies)", path: "/case-studies", defaultTitle: "Case Studies, Prototypes & Workflow Blueprints", defaultSubtitle: "Transparent operational breakdowns explicitly labeled to distinguish authorized client builds from internal prototypes." },

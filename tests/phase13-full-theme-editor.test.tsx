@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PageSectionBlock } from "@/types/content";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
-import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
+import { SAMPLE_NINE_SECTIONS as CLEAN_HOME_9_SECTIONS } from "./helpers/sample-sections";
 import { BUILT_IN_THEME_PRESETS } from "@/features/themes/presets";
 import {
   ADMIN_AREA_LINKS,
@@ -22,7 +22,6 @@ import {
   ThemeEditorWorkspace,
   type ThemeEditorGlobalData,
 } from "@/features/admin/theme-editor/ThemeEditorWorkspace";
-import { normalizeHeroCanvasConfig } from "@/types/hero-canvas";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const lines = (rel: string) => read(rel).split("\n").length;
@@ -146,11 +145,6 @@ describe("Phase 13 — full theme editor UI", () => {
       sections: home(),
       settings: seed.siteSettings,
       meta: META,
-      heroCanvasConfig: normalizeHeroCanvasConfig(undefined),
-      canvasPositionDragMode: false,
-      onToggleDragMode: noop,
-      onSwitchToHome: noop,
-      onUpdateHeroCanvas: noop,
       onUpdateSection: noop,
       onToggleVisibility: noop,
       onRemoveSection: noop,

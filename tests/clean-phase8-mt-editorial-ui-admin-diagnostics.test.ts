@@ -110,13 +110,6 @@ describe("Phase 8 — Montolab Dual-Mode UI, Collapsible Admin Sidebar & Live Si
     expect(css).toContain(".mt-horizon-card");
     expect(css).toContain(".mt-horizon-beam");
 
-    const hero = readSrc("src/components/sections/PinnedHero.tsx");
-    expect(hero).not.toContain("mt-hero-circle-wrapper");
-    expect(hero).not.toContain("mt-core-circle");
-    expect(hero).toContain("Automate the work.");
-    expect(hero).toContain("Workflow command center");
-    expect(hero).not.toContain("bg-[#0B0615]");
-
     const layout = readSrc("src/app/(website)/layout.tsx");
     expect(layout).toContain("Navbar");
     expect(layout).toContain("ScrollCardChoreography");

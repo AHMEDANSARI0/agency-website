@@ -381,7 +381,7 @@ export function Navbar({ brand, settings }: NavbarProps) {
         className={`of-floating-header ${
           referenceHeader ? "mt-reference-header" : ""
         } ${centeredMode ? "mt-centered-bar" : ""} ${
-          pathname === "/" || /^\/page-preview\/home(-neural)?$/.test(pathname) ? "of-floating-header-home" : ""
+          pathname === "/" || /^\/page-preview\/home-neural$/.test(pathname) ? "of-floating-header-home" : ""
         } sticky z-40 mx-auto`}
       >
         <div className="of-floating-bar">

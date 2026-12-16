@@ -16,7 +16,6 @@ import { requireAdminApiAuth } from "@/lib/auth/server";
 import { db } from "@/lib/database";
 import { createInitialSeedSnapshot } from "@/lib/database/seed-data";
 import { PUT } from "@/app/api/admin/pages/route";
-import { CLEAN_HOME_9_SECTIONS } from "@/features/admin/page-builder/section-catalog";
 import {
   MAX_BUILDER_SECTIONS,
   builderPropsToConfig,
@@ -28,8 +27,7 @@ import {
   validateBuilderSections,
 } from "@/features/admin/builder/puck-data";
 import {
-  HOME_BUILDER_SECTIONS,
-  HOME_CORE_TYPES,
+  PAGE_BUILDER_SECTIONS,
   builderSectionsFor,
   sectionLabels,
   type BuilderFieldSpec,
@@ -115,40 +113,12 @@ describe("Phase 36 — Puck data adapter", () => {
     ids.forEach((id) => expect(id.length).toBeLessThanOrEqual(80));
   });
 
-  it("starts an empty home from the standard 9 sections and upgrades the legacy 6-section seed", () => {
-    expect(initialBuilderSections("home", []).map((s) => s.type)).toEqual(CLEAN_HOME_9_SECTIONS.map((s) => s.type));
-    const legacy = ["hero", "flagship_systems", "interactive_demos_preview", "case_studies_highlight", "how_it_works", "cta_banner"].map(
-      (t, i) => sec(`l${i}`, t as PageSectionBlock["type"], i + 1, { isVisible: t !== "how_it_works" })
-    );
-    const upgraded = initialBuilderSections("home", legacy);
-    expect(upgraded).toHaveLength(9);
-    expect(upgraded.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    // Hidden sections are kept (the owner can switch them back on).
-    expect(upgraded.find((s) => s.type === "how_it_works")?.isVisible).toBe(false);
-    expect(upgraded.find((s) => s.type === "hero")?.id).toBe("l0");
-    // A custom page keeps exactly what it has.
-    expect(initialBuilderSections("custom", [sec("z", "rich_text", 2), sec("y", "hero", 1)]).map((s) => s.id)).toEqual(["y", "z"]);
-  });
-
-  it("shows the headline visitors really see instead of an old hidden seed title", () => {
-    const opened = initialBuilderSections("home", [
-      sec("h", "hero", 1, { title: "Automate the work. Accelerate the business." }),
-      sec("s", "flagship_systems", 2, { title: "My own services heading" }),
-    ]);
-    expect(opened[0].title).toContain("Deterministic AI Workflows");
-    expect(opened[0].title).toContain("\n");
-    expect(opened[1].title).toBe("My own services heading");
-    const hero = createBuilderConfig("home").components.hero.fields?.title as { type: string };
-    expect(hero.type).toBe("textarea");
-  });
-
-  it("carries the classic editor's bento image key over to the key the site reads", () => {
-    const data = sectionsToPuckData([sec("t", "trust_strip", 1, { config: { bentoArchitectImageUrl: "/images/a.jpg" } })]);
-    expect(data.content[0].props.bentoLeftImageUrl).toBe("/images/a.jpg");
-    const kept = sectionsToPuckData([
-      sec("t", "trust_strip", 1, { config: { bentoArchitectImageUrl: "/old.jpg", bentoLeftImageUrl: "/new.jpg" } }),
-    ]);
-    expect(kept.content[0].props.bentoLeftImageUrl).toBe("/new.jpg");
+  it("opens a page with exactly its saved sections, in saved order (Phase 45: no home layout)", () => {
+    expect(initialBuilderSections([])).toEqual([]);
+    expect(initialBuilderSections([sec("z", "rich_text", 2), sec("y", "hero", 1)]).map((s) => s.id)).toEqual(["y", "z"]);
+    // Saved config is never rewritten on open (the Classic trust-strip key carry-over is gone).
+    const data = sectionsToPuckData([sec("t", "rich_text", 1, { config: { bentoArchitectImageUrl: "/images/a.jpg" } })]);
+    expect(data.content[0].props.bentoLeftImageUrl).toBeUndefined();
   });
 
   it("validates before saving and fingerprints changes", () => {
@@ -212,7 +182,7 @@ describe("Phase 36 — every builder setting is kept by the pages API", () => {
     });
   }
 
-  for (const kind of ["home", "custom"] as const) {
+  for (const kind of ["inner", "custom"] as const) {
     it(`${kind}: saves every field of every section without dropping it`, async () => {
       authAs();
       let saved: PageDocument | null = null;
@@ -241,7 +211,7 @@ describe("Phase 36 — every builder setting is kept by the pages API", () => {
         new Request("http://localhost/api/admin/pages", {
           method: "PUT",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ slug: kind === "home" ? "home" : "projects", title: "P", sections, publish: false }),
+          body: JSON.stringify({ slug: kind === "inner" ? "about" : "projects", title: "P", sections, publish: false }),
         })
       );
       expect(res.status).toBe(200);
@@ -273,17 +243,15 @@ describe("Phase 36 — every builder setting is kept by the pages API", () => {
 });
 
 describe("Phase 36 — builder section catalogue", () => {
-  it("covers all home section types and only the types a created page can render", () => {
-    const homeTypes = HOME_BUILDER_SECTIONS.map((s) => s.type);
-    expect(new Set(homeTypes).size).toBe(homeTypes.length);
-    CLEAN_HOME_9_SECTIONS.forEach((s) => expect(homeTypes).toContain(s.type));
-    HOME_CORE_TYPES.forEach((t) => expect(homeTypes).toContain(t));
+  it("offers only the types a created page can render (Phase 45: no Classic home catalogue)", () => {
     const customTypes = builderSectionsFor("custom").map((s) => s.type);
     expect([...customTypes].sort()).toEqual([...CUSTOM_PAGE_SECTION_TYPES].sort());
+    expect(Object.keys(PAGE_BUILDER_SECTIONS).sort()).toEqual([...CUSTOM_PAGE_SECTION_TYPES].sort());
+    expect(builderSectionsFor("inner").map((s) => s.type)).toEqual(["rich_text"]);
   });
 
   it("gives every section a plain-language label and unique field keys", () => {
-    for (const kind of ["home", "custom"] as const) {
+    for (const kind of ["custom"] as const) {
       const labels = sectionLabels(kind);
       for (const spec of builderSectionsFor(kind)) {
         expect(labels[spec.type]).toBe(spec.label);
@@ -296,7 +264,7 @@ describe("Phase 36 — builder section catalogue", () => {
   });
 
   it("creates a Puck config with one component per section, the shared fields and grouped categories", () => {
-    for (const kind of ["home", "custom"] as const) {
+    for (const kind of ["inner", "custom"] as const) {
       const config = createBuilderConfig(kind);
       const specs = builderSectionsFor(kind);
       // Phase 41: plus one component per content-block design.
@@ -313,7 +281,6 @@ describe("Phase 36 — builder section catalogue", () => {
       const grouped = Object.values(config.categories ?? {}).flatMap((c) => c.components ?? []);
       expect([...grouped].sort()).toEqual([...specs.map((s) => s.type), ...BLOCK_PUCK_TYPES].sort());
     }
-    expect(createBuilderConfig("home").components.cta_banner.defaultProps).toMatchObject({ showStandaloneCta: true });
   });
 
   it("canvas CSS reveals scroll-animated content inside the builder", () => {
@@ -334,13 +301,12 @@ describe("Phase 36 — builder canvas renders the live-site markup", () => {
     team: [],
   };
 
-  function renderCanvas(kind: "home" | "custom", type: PageSectionBlock["type"], props: Record<string, unknown>) {
-    const sections = [builderPropsToSection(type, props)];
+  function renderCanvas(kind: "inner" | "custom", type: PageSectionBlock["type"], props: Record<string, unknown>) {
     return renderToStaticMarkup(
       <BuilderContextProvider
         value={{
-          preview: { kind, slug: kind === "home" ? "home" : "projects", pageTitle: "Projects", settings, collections },
-          live: { visibleSections: sections.filter((s) => s.isVisible), allDefinedTypes: new Set(sections.map((s) => s.type)) },
+          preview: { kind, slug: kind === "inner" ? "about" : "projects", pageTitle: "Projects", settings, collections },
+          live: {},
         }}
       >
         <BuilderSectionCanvas type={type} label="Section" props={props} />
@@ -348,8 +314,8 @@ describe("Phase 36 — builder canvas renders the live-site markup", () => {
     );
   }
 
-  it("home hero renders the real hero with the edited headline", () => {
-    const html = renderCanvas("home", "hero", { id: "h1", title: "Builder Headline 36", subtitle: "", visible: true });
+  it("a created page's header renders with the edited headline", () => {
+    const html = renderCanvas("custom", "hero", { id: "h1", title: "Builder Headline 36", subtitle: "", visible: true });
     expect(html).toContain('data-ve-section-id="h1"');
     expect(html).toContain("Builder Headline 36");
   });
@@ -371,12 +337,12 @@ describe("Phase 36 — builder canvas renders the live-site markup", () => {
 });
 
 describe("Phase 36 — routes and wiring", () => {
-  it("opens home + created pages (and since Phase 37 the inner pages) in the page builder", () => {
-    expect(usesPageBuilder("home")).toBe(true);
+  it("opens created pages and the inner pages in the page builder; home goes to the editor (Phase 45)", () => {
+    expect(usesPageBuilder("home")).toBe(false);
     expect(usesPageBuilder("projects")).toBe(true);
     expect(usesPageBuilder("about")).toBe(true);
     expect(usesPageBuilder("home-neural")).toBe(false);
-    expect(pageDesignHref("home")).toBe("/admin/builder?page=home");
+    expect(pageDesignHref("home")).toBe("/admin/editor?page=home-neural");
     expect(pageDesignHref("my-offer")).toBe("/admin/builder?page=my-offer");
     expect(pageDesignHref("services")).toBe("/admin/builder?page=services");
     expect(pageDesignHref("home-neural")).toBe("/admin/editor?page=home-neural");

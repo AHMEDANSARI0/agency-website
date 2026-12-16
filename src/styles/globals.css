@@ -386,104 +386,6 @@ html.lenis body {
   position: relative;
 }
 
-.card-3d {
-  box-shadow: var(--mt-shadow-3d);
-  transition: transform 0.28s var(--mt-ease-balance),
-    box-shadow 0.28s var(--mt-ease-balance),
-    border-color 0.28s var(--mt-ease-balance);
-}
-
-.card-3d:hover {
-  transform: perspective(1200px) translate3d(0, -3px, 0);
-  box-shadow: var(--mt-shadow-elevated);
-  border-color: color-mix(in srgb, var(--mt-color-primary) 42%, var(--mt-color-border));
-}
-
-/* Reference Dark Purple AI Hero Glow, Perspective Grid & Gradient Headline */
-.of-hero-glow {
-  opacity: var(--mt-hero-glow-intensity, 1);
-  background: radial-gradient(
-      54% 48% at 50% 6%,
-      rgba(147, 51, 234, 0.30) 0%,
-      rgba(192, 38, 211, 0.14) 44%,
-      transparent 76%
-    ),
-    radial-gradient(
-      46% 36% at 50% 78%,
-      rgba(126, 34, 206, 0.22) 0%,
-      transparent 72%
-    );
-}
-
-#of-home-sections-root [data-of-theme-spacing="true"] > section {
-  padding-block: var(--mt-section-py) !important;
-}
-
-[data-theme="light"] .of-hero-glow {
-  background: radial-gradient(
-      56% 48% at 50% 4%,
-      rgba(126, 34, 206, 0.14) 0%,
-      rgba(192, 38, 211, 0.08) 46%,
-      transparent 76%
-    );
-}
-
-.of-hero-grid {
-  background-image: linear-gradient(
-      to right,
-      rgba(147, 51, 234, 0.14) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(147, 51, 234, 0.14) 1px,
-      transparent 1px
-    );
-  background-size: 48px 48px;
-  transform: perspective(520px) rotateX(58deg);
-  transform-origin: center bottom;
-  mask-image: radial-gradient(ellipse 90% 75% at 50% 75%, black 18%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 75%, black 18%, transparent 82%);
-  opacity: 0.55;
-}
-
-.of-hero-gradient-text {
-  background: linear-gradient(90deg, #C084FC 0%, #E879F9 52%, #FB923C 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.04em;
-}
-
-[data-theme="light"] .of-hero-gradient-text {
-  background: linear-gradient(90deg, #7E22CE 0%, #C026D3 54%, #EA580C 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-[data-hero-repeat="true"] [data-reveal] {
-  transition-duration: 500ms !important;
-  transition-delay: calc(min(var(--d, 0), 3) * 55ms) !important;
-}
-
-/* Masked Perspective Architectural Horizon Grid */
-.architectural-grid-perspective {
-  background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--mt-color-electric) 14%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--mt-color-primary) 14%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, black 25%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, black 25%, transparent 82%);
-}
-
 /* Offscreen & Hidden-Tab Animation Pause Discipline */
 html[data-tab-hidden="true"] *,
 [data-offscreen="true"],
@@ -580,14 +482,6 @@ html[data-motion="ready"] [data-reveal]:not(.in):focus-within {
 }
 
 /* Keyframes (disciplined GPU-only transforms & opacity) */
-@keyframes of-marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
 
 @keyframes of-pulse-dot {
   0%,
@@ -622,17 +516,7 @@ html[data-motion="ready"] [data-reveal]:not(.in):focus-within {
   animation: of-signal-flow 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
-.animate-marquee {
-  animation: of-marquee 34s linear infinite;
-}
-
-.animate-marquee:hover,
-.animate-marquee:focus-within {
-  animation-play-state: paused;
-}
-
 html:not([data-motion="ready"]) .animate-signal-flow,
-html:not([data-motion="ready"]) .animate-marquee,
 html:not([data-motion="ready"]) .mt-gradient-circle {
   animation: none !important;
 }
@@ -1156,19 +1040,6 @@ html:not([data-motion="ready"]) .mt-gradient-circle {
   margin-top: 0;
   margin-bottom: calc(-1 * var(--nav-bar-height));
 }
-#of-home-sections-root .of-hero-shell {
-  padding-top: calc(var(--mt-home-nav-height, 56px) + 1rem);
-}
-@media (min-width: 640px) {
-  #of-home-sections-root .of-hero-shell {
-    padding-top: calc(var(--mt-home-nav-height, 56px) + 1.25rem);
-  }
-}
-@media (min-width: 1024px) {
-  #of-home-sections-root .of-hero-shell {
-    padding-top: calc(var(--mt-home-nav-height, 56px) + 1.5rem);
-  }
-}
 
 /* Keep the admin workspace intentionally neutral, independent from storefront branding.
    Phase 12: Shopify-admin style — always light, grey canvas, white cards, no gradients. */
@@ -1232,8 +1103,7 @@ body:has(.admin-console) { overflow-x: visible; }
 
 /* No decorative gradients / glows / glass in the admin. */
 .admin-console .bg-brand-gradient { background-image: none; background-color: var(--mt-color-primary); }
-.admin-console .backdrop-blur-md,
-.admin-console .backdrop-blur-xl { backdrop-filter: none; }
+.admin-console .backdrop-blur-md { backdrop-filter: none; }
 
 /* Legacy bright status utilities → readable, calm Polaris-like tones on white. */
 .admin-console .text-emerald-300,

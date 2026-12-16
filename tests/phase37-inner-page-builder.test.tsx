@@ -188,11 +188,11 @@ describe("Phase 37 — builder data adapter for inner pages", () => {
   it("keeps hero settings it does not edit and soft-removed blocks", () => {
     const d = defaultsFor("services");
     const stored: PageSectionBlock[] = [
-      { id: "h", type: "hero", title: "Services", isVisible: true, order: 1, config: { heroCanvas: { x: 1 } as never } },
+      { id: "h", type: "hero", title: "Services", isVisible: true, order: 1, config: { designNote: { x: 1 } as never } },
       { id: "old", type: "rich_text", title: "Old", isVisible: false, order: 2, config: { removed: true, markdown: "x" } },
     ];
     const out = innerPuckDataToSections(innerSectionsToPuckData(stored, d), stored, d, d.headerDescription);
-    expect(out.find((s) => s.id === "h")?.config.heroCanvas).toEqual({ x: 1 });
+    expect(out.find((s) => s.id === "h")?.config.designNote).toEqual({ x: 1 });
     expect(out.find((s) => s.id === "old")?.config.removed).toBe(true);
   });
 });

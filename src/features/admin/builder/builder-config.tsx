@@ -14,11 +14,7 @@ import {
 } from "@/features/inner-pages/inner-page-fields";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
 import { specToField, toggleField } from "@/features/admin/builder/builder-fields";
-import {
-  HOME_CORE_TYPES,
-  INNER_ITEM_LABELS,
-  builderSectionsFor,
-} from "@/features/admin/builder/builder-sections";
+import { INNER_ITEM_LABELS, builderSectionsFor } from "@/features/admin/builder/builder-sections";
 import { defaultSectionTitle, type BuilderPageKind } from "@/features/admin/builder/puck-data";
 import { CONTENT_BLOCK_BUILDER_SPECS } from "@/features/admin/builder/builder-blocks";
 import { CONTENT_BLOCK_TYPE, contentBlockMeta } from "@/features/content-blocks/content-blocks";
@@ -74,12 +70,10 @@ export const BUILDER_CANVAS_CSS =
 function BuilderCanvasRoot({ kind, children }: { kind: BuilderPageKind; children: React.ReactNode }) {
   const { live } = useBuilderContext();
   const wrapper =
-    kind === "home"
-      ? { id: "of-home-sections-root", className: "mt-light-surface bg-canvas text-ink-body" }
-      : kind === "inner"
-        ? // Phase 37: the page's own wrapper classes (its styles hang off them).
-          { className: live.innerParts?.className ?? "mt-light-surface bg-canvas text-ink-body" }
-        : { "data-custom-page": "", className: "mt-light-surface bg-canvas text-ink-body" };
+    kind === "inner"
+      ? // Phase 37: the page's own wrapper classes (its styles hang off them).
+        { className: live.innerParts?.className ?? "mt-light-surface bg-canvas text-ink-body" }
+      : { "data-custom-page": "", className: "mt-light-surface bg-canvas text-ink-body" };
   return (
     <div
       data-mt-builder-canvas={kind}
@@ -109,11 +103,7 @@ export function createBuilderConfig(
   for (const spec of specs) {
     const fields: Record<string, Field> = {
       visible: toggleField("Show on live site", true),
-      // The home hero headline keeps its line breaks (Enter = new line).
-      title:
-        kind === "home" && spec.type === "hero"
-          ? { type: "textarea", label: `${spec.titleLabel} (Enter = new line)` }
-          : { type: "text", label: spec.titleLabel },
+      title: { type: "text", label: spec.titleLabel },
       subtitle: { type: "textarea", label: spec.subtitleLabel },
     };
     for (const f of spec.fields) fields[f.key] = specToField(f);
@@ -126,8 +116,6 @@ export function createBuilderConfig(
         title: defaultSectionTitle(type, labels),
         subtitle: "",
         visible: true,
-        // New closing banners on the home page are switched on (that's why they were added).
-        ...(kind === "home" && type === "cta_banner" ? { showStandaloneCta: true } : {}),
       },
       render: (props: Record<string, unknown>) => (
         <BuilderSectionCanvas type={type} label={spec.label} props={props} />
@@ -143,17 +131,10 @@ export function createBuilderConfig(
   );
 
   const all = specs.map((s) => s.type);
-  const categories: Config["categories"] =
-    kind === "home"
-      ? {
-          main: { title: "Main sections", components: HOME_CORE_TYPES, defaultExpanded: true },
-          blocks: BLOCK_CATEGORY,
-          more: { title: "More sections", components: all.filter((t) => !HOME_CORE_TYPES.includes(t)), defaultExpanded: true },
-        }
-      : {
-          sections: { title: "Sections", components: all, defaultExpanded: true },
-          blocks: BLOCK_CATEGORY,
-        };
+  const categories: Config["categories"] = {
+    sections: { title: "Sections", components: all, defaultExpanded: true },
+    blocks: BLOCK_CATEGORY,
+  };
 
   return {
     categories,
