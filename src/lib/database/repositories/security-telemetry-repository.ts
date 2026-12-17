@@ -11,6 +11,7 @@ import {
   isPostgresFallbackActive,
   runWithDbFallback,
 } from "../runtime";
+import { isPendingIdempotencyClaim } from "@/lib/security/request-guards";
 
 export const securityTelemetryRepository = {
   async checkDistributedRateLimitBucket(
@@ -425,6 +426,145 @@ export const securityTelemetryRepository = {
           return next;
         }
       )
+    );
+  },
+
+  /**
+   * Phase 46: reserve an Idempotency fingerprint BEFORE the lead is created, so two
+   * simultaneous retries of one enquiry can never both create a lead. One atomic
+   * INSERT … ON CONFLICT: the first request stores its `pending:` token; an expired
+   * row (e.g. a crashed request) is taken over. Everyone else learns the saved lead
+   * id, or `leadId: null` while the first request is still saving.
+   * Without the table (very old schema) the request proceeds exactly as before.
+   */
+  async claimIdempotentLeadFingerprint(
+    fingerprint: string,
+    claimToken: string,
+    ttlMs = 60_000,
+    nowMs = Date.now()
+  ): Promise<{ claimed: true } | { claimed: false; leadId: string | null }> {
+    const nowIso = new Date(nowMs).toISOString();
+    const expiresAtIso = new Date(nowMs + ttlMs).toISOString();
+    return runWithDbFallback<{ claimed: true } | { claimed: false; leadId: string | null }>(
+      async (sql) => {
+        try {
+          const won = await sql<{ lead_id: string }[]>`
+            INSERT INTO lead_idempotency_keys (fingerprint, lead_id, created_at, expires_at)
+            VALUES (${fingerprint}, ${claimToken}, ${nowIso}, ${expiresAtIso})
+            ON CONFLICT (fingerprint) DO UPDATE
+              SET lead_id = EXCLUDED.lead_id,
+                  created_at = EXCLUDED.created_at,
+                  expires_at = EXCLUDED.expires_at
+              WHERE lead_idempotency_keys.expires_at <= ${nowIso}
+            RETURNING lead_id
+          `;
+          if (won[0]?.lead_id === claimToken) return { claimed: true };
+          const rows = await sql<{ lead_id: string }[]>`
+            SELECT lead_id FROM lead_idempotency_keys WHERE fingerprint = ${fingerprint} LIMIT 1
+          `;
+          const existing = rows[0]?.lead_id ?? null;
+          return {
+            claimed: false,
+            leadId: existing && !isPendingIdempotencyClaim(existing) ? existing : null,
+          };
+        } catch (err) {
+          const pgCode = (err as { code?: string })?.code;
+          if (pgCode === "42P01") return { claimed: true };
+          throw err;
+        }
+      },
+      () => {
+        // Local snapshot: read-modify-write happens synchronously, so it is atomic per process.
+        const snap = readLocalSnapshot();
+        const store = { ...(snap.leadIdempotencyKeys || {}) };
+        const entry = store[fingerprint];
+        if (entry && Date.parse(entry.expiresAt) > nowMs) {
+          return {
+            claimed: false,
+            leadId: isPendingIdempotencyClaim(entry.leadId) ? null : entry.leadId,
+          };
+        }
+        store[fingerprint] = { leadId: claimToken, createdAt: nowIso, expiresAt: expiresAtIso };
+        snap.leadIdempotencyKeys = store;
+        writeLocalSnapshot(snap);
+        return { claimed: true };
+      }
+    );
+  },
+
+  /** Phase 46: replace this request's `pending:` reservation with the saved lead id. */
+  async finalizeIdempotentLeadFingerprint(
+    fingerprint: string,
+    claimToken: string,
+    leadId: string,
+    ttlMs = 15 * 60_000,
+    nowMs = Date.now()
+  ): Promise<void> {
+    const expiresAtIso = new Date(nowMs + ttlMs).toISOString();
+    await runWithDbFallback(
+      async (sql) => {
+        try {
+          const rows = await sql<{ fingerprint: string }[]>`
+            UPDATE lead_idempotency_keys
+            SET lead_id = ${leadId}, expires_at = ${expiresAtIso}
+            WHERE fingerprint = ${fingerprint} AND lead_id = ${claimToken}
+            RETURNING fingerprint
+          `;
+          if (rows.length === 0) {
+            // The reservation expired meanwhile (very slow save): store the lead id anyway.
+            await sql`
+              INSERT INTO lead_idempotency_keys (fingerprint, lead_id, created_at, expires_at)
+              VALUES (${fingerprint}, ${leadId}, ${new Date(nowMs).toISOString()}, ${expiresAtIso})
+              ON CONFLICT (fingerprint) DO NOTHING
+            `;
+          }
+        } catch (err) {
+          const pgCode = (err as { code?: string })?.code;
+          if (pgCode !== "42P01") throw err;
+        }
+        return true;
+      },
+      () => {
+        const snap = readLocalSnapshot();
+        const store = { ...(snap.leadIdempotencyKeys || {}) };
+        const entry = store[fingerprint];
+        if (entry && entry.leadId === claimToken) {
+          store[fingerprint] = { ...entry, leadId, expiresAt: expiresAtIso };
+        } else if (!entry || Date.parse(entry.expiresAt) <= nowMs) {
+          store[fingerprint] = { leadId, createdAt: new Date(nowMs).toISOString(), expiresAt: expiresAtIso };
+        }
+        snap.leadIdempotencyKeys = store;
+        writeLocalSnapshot(snap);
+        return true;
+      }
+    );
+  },
+
+  /** Phase 46: drop this request's reservation after a failed save, so the visitor can retry. */
+  async releaseIdempotentLeadFingerprint(fingerprint: string, claimToken: string): Promise<void> {
+    await runWithDbFallback(
+      async (sql) => {
+        try {
+          await sql`
+            DELETE FROM lead_idempotency_keys
+            WHERE fingerprint = ${fingerprint} AND lead_id = ${claimToken}
+          `;
+        } catch (err) {
+          const pgCode = (err as { code?: string })?.code;
+          if (pgCode !== "42P01") throw err;
+        }
+        return true;
+      },
+      () => {
+        const snap = readLocalSnapshot();
+        const store = { ...(snap.leadIdempotencyKeys || {}) };
+        if (store[fingerprint]?.leadId === claimToken) {
+          delete store[fingerprint];
+          snap.leadIdempotencyKeys = store;
+          writeLocalSnapshot(snap);
+        }
+        return true;
+      }
     );
   },
 };

@@ -4,7 +4,7 @@
  */
 import { readMontolabEnv } from "./env-compat";
 import { readSupabaseStorageEnv } from "@/lib/supabase-storage-env";
-import { isUsableSigningSecret } from "@/lib/security/secret-quality";
+import { isLowVarietySecret, isUsableSigningSecret } from "@/lib/security/secret-quality";
 
 export { readMontolabEnv };
 
@@ -146,6 +146,8 @@ export interface EnvReadinessSummary {
   strictProduction: boolean;
   databaseUrlConfigured: boolean;
   sessionSecretValid: boolean;
+  /** Phase 46: valid but guessable (fewer than 12 distinct characters). Warning only. */
+  sessionSecretLowVariety: boolean;
   bootstrapCredentialsConfigured: boolean;
   bootstrapPasswordStrong: boolean;
   supabaseStorageConfigured: boolean;
@@ -166,6 +168,7 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
   const authSecret =
     process.env.AUTH_SECRET?.trim() || process.env.SESSION_SECRET?.trim() || "";
   const sessionSecretValid = isUsableSigningSecret(authSecret);
+  const sessionSecretLowVariety = sessionSecretValid && isLowVarietySecret(authSecret);
 
   const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim() || "";
   const bootstrapPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim() || "";
@@ -223,6 +226,11 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
     }
     if (!sessionSecretValid) {
       issues.push("AUTH_SECRET (or SESSION_SECRET) must be at least 32 random characters.");
+    } else if (sessionSecretLowVariety) {
+      // Phase 46: warning only — never blocks sign-in (sessions keep working).
+      issues.push(
+        "AUTH_SECRET looks easy to guess (very few different characters). Replace it on Netlify with a random value, e.g. `openssl rand -base64 48`; all admins are signed out once."
+      );
     }
     if (!supabaseStorageConfigured) {
       issues.push(
@@ -246,6 +254,7 @@ export function getEnvReadinessSummary(): EnvReadinessSummary {
     strictProduction,
     databaseUrlConfigured,
     sessionSecretValid,
+    sessionSecretLowVariety,
     bootstrapCredentialsConfigured,
     bootstrapPasswordStrong,
     supabaseStorageConfigured,

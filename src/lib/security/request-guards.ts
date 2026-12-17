@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { trimMapToSize } from "@/lib/security/bounded-map";
 
 export type BoundedJsonResult =
   | { ok: true; data: unknown }
@@ -86,6 +87,24 @@ interface IdempotencyEntry {
 const recentSubmissionMap = new Map<string, IdempotencyEntry>();
 const IDEMPOTENCY_KEY_REGEX = /^[a-zA-Z0-9._:-]{8,128}$/;
 
+/** Phase 46: hard cap for the process-local idempotency cache (the database is the real store). */
+export const MAX_IN_MEMORY_IDEMPOTENCY_ENTRIES = 2000;
+
+/**
+ * Phase 46: a lead request first reserves its fingerprint in `lead_idempotency_keys`
+ * with a `pending:` placeholder, so two simultaneous retries can never both create a
+ * lead. Real lead ids start with `lead_`, so a placeholder is never mistaken for one.
+ */
+export const PENDING_IDEMPOTENCY_PREFIX = "pending:";
+
+export function newIdempotencyClaimToken(): string {
+  return `${PENDING_IDEMPOTENCY_PREFIX}${randomBytes(12).toString("hex")}`;
+}
+
+export function isPendingIdempotencyClaim(leadId: string | null | undefined): boolean {
+  return typeof leadId === "string" && leadId.startsWith(PENDING_IDEMPOTENCY_PREFIX);
+}
+
 export function normalizeIdempotencyKey(
   rawHeader: string | null | undefined
 ): string | null {
@@ -132,15 +151,24 @@ export function rememberIdempotentLeadId(
   ttlMs = 10 * 60_000,
   nowMs = Date.now()
 ): void {
-  if (recentSubmissionMap.size > 2000) {
+  if (isPendingIdempotencyClaim(leadId)) return;
+  if (recentSubmissionMap.size >= MAX_IN_MEMORY_IDEMPOTENCY_ENTRIES) {
     for (const [k, v] of recentSubmissionMap.entries()) {
       if (v.expiresAtMs <= nowMs) recentSubmissionMap.delete(k);
     }
+    // Still full (a flood of unique keys): drop the oldest so memory stays bounded.
+    trimMapToSize(recentSubmissionMap, MAX_IN_MEMORY_IDEMPOTENCY_ENTRIES - 1);
   }
+  recentSubmissionMap.delete(fingerprint);
   recentSubmissionMap.set(fingerprint, {
     leadId,
     expiresAtMs: nowMs + ttlMs,
   });
+}
+
+/** Test/diagnostic helper: current size of the process-local idempotency cache. */
+export function inMemoryIdempotencyCacheSize(): number {
+  return recentSubmissionMap.size;
 }
 
 export function clearInMemoryIdempotencyCache(): void {

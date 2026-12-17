@@ -9,6 +9,7 @@ import {
 import {
   computeLeadIdempotencyFingerprint,
   getRecentIdempotentLeadId,
+  newIdempotencyClaimToken,
   normalizeIdempotencyKey,
   readBoundedJsonBody,
   rememberIdempotentLeadId,
@@ -18,6 +19,19 @@ import { readTurnstileToken, stripTurnstileFields, verifyTurnstileToken } from "
 import { sendOptionalLeadNotification } from "@/features/leads/notify";
 
 const MAX_LEAD_PAYLOAD_BYTES = 24 * 1024;
+
+/** Phase 46: how long a duplicate request waits for the first copy to finish saving. */
+const IN_FLIGHT_WAIT_STEPS = 6;
+const IN_FLIGHT_WAIT_MS = 250;
+
+async function waitForInFlightLead(fingerprint: string): Promise<string | null> {
+  for (let i = 0; i < IN_FLIGHT_WAIT_STEPS; i++) {
+    await new Promise((resolve) => setTimeout(resolve, IN_FLIGHT_WAIT_MS));
+    const leadId = await db.getPersistedIdempotentLeadId(fingerprint);
+    if (leadId) return leadId;
+  }
+  return null;
+}
 
 export async function POST(request: Request) {
   if (!verifySameOriginRequest(request)) {
@@ -111,26 +125,63 @@ export async function POST(request: Request) {
       })
     : null;
 
-  if (fingerprint) {
-    const existingLeadId =
-      getRecentIdempotentLeadId(fingerprint) ??
-      (await db.getPersistedIdempotentLeadId(fingerprint));
-    if (existingLeadId) {
-      rememberIdempotentLeadId(fingerprint, existingLeadId);
-      return NextResponse.json(
-        {
-          ok: true,
-          leadId: existingLeadId,
-          deduplicated: true,
-          message:
-            "Thank you. Your enquiry has already been logged and we will respond within one business day.",
+  const deduplicatedResponse = (leadId: string) =>
+    NextResponse.json(
+      {
+        ok: true,
+        leadId,
+        deduplicated: true,
+        message:
+          "Thank you. Your enquiry has already been logged and we will respond within one business day.",
+      },
+      {
+        status: 200,
+        headers: {
+          "X-RateLimit-Remaining": String(limit.remaining),
         },
-        {
-          status: 200,
-          headers: {
-            "X-RateLimit-Remaining": String(limit.remaining),
-          },
+      }
+    );
+
+  // Phase 46: reserve the fingerprint first (atomic), so two simultaneous retries of
+  // the same enquiry can never both create a lead.
+  let claimToken: string | null = null;
+  if (fingerprint) {
+    const cachedLeadId = getRecentIdempotentLeadId(fingerprint);
+    if (cachedLeadId) return deduplicatedResponse(cachedLeadId);
+
+    try {
+      const token = newIdempotencyClaimToken();
+      const claim = await db.claimIdempotentLeadFingerprint(fingerprint, token);
+      if (claim.claimed) {
+        claimToken = token;
+      } else {
+        const existingLeadId = claim.leadId ?? (await waitForInFlightLead(fingerprint));
+        if (existingLeadId) {
+          rememberIdempotentLeadId(fingerprint, existingLeadId);
+          return deduplicatedResponse(existingLeadId);
         }
+        return NextResponse.json(
+          {
+            error: "This enquiry is already being sent. Please wait a few seconds before trying again.",
+            code: "ENQUIRY_IN_PROGRESS",
+          },
+          { status: 409, headers: { "Retry-After": "3" } }
+        );
+      }
+    } catch (err) {
+      if (err instanceof DatabaseUnavailableError) {
+        return NextResponse.json(
+          {
+            error:
+              "Our enquiry service is temporarily unavailable while database maintenance completes. Please try again shortly.",
+            code: err.code,
+          },
+          { status: 503 }
+        );
+      }
+      return NextResponse.json(
+        { error: "Unable to process your enquiry right now. Please try again." },
+        { status: 500 }
       );
     }
   }
@@ -173,7 +224,12 @@ export async function POST(request: Request) {
 
     if (fingerprint) {
       rememberIdempotentLeadId(fingerprint, savedLead.id);
-      await db.savePersistedIdempotentLeadId(fingerprint, savedLead.id);
+      if (claimToken) {
+        await db.finalizeIdempotentLeadFingerprint(fingerprint, claimToken, savedLead.id);
+        claimToken = null;
+      } else {
+        await db.savePersistedIdempotentLeadId(fingerprint, savedLead.id);
+      }
     }
 
     // 2. Dispatch optional email alert and record accurate notification status
@@ -207,6 +263,10 @@ export async function POST(request: Request) {
       }
     );
   } catch (err) {
+    // Phase 46: the lead was not saved -> free the reservation so a retry can succeed.
+    if (fingerprint && claimToken) {
+      await db.releaseIdempotentLeadFingerprint(fingerprint, claimToken).catch(() => undefined);
+    }
     if (err instanceof DatabaseUnavailableError) {
       return NextResponse.json(
         {

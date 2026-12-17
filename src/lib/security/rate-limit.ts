@@ -2,6 +2,7 @@ import { readMontolabEnv } from "@/lib/env-compat";
 import { isIP } from "node:net";
 import { db } from "@/lib/database";
 import { isProductionEnvironment } from "@/lib/env";
+import { trimMapToSize } from "@/lib/security/bounded-map";
 import {
   ADMIN_LOGIN_FAILURE_WINDOW_MS,
   ADMIN_LOGIN_MAX_FAILURES,
@@ -20,6 +21,13 @@ interface AdminLoginLockout {
 }
 
 const buckets = new Map<string, RateWindow>();
+
+/**
+ * Phase 46: hard cap for process-local rate-limit buckets (csp-report, telemetry and the
+ * local-development fallback). Expired buckets are cleaned first; if a flood of unique
+ * keys still exceeds the cap, the oldest buckets are dropped so memory stays bounded.
+ */
+export const MAX_IN_MEMORY_RATE_BUCKETS = 5000;
 const localAdminLoginLockouts = new Map<string, AdminLoginLockout>();
 
 export interface RateLimitResult {
@@ -192,11 +200,17 @@ export function checkRateLimit(
   buckets.set(key, current);
 
   // Periodic cleanup to prevent unbounded memory growth
-  if (buckets.size > 5000) {
+  if (buckets.size > MAX_IN_MEMORY_RATE_BUCKETS) {
     for (const [k, v] of buckets.entries()) {
       if (v.timestamps.every((ts) => ts <= cutoff)) {
         buckets.delete(k);
       }
+    }
+    // Phase 46: still above the cap -> drop the oldest buckets (never the current one).
+    if (buckets.size > MAX_IN_MEMORY_RATE_BUCKETS) {
+      buckets.delete(key);
+      trimMapToSize(buckets, MAX_IN_MEMORY_RATE_BUCKETS - 1);
+      buckets.set(key, current);
     }
   }
 
@@ -212,6 +226,11 @@ export function checkRateLimit(
  * - Uses Supabase PostgreSQL `rate_limits` table atomically across Vercel Serverless cold starts when available.
  * - Falls back to in-memory sliding windows only in local development and tests; fails closed in production.
  */
+/** Test/diagnostic helper: current number of process-local rate-limit buckets. */
+export function inMemoryRateBucketCount(): number {
+  return buckets.size;
+}
+
 export async function checkDistributedRateLimit(
   key: string,
   maxRequests: number,

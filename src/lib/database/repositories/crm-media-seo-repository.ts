@@ -28,6 +28,7 @@ import {
   normalizePgIsoTimestamp,
   runWithDbFallback,
 } from "../runtime";
+import { isPendingIdempotencyClaim } from "@/lib/security/request-guards";
 
 interface CrmSelfContext {
   getBrandAssets(): Promise<BrandAssetConfig>;
@@ -96,7 +97,9 @@ export const crmMediaSeoRepository = defineCrmRepository({
               AND expires_at > ${nowIso}
             LIMIT 1
           `;
-          return rows[0]?.lead_id ?? null;
+          const found = rows[0]?.lead_id ?? null;
+          // Phase 46: a "pending:" reservation is not a lead yet.
+          return found && !isPendingIdempotencyClaim(found) ? found : null;
         } catch (err) {
           const pgCode = (err as { code?: string })?.code;
           if (pgCode === "42P01") return null;
@@ -114,7 +117,7 @@ export const crmMediaSeoRepository = defineCrmRepository({
           writeLocalSnapshot(snap);
           return null;
         }
-        return entry.leadId;
+        return isPendingIdempotencyClaim(entry.leadId) ? null : entry.leadId;
       }
     );
   },
