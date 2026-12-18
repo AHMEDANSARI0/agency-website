@@ -6,6 +6,7 @@
  * Findings never echo header/env secrets — only directive names and hosts.
  */
 import { evaluatePageCsp, parseCsp } from "./seo-rules.mjs";
+import { findSampleTextInHtml } from "./sample-content.mjs";
 
 const err = (rule, message) => ({ level: "error", rule, message });
 const warn = (rule, message) => ({ level: "warn", rule, message });
@@ -243,6 +244,11 @@ export function evaluateLivePage({ path, status, html, canonicalOrigin }) {
   const findings = [...evaluateContactMethods(path, html)];
   for (const leak of findPublicTextLeaks(html)) {
     findings.push(err("public-text", `visible text contains "${leak.label}" (…${leak.excerpt}…) — remove it in Admin (page builder / Content)`));
+  }
+  // Phase 47: builder sample text (shared list: scripts/quality/sample-content.mjs) must never be public.
+  const samples = findSampleTextInHtml(html);
+  if (samples.length) {
+    findings.push(err("sample-text", `page shows builder sample text ${samples.slice(0, 3).map((p) => `"${p}"`).join(", ")} — replace it in Admin → Pages → page builder`));
   }
   const empty = findEmptyHeadings(html);
   if (empty.length) findings.push(err("empty-heading", `${empty.length} empty heading(s) (${[...new Set(empty)].join(", ")})`));

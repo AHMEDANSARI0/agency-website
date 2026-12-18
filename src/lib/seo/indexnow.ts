@@ -25,8 +25,23 @@ export const INDEXNOW_URL_COOLDOWN_MS = 60_000;
 /** At most this many pings per minute per server instance. */
 export const INDEXNOW_MAX_PINGS_PER_MINUTE = 20;
 const MAX_URLS_PER_PING = 100;
-/** The only site host that pings (override with INDEXNOW_HOST for another domain). */
-export const INDEXNOW_PRODUCTION_HOST = "www.montolab.com";
+/**
+ * Phase 47: the host that pings is the host of NEXT_PUBLIC_SITE_URL (the
+ * canonical site URL), so another domain works without a code change.
+ * INDEXNOW_HOST (optional) pins it explicitly. Platform preview hosts never ping.
+ */
+const PREVIEW_HOST = /(^|\.)(netlify\.app|vercel\.app|pages\.dev|workers\.dev|onrender\.com|herokuapp\.com|fly\.dev|e2b\.app|ngrok(-free)?\.app|trycloudflare\.com)$/i;
+
+/** The host IndexNow pings for: INDEXNOW_HOST, else the site URL's host ("" when none). */
+export function resolveIndexNowHost(siteUrl: string, override?: string | null): string {
+  const pinned = String(override ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (pinned) return pinned;
+  try {
+    return new URL(siteUrl).host.toLowerCase();
+  } catch {
+    return "";
+  }
+}
 
 /** The configured key, or null when IndexNow is off / the key is malformed. */
 export function readIndexNowKey(env: Record<string, string | undefined> = process.env): string | null {
@@ -61,8 +76,9 @@ export function indexNowEligibility(input: {
   if (site.protocol !== "https:" || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(site.hostname)) {
     return { ok: false, reason: "not-production" };
   }
-  const productionHost = (input.productionHost || INDEXNOW_PRODUCTION_HOST).trim().toLowerCase();
-  if (site.host.toLowerCase() !== productionHost) return { ok: false, reason: "non-canonical-host" };
+  const productionHost = resolveIndexNowHost(input.siteUrl, input.productionHost);
+  if (!productionHost || site.host.toLowerCase() !== productionHost) return { ok: false, reason: "non-canonical-host" };
+  if (PREVIEW_HOST.test(site.hostname)) return { ok: false, reason: "non-canonical-host" };
   const host = String(input.requestHost || "").trim().toLowerCase().replace(/:443$/, "");
   if (!host || host !== site.host.toLowerCase()) return { ok: false, reason: "non-canonical-host" };
   return { ok: true, origin: site.origin };

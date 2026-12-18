@@ -4,6 +4,7 @@ import { MtCard } from "@/components/ui/mt";
 import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { stripAdminHintsFromMarkdown } from "@/lib/site/public-text";
 import type { PageSectionBlock } from "@/types/content";
+import { publicRichTextParts } from "@/features/content-blocks/content-blocks";
 
 /*
  * Server-rendered text block (rich_text) for pages built in Admin → Pages.
@@ -18,24 +19,25 @@ type SectionProps = { section: PageSectionBlock };
 
 /** rich_text — admin-authored safe markdown block. */
 export function HomeRichTextSection({ section }: SectionProps) {
-  const markdown =
-    typeof section.config?.markdown === "string" ? section.config.markdown : "";
+  // Phase 47: builder sample text never reaches visitors.
+  const text = publicRichTextParts(section);
+  const markdown = text.markdown;
   const blocks = parseSafeMarkdown(stripAdminHintsFromMarkdown(markdown));
   return (
     <section className="py-14 sm:py-18">
       <Container>
         <MtCard motionId="app-(website)-page.tsx:6" className="mx-auto max-w-4xl p-7 sm:p-10">
-          {section.title && (
+          {text.title && (
             <h2
               data-ve-title=""
               className="mt-h2 text-ink-heading"
             >
-              {section.title}
+              {text.title}
             </h2>
           )}
-          {section.subtitle && (
+          {text.subtitle && (
             <p data-ve-subtitle="" className="mt-lead mt-3">
-              {section.subtitle}
+              {text.subtitle}
             </p>
           )}
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-ink-body">

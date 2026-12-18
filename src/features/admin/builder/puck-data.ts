@@ -2,7 +2,6 @@ import type { Data } from "@puckeditor/core";
 import type { PageSectionBlock, PageSectionType } from "@/types/content";
 import {
   CONTENT_BLOCK_TYPE,
-  contentBlockMeta,
   kindFromPuckType,
   puckTypeForSection,
 } from "@/features/content-blocks/content-blocks";
@@ -142,7 +141,9 @@ export function puckDataToSections(
     return {
       id,
       type,
-      title: title || (blockKind ? contentBlockMeta(blockKind).label : defaultSectionTitle(type, labels)),
+      // Phase 47: a content block may have no heading (an empty heading is not
+      // replaced by the design name, which would otherwise show on the live site).
+      title: blockKind || type === "rich_text" ? title : title || defaultSectionTitle(type, labels),
       ...(subtitle.trim() ? { subtitle } : {}),
       isVisible: props.visible !== false,
       order: idx + 1,

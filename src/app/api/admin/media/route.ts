@@ -20,6 +20,7 @@ import {
   extractClientIp,
 } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/validation/common";
+import { withAdminApiFailureLog } from "@/features/system/admin-api-failures";
 
 const patchMediaSchema = z.object({
   id: z.string().min(1).max(80),
@@ -43,7 +44,7 @@ function handleStorageOrDbError(err: unknown): NextResponse {
   );
 }
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const auth = await requireAdminApiAuth(request, "media:manage");
     if (!auth.ok) return auth.response;
@@ -70,7 +71,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminApiAuth(request, "media:manage");
     if (!auth.ok) return auth.response;
@@ -208,7 +209,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdminApiAuth(request, "media:manage");
     if (!auth.ok) return auth.response;
@@ -262,7 +263,7 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireAdminApiAuth(request, "media:manage");
     if (!auth.ok) return auth.response;
@@ -326,3 +327,9 @@ export async function DELETE(request: Request) {
     return handleStorageOrDbError(err);
   }
 }
+
+// Phase 47: 4xx/5xx answers are counted for Admin → Diagnostics → Builder & publishing self-test.
+export const GET = withAdminApiFailureLog("/api/admin/media", handleGET);
+export const POST = withAdminApiFailureLog("/api/admin/media", handlePOST);
+export const PATCH = withAdminApiFailureLog("/api/admin/media", handlePATCH);
+export const DELETE = withAdminApiFailureLog("/api/admin/media", handleDELETE);

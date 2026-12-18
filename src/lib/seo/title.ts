@@ -88,6 +88,10 @@ export function fitPageTitle(
 ): FittedPageTitle {
   const brand = brandName.trim() || "Montolab";
   const child = stripTrailingBrand(rawChildTitle, brand).replace(/\s+/g, " ").trim();
+  // Phase 47: "About Montolab" / "Montolab pricing" already name the brand → no " | Montolab" again.
+  if (child.length <= max && new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(brand)}($|[^\\p{L}\\p{N}])`, "iu").test(child)) {
+    return { title: { absolute: child }, display: child, fit: "full" };
+  }
   const full = `${child} | ${brand}`;
   if (full.length <= max) return { title: child, display: full, fit: "full" };
   if (child.length <= max) return { title: { absolute: child }, display: child, fit: "brand-dropped" };

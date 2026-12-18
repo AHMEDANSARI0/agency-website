@@ -58,6 +58,9 @@ export function withLivePublicLinks(
             ...(Array.isArray(withServices.footerConfig.solutionsLinks)
               ? { solutionsLinks: team(withServices.footerConfig.solutionsLinks as NavItem[]) }
               : {}),
+            ...(Array.isArray(withServices.footerConfig.resourcesLinks)
+              ? { resourcesLinks: team(withServices.footerConfig.resourcesLinks as NavItem[]) }
+              : {}),
           },
         }
       : {}),

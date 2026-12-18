@@ -29,10 +29,11 @@ function contentBlockComponents(
   const components: Config["components"] = {};
   for (const spec of CONTENT_BLOCK_BUILDER_SPECS) {
     const meta = contentBlockMeta(spec.kind);
+    // Phase 47: grey example text in the empty fields (placeholders are never stored).
     const fields: Record<string, Field> = {
       visible: toggleField("Show on live site", true),
-      title: { type: "text", label: "Heading" },
-      subtitle: { type: "textarea", label: "Text under heading" },
+      title: { type: "text", label: "Heading", placeholder: `e.g. ${meta.placeholder.title}` },
+      subtitle: { type: "textarea", label: "Text under heading", placeholder: meta.placeholder.subtitle ? `e.g. ${meta.placeholder.subtitle}` : undefined },
     };
     for (const f of spec.fields) fields[f.key] = specToField(f);
     components[spec.puckType] = {
@@ -113,7 +114,8 @@ export function createBuilderConfig(
       label: spec.label,
       fields,
       defaultProps: {
-        title: defaultSectionTitle(type, labels),
+        // Phase 47: a new text block starts without a heading (no made-up heading on the live site).
+        title: type === "rich_text" ? "" : defaultSectionTitle(type, labels),
         subtitle: "",
         visible: true,
       },
@@ -191,11 +193,12 @@ function createInnerBuilderConfig(slug: InnerBuilderSlug, headerVariant: "editor
         subtitle: { type: "textarea", label: textSpec.subtitleLabel },
         ...withFields(textSpec.fields),
       },
+      // Phase 47: a new text block starts empty (no sample text can be published).
       defaultProps: {
-        title: "New text block",
+        title: "",
         subtitle: "",
         visible: true,
-        markdown: "Write your text here.\n\n- A list item\n- Another item",
+        markdown: "",
       },
       render: render("rich_text"),
     },

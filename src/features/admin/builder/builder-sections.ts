@@ -28,6 +28,8 @@ export type BuilderFieldSpec =
       itemName: string;
       max: number;
       itemFields: Partial<Record<ContentBlockItemField, string>>;
+      /** Phase 47: grey example text per item field (never stored). */
+      itemPlaceholders?: Partial<Record<ContentBlockItemField, string>>;
     }
   | {
       key: `_note_${string}`;

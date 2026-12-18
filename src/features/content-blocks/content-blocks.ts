@@ -2,6 +2,7 @@ import type { PageSectionBlock, SiteSettings } from "@/types/content";
 import { stripAdminHints } from "@/lib/site/public-text";
 import { dropTokenSentences } from "@/lib/site/public-settings";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
+import { isSampleText } from "../../../scripts/quality/sample-content.mjs";
 
 /**
  * Phase 41 (A11) — reusable content blocks for the drag-and-drop page builder.
@@ -101,8 +102,20 @@ export interface ContentBlockMeta {
   itemFields: Partial<Record<ContentBlockItemField, string>>;
   /** A short honesty / usage hint shown at the top of the panel. */
   hint?: string;
+  /**
+   * Phase 47: what a NEW block stores — always empty (no sample text in the
+   * database, so nothing unedited can reach the live site).
+   */
   defaults: { title: string; subtitle: string; config: Record<string, unknown> };
+  /**
+   * Phase 47: grey example text — shown only in the builder (canvas preview of
+   * an empty block, panel placeholders). Never stored, never public.
+   */
+  placeholder: { title: string; subtitle?: string; items?: ContentBlockItem[]; markdown?: string };
 }
+
+/** Phase 47: an empty new block (heading, text and items start blank). */
+const empty = (config: Record<string, unknown> = {}) => ({ title: "", subtitle: "", config: { items: [], ...config } });
 
 const item = (i: number, fields: Partial<ContentBlockItem>): ContentBlockItem => ({
   id: `item_${i + 1}`,
@@ -123,17 +136,14 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     description: "2–4 columns of cards with an icon, a title and a short text.",
     itemName: "Card",
     itemFields: { icon: "Icon", title: "Title", text: "Text", href: "Link (optional)", tag: "Link text (optional)" },
-    defaults: {
+    defaults: empty({ columns: "3" }),
+    placeholder: {
       title: "What you get",
-      subtitle: "",
-      config: {
-        columns: "3",
-        items: [
-          item(0, { icon: "workflow", title: "First benefit", text: "Describe what this does for the client in one or two sentences." }),
-          item(1, { icon: "clock", title: "Second benefit", text: "Keep it concrete: what changes, for whom, and how fast." }),
-          item(2, { icon: "shield", title: "Third benefit", text: "Mention ownership, safety or support where it matters." }),
-        ],
-      },
+      items: [
+        item(0, { icon: "workflow", title: "First benefit", text: "Describe what this does for the client in one or two sentences." }),
+        item(1, { icon: "clock", title: "Second benefit", text: "Keep it concrete: what changes, for whom, and how fast." }),
+        item(2, { icon: "shield", title: "Third benefit", text: "Mention ownership, safety or support where it matters." }),
+      ],
     },
   },
   {
@@ -142,16 +152,14 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     description: "Numbered steps in a row — how a project runs.",
     itemName: "Step",
     itemFields: { title: "Step title", text: "What happens", tag: "Duration (optional)" },
-    defaults: {
+    defaults: empty(),
+    placeholder: {
       title: "How it works",
-      subtitle: "",
-      config: {
-        items: [
-          item(0, { title: "Free review", text: "We look at the workflow you want to fix and agree on the outcome." }),
-          item(1, { title: "Build", text: "We build, test and document the system with your team." }),
-          item(2, { title: "Launch & handover", text: "It goes live; you own the accounts, the code and the guide." }),
-        ],
-      },
+      items: [
+        item(0, { title: "Free review", text: "We look at the workflow you want to fix and agree on the outcome." }),
+        item(1, { title: "Build", text: "We build, test and document the system with your team." }),
+        item(2, { title: "Launch & handover", text: "It goes live; you own the accounts, the code and the guide." }),
+      ],
     },
   },
   {
@@ -159,18 +167,17 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     label: "Stats row",
     description: "2–4 big numbers with a label.",
     itemName: "Number",
-    itemFields: { value: "Number (e.g. 48h)", title: "Label", text: "Small note (optional)" },
-    hint: "Only show numbers you can prove. A number without a label is skipped.",
-    defaults: {
+    // Phase 47: number + optional suffix (stored in `tag`, so the saved format is unchanged) + label.
+    itemFields: { value: "Number (e.g. 48)", tag: "Suffix (optional, e.g. +, %, h, x)", title: "Label", text: "Small note (optional)" },
+    hint: "Only show numbers you can prove. A number needs a label — numbers without one are skipped, and the block stays hidden on the live site until it has at least one.",
+    defaults: empty(),
+    placeholder: {
       title: "By the numbers",
-      subtitle: "",
-      config: {
-        items: [
-          item(0, { value: "1", title: "Edit this number and label" }),
-          item(1, { value: "2", title: "Edit this number and label" }),
-          item(2, { value: "3", title: "Edit this number and label" }),
-        ],
-      },
+      items: [
+        item(0, { value: "1", title: "Edit this number and label" }),
+        item(1, { value: "2", title: "Edit this number and label" }),
+        item(2, { value: "3", title: "Edit this number and label" }),
+      ],
     },
   },
   {
@@ -179,14 +186,8 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     description: "An image next to a heading, text and a button.",
     itemName: "Item",
     itemFields: {},
-    defaults: {
-      title: "Image and text",
-      subtitle: "",
-      config: {
-        imageSide: "right",
-        markdown: "Write a few sentences here.\n\n- A short point\n- Another point",
-      },
-    },
+    defaults: { title: "", subtitle: "", config: { imageSide: "right", markdown: "" } },
+    placeholder: { title: "Image and text", markdown: "Write a few sentences here.\n\n- A short point\n- Another point" },
   },
   {
     kind: "logo_strip",
@@ -195,12 +196,10 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     itemName: "Logo",
     itemFields: { title: "Name (also the logo's alt text)", imageUrl: "Logo image (optional)", href: "Link (optional)" },
     hint: "Show tools you really use, or clients who agreed to be named. A name without a logo shows as text.",
-    defaults: {
+    defaults: empty(),
+    placeholder: {
       title: "Tools we work with",
-      subtitle: "",
-      config: {
-        items: [item(0, { title: "Tool name" }), item(1, { title: "Tool name" }), item(2, { title: "Tool name" })],
-      },
+      items: [item(0, { title: "Tool name" }), item(1, { title: "Tool name" }), item(2, { title: "Tool name" })],
     },
   },
   {
@@ -210,11 +209,8 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     itemName: "Item",
     itemFields: {},
     hint: "Email and hours come from Site settings → Business details. Rows without a value are hidden.",
-    defaults: {
-      title: "Talk to us",
-      subtitle: "Tell us what slows your team down. We reply within one business day.",
-      config: { showEmail: true, showHours: true },
-    },
+    defaults: { title: "", subtitle: "", config: { showEmail: true, showHours: true } },
+    placeholder: { title: "Talk to us", subtitle: "Tell us what slows your team down. We reply within one business day." },
   },
   {
     kind: "timeline",
@@ -222,16 +218,14 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     description: "Dated milestones in a vertical line.",
     itemName: "Milestone",
     itemFields: { tag: "Date or period", title: "Title", text: "Text" },
-    defaults: {
+    defaults: empty(),
+    placeholder: {
       title: "Timeline",
-      subtitle: "",
-      config: {
-        items: [
-          item(0, { tag: "Week 1", title: "Kick-off", text: "Goals, access and success measures agreed." }),
-          item(1, { tag: "Weeks 2–3", title: "Build & test", text: "Working system tested on real cases." }),
-          item(2, { tag: "Week 4", title: "Go live", text: "Launch, training and handover." }),
-        ],
-      },
+      items: [
+        item(0, { tag: "Week 1", title: "Kick-off", text: "Goals, access and success measures agreed." }),
+        item(1, { tag: "Weeks 2–3", title: "Build & test", text: "Working system tested on real cases." }),
+        item(2, { tag: "Week 4", title: "Go live", text: "Launch, training and handover." }),
+      ],
     },
   },
   {
@@ -241,11 +235,8 @@ export const CONTENT_BLOCKS: ContentBlockMeta[] = [
     itemName: "File",
     itemFields: { title: "File name", text: "Short description (optional)", href: "File link (upload in Media, then paste the link)", tag: "Type & size (e.g. PDF · 1 MB)" },
     hint: "A file without a link is skipped.",
-    defaults: {
-      title: "Downloads",
-      subtitle: "",
-      config: { items: [item(0, { title: "Document title", tag: "PDF" })] },
-    },
+    defaults: empty(),
+    placeholder: { title: "Downloads", items: [item(0, { title: "Document title", tag: "PDF", href: "#" })] },
   },
 ];
 
@@ -392,9 +383,14 @@ export interface ResolvedContentBlock {
   showHours: boolean;
 }
 
+/** Phase 47: builder sample text never reaches the live site (shared list, see scripts/quality/sample-content.mjs). */
+const notSample = (text: string) => (isSampleText(text) ? "" : text);
+
 /** Items a design can actually show (rows missing their key field are skipped). */
 function usableItems(kind: ContentBlockKind, items: ContentBlockItem[]): ContentBlockItem[] {
-  const clean = items.map((it) => ({
+  // Phase 47: an item that still carries builder sample text is skipped as a whole.
+  const real = items.filter((it) => !isSampleText(it.title) && !isSampleText(it.text));
+  const clean = real.map((it) => ({
     ...it,
     title: publicBlockText(it.title),
     text: publicBlockText(it.text),
@@ -425,14 +421,14 @@ export function resolveContentBlock(section: PageSectionBlock): ResolvedContentB
   return {
     kind,
     eyebrow: publicBlockText(plain(cfg.badgeLabel, 120)),
-    title: publicBlockText(str(section.title)),
-    subtitle: publicBlockText(str(section.subtitle)),
+    title: notSample(publicBlockText(str(section.title))),
+    subtitle: notSample(publicBlockText(str(section.subtitle))),
     items: usableItems(kind, normalizeBlockItems(cfg.items)),
     columns,
     imageSide: cfg.imageSide === "left" ? "left" : "right",
     imageUrl: safeBlockImage(cfg.blockImageUrl),
     imageAlt: plain(cfg.imageAlt, 160),
-    markdown: str(cfg.markdown),
+    markdown: notSample(str(cfg.markdown)),
     ctaLabel: publicBlockText(plain(cfg.ctaLabel, 80)),
     ctaHref: safeBlockHref(cfg.ctaHref),
     secondaryCtaLabel: publicBlockText(plain(cfg.secondaryCtaLabel, 80)),
@@ -484,4 +480,28 @@ export function blockContactInfo(
 export function telHref(phone: string): string {
   const digits = phone.replace(/[^0-9+]/g, "");
   return digits.length >= 5 ? `tel:${digits}` : "";
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 47 — text blocks (rich_text) never show builder sample text    */
+/* ------------------------------------------------------------------ */
+
+/** A text block's public heading, text and markdown (sample text removed). */
+export function publicRichTextParts(section: Pick<PageSectionBlock, "title" | "subtitle" | "config">): {
+  title: string;
+  subtitle: string;
+  markdown: string;
+} {
+  const cfg = isRecord(section.config) ? section.config : {};
+  return {
+    title: notSample(str(section.title).trim()),
+    subtitle: notSample(str(section.subtitle).trim()),
+    markdown: notSample(str(cfg.markdown)),
+  };
+}
+
+/** True when a text block has nothing real to show (it is skipped on the live site). */
+export function isEmptyRichTextSection(section: Pick<PageSectionBlock, "title" | "subtitle" | "config">): boolean {
+  const parts = publicRichTextParts(section);
+  return !parts.title && !parts.subtitle && !parts.markdown.trim();
 }

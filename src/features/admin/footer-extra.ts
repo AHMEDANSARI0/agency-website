@@ -19,6 +19,7 @@ export const FOOTER_EXTRA_TEXT = {
   subscribeSuccessMessage: 160,
   cookieLabel: 60,
   socialHeading: 60,
+  resourcesHeading: 60,
 } as const;
 export const FOOTER_EXTRA_HREF = ["primaryCtaHref", "secondaryCtaHref", "contactLinkHref", "bottomNoteHref"] as const;
 export const FOOTER_EXTRA_BOOL = [
@@ -31,6 +32,7 @@ export const FOOTER_EXTRA_BOOL = [
   "showSubscribeIntro",
   "showSubscribeHighlight",
   "showSocialLinks",
+  "showResourcesColumn",
 ] as const;
 
 type TextKey = keyof typeof FOOTER_EXTRA_TEXT;
@@ -94,6 +96,7 @@ export function resolveFooterExtras(raw: Partial<FooterConfig> | null | undefine
     subscribeSuccessMessage: text("subscribeSuccessMessage"),
     cookieLabel: text("cookieLabel"),
     socialHeading: text("socialHeading"),
+    resourcesHeading: text("resourcesHeading"),
     socialLinks: sanitizeSocialLinks(r.socialLinks),
     primaryCtaHref: href("primaryCtaHref"),
     secondaryCtaHref: href("secondaryCtaHref"),
@@ -108,5 +111,6 @@ export function resolveFooterExtras(raw: Partial<FooterConfig> | null | undefine
     showSubscribeIntro: on("showSubscribeIntro"),
     showSubscribeHighlight: on("showSubscribeHighlight"),
     showSocialLinks: on("showSocialLinks"),
+    showResourcesColumn: on("showResourcesColumn"),
   };
 }

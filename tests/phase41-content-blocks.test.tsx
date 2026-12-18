@@ -119,17 +119,20 @@ describe("Phase 41 — block catalogue", () => {
     }
   });
 
-  it("new blocks start with editable sample content (and the design name)", () => {
+  it("new blocks start EMPTY; the sample text is only a (never stored) placeholder", () => {
+    // Phase 47: no sample text in the stored defaults — it can never be published by accident.
     const config = createBuilderConfig("custom");
     for (const meta of CONTENT_BLOCKS) {
       const dp = config.components[blockPuckType(meta.kind)].defaultProps as Record<string, unknown>;
       expect(dp.block).toBe(meta.kind);
       expect(dp.visible).toBe(true);
-      expect(String(dp.title).length).toBeGreaterThan(0);
+      expect(String(dp.title ?? "")).toBe("");
+      expect(meta.placeholder.title.length).toBeGreaterThan(0);
     }
     // Sample stats never claim real results.
     const stats = CONTENT_BLOCKS.find((b) => b.kind === "stats_row")!;
-    expect(JSON.stringify(stats.defaults.config)).toContain("Edit this number");
+    expect(JSON.stringify(stats.defaults.config)).not.toContain("Edit this number");
+    expect(JSON.stringify(stats.placeholder)).toContain("Edit this number");
   });
 });
 
@@ -149,11 +152,11 @@ describe("Phase 41 — builder <-> stored sections", () => {
     expect(back[1].config.items).toEqual([{ id: "s1", title: "Review" }]);
   });
 
-  it("a new block without a heading saves with the design name; the design always comes from the component", () => {
+  it("a new block without a heading saves without one (Phase 47); the design always comes from the component", () => {
     const out = puckDataToSections({
       content: [{ type: "block_timeline", props: { id: "t1", title: "  ", visible: true, block: "stats_row" } }],
     });
-    expect(out[0]).toMatchObject({ type: CONTENT_BLOCK_TYPE, title: "Timeline", config: { block: "timeline" } });
+    expect(out[0]).toMatchObject({ type: CONTENT_BLOCK_TYPE, title: "", config: { block: "timeline" } });
   });
 
   function aboutDefaults(): InnerBuilderDefaults {
@@ -533,7 +536,9 @@ describe("Phase 41 — builder canvas", () => {
     const filled = render({ id: "s", title: "Numbers", visible: true, block: "stats_row", items: [{ id: "1", value: "4", title: "Phases" }] });
     expect(filled).toContain('data-content-block="stats_row"');
     const empty = render({ id: "s", title: "Numbers", visible: true, block: "stats_row", items: [] });
-    expect(empty).toContain("Add at least one number with a label");
+    // Phase 47: a grey example + why it is hidden on the live site.
+    expect(empty).toContain('data-builder-block-preview="example"');
+    expect(empty).toContain("Hidden on live site: add a number with a label");
   });
 
   it("built-in pages: content blocks render in the inner canvas", () => {
@@ -571,7 +576,7 @@ describe("Phase 41 — panel fields", () => {
     expect(keys("image_text")).not.toContain("items");
     expect(keys("contact_card")).toEqual(expect.arrayContaining(["showEmail", "showHours", "contactPhone"]));
     const items = contentBlockFields("stats_row").find((f) => f.kind === "items") as Extract<BuilderFieldSpec, { kind: "items" }>;
-    expect(Object.keys(items.itemFields)).toEqual(["value", "title", "text"]);
+    expect(Object.keys(items.itemFields)).toEqual(["value", "tag", "title", "text"]);
     expect(contentBlockFields("stats_row")[0]).toMatchObject({ kind: "note" });
   });
 });

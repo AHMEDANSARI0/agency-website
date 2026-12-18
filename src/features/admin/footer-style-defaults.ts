@@ -10,6 +10,34 @@ export const DEFAULT_SOLUTIONS_FOOTER_LINKS: NavItem[] = [
   { id: "ft_sol_6", label: "Readiness Assessment", href: "/demos?tab=readiness-assessment", order: 6, isVisible: true },
 ];
 
+/**
+ * Phase 47 — the footer of a FRESH install (no footer saved in Admin yet):
+ * Services, Industries, Company, Resources, Legal + contact and social, with
+ * neutral wording (no industry-specific text). As soon as the owner saves the
+ * footer once, their own headings and links are used — a saved footer never
+ * falls back to these.
+ */
+export const STARTER_FOOTER_HEADINGS = {
+  contactHeading: "Contact",
+  servicesHeading: "Services",
+  solutionsHeading: "Industries",
+  companyHeading: "Company",
+  resourcesHeading: "Resources",
+  legalHeading: "Legal",
+} as const;
+
+export const STARTER_INDUSTRY_FOOTER_LINKS: NavItem[] = [
+  // Only real pages (no redirects such as /work → /case-studies, which Resources already links).
+  { id: "ft_ind_1", label: "Industries we serve", href: "/solutions", order: 1, isVisible: true },
+];
+
+export const STARTER_RESOURCE_FOOTER_LINKS: NavItem[] = [
+  { id: "ft_res_1", label: "Blog", href: "/blog", order: 1, isVisible: true },
+  { id: "ft_res_2", label: "Case studies", href: "/case-studies", order: 2, isVisible: true },
+  { id: "ft_res_3", label: "Live demos", href: "/demos", order: 3, isVisible: true },
+  { id: "ft_res_4", label: "Pricing", href: "/pricing", order: 4, isVisible: true },
+];
+
 export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   trustBadgeText: "Human Approval Gates · 100% Client-Owned Systems",
   contactHeading: "Direct Contact",
@@ -31,6 +59,7 @@ export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   subscribeButtonLabel: "Subscribe",
   showSubscribeBox: true,
   showTopCtaButtons: true,
+  resourcesHeading: "Resources",
 };
 
 function pickStr(val: unknown, fallback: string): string {
@@ -41,20 +70,35 @@ export function resolveFooterConfig(
   settings?: Partial<SiteSettings> | null
 ): FooterConfig {
   const raw = settings?.footerConfig;
+  // Phase 47: nothing saved yet (fresh install) → the neutral starter footer.
+  const fresh = !raw;
+  const fallback: Pick<FooterConfig, keyof typeof STARTER_FOOTER_HEADINGS> = fresh
+    ? STARTER_FOOTER_HEADINGS
+    : { ...DEFAULT_FOOTER_CONFIG, resourcesHeading: DEFAULT_FOOTER_CONFIG.resourcesHeading };
   const solutionsLinks =
     Array.isArray(raw?.solutionsLinks) && raw.solutionsLinks.length > 0
       ? raw.solutionsLinks
-      : DEFAULT_SOLUTIONS_FOOTER_LINKS;
+      : fresh
+        ? STARTER_INDUSTRY_FOOTER_LINKS
+        : DEFAULT_SOLUTIONS_FOOTER_LINKS;
+  const resourcesLinks = Array.isArray(raw?.resourcesLinks)
+    ? raw.resourcesLinks
+    : fresh
+      ? STARTER_RESOURCE_FOOTER_LINKS
+      : [];
 
   return {
     ...resolveFooterExtras(raw),
     trustBadgeText: pickStr(raw?.trustBadgeText, DEFAULT_FOOTER_CONFIG.trustBadgeText),
-    contactHeading: pickStr(raw?.contactHeading, DEFAULT_FOOTER_CONFIG.contactHeading),
+    contactHeading: pickStr(raw?.contactHeading, fallback.contactHeading),
     founderPrefix: pickStr(raw?.founderPrefix, DEFAULT_FOOTER_CONFIG.founderPrefix),
-    servicesHeading: pickStr(raw?.servicesHeading, DEFAULT_FOOTER_CONFIG.servicesHeading),
-    solutionsHeading: pickStr(raw?.solutionsHeading, DEFAULT_FOOTER_CONFIG.solutionsHeading),
-    companyHeading: pickStr(raw?.companyHeading, DEFAULT_FOOTER_CONFIG.companyHeading),
-    legalHeading: pickStr(raw?.legalHeading, DEFAULT_FOOTER_CONFIG.legalHeading),
+    servicesHeading: pickStr(raw?.servicesHeading, fallback.servicesHeading),
+    solutionsHeading: pickStr(raw?.solutionsHeading, fallback.solutionsHeading),
+    companyHeading: pickStr(raw?.companyHeading, fallback.companyHeading),
+    legalHeading: pickStr(raw?.legalHeading, fallback.legalHeading),
+    resourcesHeading: pickStr(raw?.resourcesHeading, fallback.resourcesHeading || "Resources"),
+    resourcesLinks,
+    showResourcesColumn: raw?.showResourcesColumn !== false,
     copyrightOverride:
       typeof raw?.copyrightOverride === "string" ? raw.copyrightOverride.trim() : "",
     bottomNote:

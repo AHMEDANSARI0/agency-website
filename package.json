@@ -15,6 +15,7 @@
     "lint": "next lint",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest",
+    "test:builder": "node scripts/builder-e2e.mjs",
     "preflight": "node scripts/preflight-check.mjs",
     "preflight:production": "node scripts/preflight-check.mjs --mode=production",
     "analyze": "ANALYZE=true next build",

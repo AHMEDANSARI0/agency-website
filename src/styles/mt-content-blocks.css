@@ -166,6 +166,14 @@
   letter-spacing: -0.03em;
   color: var(--mt-color-heading);
 }
+/* Phase 47: optional suffix after the number (+, %, h, x). */
+.mt-cb-stat-suffix {
+  margin-left: 0.04em;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: inherit;
+}
 .mt-cb-stat-label {
   margin-top: 0.75rem;
   font-size: 0.9375rem;

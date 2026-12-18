@@ -8,6 +8,7 @@ import {
   detectSocialPlatform,
   getSocialPlatform,
   normalizeSocialUrl,
+  socialLinkWarning,
   type FooterSocialLink,
 } from "@/features/admin/footer-social";
 import { SOCIAL_ICON_PATHS } from "@/components/layout/social-icon-paths";
@@ -137,7 +138,7 @@ export function FooterSocialLinksEditor({ links, onChange }: FooterSocialLinksEd
                     </option>
                   ))}
                 </select>
-                <button type="button" disabled={index === 0} onClick={() => move(index, -1)} title="Move up" className={FE_SMALL_BUTTON}>
+                <button type="button" disabled={index === 0} onClick={() => move(index, -1)} title="Move up" aria-label={`Move ${getSocialPlatform(link.platform).label} link up`} className={FE_SMALL_BUTTON}>
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
                 <button
@@ -145,6 +146,7 @@ export function FooterSocialLinksEditor({ links, onChange }: FooterSocialLinksEd
                   disabled={index === links.length - 1}
                   onClick={() => move(index, 1)}
                   title="Move down"
+                  aria-label={`Move ${getSocialPlatform(link.platform).label} link down`}
                   className={FE_SMALL_BUTTON}
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
@@ -153,6 +155,7 @@ export function FooterSocialLinksEditor({ links, onChange }: FooterSocialLinksEd
                   type="button"
                   onClick={() => onChange(links.filter((_, i) => i !== index))}
                   title="Remove link"
+                  aria-label={`Remove ${getSocialPlatform(link.platform).label} link`}
                   className={`${FE_SMALL_BUTTON} hover:text-[#D72C0D]`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -172,6 +175,19 @@ export function FooterSocialLinksEditor({ links, onChange }: FooterSocialLinksEd
               />
               {link.url && !normalizeSocialUrl(link.url) && (
                 <p className="mt-1 text-[11px] text-[#D72C0D]">This link is not valid and will not be shown.</p>
+              )}
+              <input
+                aria-label={`${getSocialPlatform(link.platform).label} link name (optional)`}
+                value={link.label ?? ""}
+                maxLength={80}
+                placeholder="Name (optional), e.g. Founder on LinkedIn"
+                onChange={(e) => update(index, { label: e.target.value })}
+                className={`${FE_INPUT} mt-2 text-[12px]`}
+              />
+              {socialLinkWarning(link) && (
+                <p className="mt-1 text-[11px] text-[#8A5A00]" data-social-warning="">
+                  {socialLinkWarning(link)}
+                </p>
               )}
             </li>
           ))}

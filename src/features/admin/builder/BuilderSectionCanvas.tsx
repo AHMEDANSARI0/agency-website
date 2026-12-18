@@ -6,6 +6,8 @@ import { renderCustomPageSection } from "@/features/page-sections/custom-page-se
 import { builderPropsToSection } from "@/features/admin/builder/puck-data";
 import { useBuilderContext } from "@/features/admin/builder/builder-context";
 import { contentBlockEmptyReason } from "@/features/admin/builder/builder-blocks";
+import { BuilderBlockPreview } from "@/features/admin/builder/BuilderBlockPreview";
+import { blockContactInfo } from "@/features/content-blocks/content-blocks";
 
 /** Keeps one broken section from taking the whole editor down. */
 export class SectionErrorBoundary extends React.Component<
@@ -83,6 +85,17 @@ export function BuilderSectionCanvas({
 }) {
   const { preview } = useBuilderContext();
   const section = builderPropsToSection(type, props);
+
+  // Phase 47: content blocks show a grey example while empty + a "hidden on live site" badge.
+  if (type === "content_block") {
+    return (
+      <BuilderItemFrame id={section.id} type={section.type} visible={section.isVisible}>
+        <SectionErrorBoundary label={label}>
+          <BuilderBlockPreview section={{ ...section, isVisible: true }} contact={blockContactInfo(preview.settings)} />
+        </SectionErrorBoundary>
+      </BuilderItemFrame>
+    );
+  }
 
   const rendered = renderCustomPageSection(section, {
     settings: preview.settings,

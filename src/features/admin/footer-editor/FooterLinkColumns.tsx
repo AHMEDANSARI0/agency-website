@@ -7,18 +7,20 @@ import { DEFAULT_FOOTER_CONFIG } from "@/features/admin/footer-style-defaults";
 import { SITE_LINKS_LIST_ID } from "@/features/admin/pages/SiteLinksDatalist";
 import { FE_INPUT, FE_SMALL_BUTTON, SwitchRow, TextField } from "./footer-editor-ui";
 
-export type ColumnKey = "services" | "solutions" | "company" | "legal";
+export type ColumnKey = "services" | "solutions" | "company" | "legal" | "resources";
 
 const COLUMNS: Array<{
   key: ColumnKey;
   number: number;
   visibility: keyof FooterConfig;
-  heading: "servicesHeading" | "solutionsHeading" | "companyHeading" | "legalHeading";
+  heading: "servicesHeading" | "solutionsHeading" | "companyHeading" | "legalHeading" | "resourcesHeading";
 }> = [
   { key: "services", number: 1, visibility: "showServicesColumn", heading: "servicesHeading" },
   { key: "solutions", number: 2, visibility: "showSolutionsColumn", heading: "solutionsHeading" },
   { key: "company", number: 3, visibility: "showCompanyColumn", heading: "companyHeading" },
   { key: "legal", number: 4, visibility: "showLegalColumn", heading: "legalHeading" },
+  // Phase 47: optional fifth column (Blog, Demos, Pricing …) — hidden while it has no links.
+  { key: "resources", number: 5, visibility: "showResourcesColumn", heading: "resourcesHeading" },
 ];
 
 interface FooterLinkColumnsProps {
@@ -28,10 +30,10 @@ interface FooterLinkColumnsProps {
   patchCfg: (patch: Partial<FooterConfig>) => void;
 }
 
-/** The four link columns: heading, show/hide, and every link (order, column, new tab). */
+/** The link columns: heading, show/hide, and every link (order, column, new tab). */
 export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterLinkColumnsProps) {
   const linksOf = (key: ColumnKey): NavItem[] =>
-    key === "solutions" ? cfg.solutionsLinks : settings.footerLinks[key];
+    key === "solutions" ? cfg.solutionsLinks : key === "resources" ? (cfg.resourcesLinks ?? []) : settings.footerLinks[key];
   const titleOf = (key: ColumnKey): string => {
     const col = COLUMNS.find((c) => c.key === key)!;
     return cfg[col.heading] || DEFAULT_FOOTER_CONFIG[col.heading] || `Column ${col.number}`;
@@ -51,6 +53,7 @@ export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterL
       footerConfig: {
         ...cfg,
         ...(patch.solutions ? { solutionsLinks: renumber(patch.solutions) } : {}),
+        ...(patch.resources ? { resourcesLinks: renumber(patch.resources) } : {}),
       },
     });
   };
@@ -113,7 +116,7 @@ export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterL
               <TextField
                 id={`${col.key}-heading`}
                 label="Column heading"
-                value={cfg[col.heading]}
+                value={cfg[col.heading] ?? ""}
                 fallback={DEFAULT_FOOTER_CONFIG[col.heading] || ""}
                 onChange={(next) => patchCfg({ [col.heading]: next })}
               />
@@ -167,7 +170,7 @@ export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterL
                           </option>
                         ))}
                       </select>
-                      <button type="button" disabled={index === 0} onClick={() => moveWithin(col.key, index, -1)} title="Move up" className={FE_SMALL_BUTTON}>
+                      <button type="button" disabled={index === 0} onClick={() => moveWithin(col.key, index, -1)} title="Move up" aria-label={`Move ${link.label || "link"} up`} className={FE_SMALL_BUTTON}>
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
                       <button
@@ -175,6 +178,7 @@ export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterL
                         disabled={index === links.length - 1}
                         onClick={() => moveWithin(col.key, index, 1)}
                         title="Move down"
+                        aria-label={`Move ${link.label || "link"} down`}
                         className={FE_SMALL_BUTTON}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -183,6 +187,7 @@ export function FooterLinkColumns({ settings, cfg, onChange, patchCfg }: FooterL
                         type="button"
                         onClick={() => setLinks(col.key, links.filter((_, i) => i !== index))}
                         title="Remove link"
+                        aria-label={`Remove ${link.label || "link"}`}
                         className={`${FE_SMALL_BUTTON} hover:text-[#D72C0D]`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

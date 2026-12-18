@@ -247,7 +247,10 @@ function StatsRow({ block }: { block: ResolvedContentBlock }) {
         {block.items.map((it) => (
           <div key={it.id} className="mt-cb-stat">
             <dt className="mt-cb-stat-label">{it.title}</dt>
-            <dd className="mt-cb-stat-value">{it.value}</dd>
+            <dd className="mt-cb-stat-value">
+              {it.value}
+              {it.tag && <span className="mt-cb-stat-suffix">{it.tag}</span>}
+            </dd>
             {it.text && <dd className="mt-cb-stat-note">{it.text}</dd>}
           </div>
         ))}

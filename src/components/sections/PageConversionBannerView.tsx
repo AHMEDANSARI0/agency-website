@@ -7,7 +7,12 @@ import { parseSafeMarkdown } from "@/features/blog/markdown";
 import { stripAdminHintsFromMarkdown } from "@/lib/site/public-text";
 import type { PageDocument } from "@/types/content";
 import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
-import { CONTENT_BLOCK_TYPE, type BlockContactInfo } from "@/features/content-blocks/content-blocks";
+import {
+  CONTENT_BLOCK_TYPE,
+  isEmptyRichTextSection,
+  publicRichTextParts,
+  type BlockContactInfo,
+} from "@/features/content-blocks/content-blocks";
 
 export interface PageConversionBannerProps {
   eyebrow?: string;
@@ -79,8 +84,10 @@ export function PageConversionBannerView({
         if (sec.type === CONTENT_BLOCK_TYPE) {
           return contentBlockOrNull(sec, blockContact, true);
         }
-        const md =
-          typeof sec.config?.markdown === "string" ? sec.config.markdown : "";
+        // Phase 47: builder sample text never reaches visitors; an empty text block is skipped.
+        if (isEmptyRichTextSection(sec)) return null;
+        const text = publicRichTextParts(sec);
+        const md = text.markdown;
         // Phase 44.1: admin instructions in old saved text never reach visitors.
         const parsed = parseSafeMarkdown(stripAdminHintsFromMarkdown(md));
         const blockCtaLabel =
@@ -107,16 +114,18 @@ export function PageConversionBannerView({
                 }
                 className="mx-auto max-w-4xl rounded-[26px] p-6 sm:p-10"
               >
-                <h2
-                  data-ve-title=""
-                  data-reveal="heading"
-                  className="mt-h3 text-ink-heading"
-                >
-                  <WaveText text={sec.title} />
-                </h2>
-                {sec.subtitle && (
+                {text.title && (
+                  <h2
+                    data-ve-title=""
+                    data-reveal="heading"
+                    className="mt-h3 text-ink-heading"
+                  >
+                    <WaveText text={text.title} />
+                  </h2>
+                )}
+                {text.subtitle && (
                   <p data-ve-subtitle="" className="mt-2 text-sm text-ink-muted">
-                    {sec.subtitle}
+                    {text.subtitle}
                   </p>
                 )}
                 {parsed.length > 0 && (

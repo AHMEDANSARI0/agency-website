@@ -178,7 +178,7 @@ export function specToField(spec: BuilderFieldSpec): Field {
         label: spec.label,
         max: 12,
         getItemSummary: (item: { name?: string }, i?: number) => item?.name || `Logo ${(i ?? 0) + 1}`,
-        defaultItemProps: (i: number) => ({ id: `pm_${Date.now().toString(36)}_${i}`, name: "New partner", subtext: "", badge: "", logoUrl: "" }),
+        defaultItemProps: (i: number) => ({ id: `pm_${Date.now().toString(36)}_${i}`, name: "", subtext: "", badge: "", logoUrl: "" }),
         arrayFields: {
           name: { type: "text", label: "Name" },
           subtext: { type: "text", label: "Small text" },
@@ -192,7 +192,7 @@ export function specToField(spec: BuilderFieldSpec): Field {
         label: spec.label,
         max: 8,
         getItemSummary: (item: { title?: string }, i?: number) => item?.title || `Column ${(i ?? 0) + 1}`,
-        defaultItemProps: (i: number) => ({ id: `cap_${Date.now().toString(36)}_${i}`, tag: `0${i + 1}`, title: "New capability", description: "" }),
+        defaultItemProps: (i: number) => ({ id: `cap_${Date.now().toString(36)}_${i}`, tag: `0${i + 1}`, title: "", description: "" }),
         arrayFields: {
           tag: { type: "text", label: "Number / tag" },
           title: { type: "text", label: "Title" },
@@ -225,7 +225,7 @@ export function specToField(spec: BuilderFieldSpec): Field {
         defaultItemProps: (i: number) => ({
           id: `card_${Date.now().toString(36)}_${i}`,
           tag: `0${i + 1}`,
-          title: "New card",
+          title: "",
           description: "",
         }),
         arrayFields,
@@ -259,6 +259,7 @@ export function specToField(spec: BuilderFieldSpec): Field {
 function itemsField(spec: Extract<BuilderFieldSpec, { kind: "items" }>): Field {
   // Fields appear in the order the design lists them.
   const arrayFields: Record<string, Field> = {};
+  const ph = (spec.itemPlaceholders ?? {}) as Record<string, string | undefined>;
   for (const [key, label] of Object.entries(spec.itemFields) as [string, string][]) {
     if (key === "icon") {
       arrayFields.icon = {
@@ -267,25 +268,27 @@ function itemsField(spec: Extract<BuilderFieldSpec, { kind: "items" }>): Field {
         options: [{ value: "", label: "No icon" }, ...BLOCK_ICONS.map((icon) => ({ value: icon, label: BLOCK_ICON_LABELS[icon] }))],
       };
     } else if (key === "text") {
-      arrayFields.text = { type: "textarea", label };
+      arrayFields.text = { type: "textarea", label, placeholder: ph.text };
     } else if (key === "imageUrl") {
       arrayFields.imageUrl = imageField(label);
     } else if (key === "href") {
-      arrayFields.href = linkField(label);
+      arrayFields.href = linkField(label, ph.href);
     } else {
-      arrayFields[key] = { type: "text", label };
+      arrayFields[key] = { type: "text", label, placeholder: ph[key] };
     }
   }
-  const name = spec.itemName.toLowerCase();
   return {
     type: "array",
     label: spec.label,
     max: spec.max,
-    getItemSummary: (item: { title?: string; value?: string }, i?: number) =>
-      [item?.value, item?.title].filter(Boolean).join(" · ") || `${spec.itemName} ${(i ?? 0) + 1}`,
+    // Phase 47: the stats suffix (stored in `tag`) shows with its number ("48h · Average reply time").
+    getItemSummary: (item: { title?: string; value?: string; tag?: string }, i?: number) =>
+      [spec.itemFields.value && item?.value ? `${item.value}${item.tag ?? ""}` : "", item?.title].filter(Boolean).join(" · ") ||
+      `${spec.itemName} ${(i ?? 0) + 1}`,
+    // Phase 47: a new item starts empty — no "New card" text that could reach the live site.
     defaultItemProps: (i: number) => ({
       id: `item_${Date.now().toString(36)}_${i}`,
-      title: `New ${name}`,
+      title: "",
       text: "",
       value: "",
       tag: "",

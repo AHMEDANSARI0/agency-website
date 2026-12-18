@@ -71,7 +71,8 @@ describe("Phase 20 — site polish", () => {
   it("footer columns share one grid rhythm and the about block has no empty first column", () => {
     const footer = read("src/components/layout/Footer.tsx");
     expect(footer).toContain("mt-footer-cols");
-    expect(footer.match(/className="mt-footer-col"/g)?.length).toBe(3);
+    // Phase 47: + the optional Resources column (4 plain columns).
+    expect(footer.match(/className="mt-footer-col"/g)?.length).toBe(4);
     expect(read("src/styles/mt-footer.css")).toContain(".mt-footer-cols > .mt-footer-pair { display: contents; }");
     expect(read("src/styles/home-neural.css")).toContain(".nx-about-copy { grid-column: 1; }");
   });

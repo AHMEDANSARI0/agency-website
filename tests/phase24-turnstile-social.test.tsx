@@ -171,7 +171,8 @@ describe("Phase 24 — /api/subscribe and /api/leads enforce Turnstile only when
 
 describe("Phase 24 — footer social links", () => {
   it("normalizes, detects the platform and drops unsafe links", () => {
-    expect(normalizeSocialUrl("linkedin.com/company/montolab")).toBe("https://linkedin.com/company/montolab");
+    // Phase 47: LinkedIn links are made canonical (www host, trailing slash).
+    expect(normalizeSocialUrl("linkedin.com/company/montolab")).toBe("https://www.linkedin.com/company/montolab/");
     expect(normalizeSocialUrl("javascript:alert(1)")).toBe("");
     expect(normalizeSocialUrl("#")).toBe("");
     expect(detectSocialPlatform("https://www.instagram.com/montolab")).toBe("instagram");
@@ -207,7 +208,7 @@ describe("Phase 24 — footer social links", () => {
       },
     };
     const html = renderToStaticMarkup(<Footer brand={seed.brandAssets} settings={withLinks} />);
-    expect(html).toContain('href="https://www.linkedin.com/company/montolab"');
+    expect(html).toContain('href="https://www.linkedin.com/company/montolab/"');
     expect(html).toContain('data-platform="youtube"');
     expect(html).toContain('rel="noopener noreferrer me"');
     expect(html).toContain("Follow us");

@@ -9,6 +9,7 @@ import { PLACEHOLDER_TOKENS } from "@/lib/placeholders";
 import { extractClientIp } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/validation/common";
 import { footerExtraSchemaShape, sanitizeFooterExtras } from "@/features/admin/footer-extra";
+import { withAdminApiFailureLog } from "@/features/system/admin-api-failures";
 
 const childNavItemSchema = z.object({
   id: z.string().min(1).max(60),
@@ -183,6 +184,7 @@ const siteSettingsSchema = z.object({
       showRssLink: z.boolean().optional(),
       showCookieLink: z.boolean().optional(),
       solutionsLinks: z.array(navItemSchema).max(15).optional(),
+      resourcesLinks: z.array(navItemSchema).max(15).optional(),
       subscribeHeading: z.string().max(140).optional(),
       subscribeSubtitle: z.string().max(240).optional(),
       subscribePlaceholder: z.string().max(60).optional(),
@@ -248,7 +250,7 @@ function sanitizePricingConfig(
   };
 }
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const auth = await requireAdminApiAuth(request, "settings:manage");
   if (!auth.ok) return auth.response;
 
@@ -263,7 +265,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ settings: rawSettings });
 }
 
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   const auth = await requireAdminApiAuth(request, "settings:manage");
   if (!auth.ok) return auth.response;
 
@@ -412,6 +414,10 @@ export async function PUT(request: Request) {
           solutionsLinks: Array.isArray(d.footerConfig.solutionsLinks)
             ? cleanNav(d.footerConfig.solutionsLinks)
             : settingsBase.footerConfig?.solutionsLinks ?? [],
+          // Phase 47: optional fifth footer column.
+          resourcesLinks: Array.isArray(d.footerConfig.resourcesLinks)
+            ? cleanNav(d.footerConfig.resourcesLinks)
+            : settingsBase.footerConfig?.resourcesLinks ?? [],
           subscribeHeading: sanitizeMultilineHeading(
             d.footerConfig.subscribeHeading ||
               "Subscribe for latest\nupdates & insights",
@@ -492,3 +498,7 @@ export async function PUT(request: Request) {
 
   return NextResponse.json({ ok: true, published: publish, settings: updated });
 }
+
+// Phase 47: 4xx/5xx answers are counted for Admin → Diagnostics → Builder & publishing self-test.
+export const GET = withAdminApiFailureLog("/api/admin/settings", handleGET);
+export const PUT = withAdminApiFailureLog("/api/admin/settings", handlePUT);

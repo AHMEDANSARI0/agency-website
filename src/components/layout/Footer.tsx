@@ -70,6 +70,8 @@ export function Footer({ brand, settings }: FooterProps) {
   const showServices = fc.showServicesColumn !== false && anyVisible(settings.footerLinks.services);
   const showSolutions = fc.showSolutionsColumn !== false && anyVisible(fc.solutionsLinks);
   const showCompany = fc.showCompanyColumn !== false && anyVisible(settings.footerLinks.company);
+  // Phase 47: optional fifth column (only when it has visible links).
+  const showResources = fc.showResourcesColumn !== false && anyVisible(fc.resourcesLinks);
   const showLegal = fc.showLegalColumn !== false;
 
   return (
@@ -217,6 +219,19 @@ export function Footer({ brand, settings }: FooterProps) {
               <FooterLinkGroup id="footer-solutions" title={fc.solutionsHeading}>
                 <ul className="space-y-2.5 text-sm leading-5">
                   <FooterLinkItems items={fc.solutionsLinks} />
+                </ul>
+              </FooterLinkGroup>
+            </div>
+            )}
+
+            {showResources && (
+            <div
+              data-reveal=""
+              className="mt-footer-col"
+            >
+              <FooterLinkGroup id="footer-resources" title={fc.resourcesHeading || "Resources"}>
+                <ul className="space-y-2.5 text-sm leading-5">
+                  <FooterLinkItems items={fc.resourcesLinks ?? []} />
                 </ul>
               </FooterLinkGroup>
             </div>

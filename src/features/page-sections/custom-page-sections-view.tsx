@@ -21,7 +21,7 @@ import {
 import { CUSTOM_PAGE_SECTION_TYPES } from "@/features/pages/custom-pages";
 import { toShowcaseCaseStudies, toShowcaseServices } from "@/features/home/showcase-props";
 import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
-import { CONTENT_BLOCK_TYPE, blockContactInfo } from "@/features/content-blocks/content-blocks";
+import { CONTENT_BLOCK_TYPE, blockContactInfo, isEmptyRichTextSection } from "@/features/content-blocks/content-blocks";
 import type { HomeCollections } from "@/features/home/home-content";
 
 /**
@@ -71,7 +71,8 @@ export function renderCustomPageSection(
         />
       );
     case "rich_text":
-      return <HomeRichTextSection section={section} />;
+      // Phase 47: an empty (or sample-only) text block is skipped on the live site.
+      return isEmptyRichTextSection(section) ? null : <HomeRichTextSection section={section} />;
     case "content_block":
       return contentBlockOrNull(section, blockContactInfo(settings));
     case "case_studies_highlight":

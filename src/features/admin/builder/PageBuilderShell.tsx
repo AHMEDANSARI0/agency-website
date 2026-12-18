@@ -32,6 +32,10 @@ import {
   type InnerBuilderDefaults,
 } from "@/features/admin/builder/inner-puck-data";
 import { INNER_PAGE_RENDERERS } from "@/features/inner-pages/registry";
+import { findSampleTextSections, contentBlockLiveGap, type SampleTextFinding } from "@/features/admin/builder/sample-check";
+import { SampleTextDialog } from "@/features/admin/builder/SampleTextDialog";
+import { OUTLINE_GAP_CSS, useBuilderA11y } from "@/features/admin/builder/builder-a11y";
+import { blockContactInfo, isEmptyRichTextSection } from "@/features/content-blocks/content-blocks";
 import type { InnerPageData, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
 
@@ -216,12 +220,49 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
   const sectionsRef = useRef(sections);
   sectionsRef.current = sections;
 
+  // Phase 47: "Hidden on live site: add …" notes in the Outline + accessible names for Puck's icon buttons.
+  const outlineGaps = useMemo(() => {
+    const contact = blockContactInfo(props.settings);
+    const gaps: Record<string, string> = {};
+    // Section ids are the Puck item ids (= the Outline rows' data-puck-layer-tree-id).
+    for (const s of sections) {
+      if (s.type === "content_block") {
+        const gap = contentBlockLiveGap(s.config, { title: s.title, subtitle: s.subtitle }, contact);
+        if (gap) gaps[s.id] = gap;
+      } else if (s.type === "rich_text" && isEmptyRichTextSection(s)) {
+        gaps[s.id] = "Hidden on live site: write a heading or some text";
+      }
+    }
+    for (const f of findSampleTextSections(sections, labels)) {
+      gaps[f.id] = "Sample text: replace it (hidden on live site until then)";
+    }
+    return gaps;
+  }, [sections, props.settings, labels]);
+  useBuilderA11y(outlineGaps);
+
+  // Phase 47: blocking confirm when blocks still contain sample text.
+  const [sampleConfirm, setSampleConfirm] = useState<{
+    findings: SampleTextFinding[];
+    publish: boolean;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+  const confirmSampleText = useCallback(
+    (findings: SampleTextFinding[], publish: boolean) =>
+      new Promise<boolean>((resolve) => setSampleConfirm({ findings, publish, resolve })),
+    []
+  );
+
   const save = useCallback(
     async (publish: boolean) => {
       const current = sectionsRef.current;
       const problem = validateBuilderSections(current);
       if (problem) {
         setBanner({ tone: "error", text: problem });
+        return;
+      }
+      const samples = findSampleTextSections(current, labels);
+      if (samples.length > 0 && !(await confirmSampleText(samples, publish))) {
+        setBanner({ tone: "error", text: "Not saved — replace the sample text first (it is listed in the Outline)." });
         return;
       }
       setBusy(publish ? "publish" : "draft");
@@ -242,7 +283,9 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         storedRef.current = json.page.draftSections;
         pageIdRef.current = json.page.id;
         setBaseline(sectionsFingerprint(current));
-        setDraftAhead(!publish && json.page.status === "published");
+        // A saved draft is always ahead of the live page — also for a page that was
+        // never published yet (Phase 47: Publish stayed disabled after "Save draft").
+        setDraftAhead(!publish);
         if (publish) {
           setBanner({
             tone: "success",
@@ -261,7 +304,7 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         setBusy(null);
       }
     },
-    [slug, pagePath, liveCheck]
+    [slug, pagePath, liveCheck, labels, confirmSampleText]
   );
 
   // Ctrl/Cmd+S = save draft.
@@ -397,6 +440,21 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         </BuilderContextProvider>
       </div>
       <SiteLinksDatalist links={props.siteLinks} />
+      <style dangerouslySetInnerHTML={{ __html: OUTLINE_GAP_CSS }} />
+      {sampleConfirm && (
+        <SampleTextDialog
+          findings={sampleConfirm.findings}
+          publish={sampleConfirm.publish}
+          onCancel={() => {
+            sampleConfirm.resolve(false);
+            setSampleConfirm(null);
+          }}
+          onConfirm={() => {
+            sampleConfirm.resolve(true);
+            setSampleConfirm(null);
+          }}
+        />
+      )}
     </div>
   );
 }

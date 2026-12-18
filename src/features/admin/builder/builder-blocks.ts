@@ -4,6 +4,7 @@ import {
   MAX_BLOCK_ITEMS,
   blockPuckType,
   contentBlockMeta,
+  type ContentBlockItemField,
   type ContentBlockKind,
 } from "@/features/content-blocks/content-blocks";
 
@@ -30,6 +31,16 @@ const secondButton: BuilderFieldSpec[] = [
   { key: "secondaryCtaHref", kind: "link", label: "Second button link", placeholder: "/how-it-works" },
 ];
 
+/** Phase 47: grey example text in the item fields of the right panel (never stored). */
+const ITEM_PLACEHOLDERS: Partial<Record<ContentBlockKind, Partial<Record<ContentBlockItemField, string>>>> = {
+  feature_grid: { title: "e.g. Every lead answered", text: "What this does for the client, in one or two sentences" },
+  process_steps: { title: "e.g. Free review", text: "What happens in this step", tag: "e.g. 1 week" },
+  stats_row: { value: "e.g. 48", tag: "e.g. h", title: "e.g. Average reply time", text: "Where the number comes from" },
+  logo_strip: { title: "e.g. HubSpot" },
+  timeline: { tag: "e.g. Week 1", title: "e.g. Kick-off", text: "What is done in this period" },
+  downloads: { title: "e.g. Automation checklist", text: "One line about the file", href: "/uploads/…", tag: "e.g. PDF · 1 MB" },
+};
+
 export function contentBlockFields(kind: ContentBlockKind): BuilderFieldSpec[] {
   const meta = contentBlockMeta(kind);
   const fields: BuilderFieldSpec[] = [];
@@ -42,6 +53,7 @@ export function contentBlockFields(kind: ContentBlockKind): BuilderFieldSpec[] {
     itemName: meta.itemName,
     max: MAX_BLOCK_ITEMS,
     itemFields: meta.itemFields,
+    itemPlaceholders: ITEM_PLACEHOLDERS[kind],
   };
   switch (kind) {
     case "feature_grid":

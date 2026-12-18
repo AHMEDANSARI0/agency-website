@@ -6,8 +6,8 @@ import { PageHeaderView } from "@/components/ui/PageHeaderView";
 import { PageConversionBannerView } from "@/components/sections/PageConversionBannerView";
 import { builderPropsToSection } from "@/features/admin/builder/puck-data";
 import { useBuilderContext } from "@/features/admin/builder/builder-context";
-import { contentBlockEmptyReason } from "@/features/admin/builder/builder-blocks";
-import { contentBlockOrNull } from "@/components/sections/blocks/ContentBlockView";
+import { BuilderBlockPreview } from "@/features/admin/builder/BuilderBlockPreview";
+import { isEmptyRichTextSection } from "@/features/content-blocks/content-blocks";
 import { blockContactInfo, kindFromPuckType } from "@/features/content-blocks/content-blocks";
 import {
   BuilderItemFrame,
@@ -52,9 +52,9 @@ export function InnerBuilderCanvas({
   const blockKind = kindFromPuckType(type);
   if (blockKind) {
     // Phase 41: content blocks — the same markup as the live page.
+    // Phase 47: grey example while empty + "hidden on live site" badge (same as custom pages).
     const section = { ...builderPropsToSection("content_block", { ...props, block: blockKind }), isVisible: true };
-    rendered = contentBlockOrNull(section, blockContactInfo(preview.settings));
-    emptyText = contentBlockEmptyReason(section.config);
+    rendered = <BuilderBlockPreview section={section} contact={blockContactInfo(preview.settings)} />;
   } else if (type === INNER_CONTENT_TYPE) {
     rendered = parts.body;
   } else if (type === "hero") {
@@ -81,7 +81,9 @@ export function InnerBuilderCanvas({
     );
   } else if (type === "rich_text") {
     const block: PageSectionBlock = { ...builderPropsToSection("rich_text", props), isVisible: true };
-    rendered = (
+    // Phase 47: an empty text block is skipped on the live site — say so instead of showing nothing.
+    emptyText = "Hidden on live site: write a heading or some text in the panel on the right.";
+    rendered = isEmptyRichTextSection(block) ? null : (
       <PageConversionBannerView
         {...parts.banner}
         onlyExplicitCta

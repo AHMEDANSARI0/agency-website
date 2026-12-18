@@ -43,6 +43,35 @@ npm run dev
 - **Admin Console:** `http://localhost:3000/admin/login` (or `/admin/setup` when `users` table is empty)
 - **Health & Readiness Probe:** `http://localhost:3000/api/health`
 
+### Page builder end-to-end test (`npm run test:builder`)
+
+A real-browser check of the Admin page builder and theme editor. It starts its own `next dev` on `http://127.0.0.1:3457` with a **temporary local database** (your `.env` database and Supabase are not touched), signs in with a throw-away admin, then:
+
+1. opens `/admin/builder?page=about`, drags every block onto the page and checks the right-panel fields;
+2. edits a heading, adds and deletes a card, uploads a tiny PNG (`POST /api/admin/media` must answer 201);
+3. saves a draft, publishes, and checks the edited text on the public `/about` page;
+4. opens `/admin/editor?page=home-neural`, clicks each section, edits a label, publishes, and checks the public home page;
+5. fails on any browser console error or any HTTP 4xx/5xx response.
+
+Windows (cmd):
+
+```bat
+npm run test:builder
+```
+
+It needs Chrome or Edge installed (found automatically) or a Playwright browser (`npx playwright install chromium`). The first run takes a few minutes because `next dev` compiles each page. Optional settings (cmd: `set NAME=value` before the command):
+
+| Variable | Meaning |
+| --- | --- |
+| `BUILDER_TEST_BROWSER` | Full path to a Chrome / Edge / Chromium executable |
+| `BUILDER_TEST_PORT` | Port for the test server (default `3457`) |
+| `BUILDER_TEST_HEADED` | `1` shows the browser window |
+| `BUILDER_TEST_KEEP_DB` | `1` keeps the temporary database folder for inspection |
+
+Example: `set "BUILDER_TEST_HEADED=1" && npm run test:builder` (keep the quotes so cmd does not add a trailing space).
+
+`test:builder` is **not** part of `npm run verify` (it needs a browser and takes minutes); run it after builder or editor changes.
+
 See **[`DEPLOYMENT_AND_HANDOVER.md`](./DEPLOYMENT_AND_HANDOVER.md)** for complete Supabase SQL migrations (`0001`–`0006`), Storage bucket setup, Vercel environment variables, Resend DNS authentication, and custom domain launch instructions.
 
 Apply the new `20261128104913_0006_admin_login_lockouts.sql` migration before deploying this login update. Configure `MONTOLAB_TRUSTED_CLIENT_IP_HEADER` only for a proxy header that your hosting provider overwrites (supported values: `x-real-ip` or `cf-connecting-ip`); without a trusted client IP, login lockouts fall back to the submitted account to avoid locking out every admin behind an unknown shared address.

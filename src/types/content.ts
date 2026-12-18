@@ -209,6 +209,10 @@ export interface FooterConfig {
   socialHeading?: string;
   showSubscribeIntro?: boolean;
   showSubscribeHighlight?: boolean;
+  /** Phase 47: optional fifth link column (Blog, Demos, Pricing …); empty = not rendered. */
+  resourcesHeading?: string;
+  resourcesLinks?: NavItem[];
+  showResourcesColumn?: boolean;
 }
 
 export interface SiteSettings {

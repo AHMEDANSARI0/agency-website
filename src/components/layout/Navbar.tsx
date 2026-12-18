@@ -60,7 +60,8 @@ const DEFAULT_FALLBACK_LINKS: NavItem[] = [
   { id: "nav-blog", label: "Blog", href: "/blog", isVisible: true, order: 4 },
   {
     id: "nav-contact",
-    label: "Contacts",
+    // Phase 47: singular, like every other contact label on the site.
+    label: "Contact",
     href: "/contact",
     isVisible: true,
     order: 5,

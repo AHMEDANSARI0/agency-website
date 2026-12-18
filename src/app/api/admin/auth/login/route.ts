@@ -19,6 +19,7 @@ import {
 } from "@/lib/security/rate-limit";
 import { formatAdminLoginRetryTime } from "@/lib/security/admin-login-lockout";
 import { readBoundedJsonBody } from "@/lib/security/request-guards";
+import { withAdminApiFailureLog } from "@/features/system/admin-api-failures";
 
 const DUMMY_PASSWORD_HASH = hashPassword("DummyConstantTimeFallback_2026!");
 const MAX_AUTH_PAYLOAD_BYTES = 16 * 1024;
@@ -45,7 +46,7 @@ function tooManyAttemptsResponse(retryAfterSeconds: number) {
   );
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!verifyAdminWriteOrigin(request)) {
     return adminOriginRejectedResponse(request);
   }
@@ -196,3 +197,6 @@ export async function POST(request: Request) {
     );
   }
 }
+
+// Phase 47: 4xx/5xx answers are counted for Admin → Diagnostics → Builder & publishing self-test.
+export const POST = withAdminApiFailureLog("/api/admin/auth/login", handlePOST);

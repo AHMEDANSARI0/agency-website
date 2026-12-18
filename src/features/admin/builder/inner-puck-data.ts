@@ -1,6 +1,6 @@
 import type { Data } from "@puckeditor/core";
 import type { PageDocument, PageSectionBlock } from "@/types/content";
-import { builderPropsToConfig, defaultSectionTitle } from "@/features/admin/builder/puck-data";
+import { builderPropsToConfig } from "@/features/admin/builder/puck-data";
 import type { BuilderFieldSpec } from "@/features/admin/builder/builder-sections";
 import {
   INNER_BANNER_FIELDS,
@@ -10,7 +10,6 @@ import {
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
 import {
   CONTENT_BLOCK_TYPE,
-  contentBlockMeta,
   isContentBlockSection,
   kindFromPuckType,
   puckTypeForSection,
@@ -272,9 +271,8 @@ export function innerPuckDataToSections(
       out.push({
         id,
         type,
-        title:
-          str(props.title).trim() ||
-          (blockKind ? contentBlockMeta(blockKind).label : defaultSectionTitle("rich_text", { rich_text: "Text block" })),
+        // Phase 47: text and content blocks may have no heading (never a made-up one on the live site).
+        title: str(props.title).trim(),
         ...(subtitle.trim() ? { subtitle } : {}),
         isVisible: props.visible !== false,
         order: 0,

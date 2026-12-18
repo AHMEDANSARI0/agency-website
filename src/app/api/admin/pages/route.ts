@@ -31,6 +31,7 @@ import {
   PREVIEWABLE_SITE_ROUTES,
   buildDefaultInnerPageSections,
 } from "@/features/admin/page-builder/studio-routes";
+import { withAdminApiFailureLog } from "@/features/system/admin-api-failures";
 
 const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
   "hero",
@@ -59,7 +60,8 @@ const ALLOWED_SECTION_TYPES: [PageSectionType, ...PageSectionType[]] = [
 const sectionSchema = z.object({
   id: z.string().min(1).max(80),
   type: z.enum(ALLOWED_SECTION_TYPES),
-  title: z.string().trim().min(1).max(160),
+  // Phase 47: content and text blocks may have no heading; every other section needs one (refine below).
+  title: z.string().trim().max(160),
   subtitle: z.string().max(300).optional(),
   isVisible: z.boolean(),
   order: z.number().int().min(0).max(100),
@@ -78,7 +80,10 @@ const sectionSchema = z.object({
   // Phase 41: a content block must name one of the known designs.
   (sec) => sec.type !== CONTENT_BLOCK_TYPE || isContentBlockKind(sec.config?.block),
   { message: "Unknown content block design." }
-);
+).refine((sec) => sec.type === CONTENT_BLOCK_TYPE || sec.type === "rich_text" || sec.title.length > 0, {
+  message: "Every section needs a heading.",
+  path: ["title"],
+});
 
 const seoSchema = z.object({
   seoTitle: z.string().max(120).optional(),
@@ -151,7 +156,7 @@ function defaultPageTitle(slug: string): string {
   return PREVIEWABLE_SITE_ROUTES.find((r) => r.slug === slug)?.label.split(" (")[0] ?? slug;
 }
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const auth = await requireAdminApiAuth(request, "content:edit_any");
   if (!auth.ok) return auth.response;
 
@@ -166,7 +171,7 @@ export async function GET(request: Request) {
   });
 }
 
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   const auth = await requireAdminApiAuth(request, "content:edit_any");
   if (!auth.ok) return auth.response;
 
@@ -477,7 +482,7 @@ export async function PUT(request: Request) {
  * publish / unpublish it, without touching its sections (those are edited in
  * the theme editor). Publishing promotes the saved draft sections + draft SEO.
  */
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const auth = await requireAdminApiAuth(request, "content:edit_any");
   if (!auth.ok) return auth.response;
 
@@ -618,7 +623,7 @@ async function pingPageChange(
 }
 
 /** Deletes an owner-created page (built-in pages can only be edited). */
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   const auth = await requireAdminApiAuth(request, "content:publish");
   if (!auth.ok) return auth.response;
   const slug = sanitizeSlug(new URL(request.url).searchParams.get("slug") ?? "");
@@ -654,3 +659,9 @@ export async function DELETE(request: Request) {
   }
   return NextResponse.json({ ok: true, slug });
 }
+
+// Phase 47: 4xx/5xx answers are counted for Admin → Diagnostics → Builder & publishing self-test.
+export const GET = withAdminApiFailureLog("/api/admin/pages", handleGET);
+export const PUT = withAdminApiFailureLog("/api/admin/pages", handlePUT);
+export const PATCH = withAdminApiFailureLog("/api/admin/pages", handlePATCH);
+export const DELETE = withAdminApiFailureLog("/api/admin/pages", handleDELETE);

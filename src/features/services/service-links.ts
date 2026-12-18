@@ -69,7 +69,9 @@ export function withPublishedServiceLinks<
   S extends {
     navigation: { href: string; isVisible: boolean; children?: unknown[] }[];
     footerLinks: Record<"services" | "company" | "legal", { href: string; isVisible: boolean }[]>;
-    footerConfig?: { solutionsLinks?: { href: string; isVisible: boolean }[] } | undefined;
+    footerConfig?:
+      | { solutionsLinks?: { href: string; isVisible: boolean }[]; resourcesLinks?: { href: string; isVisible: boolean }[] }
+      | undefined;
   },
 >(settings: S, services: readonly ServiceItem[]): S {
   const hide = <T extends { href: string; isVisible: boolean }>(list: T[] | undefined) =>
@@ -89,6 +91,9 @@ export function withPublishedServiceLinks<
             ...settings.footerConfig,
             ...(Array.isArray(settings.footerConfig.solutionsLinks)
               ? { solutionsLinks: hide(settings.footerConfig.solutionsLinks) }
+              : {}),
+            ...(Array.isArray(settings.footerConfig.resourcesLinks)
+              ? { resourcesLinks: hide(settings.footerConfig.resourcesLinks) }
               : {}),
           },
         }

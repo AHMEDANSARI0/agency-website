@@ -58,7 +58,55 @@ export function getSocialPlatform(id: string): SocialPlatform {
   return SOCIAL_PLATFORMS.find((p) => p.id === id) ?? SOCIAL_PLATFORMS[SOCIAL_PLATFORMS.length - 1];
 }
 
-/** Accepts "linkedin.com/in/x" or "https://…"; returns a safe https/http URL or "". */
+/**
+ * Phase 47 — query parameters that only track the click (share links, ads,
+ * newsletters). They are removed so the footer links to the clean profile.
+ */
+const TRACKING_PARAM = /^(utm_[a-z0-9_]+|fbclid|gclid|dclid|gbraid|wbraid|msclkid|igshid|igsh|mibextid|si|feature|ref_src|ref_url|trk|trkinfo|trackingid|lipi|li_fat_id|originalsubdomain|mc_cid|mc_eid|_hsenc|_hsmi|hsctatracking|mkt_tok|yclid|twclid|ttclid|rdt_cid|epik|sh)$/i;
+
+function stripTracking(url: URL): void {
+  for (const key of [...url.searchParams.keys()]) {
+    if (TRACKING_PARAM.test(key)) url.searchParams.delete(key);
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  // X / Twitter share links add ?s=20&t=… (not part of the profile).
+  if (host === "x.com" || host === "twitter.com") {
+    url.searchParams.delete("s");
+    url.searchParams.delete("t");
+  }
+}
+
+/**
+ * Phase 47 — LinkedIn: any linkedin.com host → www.linkedin.com, and a company
+ * page link copied from the admin view or a sub-tab
+ * (…/company/123/admin/dashboard/, …/company/acme/about/) → the public page
+ * https://www.linkedin.com/company/<id>/ (also for showcase and school pages).
+ */
+function canonicalLinkedIn(url: URL): void {
+  const host = url.hostname.toLowerCase();
+  if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return;
+  url.hostname = "www.linkedin.com";
+  url.protocol = "https:";
+  url.port = "";
+  const page = url.pathname.match(/^\/(company|showcase|school)\/([^/?#]+)/i);
+  if (page) {
+    url.pathname = `/${page[1].toLowerCase()}/${page[2]}/`;
+    url.search = "";
+    url.hash = "";
+    return;
+  }
+  const person = url.pathname.match(/^\/in\/([^/?#]+)/i);
+  if (person) {
+    url.pathname = `/in/${person[1]}/`;
+    url.search = "";
+    url.hash = "";
+  }
+}
+
+/**
+ * Accepts "linkedin.com/in/x" or "https://…"; returns a safe https/http URL or "".
+ * Phase 47: tracking parameters are removed and LinkedIn links are made canonical.
+ */
 export function normalizeSocialUrl(raw: unknown): string {
   let t = typeof raw === "string" ? raw.trim() : "";
   if (!t) return "";
@@ -71,8 +119,28 @@ export function normalizeSocialUrl(raw: unknown): string {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return "";
   if (!url.hostname.includes(".") || url.username || url.password) return "";
+  stripTracking(url);
+  canonicalLinkedIn(url);
   const out = url.toString();
   return out.length > 300 || /[\s<>"']/.test(out) ? "" : out;
+}
+
+/**
+ * Phase 47 — a friendly warning for a link that works but is probably not what
+ * the owner meant (shown in the footer editor; the link is still saved).
+ */
+export function socialLinkWarning(link: Pick<FooterSocialLink, "url" | "label">): string {
+  const url = normalizeSocialUrl(link.url);
+  if (!url) return "";
+  const parsed = new URL(url);
+  const host = parsed.hostname.replace(/^www\./, "");
+  if (host === "linkedin.com" && parsed.pathname.startsWith("/in/")) {
+    const label = (link.label ?? "").trim();
+    if (label && !/\b(company|official)\b/i.test(label)) return "";
+    return "This is a personal LinkedIn profile, not a company page. For the company link use https://www.linkedin.com/company/<your-company>/ — or, if it is meant to be a person, give it a name like “Founder on LinkedIn”.";
+  }
+  if (host === "lnkd.in") return "This is a LinkedIn short link. Paste the full page link (https://www.linkedin.com/company/…) so visitors see where it goes.";
+  return "";
 }
 
 export function detectSocialPlatform(rawUrl: string): string {

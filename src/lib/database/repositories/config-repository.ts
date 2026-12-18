@@ -353,7 +353,8 @@ export const configRepository = {
 };
 
 /** The only kv keys the admin record helpers may touch. */
-export const ADMIN_KV_KEYS = ["seo_indexing_checklist", "sitemap_monitor"] as const;
+// Phase 47: + the self-test probe and the rolling Admin API failure log.
+export const ADMIN_KV_KEYS = ["seo_indexing_checklist", "sitemap_monitor", "self_test_probe", "admin_api_failures"] as const;
 export type AdminKvKey = (typeof ADMIN_KV_KEYS)[number];
 function assertAdminKvKey(key: string): asserts key is AdminKvKey {
   if (!(ADMIN_KV_KEYS as readonly string[]).includes(key)) throw new Error(`Unknown admin kv key: ${key}`);

@@ -477,6 +477,7 @@ export function InnerPageBannerControls({
                     type="button"
                     onClick={() => removeCard(cIdx)}
                     title="Remove card"
+                    aria-label={`Remove card ${cIdx + 1}`}
                     className="inline-flex items-center justify-center rounded border border-line-subtle px-2 py-1 text-ink-muted hover:text-red-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

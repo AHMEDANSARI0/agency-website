@@ -40,8 +40,16 @@ const baseSettings = {
 describe("Montolab Footer Studio & Legal Inner Page Admin Controls", () => {
   it("resolves sensible defaults when footerConfig is omitted", () => {
     const resolved = resolveFooterConfig(baseSettings);
-    expect(resolved.solutionsHeading).toBe("Solutions & Lab");
-    expect(resolved.solutionsLinks.length).toBe(6);
+    // Phase 47: a fresh install (no footer saved yet) gets the neutral starter footer.
+    expect(resolved.solutionsHeading).toBe("Industries");
+    expect(resolved.solutionsLinks.map((l) => l.href)).toEqual(["/solutions"]);
+    expect(resolved.resourcesHeading).toBe("Resources");
+    expect(resolved.resourcesLinks?.length).toBe(4);
+    // A saved footer keeps the earlier defaults for anything left blank.
+    const saved = resolveFooterConfig({ ...baseSettings, footerConfig: {} as SiteSettings["footerConfig"] });
+    expect(saved.solutionsHeading).toBe("Solutions & Lab");
+    expect(saved.solutionsLinks.length).toBe(6);
+    expect(saved.resourcesLinks).toEqual([]);
     expect(resolved.showCookieLink).toBe(true);
     expect(resolved.showRssLink).toBe(true);
   });
