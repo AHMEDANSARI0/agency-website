@@ -11,13 +11,15 @@ import type {
 } from "@/types/content";
 import { createInitialSeedSnapshot } from "../seed-data";
 import { resolveLiveUpdatedAt } from "@/lib/pages/page-live-stamp";
+import { pageLiveFingerprint } from "@/lib/pages/page-live-stamp";
 import {
   readLocalSnapshot,
   writeLocalSnapshot,
 } from "../local-snapshot";
 import {
   dedupeInFlight,
-  invalidatePgKvBundle,
+  forgetPgKvBundle,
+  clearPgMemoryCaches,
   invalidatePgPublicCatalog,
   loadPostgresKvBundle,
   loadPostgresAdminContentBundle,
@@ -63,7 +65,7 @@ export const catalogRepository = {
             VALUES ('service_pillars', ${sql.json(fallback as unknown as postgres.JSONValue)}, NOW())
             ON CONFLICT (key) DO NOTHING
           `.catch(() => undefined);
-          invalidatePgKvBundle();
+          forgetPgKvBundle();
           return fallback;
         },
         () => readLocalSnapshot().servicePillars
@@ -666,7 +668,11 @@ export const catalogRepository = {
     }
     const liveUpdatedAt = resolveLiveUpdatedAt(page, previous, now);
     const next: PageDocument = { ...page, updatedAt: now, ...(liveUpdatedAt ? { liveUpdatedAt } : {}) };
-    invalidatePgPublicCatalog();
+    // Phase 49 (speed): a draft save changes nothing visitors see, so it only
+    // forgets this server's memory copy — no page revalidation, no CDN purge.
+    const liveChanged = !previous || previous.slug !== next.slug || pageLiveFingerprint(previous) !== pageLiveFingerprint(next);
+    const forget = liveChanged ? invalidatePgPublicCatalog : clearPgMemoryCaches;
+    forget();
     return runWithDbFallback(
       async (sql) => {
         await sql`
@@ -686,7 +692,7 @@ export const catalogRepository = {
             payload = EXCLUDED.payload,
             updated_at = EXCLUDED.updated_at
         `;
-        invalidatePgPublicCatalog();
+        forget();
         return next;
       },
       () => {

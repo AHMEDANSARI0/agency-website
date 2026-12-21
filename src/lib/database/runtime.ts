@@ -289,6 +289,24 @@ export function safeRevalidateNextCache(tags: string[], paths: string[]): void {
   scheduleCdnPurge();
 }
 
+/**
+ * Phase 49 (speed): forget only this server instance's in-memory copies.
+ * Used when nothing public changed — a new / recycled database connection
+ * (every cold start), a first-run seed row, an automatic format upgrade or a
+ * draft save. It never revalidates the public pages and never purges the CDN:
+ * before Phase 49 every cold start emptied Netlify's whole cache, so visitors
+ * kept landing on slow, freshly rendered pages.
+ */
+export function clearPgMemoryCaches(): void {
+  cachedPgKvBundle = null;
+  cachedPgPublicCatalog = null;
+}
+
+/** In-memory KV copy only (see clearPgMemoryCaches). */
+export function forgetPgKvBundle(): void {
+  cachedPgKvBundle = null;
+}
+
 export function invalidatePgKvBundle(): void {
   cachedPgKvBundle = null;
   safeRevalidateNextCache(
@@ -366,8 +384,8 @@ export async function withPgConcurrencySlot<T>(
 }
 
 export function resetCachedSqlClient(): void {
-  invalidatePgKvBundle();
-  invalidatePgPublicCatalog();
+  // Phase 49: a new connection changes no content — memory only, no CDN purge.
+  clearPgMemoryCaches();
   const scope = currentPgScope();
   if (scope.client) {
     const stale = scope.client;

@@ -12,6 +12,7 @@ import {
 import {
   dedupeInFlight,
   invalidatePgKvBundle,
+  forgetPgKvBundle,
   loadPostgresKvBundle,
   runWithDbFallback,
 } from "../runtime";
@@ -29,7 +30,7 @@ export const configRepository = {
             VALUES ('site_settings', ${sql.json(fallback as unknown as postgres.JSONValue)}, NOW())
             ON CONFLICT (key) DO NOTHING
           `.catch(() => undefined);
-          invalidatePgKvBundle();
+          forgetPgKvBundle();
           return fallback;
         },
         () => readLocalSnapshot().siteSettings
@@ -78,7 +79,7 @@ export const configRepository = {
 
   async saveSiteSettingsDraft(settings: SiteSettings): Promise<SiteSettings> {
     const next = { ...settings, updatedAt: new Date().toISOString() };
-    invalidatePgKvBundle();
+    forgetPgKvBundle();
     return runWithDbFallback(
       async (sql) => {
         await sql`
@@ -86,7 +87,7 @@ export const configRepository = {
           VALUES ('site_settings_draft', ${sql.json(next as unknown as postgres.JSONValue)}, NOW())
           ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
         `;
-        invalidatePgKvBundle();
+        forgetPgKvBundle();
         return next;
       },
       () => {
@@ -145,7 +146,7 @@ export const configRepository = {
     config: CardMotionConfig,
     expectedRevision: string
   ): Promise<boolean> {
-    invalidatePgKvBundle();
+    forgetPgKvBundle();
     return runWithDbFallback(
       async (sql) => {
         const rows = await sql<{ payload: unknown }[]>`
@@ -161,7 +162,7 @@ export const configRepository = {
           WHERE COALESCE(kv_configs.payload->>'revision', '') = ${expectedRevision}
           RETURNING payload
         `;
-        invalidatePgKvBundle();
+        forgetPgKvBundle();
         return rows.length > 0;
       },
       () => {
@@ -190,7 +191,7 @@ export const configRepository = {
               VALUES ('theme_config', ${sql.json(fallback as unknown as postgres.JSONValue)}, NOW())
               ON CONFLICT (key) DO NOTHING
             `.catch(() => undefined);
-            invalidatePgKvBundle();
+            forgetPgKvBundle();
             return fallback;
           }
           const { config, upgraded } = normalizeStoredThemeConfig(kv.themeConfig);
@@ -200,7 +201,7 @@ export const configRepository = {
               VALUES ('theme_config', ${sql.json(config as unknown as postgres.JSONValue)}, NOW())
               ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
             `.catch(() => undefined);
-            invalidatePgKvBundle();
+            forgetPgKvBundle();
           }
           return config;
         },
@@ -245,7 +246,7 @@ export const configRepository = {
             VALUES ('brand_assets', ${sql.json(fallback as unknown as postgres.JSONValue)}, NOW())
             ON CONFLICT (key) DO NOTHING
           `.catch(() => undefined);
-          invalidatePgKvBundle();
+          forgetPgKvBundle();
           return fallback;
         },
         () => readLocalSnapshot().brandAssets
@@ -296,7 +297,7 @@ export const configRepository = {
     assets: BrandAssetConfig
   ): Promise<BrandAssetConfig> {
     const next = { ...assets, updatedAt: new Date().toISOString() };
-    invalidatePgKvBundle();
+    forgetPgKvBundle();
     return runWithDbFallback(
       async (sql) => {
         await sql`
@@ -304,7 +305,7 @@ export const configRepository = {
           VALUES ('brand_assets_draft', ${sql.json(next as unknown as postgres.JSONValue)}, NOW())
           ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
         `;
-        invalidatePgKvBundle();
+        forgetPgKvBundle();
         return next;
       },
       () => {

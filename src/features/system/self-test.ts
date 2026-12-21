@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { measureDatabaseSpeed } from "@/features/system/speed-check";
 import { db } from "@/lib/database";
 import { getEnvReadinessSummary } from "@/lib/env";
 import { readMontolabEnv } from "@/lib/env-compat";
@@ -583,12 +584,29 @@ export async function checkAdminApiErrors(nowMs: number): Promise<SelfTestCheck>
   });
 }
 
+/** Phase 49: where the server and the database are, and one measured round trip. */
+export async function checkSpeed(env: Record<string, string | undefined>): Promise<SelfTestCheck> {
+  return timed("speed", "Server ↔ database distance (speed)", async () => {
+    const result = await measureDatabaseSpeed(env);
+    if (!result) {
+      return {
+        status: "warn",
+        detail: "No real database is configured here, so the distance could not be measured.",
+        fix: "Set DATABASE_URL on the live site (Netlify → Site configuration → Environment variables), then run this test there.",
+      };
+    }
+    return { status: result.status, detail: result.detail, ...(result.fix ? { fix: result.fix } : {}) };
+  });
+}
+
 /** Runs every check (in parallel where safe) and returns a redacted report. */
 export async function runBuilderSelfTest(ctx: SelfTestContext): Promise<SelfTestReport> {
   const env = ctx.env ?? process.env;
   const fetchImpl = ctx.fetchImpl ?? fetch;
   const nowMs = ctx.nowMs ?? Date.now();
   const origin = ctx.origin.replace(/\/+$/, "");
+  // The speed check runs first, alone, so the other checks do not slow its round trips.
+  const speed = await checkSpeed(env);
   const [database, storage, publishing, adminApi] = await Promise.all([
     checkDatabaseRoundTrip(env),
     checkStorage({ origin, fetchImpl }),
@@ -597,6 +615,7 @@ export async function runBuilderSelfTest(ctx: SelfTestContext): Promise<SelfTest
   ]);
   const { pendingProbe, ...publishingCheck } = publishing;
   const checks: SelfTestCheck[] = [
+    speed,
     database,
     storage,
     publishingCheck,
