@@ -241,6 +241,8 @@ describe("Phase 37 — every inner page setting is kept by the pages API", () =>
       const check = (cfg: Record<string, unknown>, values: Record<string, unknown>, where: string) => {
         for (const [key, sent] of Object.entries(values)) {
           const got = cfg[key];
+          // Phase 48: a value equal to the page default is not stored (the page shows it anyway).
+          if (where === "content" && got === undefined && sent === d.content[key]) continue;
           const same = Array.isArray(sent)
             ? Array.isArray(got) && got.length === sent.length && JSON.stringify(got).includes(JSON.stringify((sent[0] as { id: string }).id))
             : got === sent;

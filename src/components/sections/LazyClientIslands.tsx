@@ -4,7 +4,7 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { LazyViewportBlock } from "@/components/ui/LazyViewportBlock";
 import type { DemoTabId } from "@/features/demos/engine";
-import { MtProcessSection } from "@/components/sections/mt/MtProcessSection";
+import { MtProcessSection, type ProcessStripContent } from "@/components/sections/mt/MtProcessSection";
 import { MtFaqAccordion } from "@/components/sections/mt/MtFaqAccordion";
 
 const BeforeAfterDynamic = dynamic(
@@ -52,13 +52,14 @@ export function LazyBeforeAfterWorkflowCompare({
 }
 
 export function LazyMtProcessSection({
-  className = "", title, description,
+  className = "", title, description, content,
 }: {
   className?: string; title?: string; description?: string;
+  content?: ProcessStripContent;
 }) {
   return (
     <div className={className}>
-      <MtProcessSection title={title} description={description} />
+      <MtProcessSection title={title} description={description} content={content} />
     </div>
   );
 }

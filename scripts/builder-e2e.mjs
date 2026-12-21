@@ -15,7 +15,9 @@
  *      page and checks the right panel shows its fields; edits a heading, adds a
  *      card with the "Add card" button (accessible name) and deletes one;
  *      uploads a tiny PNG (POST /api/admin/media must answer 201);
- *      Save draft → Publish → the edited text is on the public /about page;
+ *      empties a page text and sets the browser tab title (Phase 48);
+ *      Save draft → Publish → the edited text is on the public /about page,
+ *      the emptied text is gone and the tab title is in <title>;
  *   3. /admin/editor?page=home-neural — clicks every section, edits a label,
  *      publishes, and checks the text on the public home page.
  *
@@ -440,6 +442,32 @@ try {
   ok("upload a tiny PNG → 201", upload.status() === 201, `HTTP ${upload.status()}`);
   const uploaded = upload.status() === 201 ? await upload.json().catch(() => null) : null;
 
+  // Phase 48: empty a page text (it must disappear on the live page) and set the browser tab title.
+  const innerContent = frame.locator('[data-ve-section-type="inner_content"]').first();
+  await innerContent.scrollIntoViewIfNeeded();
+  await innerContent.click({ position: { x: 60, y: 20 }, force: true });
+  await sleep(800);
+  if (envOpt("BUILDER_TEST_SHOTS")) await page.screenshot({ path: path.join(envOpt("BUILDER_TEST_SHOTS"), "page-content.png") });
+  const eyebrowInput = page.locator('input[name="sectionEyebrow"]:visible').first();
+  const eyebrowText = (await eyebrowInput.inputValue().catch(() => "")).trim();
+  ok("page content opens with the live text (small label)", eyebrowText.length > 0, JSON.stringify(eyebrowText));
+  if (eyebrowText) await eyebrowInput.fill("");
+  await sleep(600);
+  await page.keyboard.press("Escape");
+  const tabTitle = `Tab title ${STAMP}`;
+  let tabInput = page.locator('input[name="seoTitle"]:visible').first();
+  if (!(await tabInput.isVisible().catch(() => false))) {
+    const pageCrumb = page.locator('[class*="_SidebarSection"] button, [class*="_SidebarSection"] a').filter({ hasText: /^Page$/ }).first();
+    if (await pageCrumb.isVisible().catch(() => false)) await pageCrumb.click();
+    await sleep(600);
+    tabInput = page.locator('input[name="seoTitle"]:visible').first();
+  }
+  const tabVisible = await tabInput.isVisible().catch(() => false);
+  if (envOpt("BUILDER_TEST_SHOTS")) await page.screenshot({ path: path.join(envOpt("BUILDER_TEST_SHOTS"), "page-settings.png") });
+  ok("Page settings show the browser tab title", tabVisible && (await tabInput.inputValue()).trim().length > 0);
+  if (tabVisible) await tabInput.fill(tabTitle);
+  await sleep(600);
+
   // Save draft, then publish.
   if (envOpt("BUILDER_TEST_SHOTS")) await page.screenshot({ path: path.join(envOpt("BUILDER_TEST_SHOTS"), "before-save.png") });
   await page.getByTestId("builder-save-draft").click();
@@ -456,6 +484,8 @@ try {
   ok("edited text is on the public /about page", await publicHas("/about", heading));
   const aboutHtml = await publicHtml("/about");
   ok("no builder sample text on /about", !/First benefit|Edit this number and label|Document title|Write your text here/.test(aboutHtml));
+  if (eyebrowText) ok("emptied text is hidden on /about", !aboutHtml.includes(`>${eyebrowText}<`));
+  ok("tab title is in the public <title>", aboutHtml.includes(`<title>${tabTitle}`), (/<title>[^<]*/.exec(aboutHtml) || [""])[0]);
 
   if (uploaded?.asset?.id || uploaded?.id) {
     const id = uploaded.asset?.id ?? uploaded.id;

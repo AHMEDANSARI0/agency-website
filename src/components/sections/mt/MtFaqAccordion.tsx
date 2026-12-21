@@ -22,6 +22,24 @@ interface MtFaqAccordionProps {
   secondaryLabel?: string;
   secondaryHref?: string;
   showEmailNote?: boolean;
+  /**
+   * Phase 48: page-builder texts (Pricing page). When given they win over the
+   * props above and an empty value hides that text / button.
+   */
+  labels?: FaqAccordionLabels;
+}
+
+export interface FaqAccordionLabels {
+  prFaqEyebrow?: string;
+  prFaqTitle?: string;
+  prFaqText?: string;
+  prFaqBtn1Label?: string;
+  prFaqBtn1Href?: string;
+  prFaqBtn2Label?: string;
+  prFaqBtn2Href?: string;
+  prFaqEmailLead?: string;
+  prFaqNoEmailLead?: string;
+  prFaqNoEmailLink?: string;
 }
 
 export function MtFaqAccordion({
@@ -35,37 +53,60 @@ export function MtFaqAccordion({
   secondaryLabel,
   secondaryHref,
   showEmailNote = true,
+  labels,
 }: MtFaqAccordionProps) {
+  const pick = (value: string | undefined, fallback: string): string => value?.trim() || fallback;
+  const L = labels ?? {};
+  const eyebrowText = labels ? L.prFaqEyebrow ?? "" : pick(eyebrow, "Common Questions");
+  const titleText = labels ? L.prFaqTitle || "Frequently Asked Questions" : pick(title, "Frequently Asked Questions");
+  const descText = labels
+    ? L.prFaqText ?? ""
+    : pick(description, "Straightforward answers on safety guardrails, CRM compatibility, system ownership, and how workflow reviews work.");
+  const btn1Label = labels ? L.prFaqBtn1Label ?? "" : pick(primaryLabel, "Ask a question");
+  const btn1Href = (labels ? L.prFaqBtn1Href : primaryHref)?.trim() || "/contact?intent=call";
+  const btn2Label = labels ? L.prFaqBtn2Label ?? "" : pick(secondaryLabel, "All FAQs");
+  const btn2Href = (labels ? L.prFaqBtn2Href : secondaryHref)?.trim() || "/faq";
+  const emailLead = labels ? L.prFaqEmailLead ?? "" : "Prefer email? Reach us directly at";
+  const noEmailLead = labels ? L.prFaqNoEmailLead ?? "" : "Have a question not listed here?";
+  const noEmailLink = labels ? L.prFaqNoEmailLink ?? "" : "Send us a quick note →";
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
       {/* Left Sticky Column (.faq-grid left side) */}
       <div className="lg:sticky lg:top-28 lg:col-span-5">
-        <MtEyebrow className="mb-4">{eyebrow?.trim() || "Common Questions"}</MtEyebrow>
+        {eyebrowText && <MtEyebrow className="mb-4">{eyebrowText}</MtEyebrow>}
         <h2 className="mt-h2 text-ink-heading">
-          {title?.trim() || "Frequently Asked Questions"}
+          {titleText}
         </h2>
+        {descText && (
         <p className="mt-lead mt-4">
-          {description?.trim() || "Straightforward answers on safety guardrails, CRM compatibility, system ownership, and how workflow reviews work."}
+          {descText}
         </p>
+        )}
 
+        {(btn1Label || btn2Label) && (
         <div className="mt-7 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-3">
+          {btn1Label && (
           <MtArrowButton
-            href={primaryHref?.trim() || "/contact?intent=call"}
+            href={btn1Href}
             variant="secondary"
             size="sm"
           >
-            {primaryLabel?.trim() || "Ask a question"}
+            {btn1Label}
           </MtArrowButton>
-          <MtArrowButton href={secondaryHref?.trim() || "/faq"} variant="outline" size="sm">
-            {secondaryLabel?.trim() || "All FAQs"}
+          )}
+          {btn2Label && (
+          <MtArrowButton href={btn2Href} variant="outline" size="sm">
+            {btn2Label}
           </MtArrowButton>
+          )}
         </div>
+        )}
 
-        {showEmailNote && (
+        {showEmailNote && (hasConfiguredContactEmail(contactEmail) ? emailLead : noEmailLead || noEmailLink) && (
         <p className="mt-4 text-xs text-ink-muted">
           {hasConfiguredContactEmail(contactEmail) ? (
             <>
-              Prefer email? Reach us directly at{" "}
+              {emailLead}{" "}
               <a
                 href={`mailto:${contactEmail}`}
                 className="font-medium text-primary hover:underline"
@@ -75,13 +116,15 @@ export function MtFaqAccordion({
             </>
           ) : (
             <>
-              Have a question not listed here?{" "}
+              {noEmailLead}{noEmailLead ? " " : null}
+              {noEmailLink && (
               <Link
                 href="/contact"
                 className="font-medium text-primary hover:underline"
               >
-                Send us a quick note →
+                {noEmailLink}
               </Link>
+              )}
             </>
           )}
         </p>

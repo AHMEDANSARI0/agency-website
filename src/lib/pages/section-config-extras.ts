@@ -7,6 +7,7 @@ import {
   EXTRA_TEXT_LIMITS,
   normalizeSocialLinks,
 } from "@/features/pages/inner-page-extras";
+import { HIDDEN_TEXTS_KEY, sanitizeHiddenTexts } from "@/features/pages/hidden-texts";
 
 /**
  * Section-config keys the page builder edits beyond the original whitelist in
@@ -46,6 +47,9 @@ export function sanitizeExtraSectionConfig(
   if (Array.isArray(rawCfg.projectCards)) {
     out.projectCards = normalizeProjectCards(rawCfg.projectCards);
   }
+  // Phase 48: texts the owner emptied in the page builder (hidden on the live page).
+  const hidden = sanitizeHiddenTexts(rawCfg[HIDDEN_TEXTS_KEY]);
+  if (hidden) out[HIDDEN_TEXTS_KEY] = hidden;
   if (Array.isArray(rawCfg.socialLinks)) {
     out.socialLinks = normalizeSocialLinks(rawCfg.socialLinks);
   }

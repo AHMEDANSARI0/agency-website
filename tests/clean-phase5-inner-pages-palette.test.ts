@@ -86,7 +86,8 @@ describe("Phase 5 — Inner Pages Cleanup, Dark Purple AI Palette Consistency & 
     expect(howSrc).toContain("See live demo");
 
     const aboutSrc = readRouteSource("src/app/(website)/about/page.tsx");
-    expect(aboutSrc).toContain("See 4-Phase Process");
+    // Phase 48: the About buttons are editable page texts (defaults in page-labels-more.ts).
+    expect(aboutSrc + readRouteSource("src/features/pages/page-labels-more.ts")).toContain("See 4-Phase Process");
     expect(aboutSrc).not.toContain("10-Stage Process");
 
     const teamSrc = readRouteSource("src/app/(website)/team/page.tsx");

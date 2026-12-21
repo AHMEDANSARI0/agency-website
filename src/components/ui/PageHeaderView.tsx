@@ -5,6 +5,15 @@ import { Breadcrumbs, type BreadcrumbItem } from "@/components/layout/Breadcrumb
 import { MtArrowButton, MtEyebrow } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
 import type { PageSectionBlock } from "@/types/content";
+import { isTextHidden } from "@/features/pages/hidden-texts";
+
+/** Phase 48: a standard header button (the builder shows these as editable fields). */
+export interface HeaderButton {
+  label: string;
+  href: string;
+  variant: "primary" | "surface" | "outline" | "secondary";
+  size?: "sm";
+}
 
 export type InnerHeaderVariant = "default" | "editorial" | "image";
 
@@ -14,6 +23,8 @@ export interface PageHeaderProps {
   title: string;
   description: string;
   actions?: React.ReactNode;
+  /** Phase 48: the page's standard buttons as data (preferred over `actions`). */
+  buttons?: HeaderButton[];
   pageSlug?: string;
   variant?: InnerHeaderVariant;
   /** Owner-created pages pass their hero block directly (also used for draft previews). */
@@ -54,6 +65,7 @@ export function PageHeaderView({
   title,
   description,
   actions,
+  buttons,
   pageSlug,
   variant = "default",
   headerBlock,
@@ -68,13 +80,18 @@ export function PageHeaderView({
     pageSlug ||
     "";
 
+  const headerCfg = headerBlock?.config;
   const resolvedTitle = headerBlock?.title?.trim() || title;
-  const resolvedDescription = headerBlock?.subtitle?.trim() || description;
+  // Phase 48: texts the owner emptied in the page builder stay empty (hidden).
+  const resolvedDescription =
+    headerBlock?.subtitle?.trim() || (isTextHidden(headerCfg, "subtitle") ? "" : description);
   const resolvedBadge =
     typeof headerBlock?.config?.badgeLabel === "string" &&
     headerBlock.config.badgeLabel.trim()
       ? headerBlock.config.badgeLabel.trim()
-      : badge;
+      : isTextHidden(headerCfg, "badgeLabel")
+        ? undefined
+        : badge;
   const customCtaLabel =
     typeof headerBlock?.config?.ctaLabel === "string"
       ? headerBlock.config.ctaLabel.trim()
@@ -91,6 +108,7 @@ export function PageHeaderView({
     typeof headerBlock?.config?.secondaryCtaHref === "string"
       ? headerBlock.config.secondaryCtaHref.trim()
       : "";
+  const standardButtons = (buttons ?? []).filter((b) => b.label.trim());
   // Phase 22: owner can hide every header button of an inner page.
   const hideHeaderButtons = headerBlock?.config?.hideHeaderButtons === true;
   const bannerImageUrl =
@@ -108,7 +126,9 @@ export function PageHeaderView({
     typeof headerBlock?.config?.watermarkLabel === "string" &&
     headerBlock.config.watermarkLabel.trim()
       ? headerBlock.config.watermarkLabel.trim()
-      : defaultWatermark;
+      : isTextHidden(headerCfg, "watermarkLabel")
+        ? ""
+        : defaultWatermark;
   const watermarkText = truncateWatermark(rawWatermark);
 
   const veSectionId =
@@ -165,13 +185,15 @@ export function PageHeaderView({
             >
               <WaveText text={resolvedTitle} />
             </h1>
-            <p
-              data-ve-subtitle=""
-              className="mt-lead mt-inner-subtitle mt-4 max-w-2xl"
-            >
-              {resolvedDescription}
-            </p>
-            {!hideHeaderButtons && (customCtaLabel || secondaryCtaLabel || actions) && (
+            {resolvedDescription ? (
+              <p
+                data-ve-subtitle=""
+                className="mt-lead mt-inner-subtitle mt-4 max-w-2xl"
+              >
+                {resolvedDescription}
+              </p>
+            ) : null}
+            {!hideHeaderButtons && (customCtaLabel || secondaryCtaLabel || actions || standardButtons.length > 0) && (
               <div
                 data-ve-cta-slot=""
                 className="mt-7 flex flex-wrap items-center gap-3.5"
@@ -182,8 +204,10 @@ export function PageHeaderView({
                       <MtArrowButton
                         href={customCtaHref || "/contact?intent=call"}
                         variant={
-                          effectiveVariant === "image" ? "surface" : "primary"
+                          standardButtons[0]?.variant ??
+                          (effectiveVariant === "image" ? "surface" : "primary")
                         }
+                        size={standardButtons[0]?.size}
                       >
                         {customCtaLabel}
                       </MtArrowButton>
@@ -191,12 +215,19 @@ export function PageHeaderView({
                     {secondaryCtaLabel && (
                       <MtArrowButton
                         href={secondaryCtaHref || "/demos"}
-                        variant="outline"
+                        variant={standardButtons[1]?.variant ?? "outline"}
+                        size={standardButtons[1]?.size}
                       >
                         {secondaryCtaLabel}
                       </MtArrowButton>
                     )}
                   </>
+                ) : standardButtons.length > 0 ? (
+                  standardButtons.map((b, i) => (
+                    <MtArrowButton key={`${i}-${b.href}`} href={b.href} variant={b.variant} size={b.size}>
+                      {b.label}
+                    </MtArrowButton>
+                  ))
                 ) : (
                   actions
                 )}

@@ -7,12 +7,42 @@ import type { CaseStudyItem, WorkVerificationType } from "@/types/content";
 import { WORK_TYPE_META } from "@/features/case-studies/constants";
 import { MtArrowButton, MtCard } from "@/components/ui/mt";
 
-const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string }> = [
-  { value: "all", label: "All Work & Blueprints" },
-  { value: "verified_client", label: "Verified Client Work" },
-  { value: "internal_experiment", label: "Internal Prototypes" },
-  { value: "concept_demo", label: "Concept Architectures" },
+const FILTERS: Array<{ value: "all" | WorkVerificationType; label: string; key: keyof WorkGridLabels }> = [
+  { value: "all", label: "All Work & Blueprints", key: "csFilterAll" },
+  { value: "verified_client", label: "Verified Client Work", key: "csFilterVerified" },
+  { value: "internal_experiment", label: "Internal Prototypes", key: "csFilterInternal" },
+  { value: "concept_demo", label: "Concept Architectures", key: "csFilterConcept" },
 ];
+
+/**
+ * Phase 48: the grid's fixed words come from the Case studies page labels
+ * (edited in the page builder). An empty label hides that word / filter.
+ */
+export interface WorkGridLabels {
+  csFilterAll?: string;
+  csFilterVerified?: string;
+  csFilterInternal?: string;
+  csFilterConcept?: string;
+  csPipelineLabel?: string;
+  csInspectLabel?: string;
+  csEmptyTitle?: string;
+  csEmptyText?: string;
+  csTypeVerified?: string;
+  csDiscVerified?: string;
+  csTypeInternal?: string;
+  csDiscInternal?: string;
+  csTypeConcept?: string;
+  csDiscConcept?: string;
+  csTypePlanned?: string;
+  csDiscPlanned?: string;
+}
+
+const TYPE_KEYS: Record<WorkVerificationType, [keyof WorkGridLabels, keyof WorkGridLabels]> = {
+  verified_client: ["csTypeVerified", "csDiscVerified"],
+  internal_experiment: ["csTypeInternal", "csDiscInternal"],
+  concept_demo: ["csTypeConcept", "csDiscConcept"],
+  planned_project: ["csTypePlanned", "csDiscPlanned"],
+};
 
 const CARD_BACKDROPS = [
   "/images/mt-ribbon-flow.jpg",
@@ -21,8 +51,15 @@ const CARD_BACKDROPS = [
   "/images/mt-architect-grid.jpg",
 ] as const;
 
-export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
+export function WorkFilterGrid({ items, labels = {} }: { items: CaseStudyItem[]; labels?: WorkGridLabels }) {
   const [filter, setFilter] = useState<"all" | WorkVerificationType>("all");
+  const word = (key: keyof WorkGridLabels, fallback: string): string => labels[key] ?? fallback;
+  const filters = FILTERS.map((f) => ({ ...f, label: word(f.key, f.label) })).filter((f) => f.label);
+  const typeMeta = (type: WorkVerificationType) => {
+    const meta = WORK_TYPE_META[type];
+    const keys = TYPE_KEYS[type];
+    return keys ? { label: word(keys[0], meta.label), disclosure: word(keys[1], meta.disclosure) } : meta;
+  };
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const filtered =
@@ -35,8 +72,8 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     const delta = e.key === "ArrowRight" ? 1 : -1;
-    const nextIdx = (idx + delta + FILTERS.length) % FILTERS.length;
-    const nextFilter = FILTERS[nextIdx];
+    const nextIdx = (idx + delta + filters.length) % filters.length;
+    const nextFilter = filters[nextIdx];
     if (nextFilter) {
       setFilter(nextFilter.value);
       tabRefs.current[nextIdx]?.focus();
@@ -50,7 +87,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
         aria-label="Filter portfolio by verification type"
         className="mt-filter-pills"
       >
-        {FILTERS.map((f, idx) => {
+        {filters.map((f, idx) => {
           const active = filter === f.value;
           return (
             <button
@@ -78,18 +115,21 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
           motionId="components-sections-WorkFilterGrid.tsx:1"
           className="mt-filter-enter mt-10 rounded-[26px] p-10 text-center"
         >
+          {word("csEmptyTitle", "No items currently published in this category.") && (
           <p className="text-base font-semibold text-ink-heading">
-            No items currently published in this category.
+            {word("csEmptyTitle", "No items currently published in this category.")}
           </p>
+          )}
+          {word("csEmptyText", "Montolab publishes client engagements strictly after formal written client authorization is granted.") && (
           <p className="mt-2 text-xs text-ink-muted">
-            Montolab publishes client engagements strictly after formal written
-            client authorization is granted.
+            {word("csEmptyText", "Montolab publishes client engagements strictly after formal written client authorization is granted.")}
           </p>
+          )}
         </MtCard>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-7 lg:grid-cols-2">
           {filtered.map((item, idx) => {
-            const meta = WORK_TYPE_META[item.workType];
+            const meta = typeMeta(item.workType);
             const previewSteps = item.automatedWorkflowAfter.slice(0, 3);
             const backdropUrl = CARD_BACKDROPS[idx % CARD_BACKDROPS.length];
 
@@ -118,10 +158,12 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                 <div className="relative z-10 flex flex-1 flex-col justify-between gap-6">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
+                      {meta.label ? (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-xs font-medium text-white">
                         <ShieldCheck className="h-3.5 w-3.5 text-[var(--mt-dark-island-accent)]" />
                         {meta.label}
                       </span>
+                      ) : <span />}
                       <span className="font-mono text-xs text-white/70">
                         0{idx + 1} · {item.industry}
                       </span>
@@ -159,7 +201,7 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                     <div className="mt-frosted-overlay mt-portfolio-pipeline">
                       <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
                         <Layers className="h-3.5 w-3.5 text-[var(--mt-dark-island-accent)]" />
-                        Automated Pipeline
+                        {word("csPipelineLabel", "Automated Pipeline")}
                       </p>
                       <ol className="mt-3 space-y-2">
                         {previewSteps.map((stepText, stepIdx) => (
@@ -188,13 +230,15 @@ export function WorkFilterGrid({ items }: { items: CaseStudyItem[] }) {
                       <span className="text-xs text-white/70">
                         {meta.disclosure}
                       </span>
+                      {word("csInspectLabel", "Inspect Blueprint") && (
                       <MtArrowButton
                         href={`/case-studies/${item.slug}`}
                         variant="surface"
                         size="sm"
                       >
-                        Inspect Blueprint
+                        {word("csInspectLabel", "Inspect Blueprint")}
                       </MtArrowButton>
+                      )}
                     </div>
                   </div>
                 </div>

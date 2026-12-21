@@ -48,9 +48,12 @@ describe("Montolab Redesign Phase 3 — Homepage Redesign, Card Architecture & O
       "utf8"
     );
     expect(processSrc).toContain("mt-process-pill");
+    // Phase 48: the four phases moved to process-phases.ts (editable per page).
+    const phasesSrc = fs.readFileSync(path.join(process.cwd(), "src/components/sections/mt/process-phases.ts"), "utf8");
     for (const num of ["01", "02", "03", "04"]) {
-      expect(processSrc).toContain(`"${num}"`);
+      expect(phasesSrc).toContain(`"${num}"`);
     }
+    expect(phasesSrc).not.toContain('"05"');
     expect(processSrc).not.toContain('"05"');
   });
 

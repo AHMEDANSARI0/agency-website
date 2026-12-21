@@ -126,7 +126,7 @@ export function SimpleContactForm({
 
   return (
     <div className="mt-simple-contact-card">
-      <h2 className="mt-simple-contact-title">{title}</h2>
+      {title && <h2 className="mt-simple-contact-title">{title}</h2>}
       {subtitle && <p className="mt-simple-contact-subtitle">{subtitle}</p>}
 
       {done ? (

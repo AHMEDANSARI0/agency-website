@@ -39,16 +39,18 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
         <section className="mt-contact-content py-16 sm:py-24">
           <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
             <div className="lg:col-span-6 lg:pr-8 xl:pl-6">
-              <p className="mt-contact-eyebrow">{content.eyebrow}</p>
+              {content.eyebrow && <p className="mt-contact-eyebrow">{content.eyebrow}</p>}
+              {content.heading && (
               <h2 data-reveal="heading" className="mt-contact-heading">
                 <WaveText text={content.heading} />
               </h2>
+              )}
               {content.text && <p className="mt-contact-text">{content.text}</p>}
 
               <div className="mt-contact-details">
                 {content.phoneLines.length > 0 && (
                   <div>
-                    <h3 className="mt-contact-detail-title">{content.phoneHeading}</h3>
+                    {content.phoneHeading && <h3 className="mt-contact-detail-title">{content.phoneHeading}</h3>}
                     <ul className="mt-contact-detail-lines">
                       {content.phoneLines.map((line) => (
                         <li key={line}>
@@ -60,7 +62,7 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
                 )}
                 {content.locationLines.length > 0 && (
                   <div>
-                    <h3 className="mt-contact-detail-title">{content.locationHeading}</h3>
+                    {content.locationHeading && <h3 className="mt-contact-detail-title">{content.locationHeading}</h3>}
                     <ul className="mt-contact-detail-lines">
                       {content.locationLines.map((line) => (
                         <li key={line}>{line}</li>
@@ -70,7 +72,7 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
                 )}
                 {content.emailLines.length > 0 && (
                   <div>
-                    <h3 className="mt-contact-detail-title">{content.emailHeading}</h3>
+                    {content.emailHeading && <h3 className="mt-contact-detail-title">{content.emailHeading}</h3>}
                     <ul className="mt-contact-detail-lines">
                       {content.emailLines.map((line) => (
                         <li key={line}>
@@ -82,7 +84,7 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
                 )}
                 {content.hoursLines.length > 0 && (
                   <div>
-                    <h3 className="mt-contact-detail-title">{content.hoursHeading}</h3>
+                    {content.hoursHeading && <h3 className="mt-contact-detail-title">{content.hoursHeading}</h3>}
                     <ul className="mt-contact-detail-lines">
                       {content.hoursLines.map((line) => (
                         <li key={line}>{line}</li>
@@ -92,7 +94,7 @@ export function renderContactPage({ settings, pageDoc }: InnerPageContext): Inne
                 )}
                 {content.socialLinks.length > 0 && (
                   <div>
-                    <h3 className="mt-contact-detail-title">{content.socialHeading}</h3>
+                    {content.socialHeading && <h3 className="mt-contact-detail-title">{content.socialHeading}</h3>}
                     <ul className="mt-contact-social">
                       {content.socialLinks.map((item) => (
                         <li key={item.id}>

@@ -3,11 +3,11 @@ import { resolveFaqListHeading } from "@/features/pages/inner-page-extras";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import {
-  MtArrowButton,
   MtCard,
   MtEyebrow,
 } from "@/components/ui/mt";
 import { WaveText } from "@/components/animations/WaveText";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -19,6 +19,7 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 export function renderFaqPage({ settings, pageDoc, data }: InnerPageContext): InnerPageParts {
   const faqs = data.faqs ?? [];
   const listHeading = resolveFaqListHeading(pageDoc);
+  const L = resolvePageLabels(pageDoc, "faq", settings);
 
   const categories = Array.from(new Set(faqs.map((f) => f.category)));
 
@@ -28,15 +29,11 @@ export function renderFaqPage({ settings, pageDoc, data }: InnerPageContext): In
     header: {
       variant: "image",
       pageSlug: "faq",
-      breadcrumbs: [{ label: "FAQ" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "Answers & Transparency",
       title: "Frequently Asked Questions",
       description: "Straightforward answers on how we scope, secure, price, and hand over business automation systems.",
-      actions: (
-        <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-          Ask a Direct Question
-        </MtArrowButton>
-      ),
+      buttons: [{ label: "Ask a Direct Question", href: settings.primaryCtaHref, variant: "surface" }],
     },
     body: (
       <>

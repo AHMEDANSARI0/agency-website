@@ -1,3 +1,4 @@
+import { hiddenTextKeys } from "@/features/pages/hidden-texts";
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { stripAdminHints } from "@/lib/site/public-text";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
@@ -536,6 +537,14 @@ function pickStr(val: unknown, fallback: string): string {
   return typeof val === "string" && val.trim().length > 0 ? val.trim() : fallback;
 }
 
+/** Phase 48: marker for a hidden text inside resolveInnerPageCopy. */
+const HIDE = "\u0000hidden";
+const unhide = (v: string): string => (v === HIDE ? "" : v.trim());
+/** pickStr that honours hidden texts. */
+function pickText(value: unknown, fallback: string): string {
+  return value === HIDE ? "" : pickStr(value, fallback);
+}
+
 export function resolveInnerPageCopy(
   rawPageDoc: PageDocument | null | undefined,
   slug: string,
@@ -544,7 +553,11 @@ export function resolveInnerPageCopy(
   const defaults = getInnerPageDefaults(slug, settings);
   const pageDoc = isPageDocumentLive(rawPageDoc) ? rawPageDoc : null;
   const heroBlock = pageDoc?.sections.find((s) => s.type === "hero");
-  const cfg = (heroBlock?.config ?? {}) as Record<string, unknown>;
+  const rawCfg = (heroBlock?.config ?? {}) as Record<string, unknown>;
+  // Phase 48: a text the owner emptied in the page builder is hidden ("").
+  const hidden = new Set(hiddenTextKeys(rawCfg));
+  const cfg: Record<string, unknown> = { ...rawCfg };
+  for (const key of hidden) if (key !== "innerCards") cfg[key] = HIDE;
 
   const rawCards = Array.isArray(cfg.innerCards) ? cfg.innerCards : null;
   const parsedCards: InnerPageCardItem[] | null = rawCards
@@ -575,34 +588,34 @@ export function resolveInnerPageCopy(
     : null;
 
   return {
-    sectionEyebrow: pickStr(cfg.sectionEyebrow, defaults.sectionEyebrow),
-    sectionHeading: pickStr(cfg.sectionHeading, defaults.sectionHeading),
+    sectionEyebrow: pickText(cfg.sectionEyebrow, defaults.sectionEyebrow),
+    sectionHeading: pickText(cfg.sectionHeading, defaults.sectionHeading),
     accentPhrase:
       typeof cfg.accentPhrase === "string"
-        ? cfg.accentPhrase.trim()
+        ? unhide(cfg.accentPhrase)
         : defaults.accentPhrase,
     sectionHeadingSuffix:
       typeof cfg.sectionHeadingSuffix === "string"
-        ? cfg.sectionHeadingSuffix.trim()
+        ? unhide(cfg.sectionHeadingSuffix)
         : defaults.sectionHeadingSuffix,
-    cardEyebrow: pickStr(cfg.cardEyebrow, defaults.cardEyebrow),
-    cardTitle: pickStr(cfg.cardTitle, defaults.cardTitle),
+    cardEyebrow: pickText(cfg.cardEyebrow, defaults.cardEyebrow),
+    cardTitle: pickText(cfg.cardTitle, defaults.cardTitle),
     // Phase 39 (A1): sentences that name an admin path never reach the public page.
-    bodyParagraph1: stripAdminHints(pickStr(cfg.bodyParagraph1, defaults.bodyParagraph1)),
+    bodyParagraph1: stripAdminHints(pickText(cfg.bodyParagraph1, defaults.bodyParagraph1)),
     bodyParagraph2: stripAdminHints(
       typeof cfg.bodyParagraph2 === "string"
-        ? cfg.bodyParagraph2.trim()
+        ? unhide(cfg.bodyParagraph2)
         : defaults.bodyParagraph2
     ),
     bodyParagraph3: stripAdminHints(
       typeof cfg.bodyParagraph3 === "string"
-        ? cfg.bodyParagraph3.trim()
+        ? unhide(cfg.bodyParagraph3)
         : defaults.bodyParagraph3
     ),
-    secondaryEyebrow: pickStr(cfg.secondaryEyebrow, defaults.secondaryEyebrow),
-    secondaryHeading: pickStr(cfg.secondaryHeading, defaults.secondaryHeading),
+    secondaryEyebrow: pickText(cfg.secondaryEyebrow, defaults.secondaryEyebrow),
+    secondaryHeading: pickText(cfg.secondaryHeading, defaults.secondaryHeading),
     secondaryDescription: stripAdminHints(
-      pickStr(cfg.secondaryDescription, defaults.secondaryDescription)
+      pickText(cfg.secondaryDescription, defaults.secondaryDescription)
     ),
     showBodySection:
       typeof cfg.showBodySection === "boolean"

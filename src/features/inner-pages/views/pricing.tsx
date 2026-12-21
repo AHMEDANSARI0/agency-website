@@ -2,13 +2,13 @@ import { FileCheck2, Layers, ShieldCheck } from "lucide-react";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
 import {
-  MtArrowButton,
   MtCard,
   MtSectionHeader,
 } from "@/components/ui/mt";
 import { MtPricingSection } from "@/components/sections/mt/MtPricingSection";
 import { LazyMtFaqAccordion } from "@/components/sections/LazyClientIslands";
 import { resolvePricingConfig } from "@/features/pricing/default-pricing";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -21,6 +21,7 @@ export function renderPricingPage({ settings, pageDoc, data }: InnerPageContext)
   const faqs = data.faqs ?? [];
   const pricing = resolvePricingConfig(settings);
   const copy = resolveInnerPageCopy(pageDoc, "pricing", settings);
+  const L = resolvePageLabels(pageDoc, "pricing", settings);
   const factorIcons = [Layers, ShieldCheck, FileCheck2] as const;
 
   return {
@@ -29,29 +30,28 @@ export function renderPricingPage({ settings, pageDoc, data }: InnerPageContext)
     header: {
       variant: "image",
       pageSlug: "pricing",
-      breadcrumbs: [{ label: "Pricing & Scopes" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: pricing.sectionEyebrow,
       title: "Clear Written Scopes Before Any Work Begins",
       description: "Every engagement starts with a free 25-minute workflow review and a fixed written scope — zero surprise agency retainers and 100% client ownership.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          <MtArrowButton
-            href="/demos?tab=savings-calculator"
-            variant="outline"
-          >
-            Estimate Time Saved
-          </MtArrowButton>
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "surface" },
+        { label: "Estimate Time Saved", href: "/demos?tab=savings-calculator", variant: "outline" },
+      ],
     },
     body: (
       <>
         <section className="border-b border-line py-20 sm:py-28">
           <Container>
-            <MtPricingSection pricing={pricing} />
+            <MtPricingSection
+              pricing={pricing}
+              labels={{
+                prCustomQuote: L.prCustomQuote,
+                prEstimatorText: L.prEstimatorText,
+                prEstimatorLabel: L.prEstimatorLabel,
+                prEstimatorHref: L.prEstimatorHref,
+              }}
+            />
           </Container>
         </section>
 
@@ -93,6 +93,18 @@ export function renderPricingPage({ settings, pageDoc, data }: InnerPageContext)
             <LazyMtFaqAccordion
               faqs={faqs.slice(0, 6)}
               contactEmail={settings.contactEmail}
+              labels={{
+                prFaqEyebrow: L.prFaqEyebrow,
+                prFaqTitle: L.prFaqTitle,
+                prFaqText: L.prFaqText,
+                prFaqBtn1Label: L.prFaqBtn1Label,
+                prFaqBtn1Href: L.prFaqBtn1Href,
+                prFaqBtn2Label: L.prFaqBtn2Label,
+                prFaqBtn2Href: L.prFaqBtn2Href,
+                prFaqEmailLead: L.prFaqEmailLead,
+                prFaqNoEmailLead: L.prFaqNoEmailLead,
+                prFaqNoEmailLink: L.prFaqNoEmailLink,
+              }}
             />
           </Container>
         </section>

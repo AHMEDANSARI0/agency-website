@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/mt";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 import { resolveLocationLine } from "@/lib/site/location-line";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 
 /**
  * Phase 37 — the About page (moved from app/(website)/about/page.tsx):
@@ -23,28 +24,23 @@ export function renderAboutPage({ settings, pageDoc, data }: InnerPageContext): 
   // (The page builder canvas passes no team list — the button stays visible there.)
   const showTeamLink = data?.teamMembers === undefined || data.teamMembers.length > 0;
   const copy = resolveInnerPageCopy(pageDoc, "about", settings);
+  // Phase 48: every fixed word / button of this page is editable (Page content).
+  const L = resolvePageLabels(pageDoc, "about", settings);
+  const regions = resolveLocationLine(settings);
 
   return {
     className: "mt-about-page mt-light-surface bg-canvas text-ink-body",
     header: {
       pageSlug: "about",
       variant: "editorial",
-      breadcrumbs: [{ label: "About" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: settings.founderName?.trim() ? `Founded by ${settings.founderName.trim()}` : undefined,
       title: "Practical Engineering for Businesses That Value Reliability",
       description: "Montolab was founded on a straightforward premise: growing service teams don’t need flashy AI gimmicks — they need dependable workflows that capture leads, answer routine questions accurately, and eliminate manual copy-paste.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="primary">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          {showTeamLink && (
-            <MtArrowButton href="/team" variant="surface">
-              Meet Leadership &amp; Team
-            </MtArrowButton>
-          )}
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "primary" },
+        ...(showTeamLink ? [{ label: "Meet Leadership & Team", href: "/team", variant: "surface" as const }] : []),
+      ],
     },
     body: (
       <>
@@ -52,9 +48,11 @@ export function renderAboutPage({ settings, pageDoc, data }: InnerPageContext): 
           <section className="border-b border-line py-20 sm:py-28">
             <Container>
               <div className="max-w-4xl">
+                {copy.sectionEyebrow && (
                 <p className="font-mono text-xs font-medium tracking-[0.08em] text-primary">
                   {copy.sectionEyebrow}
                 </p>
+                )}
                 <h2
                   data-reveal="heading"
                   className="mt-h2 mt-3 text-ink-heading"
@@ -76,46 +74,60 @@ export function renderAboutPage({ settings, pageDoc, data }: InnerPageContext): 
                   motionId="app-(website)-about-page.tsx:1"
                   className="mt-about-main p-7 sm:p-10 lg:col-span-7"
                 >
-                  <MtEyebrow className="mb-5">{copy.cardEyebrow}</MtEyebrow>
-                  <h3 className="mt-h2 text-ink-heading">{copy.cardTitle}</h3>
+                  {copy.cardEyebrow && <MtEyebrow className="mb-5">{copy.cardEyebrow}</MtEyebrow>}
+                  {copy.cardTitle && <h3 className="mt-h2 text-ink-heading">{copy.cardTitle}</h3>}
                   <div className="mt-6 space-y-5 text-base leading-relaxed text-ink-body">
                     {copy.bodyParagraph1 && <p>{copy.bodyParagraph1}</p>}
                     {copy.bodyParagraph2 && <p>{copy.bodyParagraph2}</p>}
                     {copy.bodyParagraph3 && <p>{copy.bodyParagraph3}</p>}
                   </div>
 
+                  {(L.aboutCardBtn1Label || L.aboutCardBtn2Label) && (
                   <div className="mt-8 flex flex-wrap gap-3.5 border-t border-line pt-6">
-                    <MtArrowButton href="/how-it-works" variant="surface">
-                      See 4-Phase Process
+                    {L.aboutCardBtn1Label && (
+                    <MtArrowButton href={L.aboutCardBtn1Href} variant="surface">
+                      {L.aboutCardBtn1Label}
                     </MtArrowButton>
-                    <MtArrowButton href="/case-studies" variant="outline">
-                      Workflow Blueprints
+                    )}
+                    {L.aboutCardBtn2Label && (
+                    <MtArrowButton href={L.aboutCardBtn2Href} variant="outline">
+                      {L.aboutCardBtn2Label}
                     </MtArrowButton>
+                    )}
                   </div>
+                  )}
                 </MtCard>
 
                 {copy.showSecondarySection && (
                   <div className="mt-dark-surface flex flex-col justify-between rounded-[26px] border border-white/12 bg-[#18181b] bg-[radial-gradient(56%_68%_at_86%_18%,rgba(232,76,84,0.26)_0%,rgba(59,91,219,0.16)_46%,transparent_78%)] p-7 text-white sm:p-10 lg:col-span-5">
                     <div>
+                      {copy.secondaryEyebrow && (
                       <p className="font-mono text-xs tracking-[0.08em] text-[var(--mt-dark-island-accent)]">
                         {copy.secondaryEyebrow}
                       </p>
+                      )}
+                      {copy.secondaryHeading && (
                       <h3 className="mt-4 font-heading text-2xl font-medium leading-snug tracking-[-0.03em] text-white sm:text-3xl">
                         {copy.secondaryHeading}
                       </h3>
+                      )}
+                      {copy.secondaryDescription && (
                       <p className="mt-4 text-sm leading-relaxed text-white/80">
                         {copy.secondaryDescription}
                       </p>
+                      )}
                     </div>
 
                     <div className="mt-8 space-y-3 border-t border-white/12 pt-6 text-xs text-white/70">
-                      {resolveLocationLine(settings) && <p>Regions: {resolveLocationLine(settings)}</p>}
-                      <p>Schedule: {settings.supportHours}</p>
+                      {regions && L.aboutRegionsLabel && <p>{`${L.aboutRegionsLabel} `}{regions}</p>}
+                      {L.aboutScheduleLabel && <p>{`${L.aboutScheduleLabel} `}{settings.supportHours}</p>}
+                      {L.aboutDarkBtnLabel && (
                       <div className="pt-2">
-                        <MtArrowButton href="/demos" variant="surface" size="sm">
-                          Inspect Live Sandboxes
+                        <MtArrowButton href={L.aboutDarkBtnHref} variant="surface" size="sm">
+                          {L.aboutDarkBtnLabel}
                         </MtArrowButton>
                       </div>
+                      )}
                     </div>
                   </div>
                 )}

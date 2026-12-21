@@ -15,7 +15,7 @@ import { PublishedIndexingNotice } from "@/features/admin/seo/PublishedIndexingN
 import { LivePublishStatus } from "@/features/admin/live-publish/LivePublishStatus";
 import { useLivePublishCheck } from "@/features/admin/live-publish/use-live-publish-check";
 import { BuilderContextProvider } from "@/features/admin/builder/builder-context";
-import { createBuilderConfig } from "@/features/admin/builder/builder-config";
+import { createBuilderConfig, SEO_TITLE_PROP } from "@/features/admin/builder/builder-config";
 import { sectionLabels } from "@/features/admin/builder/builder-sections";
 import {
   puckDataToSections,
@@ -62,6 +62,14 @@ export interface PageBuilderShellProps {
   siteLinks: { href: string; label: string }[];
   /** Phase 37: built-in inner pages — the template's defaults and listed collections. */
   inner?: { defaults: InnerBuilderDefaults; data: InnerPageData };
+  /** Phase 48: the browser-tab title (saved draft title, or "" = standard) and the standard title. */
+  seo?: { title: string; defaultTitle: string };
+}
+
+/** Phase 48: the tab title to save — "" while it equals the standard title (keeps following it). */
+export function seoTitleToSave(value: unknown, defaultTitle: string): string {
+  const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+  return text === defaultTitle.trim() ? "" : text;
 }
 
 const usePuckStore = createUsePuck();
@@ -166,10 +174,14 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
   );
   const labels = useMemo(() => sectionLabels(kind), [kind]);
   const initialData = useMemo<Data>(
-    () =>
-      inner
+    () => {
+      const d = inner
         ? innerSectionsToPuckData(props.initialSections, inner.defaults)
-        : sectionsToPuckData(props.initialSections),
+        : sectionsToPuckData(props.initialSections);
+      // Phase 48: the Page settings open with the tab title visitors see.
+      const seoTitle = props.seo ? props.seo.title || props.seo.defaultTitle : "";
+      return { ...d, root: { ...d.root, props: { ...(d.root?.props ?? {}), [SEO_TITLE_PROP]: seoTitle } } };
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initial data only
     [props.initialSections]
   );
@@ -188,7 +200,12 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
   const [baseline, setBaseline] = useState(() =>
     sectionsFingerprint(toState(initialData, props.initialSections).sections)
   );
-  const dirty = sectionsFingerprint(sections) !== baseline;
+  const seoDefault = props.seo?.defaultTitle ?? "";
+  const seoTitle = seoTitleToSave((data.root?.props as Record<string, unknown> | undefined)?.[SEO_TITLE_PROP], seoDefault);
+  const [seoBaseline, setSeoBaseline] = useState(() => seoTitleToSave(props.seo?.title ?? "", seoDefault));
+  const seoRef = useRef(seoTitle);
+  seoRef.current = seoTitle;
+  const dirty = sectionsFingerprint(sections) !== baseline || seoTitle !== seoBaseline;
   const [draftAhead, setDraftAhead] = useState(props.hasUnpublishedDraft);
   const [busy, setBusy] = useState<null | "draft" | "publish">(null);
   const [banner, setBanner] = useState<Banner>(null);
@@ -273,7 +290,13 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         const res = await fetch("/api/admin/pages", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: pageIdRef.current, slug, sections: current, publish }),
+          body: JSON.stringify({
+            id: pageIdRef.current,
+            slug,
+            sections: current,
+            publish,
+            ...(props.seo ? { seo: { seoTitle: seoRef.current } } : {}),
+          }),
         });
         const json = (await res.json().catch(() => ({}))) as { error?: string; page?: PageDocument };
         if (!res.ok || !json.page) {
@@ -283,6 +306,7 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         storedRef.current = json.page.draftSections;
         pageIdRef.current = json.page.id;
         setBaseline(sectionsFingerprint(current));
+        setSeoBaseline(seoRef.current);
         // A saved draft is always ahead of the live page — also for a page that was
         // never published yet (Phase 47: Publish stayed disabled after "Save draft").
         setDraftAhead(!publish);
@@ -304,7 +328,7 @@ export function PageBuilderShell(props: PageBuilderShellProps) {
         setBusy(null);
       }
     },
-    [slug, pagePath, liveCheck, labels, confirmSampleText]
+    [slug, pagePath, liveCheck, labels, confirmSampleText, props.seo]
   );
 
   // Ctrl/Cmd+S = save draft.

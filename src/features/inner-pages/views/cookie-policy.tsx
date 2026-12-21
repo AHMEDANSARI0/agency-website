@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { MtCard } from "@/components/ui/mt";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
+import { fillLabelParts, resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -13,16 +14,20 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 
 export function renderCookiePolicyPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
   const copy = resolveInnerPageCopy(pageDoc, "cookie-policy", settings);
+  const L = resolvePageLabels(pageDoc, "cookie-policy", settings);
+  const bottomLinks = [1, 2, 3]
+    .map((n) => ({ parts: fillLabelParts(L[`legalLink${n}Label`] ?? "", { company: settings.companyName }), href: L[`legalLink${n}Href`] ?? "/" }))
+    .filter((l) => l.parts.join("").trim());
 
   return {
     className: "mt-secondary-inner mt-light-surface bg-canvas text-ink-body",
     header: {
       variant: "editorial",
       pageSlug: "cookie-policy",
-      breadcrumbs: [{ label: "Cookie Policy" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "Privacy & Storage Controls",
       title: "Cookie & Local Storage Policy",
-      description: `${copy.sectionEyebrow} · ${settings.companyName}`,
+      description: [copy.sectionEyebrow, settings.companyName].filter(Boolean).join(" · "),
     },
     body: (
       <>
@@ -46,23 +51,23 @@ export function renderCookiePolicyPage({ settings, pageDoc }: InnerPageContext):
                   {copy.bodyParagraph2 && (
                     <p className="mt-2.5">{copy.bodyParagraph2}</p>
                   )}
+                  {L.cookiePrefsLabel && (
                   <div className="mt-5">
-                    <CookiePreferencesButton variant="button" />
+                    <CookiePreferencesButton variant="button" label={L.cookiePrefsLabel} />
                   </div>
+                  )}
                 </div>
               )}
 
+              {bottomLinks.length > 0 && (
               <div className="flex flex-wrap gap-4 border-t border-line pt-6 text-xs font-semibold text-primary">
-                <Link href="/privacy-policy" className="hover:underline">
-                  Privacy Policy →
-                </Link>
-                <Link href="/terms-of-service" className="hover:underline">
-                  Terms of Service →
-                </Link>
-                <Link href="/contact" className="hover:underline">
-                  Contact {settings.companyName} →
-                </Link>
+                {bottomLinks.map((l) => (
+                  <Link key={`${l.href}-${l.parts.join("")}`} href={l.href} className="hover:underline">
+                    {l.parts}
+                  </Link>
+                ))}
               </div>
+              )}
             </MtCard>
           </Container>
         </section>

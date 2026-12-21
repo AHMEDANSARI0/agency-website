@@ -48,16 +48,10 @@ export function renderServicesPage({ settings, pageDoc, data }: InnerPageContext
       badge: "AI & Workflow Services",
       title: "Practical AI Workflows With Human Approval Built In",
       description: "Start with one daily bottleneck or connect your wider stack. Every workflow includes strict validation rules, human sign-off on important steps, and 100% client ownership.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          <MtArrowButton href={L.svcDemoHref} variant="outline">
-            {L.svcDemoLabel}
-          </MtArrowButton>
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "surface" },
+        { label: L.svcDemoLabel, href: L.svcDemoHref, variant: "outline" },
+      ],
     },
     body: (
       <>

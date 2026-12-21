@@ -3,6 +3,7 @@ import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import { Container } from "@/components/ui/Container";
 import { MtCard } from "@/components/ui/mt";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
+import { fillLabelParts, resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -13,16 +14,20 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 
 export function renderPrivacyPolicyPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
   const copy = resolveInnerPageCopy(pageDoc, "privacy-policy", settings);
+  const L = resolvePageLabels(pageDoc, "privacy-policy", settings);
+  const bottomLinks = [1, 2, 3]
+    .map((n) => ({ parts: fillLabelParts(L[`legalLink${n}Label`] ?? "", { company: settings.companyName }), href: L[`legalLink${n}Href`] ?? "/" }))
+    .filter((l) => l.parts.join("").trim());
 
   return {
     className: "mt-secondary-inner mt-light-surface bg-canvas text-ink-body",
     header: {
       variant: "editorial",
       pageSlug: "privacy-policy",
-      breadcrumbs: [{ label: "Privacy Policy" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "Legal & Data Governance",
       title: "Privacy Policy",
-      description: `${copy.sectionEyebrow} · ${settings.companyName}`,
+      description: [copy.sectionEyebrow, settings.companyName].filter(Boolean).join(" · "),
     },
     body: (
       <>
@@ -46,7 +51,7 @@ export function renderPrivacyPolicyPage({ settings, pageDoc }: InnerPageContext)
                     {copy.bodyParagraph1}{" "}
                     {hasConfiguredContactEmail(settings.contactEmail) ? (
                       <>
-                        Direct privacy requests to{" "}
+                        {L.legalEmailLead}{L.legalEmailLead ? " " : null}
                         <a
                           href={`mailto:${settings.contactEmail}`}
                           className="font-semibold text-primary hover:underline"
@@ -60,7 +65,7 @@ export function renderPrivacyPolicyPage({ settings, pageDoc }: InnerPageContext)
                         href="/contact"
                         className="font-semibold text-primary hover:underline"
                       >
-                        Submit a privacy request via our contact page →
+                        {L.legalNoEmailLink}
                       </Link>
                     )}
                   </p>
@@ -70,17 +75,15 @@ export function renderPrivacyPolicyPage({ settings, pageDoc }: InnerPageContext)
                 </div>
               )}
 
+              {bottomLinks.length > 0 && (
               <div className="flex flex-wrap gap-4 border-t border-line pt-6 text-xs font-semibold text-primary">
-                <Link href="/terms-of-service" className="hover:underline">
-                  Terms of Service →
-                </Link>
-                <Link href="/cookie-policy" className="hover:underline">
-                  Cookie &amp; Storage Policy →
-                </Link>
-                <Link href="/contact" className="hover:underline">
-                  Contact {settings.companyName} →
-                </Link>
+                {bottomLinks.map((l) => (
+                  <Link key={`${l.href}-${l.parts.join("")}`} href={l.href} className="hover:underline">
+                    {l.parts}
+                  </Link>
+                ))}
               </div>
+              )}
             </MtCard>
           </Container>
         </section>

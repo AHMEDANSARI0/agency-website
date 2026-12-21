@@ -5,6 +5,7 @@ import { AnimatedStrokeCounter } from "@/components/animations/AnimatedStrokeCou
 import { WaveText } from "@/components/animations/WaveText";
 import { MtArrowButton, MtCard, MtChip } from "@/components/ui/mt";
 import { sanitizeSafeUrl } from "@/lib/validation/common";
+import { labelLines, resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 import { resolveLocationLine } from "@/lib/site/location-line";
 
@@ -24,6 +25,9 @@ function getInitials(name: string): string {
 export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): InnerPageParts {
   const members = data.teamMembers ?? [];
   const copy = resolveInnerPageCopy(pageDoc, "team", settings);
+  const L = resolvePageLabels(pageDoc, "team", settings);
+  const location = resolveLocationLine(settings);
+  const defaultFocus = labelLines(L.teamFocusDefault);
 
   return {
     className: "mt-secondary-inner mt-team-page mt-light-surface bg-canvas text-ink-body",
@@ -31,8 +35,8 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
       variant: "editorial",
       pageSlug: "team",
       breadcrumbs: [
-          { label: "About", href: "/about" },
-          { label: "Founder & Team" },
+          { label: L.teamCrumbParent, href: L.teamCrumbParentHref },
+          { label: L.pageBreadcrumbLabel },
         ],
       badge: "/ leadership & delivery /",
       title: "Direct Principal Accountability on Every Engagement",
@@ -45,9 +49,11 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
             <Container className="space-y-12">
               <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
                 <div className="max-w-xl">
+                  {copy.sectionEyebrow && (
                   <p className="font-mono text-xs font-medium tracking-[0.08em] text-primary">
                     {copy.sectionEyebrow}
                   </p>
+                  )}
                   <h2
                     data-reveal="heading"
                     className="mt-h2 mt-2 text-ink-heading"
@@ -59,8 +65,8 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                   value={members.length}
                   label={
                     members.length === 1
-                      ? "Published specialist"
-                      : "Published specialists"
+                      ? L.teamCountOne
+                      : L.teamCountMany
                   }
                 />
               </div>
@@ -124,8 +130,8 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                               <h3 className="font-heading text-2xl font-semibold tracking-tight text-ink-heading sm:text-3xl">
                                 {member.name}
                               </h3>
-                              {member.isFounder && (
-                                <MtChip active>Founder & Principal</MtChip>
+                              {member.isFounder && L.teamFounderChip && (
+                                <MtChip active>{L.teamFounderChip}</MtChip>
                               )}
                             </div>
                             <p className="mt-1.5 font-mono text-xs text-primary">
@@ -133,11 +139,11 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                             </p>
                           </div>
 
-                          {resolveLocationLine(settings) && (
+                          {location && L.teamServingLabel && (
                           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3.5 py-1.5 text-xs text-ink-heading">
                             <Globe2 className="h-3.5 w-3.5 text-primary" />
                             <span>
-                              Serving: {resolveLocationLine(settings)}
+                              {`${L.teamServingLabel} `}{location}
                             </span>
                           </div>
                           )}
@@ -149,17 +155,15 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
 
                         <div className="grid grid-cols-1 gap-6 border-t border-line pt-6 md:grid-cols-2">
                           <div>
+                            {L.teamFocusTitle && (
                             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                              Core Engineering Focus Areas
+                              {L.teamFocusTitle}
                             </p>
+                            )}
                             <ul className="mt-3 space-y-2">
                               {(member.focusAreas?.length
                                 ? member.focusAreas
-                                : [
-                                    "Lead Qualification & CRM Architecture",
-                                    "Policy-Grounded AI Customer Support",
-                                    "Cross-System Operational Workflows",
-                                  ]
+                                : defaultFocus
                               ).map((skill: string) => (
                                 <li
                                   key={skill}
@@ -175,22 +179,24 @@ export function renderTeamPage({ settings, pageDoc, data }: InnerPageContext): I
                           <div className="mt-button-on-dark rounded-2xl border border-line bg-[var(--mt-dark-island-surface)] p-5 text-white">
                             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
                               <ShieldCheck className="h-4 w-4 text-accent" />
-                              <span>Engagement Standard</span>
+                              <span>{L.teamStdTitle}</span>
                             </div>
+                            {L.teamStdText && (
                             <p className="mt-2.5 text-xs leading-relaxed text-white/75">
-                              Every client receives written workflow
-                              specifications, staged edge-case testing, and direct
-                              walkthroughs at times that suit your team.
+                              {L.teamStdText}
                             </p>
+                            )}
+                            {L.teamStdBtnLabel && (
                             <div className="mt-4">
                               <MtArrowButton
-                                href="/contact?intent=call"
+                                href={L.teamStdBtnHref}
                                 variant="surface"
                                 size="sm"
                               >
-                                Book a Workflow Review
+                                {L.teamStdBtnLabel}
                               </MtArrowButton>
                             </div>
+                            )}
                           </div>
                         </div>
                       </div>

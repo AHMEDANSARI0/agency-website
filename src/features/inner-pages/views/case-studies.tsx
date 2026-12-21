@@ -1,8 +1,9 @@
 import { ShieldCheck } from "lucide-react";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { MtArrowButton, MtCard } from "@/components/ui/mt";
+import { MtCard } from "@/components/ui/mt";
 import { WorkFilterGrid } from "@/components/sections/WorkFilterGrid";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -14,26 +15,21 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 export function renderCaseStudiesPage({ settings, pageDoc, data }: InnerPageContext): InnerPageParts {
   const items = data.caseStudies ?? [];
   const copy = resolveInnerPageCopy(pageDoc, "case-studies", settings);
+  const L = resolvePageLabels(pageDoc, "case-studies", settings);
 
   return {
     className: "mt-secondary-inner mt-case-studies-page mt-light-surface bg-canvas text-ink-body",
     header: {
       variant: "image",
       pageSlug: "case-studies",
-      breadcrumbs: [{ label: "Case Studies & Blueprints" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "Verified Systems & Reference Architectures",
       title: "Case Studies, Prototypes & Workflow Blueprints",
       description: "In-depth operational breakdowns covering the business bottleneck, system architecture, technologies used, and verified checkpoints — explicitly labeled to distinguish authorized client builds from internal prototypes.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          <MtArrowButton href="/demos" variant="outline">
-            Test Live Simulators
-          </MtArrowButton>
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "surface" },
+        { label: "Test Live Simulators", href: "/demos", variant: "outline" },
+      ],
     },
     body: (
       <>
@@ -49,7 +45,7 @@ export function renderCaseStudiesPage({ settings, pageDoc, data }: InnerPageCont
               </MtCard>
             )}
 
-            <WorkFilterGrid items={items} />
+            <WorkFilterGrid items={items} labels={L} />
           </Container>
         </section>
       </>

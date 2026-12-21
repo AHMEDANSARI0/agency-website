@@ -142,13 +142,25 @@ export function createBuilderConfig(
     categories,
     components,
     root: {
-      fields: {},
+      fields: PAGE_SETTINGS_FIELDS,
       render: ({ children }: { children?: React.ReactNode }) => (
         <BuilderCanvasRoot kind={kind}>{children}</BuilderCanvasRoot>
       ),
     },
   };
 }
+
+/**
+ * Phase 48: "Page settings" (shown when no section is selected) — the text in
+ * the visitor's browser tab. The site adds " | Montolab" after it.
+ */
+export const SEO_TITLE_PROP = "seoTitle";
+const PAGE_SETTINGS_FIELDS: NonNullable<Config["root"]>["fields"] = {
+  [SEO_TITLE_PROP]: {
+    type: "text",
+    label: "Browser tab title (the site adds “| Montolab”; empty = standard title)",
+  },
+};
 
 /** Fixed items of an inner page: not draggable, duplicable, removable or addable. */
 const FIXED = { drag: false, duplicate: false, delete: false, insert: false } as const;
@@ -226,7 +238,7 @@ function createInnerBuilderConfig(slug: InnerBuilderSlug, headerVariant: "editor
     },
     components,
     root: {
-      fields: {},
+      fields: PAGE_SETTINGS_FIELDS,
       render: ({ children }: { children?: React.ReactNode }) => (
         <BuilderCanvasRoot kind="inner">{children}</BuilderCanvasRoot>
       ),

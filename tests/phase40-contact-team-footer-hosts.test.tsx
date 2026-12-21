@@ -169,7 +169,7 @@ describe("Phase 40 · A7 — no unfilled tokens in public pages; contact rows; p
 
   it("price cards show 'Custom quote' (never a blank headline) and never repeat the note", () => {
     const src = read("src/components/sections/mt/MtPricingSection.tsx");
-    expect(src).toContain('pkg.retainerPriceLabel)?.trim() || "Custom quote"');
+    expect(src).toContain('pkg.retainerPriceLabel)?.trim() || labels.prCustomQuote || "Custom quote"');
     expect(src).toContain("pkg.comingSoonNote.trim() !== scopeHeadline");
   });
 });
@@ -202,7 +202,7 @@ describe("Phase 40 · A8 — team page only with real members; Person JSON-LD", 
   it("About: no 'Founded by' badge without a founder name, team button only with members", () => {
     const src = read("src/features/inner-pages/views/about.tsx");
     expect(src).toContain('settings.founderName?.trim() ? `Founded by ${settings.founderName.trim()}` : undefined');
-    expect(src).toContain("{showTeamLink && (");
+    expect(src).toContain("...(showTeamLink ? [");
   });
 });
 

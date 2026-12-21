@@ -1,5 +1,8 @@
-import type { PageDocument } from "@/types/content";
+import type { PageDocument, SiteSettings } from "@/types/content";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
+import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
+import { MORE_PAGE_LABEL_GROUPS } from "@/features/pages/page-labels-more";
+import { ALWAYS_SHOWN_KEYS, hiddenTextKeys } from "@/features/pages/hidden-texts";
 
 /**
  * Phase 22 — every fixed label on the Blog, Contact and Services templates is
@@ -17,6 +20,12 @@ export interface PageLabelDef {
   max: number;
   href?: boolean;
   multiline?: boolean;
+  /** Phase 48: a list — one entry per line. */
+  lines?: boolean;
+  /** Phase 48: never hidden — an empty value falls back to the default (breadcrumbs). */
+  required?: boolean;
+  /** Phase 48: with no saved value, this Site settings value is used (the site's main button). */
+  siteDefault?: "primaryCtaLabel" | "primaryCtaHref";
 }
 
 export interface PageLabelGroup {
@@ -34,7 +43,7 @@ const t = (key: string, label: string, def: string, max = 120, multiline = false
 });
 const h = (key: string, label: string, def: string): PageLabelDef => ({ key, label, def, max: 300, href: true });
 
-export const PAGE_LABEL_GROUPS: Record<"blog" | "contact" | "services", PageLabelGroup[]> = {
+const BASE_PAGE_LABEL_GROUPS: Record<"blog" | "contact" | "services", PageLabelGroup[]> = {
   blog: [
     {
       id: "blogList",
@@ -147,6 +156,12 @@ export const PAGE_LABEL_GROUPS: Record<"blog" | "contact" | "services", PageLabe
   ],
 };
 
+/** Phase 48: every built-in page has its fixed texts here (the three above + page-labels-more). */
+export const PAGE_LABEL_GROUPS: Record<InnerBuilderSlug, PageLabelGroup[]> = {
+  ...(MORE_PAGE_LABEL_GROUPS as Record<InnerBuilderSlug, PageLabelGroup[]>),
+  ...BASE_PAGE_LABEL_GROUPS,
+};
+
 const ALL_FIELDS: PageLabelDef[] = Object.values(PAGE_LABEL_GROUPS).flatMap((groups) =>
   groups.flatMap((g) => g.fields)
 );
@@ -156,28 +171,66 @@ export const PAGE_LABEL_TEXT_LIMITS: Record<string, number> = Object.fromEntries
   ALL_FIELDS.filter((f) => !f.href).map((f) => [f.key, f.max])
 );
 /** Link label keys (sanitized like other links/assets). */
-export const PAGE_LABEL_HREF_KEYS: string[] = ALL_FIELDS.filter((f) => f.href).map((f) => f.key);
+export const PAGE_LABEL_HREF_KEYS: string[] = Array.from(new Set(ALL_FIELDS.filter((f) => f.href).map((f) => f.key)));
 
 export type PageLabels = Record<string, string>;
 
-/** Labels of one page (all its groups), with defaults for blank values. */
+/**
+ * Labels of one page (all its groups), with defaults for blank values.
+ * Phase 48: a label the owner emptied in the page builder (hiddenTexts) is ""
+ * — the page then leaves that text / button out. Required labels never hide.
+ */
 export function resolvePageLabels(
   rawPageDoc: PageDocument | null | undefined,
-  page: keyof typeof PAGE_LABEL_GROUPS
+  page: InnerBuilderSlug,
+  settings?: Partial<Pick<SiteSettings, "primaryCtaLabel" | "primaryCtaHref">>
 ): PageLabels {
   const live = isPageDocumentLive(rawPageDoc ?? null) ? rawPageDoc : null;
   const cfg = (live?.sections.find((s) => s.type === "hero")?.config ?? {}) as Record<string, unknown>;
+  const hidden = new Set(hiddenTextKeys(cfg));
   const out: PageLabels = {};
-  for (const group of PAGE_LABEL_GROUPS[page]) {
+  for (const group of PAGE_LABEL_GROUPS[page] ?? []) {
     for (const f of group.fields) {
       const v = cfg[f.key];
-      out[f.key] = typeof v === "string" && v.trim() ? v.trim() : f.def;
+      if (typeof v === "string" && v.trim()) out[f.key] = v.trim();
+      else if (hidden.has(f.key) && !f.required && !f.href && !ALWAYS_SHOWN_KEYS.includes(f.key)) out[f.key] = "";
+      else out[f.key] = labelDefault(f, settings);
     }
   }
   return out;
 }
 
+/** The text a label shows when the owner never edited it. */
+export function labelDefault(
+  f: PageLabelDef,
+  settings?: Partial<Pick<SiteSettings, "primaryCtaLabel" | "primaryCtaHref">>
+): string {
+  return f.siteDefault ? String(settings?.[f.siteDefault] ?? "").trim() || f.def : f.def;
+}
+
+/** A list label ("one per line") as its non-empty entries. */
+export function labelLines(text: string | undefined): string[] {
+  return String(text ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[•\-*]\s+/, "").trim())
+    .filter(Boolean);
+}
+
 /** Replaces {service}, {count}, … placeholders. */
 export function fillLabel(text: string, vars: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/**
+ * Phase 48: like fillLabel, but as separate text pieces ("Discuss ", name,
+ * " Automation") so the page renders exactly as the old JSX did.
+ */
+export function fillLabelParts(text: string, vars: Record<string, string | number>): string[] {
+  return text
+    .split(/(\{\w+\})/)
+    .map((part) => {
+      const m = /^\{(\w+)\}$/.exec(part);
+      return m && m[1] in vars ? String(vars[m[1]]) : part;
+    })
+    .filter((part) => part !== "");
 }

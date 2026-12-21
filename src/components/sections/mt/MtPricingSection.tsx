@@ -10,11 +10,26 @@ import {
   MtEyebrow,
 } from "@/components/ui/mt";
 
-interface MtPricingSectionProps {
-  pricing: PricingConfig;
+/** Phase 48: fixed words of the plans strip (Pricing page labels; empty = hidden). */
+export interface PricingStripLabels {
+  prCustomQuote?: string;
+  prEstimatorText?: string;
+  prEstimatorLabel?: string;
+  prEstimatorHref?: string;
 }
 
-export function MtPricingSection({ pricing }: MtPricingSectionProps) {
+interface MtPricingSectionProps {
+  pricing: PricingConfig;
+  labels?: PricingStripLabels;
+}
+
+const ESTIMATOR_TEXT =
+  "Want to model how many manual team hours automation can reclaim before booking a scope call?";
+
+export function MtPricingSection({ pricing, labels = {} }: MtPricingSectionProps) {
+  const estimatorText = labels.prEstimatorText ?? ESTIMATOR_TEXT;
+  const estimatorLabel = labels.prEstimatorLabel ?? "Open Multi-Currency Time & Cost Estimator →";
+  const estimatorHref = labels.prEstimatorHref || "/demos?tab=savings-calculator";
   const [billingScope, setBillingScope] = useState<"project" | "retainer">(
     "project"
   );
@@ -75,7 +90,7 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
           const scopeHeadline =
             (billingScope === "project"
               ? pkg.projectPriceLabel
-              : pkg.retainerPriceLabel)?.trim() || "Custom quote";
+              : pkg.retainerPriceLabel)?.trim() || labels.prCustomQuote || "Custom quote";
 
           return (
             <MtCard motionId={"components-sections-montolab-MtPricingSection.tsx:1" + ":" + String(pkg.id)}
@@ -161,21 +176,24 @@ export function MtPricingSection({ pricing }: MtPricingSectionProps) {
       </div>
 
       {/* Honest Interactive Savings Estimator Strip */}
+      {(estimatorText || estimatorLabel) && (
       <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-[22px] border border-line bg-surface-card px-6 py-4 text-xs text-ink-body sm:flex-row">
         <div className="flex items-center gap-2.5">
           <Calculator className="h-4 w-4 shrink-0 text-primary" />
           <span>
-            Want to model how many manual team hours automation can reclaim
-            before booking a scope call?
+            {estimatorText}
           </span>
         </div>
+        {estimatorLabel && (
         <Link
-          href="/demos?tab=savings-calculator"
+          href={estimatorHref}
           className="shrink-0 font-semibold text-primary hover:text-primary-hover"
         >
-          Open Multi-Currency Time &amp; Cost Estimator →
+          {estimatorLabel}
         </Link>
+        )}
       </div>
+      )}
     </div>
   );
 }

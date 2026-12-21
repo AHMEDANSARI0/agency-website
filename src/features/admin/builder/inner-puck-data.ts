@@ -6,7 +6,9 @@ import {
   INNER_BANNER_FIELDS,
   innerContentKeys,
   innerHeaderFields,
+  innerHideableKeys,
 } from "@/features/inner-pages/inner-page-fields";
+import { HIDDEN_TEXTS_KEY, hiddenTextKeys } from "@/features/pages/hidden-texts";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
 import {
   CONTENT_BLOCK_TYPE,
@@ -45,6 +47,77 @@ export interface InnerBuilderDefaults {
   bannerVisible: boolean;
   /** Default of every "Page content" field (innerContentDefaults). */
   content: Record<string, unknown>;
+  /** Phase 48: what the header shows with no edits (small label, big word, buttons). */
+  header?: {
+    badge: string;
+    watermark: string;
+    buttons: { label: string; href: string }[];
+  };
+  /** Phase 48: what the closing banner shows with no edits. */
+  banner?: {
+    eyebrow: string;
+    primaryLabel: string;
+    primaryHref: string;
+    secondaryLabel: string;
+    secondaryHref: string;
+  };
+}
+
+const HEADER_BUTTON_KEYS = ["ctaLabel", "ctaHref", "secondaryCtaLabel", "secondaryCtaHref"] as const;
+
+/** Header button fields as the page shows them (saved custom buttons, else the standard ones). */
+function headerButtonProps(config: Record<string, unknown>, defaults: InnerBuilderDefaults): Record<string, string> {
+  const custom = str(config.ctaLabel).trim() || str(config.secondaryCtaLabel).trim();
+  if (custom) {
+    return Object.fromEntries(HEADER_BUTTON_KEYS.map((k) => [k, str(config[k])]));
+  }
+  const std = defaults.header?.buttons ?? [];
+  return {
+    ctaLabel: std[0]?.label ?? "",
+    ctaHref: std[0]?.href ?? "",
+    secondaryCtaLabel: std[1]?.label ?? "",
+    secondaryCtaHref: std[1]?.href ?? "",
+  };
+}
+
+/**
+ * Header buttons to store: nothing while they equal the standard buttons
+ * (the page keeps following them), otherwise all four values (an empty text
+ * = that button removed). Both texts empty = no header buttons.
+ */
+function headerButtonConfig(props: Record<string, unknown>, defaults: InnerBuilderDefaults): Record<string, unknown> {
+  const std = defaults.header?.buttons ?? [];
+  const val = (k: string) => str(props[k]).trim();
+  if (!defaults.header && !HEADER_BUTTON_KEYS.some((k) => val(k))) return {};
+  const same =
+    val("ctaLabel") === (std[0]?.label ?? "").trim() &&
+    val("ctaHref") === (std[0]?.href ?? "").trim() &&
+    val("secondaryCtaLabel") === (std[1]?.label ?? "").trim() &&
+    val("secondaryCtaHref") === (std[1]?.href ?? "").trim();
+  if (same) return {};
+  if (!val("ctaLabel") && !val("secondaryCtaLabel")) return { hideHeaderButtons: true };
+  return Object.fromEntries(HEADER_BUTTON_KEYS.map((k) => [k, val(k)]));
+}
+
+/** A text field: stored value, "" when hidden, else the default. */
+function shownText(config: Record<string, unknown>, hidden: Set<string>, key: string, def: string): string {
+  const v = str(config[key]).trim();
+  if (v) return v;
+  return hidden.has(key) ? "" : def;
+}
+
+/**
+ * A text field to store: nothing when it equals the default, the key in
+ * `hidden` when the owner emptied a non-empty default, else the value.
+ */
+function storeText(out: Record<string, unknown>, hidden: string[], key: string, value: unknown, def: string) {
+  const v = str(value).trim();
+  if (v === def.trim()) return;
+  if (!v) {
+    if (def.trim()) hidden.push(key);
+    return;
+  }
+  out[key] = v;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -122,26 +195,42 @@ export function innerSectionsToPuckData(
   const cta = sorted.find((s) => s.type === "cta_banner");
   const texts = sorted.filter((s) => isAddedBlock(s) && !isRemoved(s));
   const heroConfig = isRecord(hero?.config) ? hero.config : {};
+  const ctaConfig = isRecord(cta?.config) ? cta.config : {};
+  const heroHidden = new Set(hiddenTextKeys(heroConfig));
+  const ctaHidden = new Set(hiddenTextKeys(ctaConfig));
+  const hideable = new Set(innerHideableKeys(defaults.slug));
 
   const content: Record<string, unknown> = { id: INNER_CONTENT_ID };
   for (const key of innerContentKeys(defaults.slug)) {
     const stored = heroConfig[key];
     if (key === "innerCards") {
       content[key] = structuredClone(hasUsableCards(stored) ? stored : defaults.content[key] ?? []);
+    } else if (hideable.has(key)) {
+      // Phase 48: hidden = empty field; an old blank value shows what the page shows (the default).
+      content[key] = shownText(heroConfig, heroHidden, key, str(defaults.content[key]));
     } else {
       content[key] = structuredClone(stored !== undefined ? stored : defaults.content[key]);
     }
     if (content[key] === undefined) delete content[key];
   }
+  const header = defaults.header;
+  const banner = defaults.banner;
 
   const items: Data["content"] = [
     {
       type: "hero",
       props: {
         ...pick(heroConfig, INNER_HEADER_KEYS),
+        ...(header
+          ? {
+              badgeLabel: shownText(heroConfig, heroHidden, "badgeLabel", header.badge),
+              watermarkLabel: shownText(heroConfig, heroHidden, "watermarkLabel", header.watermark),
+              ...headerButtonProps(heroConfig, defaults),
+            }
+          : {}),
         id: hero?.id || `sec_${defaults.slug}_hero`,
         title: hero?.title?.trim() || defaults.headerTitle,
-        subtitle: hero?.subtitle?.trim() || defaults.headerDescription,
+        subtitle: hero?.subtitle?.trim() || (heroHidden.has("subtitle") ? "" : defaults.headerDescription),
         visible: hero ? hero.isVisible !== false && !isRemoved(hero) : true,
       },
     },
@@ -159,10 +248,19 @@ export function innerSectionsToPuckData(
     {
       type: "cta_banner",
       props: {
-        ...pick(isRecord(cta?.config) ? cta.config : {}, INNER_BANNER_KEYS),
+        ...pick(ctaConfig, INNER_BANNER_KEYS),
+        ...(banner
+          ? {
+              badgeLabel: shownText(ctaConfig, ctaHidden, "badgeLabel", banner.eyebrow),
+              ctaLabel: shownText(ctaConfig, ctaHidden, "ctaLabel", banner.primaryLabel),
+              ctaHref: str(ctaConfig.ctaHref).trim() || banner.primaryHref,
+              secondaryCtaLabel: shownText(ctaConfig, ctaHidden, "secondaryCtaLabel", banner.secondaryLabel),
+              secondaryCtaHref: str(ctaConfig.secondaryCtaHref).trim() || banner.secondaryHref,
+            }
+          : {}),
         id: cta?.id || `sec_${defaults.slug}_cta`,
         title: cta?.title?.trim() || defaults.bannerTitle,
-        subtitle: cta?.subtitle?.trim() || defaults.bannerDescription,
+        subtitle: cta?.subtitle?.trim() || (ctaHidden.has("subtitle") ? "" : defaults.bannerDescription),
         visible: cta ? cta.isVisible !== false && !isRemoved(cta) : defaults.bannerVisible,
       },
     },
@@ -185,11 +283,21 @@ export function normalizeInnerContent(content: Data["content"]): Data["content"]
 }
 
 /** Content-field values that differ from the defaults (what gets stored). */
-function changedContent(props: Record<string, unknown>, defaults: InnerBuilderDefaults): Record<string, unknown> {
+function changedContent(
+  props: Record<string, unknown>,
+  defaults: InnerBuilderDefaults,
+  hidden: string[]
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
+  const hideable = new Set(innerHideableKeys(defaults.slug));
   for (const key of innerContentKeys(defaults.slug)) {
     const value = props[key];
     if (value === undefined) continue;
+    if (hideable.has(key)) {
+      // Phase 48: an emptied text is hidden on the live page (not the default again).
+      storeText(out, hidden, key, value, str(defaults.content[key]));
+      continue;
+    }
     if (isDefaultContentValue(key, value, defaults.content)) continue;
     out[key] = key === "innerCards" ? normalizeCards(value) : structuredClone(value);
   }
@@ -226,15 +334,27 @@ export function innerPuckDataToSections(
 
   // Page header + page content -> the hero block.
   const headerProps = propsOf("hero");
+  const heroHidden: string[] = [];
   const headerConfig = pick(builderPropsToConfig(headerProps), INNER_HEADER_KEYS);
-  const contentConfig = changedContent(propsOf(INNER_CONTENT_TYPE), defaults);
-  const heroConfig = {
-    ...withoutKeys(prevHero?.config, [...INNER_HEADER_KEYS, ...contentKeys]),
-    ...headerConfig,
-    ...contentConfig,
-  };
+  if (defaults.header) {
+    // Phase 48: the header opens with what the page shows — store only real edits.
+    for (const k of ["badgeLabel", "watermarkLabel", ...HEADER_BUTTON_KEYS]) delete headerConfig[k];
+    storeText(headerConfig, heroHidden, "badgeLabel", headerProps.badgeLabel, defaults.header.badge);
+    storeText(headerConfig, heroHidden, "watermarkLabel", headerProps.watermarkLabel, defaults.header.watermark);
+    Object.assign(headerConfig, headerButtonConfig(headerProps, defaults), headerProps.hideHeaderButtons === true ? { hideHeaderButtons: true } : {});
+  }
+  const contentConfig = changedContent(propsOf(INNER_CONTENT_TYPE), defaults, heroHidden);
   const heroTitle = str(headerProps.title).trim() || defaults.headerTitle;
   const heroSubtitle = effectiveHeaderSubtitle(headerProps.subtitle, defaults, currentHeaderDefault);
+  if (defaults.header && !str(headerProps.subtitle).trim() && (currentHeaderDefault.trim() || defaults.headerDescription.trim())) {
+    heroHidden.push("subtitle");
+  }
+  const heroConfig: Record<string, unknown> = {
+    ...withoutKeys(prevHero?.config, [...INNER_HEADER_KEYS, ...contentKeys, HIDDEN_TEXTS_KEY]),
+    ...headerConfig,
+    ...contentConfig,
+    ...(heroHidden.length ? { [HIDDEN_TEXTS_KEY]: Array.from(new Set(heroHidden)) } : {}),
+  };
   const heroVisible = headerProps.visible !== false;
   const keepHero =
     Boolean(prevHero) ||
@@ -282,14 +402,32 @@ export function innerPuckDataToSections(
 
   // Closing banner.
   const bannerProps = propsOf("cta_banner");
-  const bannerConfig = {
-    ...withoutKeys(prevCta?.config, INNER_BANNER_KEYS),
-    ...pick(builderPropsToConfig(bannerProps), INNER_BANNER_KEYS),
-  };
+  const bannerHidden: string[] = [];
+  const bannerFields = pick(builderPropsToConfig(bannerProps), INNER_BANNER_KEYS);
+  if (defaults.banner) {
+    // Phase 48: the banner opens with what the page shows — store only real edits.
+    const b = defaults.banner;
+    for (const k of INNER_BANNER_KEYS) delete bannerFields[k];
+    storeText(bannerFields, bannerHidden, "badgeLabel", bannerProps.badgeLabel, b.eyebrow);
+    storeText(bannerFields, bannerHidden, "ctaLabel", bannerProps.ctaLabel, b.primaryLabel);
+    storeText(bannerFields, bannerHidden, "secondaryCtaLabel", bannerProps.secondaryCtaLabel, b.secondaryLabel);
+    const href = (k: string, def: string) => {
+      const v = str(bannerProps[k]).trim();
+      if (v && v !== def.trim()) bannerFields[k] = v;
+    };
+    href("ctaHref", b.primaryHref);
+    href("secondaryCtaHref", b.secondaryHref);
+  }
   const bannerTitle = str(bannerProps.title).trim() || defaults.bannerTitle;
   const bannerSubtitleRaw = str(bannerProps.subtitle).trim();
   const bannerSubtitle =
     bannerSubtitleRaw && bannerSubtitleRaw !== defaults.bannerDescription.trim() ? bannerSubtitleRaw : undefined;
+  if (defaults.banner && !bannerSubtitleRaw && defaults.bannerDescription.trim()) bannerHidden.push("subtitle");
+  const bannerConfig: Record<string, unknown> = {
+    ...withoutKeys(prevCta?.config, [...INNER_BANNER_KEYS, HIDDEN_TEXTS_KEY]),
+    ...bannerFields,
+    ...(bannerHidden.length ? { [HIDDEN_TEXTS_KEY]: bannerHidden } : {}),
+  };
   const bannerVisible = bannerProps.visible !== false;
   const keepBanner =
     Boolean(prevCta) ||

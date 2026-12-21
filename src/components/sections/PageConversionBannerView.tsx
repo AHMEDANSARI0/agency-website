@@ -13,6 +13,7 @@ import {
   publicRichTextParts,
   type BlockContactInfo,
 } from "@/features/content-blocks/content-blocks";
+import { isTextHidden } from "@/features/pages/hidden-texts";
 
 export interface PageConversionBannerProps {
   eyebrow?: string;
@@ -56,12 +57,17 @@ export function PageConversionBannerView({
 
   const showBanner = ctaBlock ? ctaBlock.isVisible : !onlyExplicitCta;
   const resolvedTitle = ctaBlock?.title?.trim() || title;
-  const resolvedDescription = ctaBlock?.subtitle?.trim() || description;
+  // Phase 48: texts the owner emptied in the page builder stay hidden.
+  const ctaCfg = ctaBlock?.config;
+  const hidden = (key: string) => isTextHidden(ctaCfg, key);
+  const resolvedDescription = ctaBlock?.subtitle?.trim() || (hidden("subtitle") ? "" : description);
   const resolvedPrimaryLabel =
     typeof ctaBlock?.config?.ctaLabel === "string" &&
     ctaBlock.config.ctaLabel.trim()
       ? ctaBlock.config.ctaLabel.trim()
-      : primaryLabel;
+      : hidden("ctaLabel")
+        ? ""
+        : primaryLabel;
   const resolvedPrimaryHref =
     typeof ctaBlock?.config?.ctaHref === "string" &&
     ctaBlock.config.ctaHref.trim()
@@ -71,8 +77,8 @@ export function PageConversionBannerView({
   // Phase 37: the closing banner's small label and second button are editable too.
   const ctaText = (key: string): string =>
     typeof ctaBlock?.config?.[key] === "string" ? String(ctaBlock.config[key]).trim() : "";
-  const resolvedEyebrow = ctaText("badgeLabel") || eyebrow;
-  const resolvedSecondaryLabel = ctaText("secondaryCtaLabel") || secondaryLabel;
+  const resolvedEyebrow = ctaText("badgeLabel") || (hidden("badgeLabel") ? "" : eyebrow);
+  const resolvedSecondaryLabel = ctaText("secondaryCtaLabel") || (hidden("secondaryCtaLabel") ? "" : secondaryLabel);
   const resolvedSecondaryHref = ctaText("secondaryCtaHref") || secondaryHref;
 
   const veCtaId =
@@ -190,7 +196,7 @@ export function PageConversionBannerView({
               className="mt-horizon-card mt-closing-banner mt-dark-surface rounded-[26px] px-5 py-12 text-center sm:px-14 sm:py-18"
             >
               <div className="relative z-10 mx-auto max-w-3xl">
-                <MtEyebrow className="mb-5">{resolvedEyebrow}</MtEyebrow>
+                {resolvedEyebrow && <MtEyebrow className="mb-5">{resolvedEyebrow}</MtEyebrow>}
 
                 <h2
                   data-ve-title=""
@@ -200,27 +206,35 @@ export function PageConversionBannerView({
                   <WaveText text={resolvedTitle} />
                 </h2>
 
+                {resolvedDescription && (
                 <p
                   data-ve-subtitle=""
                   className="mt-lead mx-auto mt-4 max-w-2xl text-ink-body"
                 >
                   {resolvedDescription}
                 </p>
+                )}
 
+                {(resolvedPrimaryLabel || resolvedSecondaryLabel) && (
                 <div
                   data-ve-cta-slot=""
                   className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4"
                 >
+                  {resolvedPrimaryLabel && (
                   <MtArrowButton
                     href={resolvedPrimaryHref}
                     variant="secondary"
                   >
                     {resolvedPrimaryLabel}
                   </MtArrowButton>
+                  )}
+                  {resolvedSecondaryLabel && (
                   <MtArrowButton href={resolvedSecondaryHref} variant="outline">
                     {resolvedSecondaryLabel}
                   </MtArrowButton>
+                  )}
                 </div>
+                )}
               </div>
 
               <div aria-hidden="true" className="mt-horizon-beam" />

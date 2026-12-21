@@ -6,7 +6,8 @@ import {
   CONTACT_DEFAULTS,
   FAQ_LIST_DEFAULTS,
 } from "@/features/pages/inner-page-extras";
-import { PAGE_LABEL_GROUPS } from "@/features/pages/page-labels";
+import { labelDefault, PAGE_LABEL_GROUPS } from "@/features/pages/page-labels";
+import { ALWAYS_SHOWN_KEYS } from "@/features/pages/hidden-texts";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
 import type { InnerBuilderSlug } from "@/features/inner-pages/inner-page-slugs";
 import { resolveLocationLine } from "@/lib/site/location-line";
@@ -36,10 +37,13 @@ const note = (id: string, text: string, href?: string, linkLabel?: string): Buil
   ...(href ? { href, linkLabel } : {}),
 });
 
-/** Page header settings (hero config). Empty = the page's built-in value. */
+/**
+ * Page header settings (hero config). Phase 48: the fields open with what the
+ * page shows; emptying a text hides it (the heading itself is required).
+ */
 export function innerHeaderFields(defaultVariant: "editorial" | "image"): BuilderFieldSpec[] {
   return [
-    { key: "badgeLabel", kind: "text", label: "Small label above the heading", placeholder: "(page default)" },
+    { key: "badgeLabel", kind: "text", label: "Small label above the heading (empty = hidden)" },
     {
       key: "bannerVariant",
       kind: "select",
@@ -51,22 +55,22 @@ export function innerHeaderFields(defaultVariant: "editorial" | "image"): Builde
       ],
     },
     { key: "bannerImageUrl", kind: "image", label: "Header image (dark style)" },
-    { key: "watermarkLabel", kind: "text", label: "Big background word", placeholder: "(page name)" },
+    { key: "watermarkLabel", kind: "text", label: "Big background word (empty = hidden)" },
     { key: "hideHeaderButtons", kind: "toggle", label: "Hide the header buttons", defaultValue: false },
-    note("hdr_buttons", "Leave the button fields empty to keep the page’s standard buttons. Filling them in replaces those buttons."),
-    { key: "ctaLabel", kind: "text", label: "Main button text", placeholder: "(standard buttons)" },
+    note("hdr_buttons", "These are the header buttons visitors see. Change the text or link, or empty a button’s text to remove that button."),
+    { key: "ctaLabel", kind: "text", label: "Main button text" },
     { key: "ctaHref", kind: "link", label: "Main button link", placeholder: "/contact?intent=call" },
     { key: "secondaryCtaLabel", kind: "text", label: "Second button text" },
     { key: "secondaryCtaHref", kind: "link", label: "Second button link", placeholder: "/demos" },
   ];
 }
 
-/** Closing banner settings (cta_banner config). Empty = the page's built-in value. */
+/** Closing banner settings (cta_banner config). Phase 48: open with the live values; empty text = hidden. */
 export const INNER_BANNER_FIELDS: BuilderFieldSpec[] = [
-  { key: "badgeLabel", kind: "text", label: "Small label above the heading", placeholder: "(page default)" },
-  { key: "ctaLabel", kind: "text", label: "Main button text", placeholder: "(site main button)" },
+  { key: "badgeLabel", kind: "text", label: "Small label above the heading (empty = hidden)" },
+  { key: "ctaLabel", kind: "text", label: "Main button text (empty = hidden)" },
   { key: "ctaHref", kind: "link", label: "Main button link", placeholder: "/contact" },
-  { key: "secondaryCtaLabel", kind: "text", label: "Second button text", placeholder: "(page default)" },
+  { key: "secondaryCtaLabel", kind: "text", label: "Second button text (empty = hidden)" },
   { key: "secondaryCtaHref", kind: "link", label: "Second button link", placeholder: "/demos" },
 ];
 
@@ -133,7 +137,7 @@ const PAGE_CONTENT: Record<InnerBuilderSlug, { copy: CopyField[]; extra: Builder
     copy: [],
     extra: [
       cards("Industry cards (in order — empty fields keep the built-in text)", { tag: "Badge" }),
-      note("solutions", "Problems, automations and links of each industry stay as designed."),
+      note("solutions", "The two service links of each industry come from your published services (Admin → Content → Services)."),
     ],
   },
   "case-studies": {
@@ -163,7 +167,7 @@ const PAGE_CONTENT: Record<InnerBuilderSlug, { copy: CopyField[]; extra: Builder
     copy: [],
     extra: [
       cards("Phase cards", { tag: "Phase label", bullets: true }),
-      note("hiw", "The animated process strip, the pipeline diagram and the before/after comparison stay as designed."),
+      note("hiw", "Inside the two interactive tools (pipeline diagram, before/after switch) the demo data stays as designed — their headings are below."),
     ],
   },
   demos: {
@@ -215,11 +219,11 @@ const PAGE_CONTENT: Record<InnerBuilderSlug, { copy: CopyField[]; extra: Builder
       { key: "phoneHeading", kind: "text", label: "Phone block title" },
       { key: "phoneLines", kind: "textarea", label: "Phone numbers (one per line, empty = hidden)" },
       { key: "locationHeading", kind: "text", label: "Location block title" },
-      { key: "locationLines", kind: "textarea", label: "Address (one line per row)" },
+      { key: "locationLines", kind: "textarea", label: "Address (one line per row, empty = hidden)" },
       { key: "emailHeading", kind: "text", label: "Email block title" },
-      { key: "emailLines", kind: "textarea", label: "Emails (one per line)" },
+      { key: "emailLines", kind: "textarea", label: "Emails (one per line, empty = hidden)" },
       { key: "hoursHeading", kind: "text", label: "Hours block title" },
-      { key: "hoursLines", kind: "textarea", label: "Hours / response time (one per line, empty = site support hours)" },
+      { key: "hoursLines", kind: "textarea", label: "Hours / response time (one per line, empty = hidden)" },
       { key: "socialHeading", kind: "text", label: "Social block title" },
       { key: "socialLinks", kind: "socialLinks", label: "Social icons" },
       heading("contact_form", "Contact form"),
@@ -235,20 +239,35 @@ const PAGE_CONTENT: Record<InnerBuilderSlug, { copy: CopyField[]; extra: Builder
   "cookie-policy": LEGAL,
 };
 
-/** Fixed words / buttons of the Blog, Contact and Services templates ("page texts"). */
+/**
+ * Labels the builder edits elsewhere (they are the header buttons now), so
+ * they are not listed twice in "Page content".
+ */
+const HEADER_BUTTON_LABEL_KEYS = new Set(["blogRssLabel", "svcDemoLabel", "svcDemoHref"]);
+
+/** Fixed words / buttons / lists of the page template ("page texts", Phase 22 + 48). */
 function pageTextFields(slug: InnerBuilderSlug): BuilderFieldSpec[] {
-  if (slug !== "blog" && slug !== "contact" && slug !== "services") return [];
-  return PAGE_LABEL_GROUPS[slug].flatMap((group) => [
-    heading(`labels_${group.id}`, group.title),
-    ...group.fields.map(
-      (f): BuilderFieldSpec => ({
-        key: f.key,
-        kind: f.href ? "link" : f.multiline ? "textarea" : "text",
-        label: f.label,
-      })
-    ),
-  ]);
+  return (PAGE_LABEL_GROUPS[slug] ?? []).flatMap((group) => {
+    const fields = group.fields.filter((f) => !HEADER_BUTTON_LABEL_KEYS.has(f.key));
+    if (fields.length === 0) return [];
+    return [
+      heading(`labels_${group.id}`, group.title),
+      ...fields.map(
+        (f): BuilderFieldSpec => ({
+          key: f.key,
+          kind: f.href ? "link" : f.multiline ? "textarea" : "text",
+          label: f.required || ALWAYS_SHOWN_KEYS.includes(f.key) ? `${f.label} (required)` : f.label,
+        })
+      ),
+    ];
+  });
 }
+
+/** Phase 48: the first note of every "Page content" panel. */
+const HIDE_NOTE = note(
+  "hide_rule",
+  "Every text here is what the page shows. Empty a text to hide it on the live page (empty links use the built-in link; fields marked “required” can’t be hidden)."
+);
 
 /** Fields of the "Page content" item for a page. */
 export function innerContentFields(slug: InnerBuilderSlug): BuilderFieldSpec[] {
@@ -259,7 +278,15 @@ export function innerContentFields(slug: InnerBuilderSlug): BuilderFieldSpec[] {
         ? { key, kind: "toggle", label, defaultValue: true }
         : { key, kind: kind ?? "text", label }
   );
-  return [...copy, ...page.extra, ...pageTextFields(slug)];
+  return [HIDE_NOTE, ...copy, ...page.extra, ...pageTextFields(slug)];
+}
+
+/** Phase 48: content keys whose empty value means "hidden" (text fields that may hide). */
+export function innerHideableKeys(slug: InnerBuilderSlug): string[] {
+  return innerContentFields(slug)
+    .filter((f) => (f.kind === "text" || f.kind === "textarea") && !ALWAYS_SHOWN_KEYS.includes(f.key))
+    .filter((f) => !(PAGE_LABEL_GROUPS[slug] ?? []).some((g) => g.fields.some((l) => l.key === f.key && l.required)))
+    .map((f) => f.key);
 }
 
 /** Keys owned by the "Page content" item (everything else in the hero config is kept as is). */
@@ -277,7 +304,8 @@ export function innerContentKeys(slug: InnerBuilderSlug): string[] {
  */
 export function innerContentDefaults(
   slug: InnerBuilderSlug,
-  settings: Pick<SiteSettings, "companyName" | "founderName" | "contactEmail" | "targetMarkets"> & Partial<Pick<SiteSettings, "supportHours">>
+  settings: Pick<SiteSettings, "companyName" | "founderName" | "contactEmail" | "targetMarkets"> &
+    Partial<Pick<SiteSettings, "supportHours" | "primaryCtaLabel" | "primaryCtaHref">>
 ): Record<string, unknown> {
   const copy = getInnerPageDefaults(slug, settings);
   const out: Record<string, unknown> = {};
@@ -295,8 +323,8 @@ export function innerContentDefaults(
   }
   if (slug === "faq") Object.assign(out, FAQ_LIST_DEFAULTS);
   if (slug === "blog") Object.assign(out, BLOG_SIDEBAR_DEFAULTS);
-  if (slug === "blog" || slug === "contact" || slug === "services") {
-    for (const group of PAGE_LABEL_GROUPS[slug]) for (const f of group.fields) out[f.key] = f.def;
+  for (const group of PAGE_LABEL_GROUPS[slug] ?? []) {
+    for (const f of group.fields) if (!HEADER_BUTTON_LABEL_KEYS.has(f.key)) out[f.key] = labelDefault(f, settings);
   }
   return out;
 }

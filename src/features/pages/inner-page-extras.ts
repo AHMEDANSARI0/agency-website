@@ -1,3 +1,4 @@
+import { ALWAYS_SHOWN_KEYS, isTextHidden } from "@/features/pages/hidden-texts";
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { isPageDocumentLive } from "@/lib/pages/page-publication";
 import { hasConfiguredContactEmail } from "@/lib/placeholders";
@@ -148,10 +149,13 @@ function heroConfigOf(pageDoc: PageDocument | null | undefined): Config {
   return (hero?.config ?? {}) as Config;
 }
 
+// Phase 48: a text the owner emptied in the page builder (hiddenTexts) is "" — not the default.
 const text = (cfg: Config, key: string, fallback: string): string =>
   typeof cfg[key] === "string" && (cfg[key] as string).trim()
     ? (cfg[key] as string).trim()
-    : fallback;
+    : isTextHidden(cfg, key) && !ALWAYS_SHOWN_KEYS.includes(key)
+      ? ""
+      : fallback;
 
 const lines = (value: string): string[] =>
   value

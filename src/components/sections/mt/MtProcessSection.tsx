@@ -10,76 +10,49 @@ import {
   MtSectionHeader,
 } from "@/components/ui/mt";
 
-interface ProcessPhaseItem {
-  num: string;
-  phaseLabel: string;
-  duration: string;
+import { PROCESS_PHASES_4, type ProcessPhaseItem } from "@/components/sections/mt/process-phases";
+
+export { PROCESS_PHASES_4 };
+export type { ProcessPhaseItem };
+
+/**
+ * Phase 48: every word of the strip is editable (How it works page labels).
+ * When `content` is given an empty text hides it; phases with no title are left out.
+ */
+export interface ProcessStripContent {
+  eyebrow: string;
   title: string;
-  detail: string;
-  deliverable: string;
-  checkpoints: string[];
+  description: string;
+  actionLabel: string;
+  actionHref: string;
+  ofWord: string;
+  resumeLabel: string;
+  note: string;
+  ctaLabel: string;
+  ctaHref: string;
+  phases: ProcessPhaseItem[];
 }
 
-export const PROCESS_PHASES_4: ProcessPhaseItem[] = [
-  {
-    num: "01",
-    phaseLabel: "Phase 01",
-    duration: "Days 1–3",
-    title: "Workflow Review & Written Scope",
-    detail:
-      "We map how enquiries, messages, and admin tasks move through your inbox and CRM today, then give you a plain-English scope before any build starts.",
-    deliverable: "Written Bottleneck Map & Fixed Scope",
-    checkpoints: [
-      "25-minute review of your current lead & support flow",
-      "Clear list of what runs automatically vs. what stays human",
-      "Fixed scope and timeline agreed upfront",
-    ],
-  },
-  {
-    num: "02",
-    phaseLabel: "Phase 02",
-    duration: "Week 1",
-    title: "Rules, Guardrails & Approval Gates",
-    detail:
-      "We set strict validation rules, duplicate protection, and human sign-off gates so AI never invents prices, discounts, or unapproved promises.",
-    deliverable: "Approved Rules & Escalation Guardrails",
-    checkpoints: [
-      "Answers restricted strictly to your approved FAQs and policies",
-      "One-click human approval for quotes and custom requests",
-      "Duplicate-safe CRM contact and deal matching",
-    ],
-  },
-  {
-    num: "03",
-    phaseLabel: "Phase 03",
-    duration: "Week 2",
-    title: "Staging Build & Team Walkthrough",
-    detail:
-      "We connect your forms, CRM, WhatsApp/Slack alerts, and calendar inside a safe test environment and walk your team through real sample runs.",
-    deliverable: "Tested Staging Workflow & Live Walkthrough",
-    checkpoints: [
-      "Connected end-to-end in staging without disrupting live leads",
-      "Tested against after-hours spikes, spam, and edge cases",
-      "Plain-English walkthrough with your team before go-live",
-    ],
-  },
-  {
-    num: "04",
-    phaseLabel: "Phase 04",
-    duration: "Launch & Beyond",
-    title: "Go-Live, Training & Full Ownership",
-    detail:
-      "We switch the workflow live, monitor early runs closely, and hand over full admin access and simple guides — your business owns everything.",
-    deliverable: "100% Client-Owned System & Plain-English Guide",
-    checkpoints: [
-      "Full admin ownership of workflows, prompts, and accounts",
-      "Short written & recorded guide for new staff",
-      "Post-launch check-in to tune rules once real volume flows",
-    ],
-  },
-];
-
-export function MtProcessSection({ title, description }: { title?: string; description?: string } = {}) {
+export function MtProcessSection({
+  title,
+  description,
+  content,
+}: { title?: string; description?: string; content?: ProcessStripContent } = {}) {
+  const shown = content ? content.phases.filter((p) => p.title.trim()) : PROCESS_PHASES_4;
+  const phases = shown.length > 0 ? shown : PROCESS_PHASES_4;
+  const phaseCount = Math.max(phases.length, 1);
+  const eyebrow = content ? content.eyebrow : "How We Work";
+  const actionLabel = content ? content.actionLabel : "See how it works";
+  const actionHref = content?.actionHref || "/how-it-works";
+  const ofWord = content ? content.ofWord : "of";
+  const resumeLabel = content ? content.resumeLabel : "Resume scroll sync";
+  const note = content ? content.note : "You keep 100% admin access to every workflow we deliver.";
+  const ctaLabel = content ? content.ctaLabel : "Book a free workflow review";
+  const ctaHref = content?.ctaHref || "/contact?intent=call&source=process_section";
+  const headTitle = content ? content.title : title?.trim() || "Four clear phases from workflow review to handover.";
+  const headText = content
+    ? content.description
+    : description?.trim() || "No open-ended retainers or black-box setups. Every project follows four predictable steps with your team in control.";
   const motionPreferenceVersion = useReducedMotionChange();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const pillRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -99,7 +72,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
       const vh = window.innerHeight || 800;
       const raw = (vh * 0.68 - rect.top) / Math.max(rect.height * 0.82, 280);
       const clamped = Math.max(0, Math.min(0.999, raw));
-      const idx = Math.floor(clamped * PROCESS_PHASES_4.length);
+      const idx = Math.floor(clamped * phaseCount);
       setActiveIndex(idx);
     };
 
@@ -115,10 +88,10 @@ export function MtProcessSection({ title, description }: { title?: string; descr
       window.removeEventListener("scroll", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [userPinned, motionPreferenceVersion]);
+  }, [userPinned, motionPreferenceVersion, phaseCount]);
 
-  const activePhase = PROCESS_PHASES_4[activeIndex] ?? PROCESS_PHASES_4[0];
-  const progressRatio = (activeIndex + 1) / PROCESS_PHASES_4.length;
+  const activePhase = phases[activeIndex] ?? phases[0];
+  const progressRatio = (activeIndex + 1) / phaseCount;
 
   const handlePillKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -128,7 +101,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
     e.preventDefault();
     const delta = e.key === "ArrowRight" ? 1 : -1;
     const nextIdx =
-      (idx + delta + PROCESS_PHASES_4.length) % PROCESS_PHASES_4.length;
+      (idx + delta + phaseCount) % phaseCount;
     setActiveIndex(nextIdx);
     setUserPinned(true);
     pillRefs.current[nextIdx]?.focus();
@@ -138,13 +111,15 @@ export function MtProcessSection({ title, description }: { title?: string; descr
     <div ref={sectionRef}>
       <MtSectionHeader
         align="split"
-        eyebrow="How We Work"
-        title={title?.trim() || "Four clear phases from workflow review to handover."}
-        description={description?.trim() || "No open-ended retainers or black-box setups. Every project follows four predictable steps with your team in control."}
+        eyebrow={eyebrow}
+        title={headTitle}
+        description={headText}
         action={
-          <MtArrowButton href="/how-it-works" variant="surface">
-            See how it works
-          </MtArrowButton>
+          actionLabel ? (
+            <MtArrowButton href={actionHref} variant="surface">
+              {actionLabel}
+            </MtArrowButton>
+          ) : undefined
         }
       />
 
@@ -152,7 +127,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
       <div className="mt-10">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
           <span className="font-medium">
-            {activePhase.phaseLabel} of 04 · {activePhase.title}
+            {activePhase.phaseLabel}{` ${ofWord} ${String(phaseCount).padStart(2, "0")} · `}{activePhase.title}
           </span>
           {userPinned && (
             <button
@@ -161,7 +136,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
               className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-hover"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>Resume scroll sync</span>
+              <span>{resumeLabel}</span>
             </button>
           )}
         </div>
@@ -181,7 +156,7 @@ export function MtProcessSection({ title, description }: { title?: string; descr
           onFocusCapture={() => setUserPinned(true)}
           className="flex flex-col gap-3 lg:col-span-5"
         >
-          {PROCESS_PHASES_4.map((step, idx) => {
+          {phases.map((step, idx) => {
             const active = idx === activeIndex;
             return (
               <button
@@ -227,7 +202,13 @@ export function MtProcessSection({ title, description }: { title?: string; descr
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center rounded-full border border-primary/30 bg-accent-subtle px-3 py-1 text-xs font-semibold text-primary">
-                {activePhase.phaseLabel} · {activePhase.duration}
+                {activePhase.phaseLabel && activePhase.duration ? (
+                  <>
+                    {activePhase.phaseLabel} · {activePhase.duration}
+                  </>
+                ) : (
+                  activePhase.phaseLabel || activePhase.duration
+                )}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <FileCheck2 className="h-3.5 w-3.5 text-primary" />
@@ -257,15 +238,17 @@ export function MtProcessSection({ title, description }: { title?: string; descr
 
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <span className="text-xs text-ink-muted">
-              You keep 100% admin access to every workflow we deliver.
+              {note}
             </span>
+            {ctaLabel && (
             <MtArrowButton
-              href="/contact?intent=call&source=process_section"
+              href={ctaHref}
               variant="primary"
               size="sm"
             >
-              Book a free workflow review
+              {ctaLabel}
             </MtArrowButton>
+            )}
           </div>
         </MtCard>
       </div>

@@ -1,7 +1,6 @@
 import { resolveBlogSidebarContent } from "@/features/pages/inner-page-extras";
 import { resolvePageLabels } from "@/features/pages/page-labels";
 import { Container } from "@/components/ui/Container";
-import { MtArrowButton } from "@/components/ui/mt";
 import { BlogFilterList } from "@/components/sections/BlogFilterList";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
@@ -25,11 +24,7 @@ export function renderBlogPage({ settings, pageDoc, data }: InnerPageContext): I
       badge: "Engineering Insights & Playbooks",
       title: "Practical Guides on Reliable Business Automation",
       description: "Straightforward operational advice for service business owners, consultants, and agency leaders — written without AI hype.",
-      actions: (
-        <MtArrowButton href="/feed.xml" variant="outline" size="sm">
-          {labels.blogRssLabel}
-        </MtArrowButton>
-      ),
+      buttons: [{ label: labels.blogRssLabel, href: "/feed.xml", variant: "outline", size: "sm" }],
     },
     body: (
       <>

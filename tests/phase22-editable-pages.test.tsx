@@ -73,7 +73,8 @@ describe("Phase 22 — editable Blog / Contact / Services pages", () => {
       }
     }
     expect(Object.keys(PAGE_LABEL_TEXT_LIMITS).length).toBeGreaterThan(50);
-    expect(PAGE_LABEL_HREF_KEYS).toEqual(["postCtaSecondaryHref", "svcScopesHref", "svcDemoHref"]);
+    expect(PAGE_LABEL_HREF_KEYS).toEqual(expect.arrayContaining(["postCtaSecondaryHref", "svcScopesHref", "svcDemoHref"]));
+    expect(new Set(PAGE_LABEL_HREF_KEYS).size).toBe(PAGE_LABEL_HREF_KEYS.length);
     const out = sanitizeExtraSectionConfig(
       {
         sdCallLabel: "<b>Call</b> now",

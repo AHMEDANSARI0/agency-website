@@ -12,6 +12,8 @@ import {
   LazyMtProcessSection,
   LazyWorkflowDiagram,
 } from "@/components/sections/LazyClientIslands";
+import { labelLines, resolvePageLabels } from "@/features/pages/page-labels";
+import { PROCESS_PHASES_4 } from "@/components/sections/mt/process-phases";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -69,6 +71,31 @@ const PROCESS_STAGES = [
 
 export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
   const copy = resolveInnerPageCopy(pageDoc, "how-it-works", settings);
+  // Phase 48: the process strip, section headings and the boundaries box are editable.
+  const L = resolvePageLabels(pageDoc, "how-it-works", settings);
+  const strip = {
+    eyebrow: L.hiwProcEyebrow,
+    title: L.hiwProcTitle,
+    description: L.hiwProcText,
+    actionLabel: L.hiwProcBtnLabel,
+    actionHref: L.hiwProcBtnHref,
+    ofWord: L.hiwProcOf,
+    resumeLabel: L.hiwProcResume,
+    note: L.hiwProcNote,
+    ctaLabel: L.hiwProcCtaLabel,
+    ctaHref: L.hiwProcCtaHref,
+    phases: PROCESS_PHASES_4.map((p, i) => ({
+      ...p,
+      phaseLabel: L[`hiwP${i + 1}Label`] ?? p.phaseLabel,
+      duration: L[`hiwP${i + 1}Duration`] ?? p.duration,
+      title: L[`hiwP${i + 1}Title`] ?? p.title,
+      detail: L[`hiwP${i + 1}Text`] ?? p.detail,
+      deliverable: L[`hiwP${i + 1}Deliverable`] ?? p.deliverable,
+      checkpoints: labelLines(L[`hiwP${i + 1}Points`]),
+    })),
+  };
+  const autoPoints = labelLines(L.hiwAutoPoints);
+  const humanPoints = labelLines(L.hiwHumanPoints);
   const stages = copy.innerCards.map((card, idx) => ({
     step: card.tag || PROCESS_STAGES[idx]?.step || `Phase 0${idx + 1}`,
     title: card.title,
@@ -88,27 +115,21 @@ export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): I
     header: {
       variant: "image",
       pageSlug: "how-it-works",
-      breadcrumbs: [{ label: "How It Works" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "4-Phase Delivery",
       title: "Four Clear Steps From Workflow Review to Handover",
       description: "Reliable automation comes from clear rules, human approval gates, and a clean handover. Here is exactly how an engagement with Montolab runs from day one.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          <MtArrowButton href="/demos" variant="outline">
-            See live demo
-          </MtArrowButton>
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "surface" },
+        { label: "See live demo", href: "/demos", variant: "outline" },
+      ],
     },
     body: (
       <>
         {/* Interactive 10-Stage Scroll-Linked Montolab Process Pills */}
         <section className="border-b border-line py-20 sm:py-28">
           <Container>
-            <LazyMtProcessSection />
+            <LazyMtProcessSection content={strip} />
           </Container>
         </section>
 
@@ -132,9 +153,11 @@ export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): I
                   </div>
 
                   <div className="mt-6 border-t border-line pt-4">
+                    {L.hiwMilestoneLabel && (
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      Milestone Deliverables
+                      {L.hiwMilestoneLabel}
                     </p>
+                    )}
                     <ul className="mt-3 space-y-2">
                       {stage.outputs.map((out) => (
                         <li
@@ -153,9 +176,9 @@ export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): I
 
             <div>
               <MtSectionHeader
-                eyebrow="Interactive Architecture Walkthrough"
-                title="Inspect a production-grade lead & triage pipeline."
-                description="Select any stage below to see how deterministic validation, qualification rules, CRM commits, and owner handoffs work together."
+                eyebrow={L.hiwDiagEyebrow}
+                title={L.hiwDiagTitle}
+                description={L.hiwDiagText}
                 className="mb-8"
               />
               <LazyWorkflowDiagram />
@@ -163,9 +186,9 @@ export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): I
 
             <div>
               <MtSectionHeader
-                eyebrow="Before vs. After Process Comparison"
-                title="Compare manual busywork against automated execution."
-                description="Switch between manual and automated views across lead intake, support triage, and client onboarding."
+                eyebrow={L.hiwCmpEyebrow}
+                title={L.hiwCmpTitle}
+                description={L.hiwCmpText}
                 className="mb-8"
               />
               <LazyBeforeAfterWorkflowCompare />
@@ -177,51 +200,67 @@ export function renderHowItWorksPage({ settings, pageDoc }: InnerPageContext): I
         <section className="py-20 sm:py-24">
           <Container>
             <MtCard motionId="app-(website)-how-it-works-page.tsx:2" className="p-7 sm:p-10">
+              {L.hiwBoundEyebrow && (
               <div className="flex items-center gap-2 text-primary">
                 <ShieldCheck className="h-5 w-5" />
                 <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                  Human-in-the-Loop Standard
+                  {L.hiwBoundEyebrow}
                 </span>
               </div>
+              )}
+              {L.hiwBoundTitle && (
               <h2 className="mt-h3 mt-3 text-ink-heading">
-                Clear Boundaries: What Runs Automatically vs. What Stays Human
+                {L.hiwBoundTitle}
               </h2>
+              )}
 
               <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {(L.hiwAutoTitle || autoPoints.length > 0) && (
                 <div className="rounded-[20px] border border-primary/25 bg-accent-subtle/75 p-5 sm:p-6">
+                  {L.hiwAutoTitle && (
                   <h3 className="text-sm font-semibold text-ink-heading">
-                    Handled Automatically (24/7, Sub-Minute)
+                    {L.hiwAutoTitle}
                   </h3>
+                  )}
+                  {autoPoints.length > 0 && (
                   <ul className="mt-3 space-y-2 text-xs text-ink-heading sm:text-sm">
-                    <li>• Field validation, spam filtering, and duplicate CRM checks</li>
-                    <li>• Priority fit scoring and territory/owner assignment</li>
-                    <li>• Approved policy, turnaround, and onboarding checklist answers</li>
-                    <li>• Pre-call summary briefs and scheduled follow-up reminders</li>
+                    {autoPoints.map((point) => (
+                      <li key={point}>{`• ${point}`}</li>
+                    ))}
                   </ul>
+                  )}
                 </div>
+                )}
 
+                {(L.hiwHumanTitle || humanPoints.length > 0) && (
                 <div className="rounded-[20px] border border-line bg-surface-muted p-5 sm:p-6">
+                  {L.hiwHumanTitle && (
                   <h3 className="text-sm font-semibold text-ink-heading">
-                    Always Escalated to Your Team
+                    {L.hiwHumanTitle}
                   </h3>
+                  )}
+                  {humanPoints.length > 0 && (
                   <ul className="mt-3 space-y-2 text-xs text-ink-body sm:text-sm">
-                    <li>• Custom pricing negotiations and bespoke contract terms</li>
-                    <li>• Sensitive client escalations, refunds, or compliance judgments</li>
-                    <li>• Final relationship approval on high-value enterprise proposals</li>
-                    <li>• Any question outside your explicitly approved knowledge pack</li>
+                    {humanPoints.map((point) => (
+                      <li key={point}>{`• ${point}`}</li>
+                    ))}
                   </ul>
+                  )}
                 </div>
+                )}
               </div>
 
+              {L.hiwBoundBtnLabel && (
               <div className="mt-7">
                 <MtArrowButton
-                  href="/demos?tab=support-generator"
+                  href={L.hiwBoundBtnHref}
                   variant="outline"
                   size="sm"
                 >
-                  Test Guardrail Escalation in Live Demo
+                  {L.hiwBoundBtnLabel}
                 </MtArrowButton>
               </div>
+              )}
             </MtCard>
           </Container>
         </section>

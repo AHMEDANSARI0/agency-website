@@ -30,6 +30,7 @@ import type { InnerBuilderDefaults } from "@/features/admin/builder/inner-puck-d
 import type { InnerPageData } from "@/features/inner-pages/inner-page-types";
 import type { PageDocument, SiteSettings } from "@/types/content";
 import { PageBuilderShell } from "@/features/admin/builder/PageBuilderShell";
+import { STATIC_ROUTE_SEO_DEFAULTS } from "@/lib/seo/static-route-metadata";
 import {
   initialBuilderSections,
   sectionsFingerprint,
@@ -152,6 +153,19 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
         bannerDescription: String(parts.banner.description),
         bannerVisible: !BANNER_OFF_BY_DEFAULT.includes(slug),
         content: innerContentDefaults(slug, publicSettings),
+        // Phase 48: the builder opens with exactly what the page shows.
+        header: {
+          badge: String(parts.header.badge ?? ""),
+          watermark: String(parts.header.breadcrumbs[parts.header.breadcrumbs.length - 1]?.label || slug),
+          buttons: (parts.header.buttons ?? []).map((b) => ({ label: b.label, href: b.href })),
+        },
+        banner: {
+          eyebrow: parts.banner.eyebrow ?? "/ free 25-minute workflow review /",
+          primaryLabel: parts.banner.primaryLabel,
+          primaryHref: parts.banner.primaryHref,
+          secondaryLabel: parts.banner.secondaryLabel ?? "See live demo",
+          secondaryHref: parts.banner.secondaryHref ?? "/demos",
+        },
       },
     };
   }
@@ -183,6 +197,13 @@ export default async function PageBuilderPage({ searchParams }: PageBuilderPageP
       pages={pageOptions}
       siteLinks={siteLinks}
       inner={inner}
+      seo={{
+        title: ((doc?.draftSeo ? doc.draftSeo.seoTitle : doc?.seo?.seoTitle) ?? "").trim(),
+        defaultTitle:
+          kind === "inner"
+            ? STATIC_ROUTE_SEO_DEFAULTS[requested]?.defaultTitle ?? routeLabel(requested)
+            : doc?.title || requested,
+      }}
     />
   );
 }

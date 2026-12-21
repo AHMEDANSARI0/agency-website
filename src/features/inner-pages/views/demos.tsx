@@ -1,8 +1,9 @@
 import { ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { resolveInnerPageCopy } from "@/features/pages/inner-page-defaults";
 import { Container } from "@/components/ui/Container";
-import { MtArrowButton, MtCard } from "@/components/ui/mt";
+import { MtCard } from "@/components/ui/mt";
 import { LazyInteractiveDemosHub } from "@/components/sections/LazyClientIslands";
+import { resolvePageLabels } from "@/features/pages/page-labels";
 import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/inner-page-types";
 
 /**
@@ -13,6 +14,7 @@ import type { InnerPageContext, InnerPageParts } from "@/features/inner-pages/in
 
 export function renderDemosPage({ settings, pageDoc }: InnerPageContext): InnerPageParts {
   const copy = resolveInnerPageCopy(pageDoc, "demos", settings);
+  const L = resolvePageLabels(pageDoc, "demos", settings);
   const demoIcons = [Sparkles, ShieldCheck, Zap] as const;
 
   return {
@@ -20,20 +22,14 @@ export function renderDemosPage({ settings, pageDoc }: InnerPageContext): InnerP
     header: {
       variant: "image",
       pageSlug: "demos",
-      breadcrumbs: [{ label: "Interactive Demos" }],
+      breadcrumbs: [{ label: L.pageBreadcrumbLabel }],
       badge: "5 Live Interactive Sandboxes",
       title: "See How Montolab Workflows Run Before You Book a Call",
       description: "Try sample enquiries inside our live lead scorer, approved-FAQ support responder, workflow simulator, time-saved calculator, and readiness check.",
-      actions: (
-        <>
-          <MtArrowButton href={settings.primaryCtaHref} variant="surface">
-            {settings.primaryCtaLabel}
-          </MtArrowButton>
-          <MtArrowButton href="/services" variant="outline">
-            View Services
-          </MtArrowButton>
-        </>
-      ),
+      buttons: [
+        { label: settings.primaryCtaLabel, href: settings.primaryCtaHref, variant: "surface" },
+        { label: "View Services", href: "/services", variant: "outline" },
+      ],
     },
     body: (
       <>
